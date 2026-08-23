@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { useSession as getTanstackSession } from "@tanstack/react-start/server";
+import { requireAdminSession } from "@/lib/adminSession.server";
 
 /**
  * Read-only Status/Test für den Groq-Key. Der Key selbst wird ausschliesslich
@@ -7,21 +7,8 @@ import { useSession as getTanstackSession } from "@tanstack/react-start/server";
  * nie gespeichert, geloggt oder an den Client gesendet.
  */
 
-const SESSION_MAX_AGE = 60 * 60 * 24;
-type AdminSession = { admin?: boolean; loginAt?: number };
+const requireAdmin = requireAdminSession;
 
-function sessionConfig() {
-  const password = process.env.ADMIN_SESSION_SECRET ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!password || password.length < 32) throw new Error("Server session secret missing");
-  return { password, name: "rs_admin", maxAge: SESSION_MAX_AGE, cookie: { httpOnly: true } };
-}
-
-async function requireAdmin() {
-  const s = await getTanstackSession<AdminSession>(sessionConfig());
-  if (!s.data.admin) throw new Error("Nicht angemeldet");
-  if (s.data.loginAt && Date.now() - s.data.loginAt > SESSION_MAX_AGE * 1000)
-    throw new Error("Sitzung abgelaufen");
-}
 
 export const adminGetAiKeyStatus = createServerFn({ method: "GET" }).handler(async () => {
   try {
