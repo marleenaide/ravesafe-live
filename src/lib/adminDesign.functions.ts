@@ -43,21 +43,21 @@ export const designStudioStatus = createServerFn({ method: "GET" }).handler(asyn
 });
 
 export const designStudioList = createServerFn({ method: "GET" })
-  .validator(z.object({ path: z.string().default("src/routes") }))
+  .inputValidator((d: unknown) => z.object({ path: z.string().default("src/routes") }).parse(d ?? {}))
   .handler(async ({ data }) => {
     await requireAdmin();
     return listRepoPath(data.path);
   });
 
 export const designStudioRead = createServerFn({ method: "GET" })
-  .validator(z.object({ path: z.string() }))
+  .inputValidator((d: unknown) => z.object({ path: z.string() }).parse(d))
   .handler(async ({ data }) => {
     await requireAdmin();
     return getRepoFile(data.path);
   });
 
 export const designStudioPropose = createServerFn({ method: "POST" })
-  .validator(z.object({ path: z.string(), prompt: z.string().min(8).max(2000) }))
+  .inputValidator((d: unknown) => z.object({ path: z.string(), prompt: z.string().min(8).max(2000) }).parse(d))
   .handler(async ({ data }) => {
     await requireAdmin();
     if (!isAllowedPath(data.path)) throw new Error("Datei nicht erlaubt.");
@@ -99,14 +99,16 @@ export const designStudioPropose = createServerFn({ method: "POST" })
   });
 
 export const designStudioPush = createServerFn({ method: "POST" })
-  .validator(
-    z.object({
-      path: z.string(),
-      sha: z.string(),
-      content: z.string().min(20),
-      message: z.string().min(4).max(120),
-      prompt: z.string().optional(),
-    }),
+  .inputValidator((d: unknown) =>
+    z
+      .object({
+        path: z.string(),
+        sha: z.string(),
+        content: z.string().min(20),
+        message: z.string().min(4).max(120),
+        prompt: z.string().optional(),
+      })
+      .parse(d),
   )
   .handler(async ({ data }) => {
     await requireAdmin();
