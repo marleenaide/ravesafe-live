@@ -39,6 +39,7 @@ function lineDiff(oldText: string, newText: string) {
 
 export function AdminDesignStudioTab() {
   const [githubReady, setGithubReady] = useState(false);
+  const [aiReady, setAiReady] = useState(false);
   const [path, setPath] = useState("src/routes");
   const [files, setFiles] = useState<RepoFile[]>([]);
   const [selected, setSelected] = useState<string>("");
@@ -63,8 +64,14 @@ export function AdminDesignStudioTab() {
 
   useEffect(() => {
     designStudioStatus()
-      .then((s) => setGithubReady(s.githubReady))
-      .catch(() => setGithubReady(false));
+      .then((s) => {
+        setGithubReady(s.githubReady);
+        setAiReady(s.aiReady);
+      })
+      .catch(() => {
+        setGithubReady(false);
+        setAiReady(false);
+      });
     loadList("src/routes").catch((e) => setError(e instanceof Error ? e.message : "Liste fehlgeschlagen"));
   }, []);
 
@@ -134,6 +141,9 @@ export function AdminDesignStudioTab() {
         </div>
         <span className={`text-xs rounded-full px-3 py-1 ${githubReady ? "bg-emerald-500/15 text-emerald-300" : "bg-amber-500/15 text-amber-300"}`}>
           {githubReady ? "GitHub verbunden" : "GITHUB_TOKEN fehlt"}
+        </span>
+        <span className={`text-xs rounded-full px-3 py-1 ${aiReady ? "bg-emerald-500/15 text-emerald-300" : "bg-amber-500/15 text-amber-300"}`}>
+          {aiReady ? "KI verbunden" : "GROQ_API_KEY fehlt"}
         </span>
       </header>
 

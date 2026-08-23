@@ -40,6 +40,8 @@ import { AdminUsersTab } from "@/components/admin/AdminUsersTab";
 import { AdminSubmissionsTab } from "@/components/admin/AdminSubmissionsTab";
 import { AdminAiTab } from "@/components/admin/AdminAiTab";
 import { AdminCopilotTab } from "@/components/admin/AdminCopilotTab";
+import { AdminDesignStudioTab } from "@/components/admin/AdminDesignStudioTab";
+
 
 
 const ADMIN_FAILED_KEY = "ravesave_admin_failed_count";
@@ -77,7 +79,7 @@ export const Route = createFileRoute("/admin/")({
 
 type Mode = { type: "list" } | { type: "edit"; post: Post } | { type: "new" };
 
-type Tab = "pages" | "copilot" | "info" | "sessions" | "stats" | "texts" | "substances" | "posts" | "submissions" | "ai" | "users" | "dev";
+type Tab = "pages" | "copilot" | "design" | "info" | "sessions" | "stats" | "texts" | "substances" | "posts" | "submissions" | "ai" | "users" | "dev";
 
 function AdminPage() {
   const [authState, setAuthState] = useState<"checking" | "in" | "out">("checking");
@@ -137,6 +139,8 @@ function AdminPage() {
           [
             { id: "pages", label: "Seiten" },
             { id: "copilot", label: "Copilot (Live-Änderungen)" },
+            { id: "design", label: "Design Studio (Code)" },
+
             { id: "info", label: "Info-Texte" },
             { id: "ai", label: "KI (Marleen)" },
 
@@ -166,6 +170,8 @@ function AdminPage() {
 
       {tab === "pages" && <AdminPagesTab />}
       {tab === "copilot" && <AdminCopilotTab />}
+      {tab === "design" && <AdminDesignStudioTab />}
+
       {tab === "info" && <AdminSiteContentTab />}
       {tab === "ai" && <AdminAiTab />}
       {tab === "sessions" && <AdminSessionsTab />}
