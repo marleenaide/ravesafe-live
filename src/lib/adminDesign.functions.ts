@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
-import { useSession as getTanstackSession } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { requireAdminSession } from "@/lib/adminSession.server";
 import { loadAiSettings, isGroqHealthy } from "@/lib/aiSettings.server";
 import { GROQ_BASE_URL, GROQ_DEFAULT_MODEL } from "@/lib/groq-provider";
 import {
@@ -13,24 +13,8 @@ import {
   GithubPushError,
 } from "@/lib/githubPush.server";
 
-type AdminSession = { admin?: boolean; loginAt?: number };
-const SESSION_MAX_AGE = 60 * 60 * 24;
+const requireAdmin = requireAdminSession;
 
-function sessionConfig() {
-  const password = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!password || password.length < 32) throw new Error("Server session secret missing");
-  return {
-    name: "ravesave-admin",
-    password,
-    maxAge: SESSION_MAX_AGE,
-    cookie: { httpOnly: true, sameSite: "lax" as const, secure: true },
-  };
-}
-
-async function requireAdmin() {
-  const s = await getTanstackSession<AdminSession>(sessionConfig());
-  if (!s.data.admin) throw new Error("Nicht autorisiert.");
-}
 
 const SYSTEM_PROMPT = `Du bist der Design-Copilot von RaveSave. Antworte NUR als JSON:
 {"path":"src/routes/....tsx","message":"kurze commit message","reason":"kurze Begründung","content":"vollständiger neuer Dateiinhalt"}
