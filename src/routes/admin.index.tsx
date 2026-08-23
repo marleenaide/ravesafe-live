@@ -137,6 +137,8 @@ function AdminPage() {
           [
             { id: "pages", label: "Seiten" },
             { id: "copilot", label: "Copilot (Live-Änderungen)" },
+            { id: "design", label: "Design Studio (Code)" },
+
             { id: "info", label: "Info-Texte" },
             { id: "ai", label: "KI (Marleen)" },
 
