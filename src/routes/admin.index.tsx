@@ -423,10 +423,10 @@ function MagicLinkCard() {
   }
 
   return (
-    <div className="mt-4 rounded-2xl glass p-6 space-y-3">
+    <div className="space-y-3">
       <div className="flex items-center gap-2">
-        <Mail className="h-5 w-5 text-secondary" />
-        <h2 className="text-sm font-semibold">Alternativ: Magic-Link per E-Mail</h2>
+        <Mail className="h-4 w-4 text-primary" />
+        <h2 className="text-sm font-semibold">Magic-Link per E-Mail</h2>
       </div>
       <p className="text-xs text-muted-foreground">
         Sendet einen einmaligen Anmelde-Link an <strong>{ADMIN_MAGIC_EMAIL}</strong>. Nach
@@ -446,7 +446,7 @@ function MagicLinkCard() {
         type="button"
         onClick={() => void send()}
         disabled={busy}
-        className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-primary/40 py-2.5 text-sm font-semibold text-primary disabled:opacity-50 min-h-11"
+        className="w-full inline-flex items-center justify-center gap-2 border border-primary/50 py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary/10 disabled:opacity-50 min-h-11"
       >
         <Mail className="h-4 w-4" /> {busy ? "Sende…" : "Magic-Link senden"}
       </button>
