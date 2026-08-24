@@ -90,7 +90,25 @@ function AdminPage() {
   async function check() {
     try {
       const r = await adminWhoami();
-      setAuthState(r.isAdmin ? "in" : "out");
+      if (r.isAdmin) {
+        setAuthState("in");
+        return;
+      }
+      // Magic-Link: falls eine Supabase-Session existiert, gegen Admin-Session tauschen
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (data.session) {
+          const ex = await adminMagicExchange();
+          if (ex.ok) {
+            logAdminAudit("login_success", "Magic-Link");
+            setAuthState("in");
+            return;
+          }
+        }
+      } catch {
+        /* ignore */
+      }
+      setAuthState("out");
     } catch {
       setAuthState("out");
     }
