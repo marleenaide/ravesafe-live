@@ -24,6 +24,7 @@ import {
   TestTube,
   Users,
   type LucideIcon,
+  Lock,
 } from "lucide-react";
 import { DetailLevelSwitch } from "@/components/DetailLevelSwitch";
 
@@ -325,6 +326,14 @@ export function Footer() {
           Dosis-Angaben sind grobe Orientierungswerte aus PsychonautWiki, TripSit, EMCDDA und
           Fachliteratur — keine medizinische Empfehlung. Start low, go slow. Teste, was du nimmst.
           Sei nicht allein. Im Notfall: <strong className="text-foreground">112</strong>.
+        </p>
+        <p>
+          <Link
+            to="/admin"
+            className="inline-flex min-h-11 items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <Lock className="h-3.5 w-3.5" aria-hidden="true" /> Admin-Login
+          </Link>
         </p>
       </div>
     </footer>

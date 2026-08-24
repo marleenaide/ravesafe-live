@@ -41,6 +41,7 @@ import { AdminSubmissionsTab } from "@/components/admin/AdminSubmissionsTab";
 import { AdminAiTab } from "@/components/admin/AdminAiTab";
 import { AdminCopilotTab } from "@/components/admin/AdminCopilotTab";
 import { AdminDesignStudioTab } from "@/components/admin/AdminDesignStudioTab";
+import { AdminKeysTab } from "@/components/admin/AdminKeysTab";
 
 
 
@@ -79,7 +80,7 @@ export const Route = createFileRoute("/admin/")({
 
 type Mode = { type: "list" } | { type: "edit"; post: Post } | { type: "new" };
 
-type Tab = "pages" | "copilot" | "design" | "info" | "sessions" | "stats" | "texts" | "substances" | "posts" | "submissions" | "ai" | "users" | "dev";
+type Tab = "pages" | "copilot" | "design" | "info" | "sessions" | "stats" | "texts" | "substances" | "posts" | "submissions" | "ai" | "keys" | "users" | "dev";
 
 function AdminPage() {
   const [authState, setAuthState] = useState<"checking" | "in" | "out">("checking");
@@ -143,6 +144,7 @@ function AdminPage() {
 
             { id: "info", label: "Info-Texte" },
             { id: "ai", label: "KI (Marleen)" },
+            { id: "keys", label: "Keys & Zugänge" },
 
             { id: "sessions", label: "Live-Sessions" },
             { id: "stats", label: "Statistik" },
@@ -174,6 +176,7 @@ function AdminPage() {
 
       {tab === "info" && <AdminSiteContentTab />}
       {tab === "ai" && <AdminAiTab />}
+      {tab === "keys" && <AdminKeysTab />}
       {tab === "sessions" && <AdminSessionsTab />}
       {tab === "stats" && <AdminStatsTab />}
       {tab === "texts" && <AdminTextsTab />}
