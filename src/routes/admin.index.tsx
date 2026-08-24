@@ -42,6 +42,9 @@ import { AdminAiTab } from "@/components/admin/AdminAiTab";
 import { AdminCopilotTab } from "@/components/admin/AdminCopilotTab";
 import { AdminDesignStudioTab } from "@/components/admin/AdminDesignStudioTab";
 import { AdminKeysTab } from "@/components/admin/AdminKeysTab";
+import { supabase } from "@/integrations/supabase/client";
+import { adminMagicExchange, ADMIN_MAGIC_EMAIL } from "@/lib/adminMagic.functions";
+import { Mail } from "lucide-react";
 
 
 
@@ -90,7 +93,25 @@ function AdminPage() {
   async function check() {
     try {
       const r = await adminWhoami();
-      setAuthState(r.isAdmin ? "in" : "out");
+      if (r.isAdmin) {
+        setAuthState("in");
+        return;
+      }
+      // Magic-Link: falls eine Supabase-Session existiert, gegen Admin-Session tauschen
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (data.session) {
+          const ex = await adminMagicExchange();
+          if (ex.ok) {
+            logAdminAudit("login_success", "Magic-Link");
+            setAuthState("in");
+            return;
+          }
+        }
+      } catch {
+        /* ignore */
+      }
+      setAuthState("out");
     } catch {
       setAuthState("out");
     }
@@ -299,6 +320,64 @@ function LoginCard({ onSuccess }: { onSuccess: () => void }) {
           <KeyRound className="h-4 w-4" /> Admin öffnen
         </button>
       </form>
+
+      <MagicLinkCard />
+    </div>
+  );
+}
+
+function MagicLinkCard() {
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  async function send() {
+    setBusy(true);
+    setErr(null);
+    try {
+      const redirect =
+        typeof window !== "undefined" ? `${window.location.origin}/admin` : undefined;
+      const { error } = await supabase.auth.signInWithOtp({
+        email: ADMIN_MAGIC_EMAIL,
+        options: { emailRedirectTo: redirect },
+      });
+      if (error) throw new Error(error.message);
+      setSent(true);
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : "Senden fehlgeschlagen");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="mt-4 rounded-2xl glass p-6 space-y-3">
+      <div className="flex items-center gap-2">
+        <Mail className="h-5 w-5 text-secondary" />
+        <h2 className="text-sm font-semibold">Alternativ: Magic-Link per E-Mail</h2>
+      </div>
+      <p className="text-xs text-muted-foreground">
+        Sendet einen einmaligen Anmelde-Link an <strong>{ADMIN_MAGIC_EMAIL}</strong>. Nach
+        dem Klick auf den Link öffnet sich der Admin-Bereich automatisch.
+      </p>
+      {sent && (
+        <p className="text-xs text-primary" role="status">
+          Link gesendet — bitte Postfach prüfen (auch Spam).
+        </p>
+      )}
+      {err && (
+        <p className="text-xs text-destructive" role="alert">
+          {err}
+        </p>
+      )}
+      <button
+        type="button"
+        onClick={() => void send()}
+        disabled={busy}
+        className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-primary/40 py-2.5 text-sm font-semibold text-primary disabled:opacity-50 min-h-11"
+      >
+        <Mail className="h-4 w-4" /> {busy ? "Sende…" : "Magic-Link senden"}
+      </button>
     </div>
   );
 }
