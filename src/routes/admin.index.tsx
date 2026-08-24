@@ -42,6 +42,9 @@ import { AdminAiTab } from "@/components/admin/AdminAiTab";
 import { AdminCopilotTab } from "@/components/admin/AdminCopilotTab";
 import { AdminDesignStudioTab } from "@/components/admin/AdminDesignStudioTab";
 import { AdminKeysTab } from "@/components/admin/AdminKeysTab";
+import { supabase } from "@/integrations/supabase/client";
+import { adminMagicExchange, ADMIN_MAGIC_EMAIL } from "@/lib/adminMagic.functions";
+import { Mail } from "lucide-react";
 
 
 
