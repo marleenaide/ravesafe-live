@@ -195,38 +195,27 @@ function AdminPage() {
         </button>
       </header>
 
-      <nav className="flex gap-1 overflow-x-auto -mx-4 px-4 pb-1" aria-label="Admin-Bereiche">
-        {(
-          [
-            { id: "pages", label: "Seiten" },
-            { id: "copilot", label: "Copilot (Live-Änderungen)" },
-            { id: "design", label: "Design Studio (Code)" },
-
-            { id: "info", label: "Info-Texte" },
-            { id: "ai", label: "KI (Marleen)" },
-            { id: "keys", label: "Keys & Zugänge" },
-
-            { id: "sessions", label: "Live-Sessions" },
-            { id: "stats", label: "Statistik" },
-            { id: "texts", label: "Alle Texte" },
-            { id: "substances", label: "Substanzen" },
-            { id: "posts", label: "Beiträge" },
-            { id: "submissions", label: "Einsendungen" },
-            { id: "users", label: "Nutzer & Daten" },
-            { id: "dev", label: "Entwickler & App" },
-          ] as { id: Tab; label: string }[]
-        ).map((t) => (
-          <button
-            key={t.id}
-            onClick={() => setTab(t.id)}
-            className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
-              tab === t.id
-                ? "bg-primary text-primary-foreground"
-                : "glass text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {t.label}
-          </button>
+      <nav className="space-y-3 border border-border p-3" aria-label="Admin-Bereiche">
+        {TAB_GROUPS.map((g) => (
+          <div key={g.group} className="space-y-1.5">
+            <span className="tag-label">{g.group}</span>
+            <div className="flex flex-wrap gap-1.5">
+              {g.items.map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() => selectTab(t.id)}
+                  aria-current={tab === t.id ? "page" : undefined}
+                  className={`shrink-0 border px-3 py-1.5 text-xs font-medium transition-colors ${
+                    tab === t.id
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border text-muted-foreground hover:border-primary/50 hover:text-foreground"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
         ))}
       </nav>
 
