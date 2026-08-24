@@ -241,6 +241,8 @@ function AdminPage() {
 
 function LoginCard({ onSuccess }: { onSuccess: () => void }) {
   const [key, setKey] = useState("");
+  const [method, setMethod] = useState<"key" | "magic">("key");
+  const [showKey, setShowKey] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [lockedUntil, setLockedUntil] = useState<number>(() => {
