@@ -85,9 +85,48 @@ type Mode = { type: "list" } | { type: "edit"; post: Post } | { type: "new" };
 
 type Tab = "pages" | "copilot" | "design" | "info" | "sessions" | "stats" | "texts" | "substances" | "posts" | "submissions" | "ai" | "keys" | "users" | "dev";
 
+const TAB_KEY = "ravesave_admin_tab";
+
+const TAB_GROUPS: { group: string; items: { id: Tab; label: string }[] }[] = [
+  {
+    group: "Inhalt & Seiten",
+    items: [
+      { id: "pages", label: "Seiten" },
+      { id: "info", label: "Info-Texte" },
+      { id: "texts", label: "Alle Texte" },
+      { id: "substances", label: "Substanzen" },
+      { id: "posts", label: "Beiträge" },
+      { id: "submissions", label: "Einsendungen" },
+    ],
+  },
+  {
+    group: "KI & Design",
+    items: [
+      { id: "copilot", label: "Copilot (Live-Änderungen)" },
+      { id: "ai", label: "KI (Marleen)" },
+      { id: "design", label: "Design Studio (Code)" },
+    ],
+  },
+  {
+    group: "Betrieb",
+    items: [
+      { id: "stats", label: "Statistik" },
+      { id: "sessions", label: "Live-Sessions" },
+      { id: "users", label: "Nutzer & Daten" },
+      { id: "keys", label: "Keys & Zugänge" },
+      { id: "dev", label: "Entwickler & App" },
+    ],
+  },
+];
+
 function AdminPage() {
   const [authState, setAuthState] = useState<"checking" | "in" | "out">("checking");
-  const [tab, setTab] = useState<Tab>("pages");
+  const [tab, setTab] = useState<Tab>(() => (readLs(TAB_KEY) as Tab | null) ?? "pages");
+
+  function selectTab(next: Tab) {
+    setTab(next);
+    writeLs(TAB_KEY, next);
+  }
 
 
   async function check() {
