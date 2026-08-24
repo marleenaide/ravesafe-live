@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
-import { Sparkles } from "lucide-react";
 import { useText } from "@/lib/i18n";
 
 /**
  * Kurze Begrüßungs-Animation beim App-Start (einmal pro Browser-Session).
+ * Wichtig: Das Overlay ist komplett klick-transparent (`pointer-events-none`)
+ * und verschwindet sofort bei der ersten Nutzer-Interaktion — Notfall-Buttons
+ * (112, Akute Hilfe) sind dadurch ab der ersten Millisekunde bedienbar.
+ *
  * Texte sind über die Admin-Textbausteine editierbar:
  *   splash.title / splash.subtitle
  */
@@ -28,14 +31,33 @@ export function SplashGreeting() {
     } catch {
       /* ignore */
     }
+
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
+    if (reduced) return;
+
     setPhase("in");
-    // bewusst langsam: genug Zeit zum Lesen, ruhiges Ausblenden
-    const t1 = setTimeout(() => setPhase("out"), 3200);
-    const t2 = setTimeout(() => setPhase("hidden"), 4400);
+    const t1 = setTimeout(() => setPhase("out"), 1400);
+    const t2 = setTimeout(() => setPhase("hidden"), 2000);
+
+    // Erste Interaktion beendet die Animation sofort
+    const dismiss = () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      setPhase("hidden");
+    };
+    const opts = { passive: true, once: true } as const;
+    window.addEventListener("pointerdown", dismiss, opts);
+    window.addEventListener("keydown", dismiss, opts);
+    window.addEventListener("touchstart", dismiss, opts);
+    window.addEventListener("scroll", dismiss, opts);
 
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
+      window.removeEventListener("pointerdown", dismiss);
+      window.removeEventListener("keydown", dismiss);
+      window.removeEventListener("touchstart", dismiss);
+      window.removeEventListener("scroll", dismiss);
     };
   }, []);
 
@@ -44,19 +66,18 @@ export function SplashGreeting() {
   return (
     <div
       aria-hidden="true"
-      className={`fixed inset-0 z-[120] grid place-items-center bg-background transition-opacity duration-[1200ms] ease-in-out print:hidden ${
+      className={`pointer-events-none fixed inset-0 z-[120] grid place-items-center bg-background transition-opacity duration-[600ms] ease-out print:hidden ${
         phase === "out" ? "opacity-0" : "opacity-100"
       }`}
     >
-      <div className="relative w-full max-w-md px-8 animate-fade-in">
+      <div className="pointer-events-none relative w-full max-w-md px-8 animate-fade-in">
         <span className="tag-label">Rave Safe / Harm Reduction</span>
         <h1 className="mt-4 text-4xl font-extrabold leading-[0.95] tracking-tight">{title}</h1>
         <p className="mt-3 text-sm text-muted-foreground">{subtitle}</p>
         <div className="mt-6 h-px w-full bg-border">
-          <div className="h-px bg-primary animate-[splash-line_3.2s_linear_forwards]" />
+          <div className="h-px bg-primary animate-[splash-line_1.4s_linear_forwards]" />
         </div>
       </div>
     </div>
   );
 }
-
