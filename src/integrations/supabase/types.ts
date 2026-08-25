@@ -50,6 +50,24 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_secrets: {
+        Row: {
+          name: string
+          updated_at: string
+          value: string
+        }
+        Insert: {
+          name: string
+          updated_at?: string
+          value: string
+        }
+        Update: {
+          name?: string
+          updated_at?: string
+          value?: string
+        }
+        Relationships: []
+      }
       ai_settings: {
         Row: {
           answer_style: string
