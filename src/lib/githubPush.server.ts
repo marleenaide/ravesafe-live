@@ -22,7 +22,10 @@ function token(): string {
 export function isAllowedPath(path: string): boolean {
   if (!path || path.includes("..") || path.startsWith("/") || path.includes("\\")) return false;
   if (BLOCKED_PATHS.includes(path)) return false;
-  return ALLOWED_PREFIXES.some((prefix) => path === prefix || path.startsWith(prefix));
+  return ALLOWED_PREFIXES.some((prefix) => {
+    const dir = prefix.endsWith("/") ? prefix.slice(0, -1) : prefix;
+    return path === dir || path.startsWith(dir + "/") || path.startsWith(prefix);
+  });
 }
 
 async function github<T>(url: string, init?: RequestInit): Promise<T> {
