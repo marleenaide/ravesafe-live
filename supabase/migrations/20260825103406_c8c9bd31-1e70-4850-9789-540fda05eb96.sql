@@ -1,0 +1,11 @@
+ALTER TABLE public.ai_settings ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.ai_settings FROM anon, authenticated;
+GRANT ALL ON public.ai_settings TO service_role;
+DROP POLICY IF EXISTS "no client read ai_settings" ON public.ai_settings;
+DROP POLICY IF EXISTS "no client insert ai_settings" ON public.ai_settings;
+DROP POLICY IF EXISTS "no client update ai_settings" ON public.ai_settings;
+DROP POLICY IF EXISTS "no client delete ai_settings" ON public.ai_settings;
+CREATE POLICY "no client read ai_settings" ON public.ai_settings FOR SELECT TO anon, authenticated USING (false);
+CREATE POLICY "no client insert ai_settings" ON public.ai_settings FOR INSERT TO anon, authenticated WITH CHECK (false);
+CREATE POLICY "no client update ai_settings" ON public.ai_settings FOR UPDATE TO anon, authenticated USING (false) WITH CHECK (false);
+CREATE POLICY "no client delete ai_settings" ON public.ai_settings FOR DELETE TO anon, authenticated USING (false);
