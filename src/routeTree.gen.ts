@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdminDesignRouteImport } from './routes/admin-design'
+import { Route as AdminNotfallRouteImport } from './routes/admin-notfall'
 import { Route as AftercareRouteImport } from './routes/aftercare'
 import { Route as AkutRouteImport } from './routes/akut'
 import { Route as ChatRouteImport } from './routes/chat'
@@ -68,6 +69,11 @@ const AdminRoute = AdminRouteImport.update({
 const AdminDesignRoute = AdminDesignRouteImport.update({
   id: '/admin-design',
   path: '/admin-design',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminNotfallRoute = AdminNotfallRouteImport.update({
+  id: '/admin-notfall',
+  path: '/admin-notfall',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AftercareRoute = AftercareRouteImport.update({
@@ -259,6 +265,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
   '/admin-design': typeof AdminDesignRoute
+  '/admin-notfall': typeof AdminNotfallRoute
   '/aftercare': typeof AftercareRoute
   '/akut': typeof AkutRoute
   '/chat': typeof ChatRoute
@@ -300,6 +307,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/admin-design': typeof AdminDesignRoute
+  '/admin-notfall': typeof AdminNotfallRoute
   '/aftercare': typeof AftercareRoute
   '/akut': typeof AkutRoute
   '/chat': typeof ChatRoute
@@ -343,6 +351,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
   '/admin-design': typeof AdminDesignRoute
+  '/admin-notfall': typeof AdminNotfallRoute
   '/aftercare': typeof AftercareRoute
   '/akut': typeof AkutRoute
   '/chat': typeof ChatRoute
@@ -387,6 +396,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/admin'
     | '/admin-design'
+    | '/admin-notfall'
     | '/aftercare'
     | '/akut'
     | '/chat'
@@ -428,6 +438,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/admin-design'
+    | '/admin-notfall'
     | '/aftercare'
     | '/akut'
     | '/chat'
@@ -470,6 +481,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/admin'
     | '/admin-design'
+    | '/admin-notfall'
     | '/aftercare'
     | '/akut'
     | '/chat'
@@ -513,6 +525,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRouteWithChildren
   AdminDesignRoute: typeof AdminDesignRoute
+  AdminNotfallRoute: typeof AdminNotfallRoute
   AftercareRoute: typeof AftercareRoute
   AkutRoute: typeof AkutRoute
   ChatRoute: typeof ChatRoute
@@ -577,6 +590,13 @@ declare module '@tanstack/react-router' {
       path: '/admin-design'
       fullPath: '/admin-design'
       preLoaderRoute: typeof AdminDesignRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-notfall': {
+      id: '/admin-notfall'
+      path: '/admin-notfall'
+      fullPath: '/admin-notfall'
+      preLoaderRoute: typeof AdminNotfallRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/aftercare': {
@@ -851,6 +871,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AdminRoute: AdminRouteWithChildren,
   AdminDesignRoute: AdminDesignRoute,
+  AdminNotfallRoute: AdminNotfallRoute,
   AftercareRoute: AftercareRoute,
   AkutRoute: AkutRoute,
   ChatRoute: ChatRoute,

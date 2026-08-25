@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
   LogOut,
@@ -393,7 +393,12 @@ function LoginCard({ onSuccess }: { onSuccess: () => void }) {
 
       <p className="text-center text-[0.7rem] text-muted-foreground">
         Zugriff wird protokolliert · Schlüssel bleiben ausschließlich serverseitig.
+        <br />
+        <Link to="/admin-notfall" className="underline hover:text-foreground">
+          Notfall-Zugang (geschützter Einmal-Link)
+        </Link>
       </p>
+
     </div>
   );
 }
