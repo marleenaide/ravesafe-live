@@ -40,7 +40,7 @@ function parseJsonObject(raw: string) {
 export const designStudioStatus = createServerFn({ method: "GET" }).handler(async () => {
   await requireAdmin();
   return {
-    githubReady: githubReady(),
+    githubReady: await githubReady(),
     aiReady: (process.env.GROQ_API_KEY?.trim().length ?? 0) > 0,
   };
 });
