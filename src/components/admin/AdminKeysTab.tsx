@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2, KeyRound, Loader2 } from "lucide-react";
 import { adminGetKeyOverview } from "@/lib/adminKeys.functions";
 import { AdminAiKeyCard } from "@/components/admin/AdminAiKeyCard";
+import { AdminGithubTokenCard } from "@/components/admin/AdminGithubTokenCard";
 
 type Row = {
   name: string;
@@ -94,6 +95,8 @@ export function AdminKeysTab() {
           </>
         )}
       </section>
+
+      <AdminGithubTokenCard />
 
       <AdminAiKeyCard />
     </div>
