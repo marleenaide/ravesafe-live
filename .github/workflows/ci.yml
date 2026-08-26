@@ -75,7 +75,21 @@ jobs:
           fi
 
       - name: Dependency audit (high & critical)
-        run: bun audit --audit-level=high
+        run: |
+          set -o pipefail
+          if ! out="$(bun audit --audit-level=high 2>&1)"; then
+            echo "$out"
+            # Registry-/Netzwerkfehler des Audit-Endpunkts nicht als Fund werten,
+            # sondern auf npm audit zurückfallen.
+            if echo "$out" | grep -q "audit request failed"; then
+              echo "::warning::bun audit endpoint unavailable, falling back to npm audit"
+              npm audit --audit-level=high
+            else
+              exit 1
+            fi
+          else
+            echo "$out"
+          fi
 
       - name: Guard against committed .env files
         run: |
