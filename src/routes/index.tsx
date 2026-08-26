@@ -263,7 +263,6 @@ function Home() {
         </Link>
       </section>
 
-
       {/* Phasen — Accordion, immer nur eine Ebene offen */}
       <section className="mt-12 border-t border-border pt-5" aria-label="Bereiche nach Situation">
         <h2 className="section-label">Wo stehst du gerade?</h2>
@@ -402,10 +401,7 @@ function QuickTile({
 }) {
   const t = TILE_TONES[tone];
   return (
-    <Link
-      to={to}
-      className={`p-4 transition-colors flex flex-col gap-3 min-h-[108px] ${t.ring}`}
-    >
+    <Link to={to} className={`p-4 transition-colors flex flex-col gap-3 min-h-[108px] ${t.ring}`}>
       <Icon className={`h-5 w-5 shrink-0 ${t.text}`} strokeWidth={1.5} />
 
       <div className="min-w-0">

@@ -21,7 +21,9 @@ export const Route = createFileRoute("/erfahrungen/einsenden")({
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://ravesave-havefun.lovable.app/erfahrungen/einsenden" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave-havefun.lovable.app/erfahrungen/einsenden" }],
+    links: [
+      { rel: "canonical", href: "https://ravesave-havefun.lovable.app/erfahrungen/einsenden" },
+    ],
   }),
 });
 

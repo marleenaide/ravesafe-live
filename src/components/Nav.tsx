@@ -387,7 +387,6 @@ export function Footer() {
         ))}
       </nav>
 
-
       <div className="space-y-3 border-t border-border/50 pt-6 text-xs">
         <p className="inline-flex items-center gap-2 border border-secondary/40 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-secondary">
           <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
