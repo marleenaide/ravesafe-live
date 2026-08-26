@@ -193,15 +193,33 @@
   .text-aurora {
     color: var(--color-primary);
   }
-  /* Flache, ruhige Oberfläche statt Glassmorphism */
+  /* Erhöhte Fläche mit leichtem Farbstich statt reinem Grau */
   .glass {
-    background: oklch(0.19 0.008 285 / 0.85);
-    border: 1px solid oklch(1 0 0 / 0.08);
+    background: color-mix(in oklab, var(--color-card) 88%, var(--color-primary) 4%);
+    border: 1px solid oklch(1 0 0 / 0.14);
   }
   .glass-strong {
-    background: oklch(0.21 0.009 285 / 0.95);
-    border: 1px solid oklch(1 0 0 / 0.12);
+    background: color-mix(in oklab, var(--color-card) 80%, var(--color-primary) 8%);
+    border: 1px solid oklch(1 0 0 / 0.2);
   }
+  /* Dezente Farbtönung für Sektionen */
+  .tint-violet {
+    background: color-mix(in oklab, var(--color-cat-violet) 12%, var(--color-card));
+    border: 1px solid color-mix(in oklab, var(--color-cat-violet) 28%, transparent);
+  }
+  .tint-magenta {
+    background: color-mix(in oklab, var(--color-cat-magenta) 12%, var(--color-card));
+    border: 1px solid color-mix(in oklab, var(--color-cat-magenta) 28%, transparent);
+  }
+  .tint-cyan {
+    background: color-mix(in oklab, var(--color-cat-cyan) 12%, var(--color-card));
+    border: 1px solid color-mix(in oklab, var(--color-cat-cyan) 28%, transparent);
+  }
+  .tint-amber {
+    background: color-mix(in oklab, var(--color-cat-amber) 12%, var(--color-card));
+    border: 1px solid color-mix(in oklab, var(--color-cat-amber) 28%, transparent);
+  }
+
   /* Kleines technisches Label: RAVE SAFE / 01 */
   .section-label {
     font-family: var(--font-display);
