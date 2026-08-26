@@ -23,7 +23,6 @@ const STATIC_ENTRIES: SitemapEntry[] = [
   { path: "/erfahrungen/einsenden", changefreq: "yearly", priority: "0.4" },
   { path: "/guides/candyflipping", changefreq: "monthly", priority: "0.7" },
 
-
   { path: "/install", changefreq: "yearly", priority: "0.4" },
   { path: "/knigge", changefreq: "monthly", priority: "0.7" },
   { path: "/log", changefreq: "monthly", priority: "0.8" },

@@ -88,7 +88,7 @@ function DrugCheckingPage() {
                 {SITE_TYPE_LABEL[s.type]}
               </span>
               {s.free && (
-                <span className="text-[10px] rounded-full px-2 py-0.5 bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30">
+                <span className="text-[10px] rounded-full px-2 py-0.5 bg-risk-safe/15 text-risk-safe ring-1 ring-risk-safe/30">
                   Kostenlos
                 </span>
               )}

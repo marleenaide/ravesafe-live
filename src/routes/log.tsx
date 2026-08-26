@@ -159,7 +159,7 @@ function LogPage() {
         <form onSubmit={submit} className="rounded-2xl glass p-6 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-bold flex items-center gap-2">
-              <Plus className="h-5 w-5" style={{ color: "oklch(0.78 0.22 320)" }} />
+              <Plus className="h-5 w-5 text-primary" />
               Neuer Eintrag
             </h2>
             <button
