@@ -225,7 +225,7 @@ function Home() {
       <section className="mt-10 grid gap-px bg-border sm:grid-cols-2" aria-label="Sofort-Hilfe">
         <Link
           to="/akut"
-          className="group bg-background p-5 sm:p-6 hover:bg-secondary/10 transition-colors"
+          className="group bg-secondary/10 p-5 sm:p-6 hover:bg-secondary/20 transition-colors"
         >
           <HeartPulse className="h-6 w-6 text-secondary" strokeWidth={1.5} />
           <h2 className="mt-3 flex items-center gap-2 text-lg sm:text-xl font-bold leading-snug">
@@ -244,7 +244,7 @@ function Home() {
         </Link>
         <Link
           to="/notfall"
-          className="group bg-background p-5 sm:p-6 hover:bg-destructive/10 transition-colors"
+          className="group bg-destructive/10 p-5 sm:p-6 hover:bg-destructive/20 transition-colors"
         >
           <ShieldAlert className="h-6 w-6 text-destructive" strokeWidth={1.5} />
           <h2 className="mt-3 flex items-center gap-2 text-lg sm:text-xl font-bold leading-snug text-destructive">
@@ -319,7 +319,7 @@ function Home() {
             ["Mischkonsum ist der größte Risikofaktor.", "Vor allem alles, was die Atmung dämpft."],
             ["Sei nicht allein.", "Eine nüchterne Vertrauensperson in der Nähe. Im Notfall: 112."],
           ].map(([title, body], idx) => (
-            <div key={title} className="bg-background px-5 py-4">
+            <div key={title} className="bg-card px-5 py-4">
               <span className="num-marker">{String(idx + 1).padStart(2, "0")}</span>
               <p className="mt-1.5 text-base font-bold leading-snug">{title}</p>
               <p className="mt-1 text-sm text-muted-foreground leading-relaxed">{body}</p>
@@ -366,23 +366,23 @@ function Home() {
 
 const TILE_TONES: Record<Tone, { chip: string; ring: string; text: string }> = {
   emergency: {
-    chip: "border-destructive/45 text-destructive",
-    ring: "hover:bg-destructive/10",
+    chip: "border-destructive/45 bg-destructive/15 text-destructive",
+    ring: "bg-destructive/[0.07] hover:bg-destructive/15",
     text: "text-destructive",
   },
   primary: {
-    chip: "border-primary/45 text-primary",
-    ring: "hover:bg-primary/10",
+    chip: "border-primary/45 bg-primary/15 text-primary",
+    ring: "bg-primary/[0.07] hover:bg-primary/15",
     text: "text-primary",
   },
   secondary: {
-    chip: "border-secondary/45 text-secondary",
-    ring: "hover:bg-secondary/10",
+    chip: "border-secondary/45 bg-secondary/15 text-secondary",
+    ring: "bg-secondary/[0.07] hover:bg-secondary/15",
     text: "text-secondary",
   },
   accent: {
-    chip: "border-accent/45 text-accent",
-    ring: "hover:bg-accent/10",
+    chip: "border-accent/45 bg-accent/15 text-accent",
+    ring: "bg-accent/[0.07] hover:bg-accent/15",
     text: "text-accent",
   },
 };
@@ -404,7 +404,7 @@ function QuickTile({
   return (
     <Link
       to={to}
-      className={`bg-background p-4 transition-colors flex flex-col gap-3 min-h-[108px] ${t.ring}`}
+      className={`p-4 transition-colors flex flex-col gap-3 min-h-[108px] ${t.ring}`}
     >
       <Icon className={`h-5 w-5 shrink-0 ${t.text}`} strokeWidth={1.5} />
 
