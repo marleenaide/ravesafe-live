@@ -167,6 +167,10 @@ function Onboarding() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
+      <h1 className="mb-4 text-sm font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+        Profil einrichten
+      </h1>
+
       {/* progress */}
       <div className="mb-6 flex items-center gap-2">
         {STEPS.map((_, i) => (
