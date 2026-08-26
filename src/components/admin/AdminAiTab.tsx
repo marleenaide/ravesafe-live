@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import { Save, RefreshCw, Bot, Power } from "lucide-react";
-import { adminGetAiSettings, adminUpdateAiSettings } from "@/lib/adminAi.functions";
+import {
+  adminGetAiSettings,
+  adminUpdateAiSettings,
+  adminTestAiSettings,
+  adminResetAiSettings,
+} from "@/lib/adminAi.functions";
 import { DEFAULT_AI_SETTINGS, FREE_GROQ_MODELS, type AiSettings } from "@/lib/aiSettings";
 
 export function AdminAiTab() {
@@ -9,15 +14,19 @@ export function AdminAiTab() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [providers, setProviders] = useState({ groq: false, lovable: false });
+  const [updatedAt, setUpdatedAt] = useState<string | null>(null);
 
   async function load() {
     setLoading(true);
     try {
-      const res = (await adminGetAiSettings()) as AiSettings | null;
+      const res = await adminGetAiSettings();
       if (!res) {
         setErr("Admin-Sitzung abgelaufen — bitte neu anmelden.");
       } else {
-        setS(res);
+        setS(res.settings);
+        setProviders(res.providers);
+        setUpdatedAt(res.updated_at);
         setErr(null);
       }
     } catch (e: unknown) {
@@ -35,10 +44,43 @@ export function AdminAiTab() {
     setMsg(null);
     setErr(null);
     try {
-      await adminUpdateAiSettings({ data: s });
-      setMsg("Gespeichert — wirkt innerhalb von ~20 Sekunden.");
+      const res = await adminUpdateAiSettings({ data: s });
+      setS(res.settings);
+      setUpdatedAt(res.updated_at);
+      setProviders(res.providers);
+      setMsg("Gespeichert und aktiviert — wirkt innerhalb von ~20 Sekunden.");
     } catch (e: unknown) {
       setErr(e instanceof Error ? e.message : "Speichern fehlgeschlagen");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function test() {
+    setBusy(true);
+    setMsg(null);
+    setErr(null);
+    try {
+      const res = await adminTestAiSettings({ data: { provider: s.provider, model: s.model } });
+      setMsg(`Test ok (${res.via}): ${res.sample}`);
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : "Test fehlgeschlagen");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function reset() {
+    setBusy(true);
+    setMsg(null);
+    setErr(null);
+    try {
+      const res = await adminResetAiSettings();
+      setS(res.settings);
+      setUpdatedAt(res.updated_at);
+      setMsg("Auf Standard zurückgesetzt.");
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : "Zurücksetzen fehlgeschlagen");
     } finally {
       setBusy(false);
     }
@@ -62,6 +104,12 @@ export function AdminAiTab() {
           Freigabe nötig. Hier legst du fest, was sie darf und wie sie antwortet.
         </p>
       </div>
+
+      <p className="text-xs text-muted-foreground">
+        Anbieter: Groq {providers.groq ? "✓ verfügbar" : "— kein Key"} · Fallback{" "}
+        {providers.lovable ? "✓ verfügbar" : "— kein Key"}
+        {updatedAt ? ` · zuletzt gespeichert: ${new Date(updatedAt).toLocaleString("de-DE")}` : ""}
+      </p>
 
       {err && <p className="rounded-xl bg-destructive/10 p-3 text-xs text-destructive">{err}</p>}
       {msg && <p className="rounded-xl bg-primary/10 p-3 text-xs">{msg}</p>}
@@ -232,6 +280,20 @@ export function AdminAiTab() {
           className="inline-flex items-center gap-2 rounded-full glass px-4 py-2 text-xs"
         >
           <RefreshCw className="h-3.5 w-3.5" /> Neu laden
+        </button>
+        <button
+          onClick={() => void test()}
+          disabled={busy}
+          className="inline-flex items-center gap-2 rounded-full glass px-4 py-2 text-xs disabled:opacity-50"
+        >
+          <Bot className="h-3.5 w-3.5" /> Testen
+        </button>
+        <button
+          onClick={() => void reset()}
+          disabled={busy}
+          className="inline-flex items-center gap-2 rounded-full glass px-4 py-2 text-xs disabled:opacity-50"
+        >
+          Zurücksetzen
         </button>
       </div>
     </div>

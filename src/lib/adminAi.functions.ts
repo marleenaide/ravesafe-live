@@ -1,80 +1,165 @@
 import { createServerFn } from "@tanstack/react-start";
-import { useSession as getTanstackSession } from "@tanstack/react-start/server";
 import { z } from "zod";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import {
   DEFAULT_AI_SETTINGS,
   normalizeAiSettings,
   type AiSettings,
 } from "@/lib/aiSettings";
-import { invalidateAiSettingsCache } from "@/lib/aiSettings.server";
 
-type AdminSession = { admin?: boolean; loginAt?: number };
-const SESSION_MAX_AGE = 60 * 60 * 24;
-
-function sessionConfig() {
-  const password = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!password || password.length < 32) throw new Error("Server session secret missing");
-  return {
-    password,
-    name: "rs_admin",
-    maxAge: SESSION_MAX_AGE,
-    cookie: { httpOnly: true, sameSite: "lax" as const, secure: true, path: "/" },
-  };
-}
-
-async function isAdmin(): Promise<boolean> {
-  const s = await getTanstackSession<AdminSession>(sessionConfig());
-  if (!s.data.admin) return false;
-  if (s.data.loginAt && Date.now() - s.data.loginAt > SESSION_MAX_AGE * 1000) {
-    await s.clear();
-    return false;
-  }
-  return true;
-}
-
-async function requireAdmin() {
-  const s = await getTanstackSession<AdminSession>(sessionConfig());
-  if (!s.data.admin) throw new Error("Nicht angemeldet");
-  if (s.data.loginAt && Date.now() - s.data.loginAt > SESSION_MAX_AGE * 1000) {
-    await s.clear();
-    throw new Error("Sitzung abgelaufen");
-  }
-}
-
-/** Liest die Einstellungen; ohne Admin-Sitzung `null` statt Fehler (kein Crash im Panel). */
-export const adminGetAiSettings = createServerFn({ method: "GET" }).handler(async () => {
-  if (!(await isAdmin())) return null;
-  const { data } = await supabaseAdmin
-    .from("ai_settings")
-    .select("*")
-    .eq("id", "default")
-    .maybeSingle();
-  return normalizeAiSettings((data ?? DEFAULT_AI_SETTINGS) as Partial<AiSettings>);
-});
+/**
+ * Admin-Server-Funktionen für Marleen (KI).
+ * - Auth über die gemeinsame Admin-Session (httpOnly-Cookie).
+ * - Secrets bleiben serverseitig: Provider-Keys werden nie zurückgegeben.
+ * - `supabaseAdmin` wird erst im Handler geladen (kein Client-Bundle-Leak).
+ */
 
 const SettingsSchema = z.object({
   enabled: z.boolean(),
   provider: z.enum(["auto", "groq", "lovable"]),
-  model: z.string().min(1).max(120),
-  fallback_model: z.string().min(1).max(120),
+  model: z.string().trim().min(1).max(120),
+  fallback_model: z.string().trim().min(1).max(120),
   temperature: z.number().min(0).max(1.2),
   max_messages: z.number().int().min(2).max(200),
   rate_limit_per_min: z.number().int().min(1).max(120),
   answer_style: z.enum(["einfach", "normal", "experte"]),
   extra_rules: z.string().max(4000),
   blocked_topics: z.string().max(2000),
-  disabled_message: z.string().min(1).max(500),
+  disabled_message: z.string().trim().min(1).max(500),
 });
+
+export type AdminAiState = {
+  settings: AiSettings;
+  updated_at: string | null;
+  providers: { groq: boolean; lovable: boolean };
+};
+
+export const adminGetAiSettings = createServerFn({ method: "GET" }).handler(
+  async (): Promise<AdminAiState | null> => {
+    const { isAdminRequest } = await import("@/lib/adminSession.server");
+    if (!(await isAdminRequest())) return null;
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin
+      .from("ai_settings")
+      .select("*")
+      .eq("id", "default")
+      .maybeSingle();
+    if (error) console.error("[AdminAi] load failed", error.message);
+
+    const row = (data ?? DEFAULT_AI_SETTINGS) as Partial<AiSettings> & { updated_at?: string };
+    return {
+      settings: normalizeAiSettings(row),
+      updated_at: data?.updated_at ?? null,
+      providers: {
+        groq: !!process.env.GROQ_API_KEY?.trim(),
+        lovable: !!process.env.LOVABLE_API_KEY?.trim(),
+      },
+    };
+  },
+);
 
 export const adminUpdateAiSettings = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => SettingsSchema.parse(d))
-  .handler(async ({ data }) => {
-    await requireAdmin();
+  .handler(async ({ data }): Promise<AdminAiState> => {
+    const { requireAdminSession } = await import("@/lib/adminSession.server");
+    await requireAdminSession();
+
+    const clean = normalizeAiSettings(data);
+    if (clean.provider === "groq" && !process.env.GROQ_API_KEY?.trim()) {
+      throw new Error("Kein Groq-Key hinterlegt — wähle „Automatisch“ oder trage GROQ_API_KEY ein.");
+    }
+    if (clean.provider === "lovable" && !process.env.LOVABLE_API_KEY?.trim()) {
+      throw new Error("Kein Fallback-Key hinterlegt — wähle „Automatisch“ oder „Nur Groq“.");
+    }
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const updated_at = new Date().toISOString();
     const { error } = await supabaseAdmin
       .from("ai_settings")
-      .upsert({ id: "default", ...data, updated_at: new Date().toISOString() });
-    if (error) throw new Error("Speichern fehlgeschlagen");
+      .upsert({ id: "default", ...clean, updated_at });
+    if (error) {
+      console.error("[AdminAi] save failed", error.message);
+      throw new Error("Speichern fehlgeschlagen — bitte erneut versuchen.");
+    }
+
+    const { invalidateAiSettingsCache } = await import("@/lib/aiSettings.server");
     invalidateAiSettingsCache();
-    return normalizeAiSettings(data);
+
+    return {
+      settings: clean,
+      updated_at,
+      providers: {
+        groq: !!process.env.GROQ_API_KEY?.trim(),
+        lovable: !!process.env.LOVABLE_API_KEY?.trim(),
+      },
+    };
   });
+
+/** Live-Test: einmalige Mini-Anfrage an den gewählten Anbieter. */
+export const adminTestAiSettings = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z.object({ provider: SettingsSchema.shape.provider, model: z.string().trim().min(1).max(120) }).parse(d),
+  )
+  .handler(async ({ data }): Promise<{ ok: boolean; via: string; sample: string }> => {
+    const { requireAdminSession } = await import("@/lib/adminSession.server");
+    await requireAdminSession();
+
+    const groqKey = process.env.GROQ_API_KEY?.trim();
+    const useGroq = data.provider !== "lovable" && !!groqKey;
+    if (!useGroq) {
+      const lovableKey = process.env.LOVABLE_API_KEY?.trim();
+      if (!lovableKey) throw new Error("Kein Anbieter verfügbar — bitte Key hinterlegen.");
+      return { ok: true, via: "fallback", sample: "Fallback-Anbieter konfiguriert." };
+    }
+
+    try {
+      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${groqKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: data.model,
+          max_tokens: 40,
+          messages: [
+            { role: "system", content: "Antworte in genau einem kurzen deutschen Satz." },
+            { role: "user", content: "Sag kurz Hallo als Marleen." },
+          ],
+        }),
+      });
+      if (!res.ok) {
+        console.error("[AdminAi] groq test failed", res.status);
+        throw new Error(`Anbieter antwortet mit Status ${res.status}.`);
+      }
+      const json = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
+      return {
+        ok: true,
+        via: "groq",
+        sample: (json.choices?.[0]?.message?.content ?? "").trim().slice(0, 300) || "(leere Antwort)",
+      };
+    } catch (e) {
+      throw new Error(e instanceof Error ? e.message : "Test fehlgeschlagen.");
+    }
+  });
+
+/** Setzt alle Werte auf die Standardkonfiguration zurück. */
+export const adminResetAiSettings = createServerFn({ method: "POST" }).handler(
+  async (): Promise<AdminAiState> => {
+    const { requireAdminSession } = await import("@/lib/adminSession.server");
+    await requireAdminSession();
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const updated_at = new Date().toISOString();
+    const { error } = await supabaseAdmin
+      .from("ai_settings")
+      .upsert({ id: "default", ...DEFAULT_AI_SETTINGS, updated_at });
+    if (error) throw new Error("Zurücksetzen fehlgeschlagen.");
+    const { invalidateAiSettingsCache } = await import("@/lib/aiSettings.server");
+    invalidateAiSettingsCache();
+    return {
+      settings: DEFAULT_AI_SETTINGS,
+      updated_at,
+      providers: {
+        groq: !!process.env.GROQ_API_KEY?.trim(),
+        lovable: !!process.env.LOVABLE_API_KEY?.trim(),
+      },
+    };
+  },
+);
