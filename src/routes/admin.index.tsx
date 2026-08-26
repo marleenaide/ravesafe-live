@@ -207,16 +207,20 @@ function AdminPage() {
             logAdminAudit("logout");
             setAuthState("out");
           }}
-          className="inline-flex items-center gap-2 rounded-full glass px-3 py-2 text-xs"
+          className="inline-flex min-h-10 items-center gap-2 border border-border px-3 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground hover:border-destructive/60 hover:text-foreground transition-colors"
         >
           <LogOut className="h-3.5 w-3.5" /> Abmelden
         </button>
       </header>
 
-      <nav className="space-y-3 border border-border p-3" aria-label="Admin-Bereiche">
+      <nav
+        className="sticky top-14 z-20 space-y-3 border border-border bg-background/95 p-3 backdrop-blur-md"
+        aria-label="Admin-Bereiche"
+      >
         {TAB_GROUPS.map((g) => (
           <div key={g.group} className="space-y-1.5">
             <span className="tag-label">{g.group}</span>
+
             <div className="flex flex-wrap gap-1.5">
               {g.items.map((t) => (
                 <button

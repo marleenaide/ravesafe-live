@@ -244,7 +244,7 @@ export function Nav() {
       {/* Primär-Nav */}
       <div
         ref={rowRef}
-        className="mx-auto max-w-6xl overflow-x-auto overscroll-x-contain scrollbar-hide touch-pan-x px-3 sm:px-4 border-t border-border/50"
+        className="mx-auto max-w-6xl overflow-x-auto overscroll-x-contain scrollbar-hide edge-fade-x touch-pan-x px-3 sm:px-4 border-t border-border/50"
         aria-label="Hauptnavigation"
       >
         <ul className="flex items-center gap-1 w-max">
@@ -292,7 +292,7 @@ export function Nav() {
       {/* Sekundär-Nav */}
       {active && (
         <div className="border-t border-border/50 bg-muted/20">
-          <div className="mx-auto max-w-6xl overflow-x-auto scrollbar-hide touch-pan-x px-3 sm:px-4 py-1.5">
+          <div className="mx-auto max-w-6xl overflow-x-auto scrollbar-hide edge-fade-x touch-pan-x px-3 sm:px-4 py-1.5">
             <ul
               className="flex items-center gap-1 w-max"
               aria-label={`Unternavigation ${active.label}`}
@@ -335,18 +335,21 @@ export function Footer() {
 
   return (
     <footer className="mx-auto max-w-6xl px-4 py-10 text-sm text-muted-foreground space-y-8">
-      <nav aria-label="Footernavigation" className="grid gap-6 grid-cols-2 md:grid-cols-5">
+      <nav
+        aria-label="Footernavigation"
+        className="grid gap-x-6 gap-y-7 grid-cols-2 md:grid-cols-5"
+      >
         {cols.map((c) => (
           <div key={c.title}>
-            <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-foreground/80">
+            <h2 className="section-label border-b border-border/60 pb-2 text-foreground/70">
               {c.title}
             </h2>
-            <ul className="mt-2 space-y-0.5">
+            <ul className="mt-1">
               {c.items.map((i) => (
                 <li key={`${c.title}-${i.to}`}>
                   <Link
                     to={i.to}
-                    className="inline-flex min-h-11 items-center text-sm hover:text-foreground transition-colors"
+                    className="inline-flex min-h-10 items-center text-sm link-underline hover:text-foreground transition-colors"
                   >
                     {i.label}
                   </Link>
@@ -356,6 +359,7 @@ export function Footer() {
           </div>
         ))}
       </nav>
+
 
       <div className="space-y-3 border-t border-border/50 pt-6 text-xs">
         <p className="inline-flex items-center gap-2 border border-secondary/40 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-secondary">
