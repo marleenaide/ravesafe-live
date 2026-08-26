@@ -65,14 +65,14 @@ function DrugCheckingPage() {
         ))}
       </div>
 
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {sites.map((s) => (
           <a
             key={s.id}
             href={s.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-2xl glass p-4 hover:ring-1 hover:ring-primary/40 transition group"
+            className="min-w-0 break-words rounded-2xl glass p-4 hover:ring-1 hover:ring-primary/40 transition group"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
