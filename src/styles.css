@@ -445,8 +445,10 @@
 }
 
 @media print {
+  html,
   body {
     background: #fff !important;
+    color: #111 !important;
   }
   body > *:not(.print-report) {
     display: none !important;
