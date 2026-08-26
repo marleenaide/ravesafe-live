@@ -240,11 +240,10 @@ function AdminPage() {
 
 
 function LoginCard({ onSuccess }: { onSuccess: () => void }) {
-  const [key, setKey] = useState("");
-  const [method, setMethod] = useState<"key" | "magic">("key");
-  const [showKey, setShowKey] = useState(false);
+  const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [shake, setShake] = useState(false);
   const [lockedUntil, setLockedUntil] = useState<number>(() => {
     const v = Number(readLs(ADMIN_LOCKOUT_KEY) ?? "0");
     return v > Date.now() ? v : 0;
@@ -265,6 +264,9 @@ function LoginCard({ onSuccess }: { onSuccess: () => void }) {
     return () => clearInterval(t);
   }, [lockedUntil]);
 
+  const lockedSecs = lockedUntil ? Math.max(0, Math.ceil((lockedUntil - Date.now()) / 1000)) : 0;
+  const isLocked = lockedSecs > 0;
+
   function registerFailure() {
     const next = Number(readLs(ADMIN_FAILED_KEY) ?? "0") + 1;
     writeLs(ADMIN_FAILED_KEY, String(next));
@@ -276,188 +278,159 @@ function LoginCard({ onSuccess }: { onSuccess: () => void }) {
       logAdminAudit("lockout", `${Math.round(ADMIN_LOCKOUT_MS / 60000)} min`);
     }
   }
-  function clearFailures() {
-    writeLs(ADMIN_FAILED_KEY, "0");
-    writeLs(ADMIN_LOCKOUT_KEY, null);
-    setLockedUntil(0);
-  }
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (lockedUntil && Date.now() < lockedUntil) return;
+  async function submit(value: string) {
+    if (!value || busy || isLocked) return;
     setBusy(true);
     setErr(null);
     try {
-      await adminLogin({ data: { key } });
+      await adminLogin({ data: { key: value } });
       logAdminAudit("login_success");
-      clearFailures();
+      writeLs(ADMIN_FAILED_KEY, "0");
+      writeLs(ADMIN_LOCKOUT_KEY, null);
+      setLockedUntil(0);
       onSuccess();
-    } catch (e: unknown) {
+    } catch {
       registerFailure();
-      setErr(e instanceof Error ? e.message : "Login fehlgeschlagen");
+      setErr("Falscher Code");
+      setCode("");
+      setShake(true);
+      setTimeout(() => setShake(false), 500);
+      if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+        try {
+          navigator.vibrate?.(120);
+        } catch {
+          /* ignore */
+        }
+      }
     } finally {
       setBusy(false);
     }
   }
 
-  const lockedSecs = lockedUntil ? Math.max(0, Math.ceil((lockedUntil - Date.now()) / 1000)) : 0;
-  const isLocked = lockedSecs > 0;
+  function press(digit: string) {
+    if (busy || isLocked) return;
+    setErr(null);
+    const next = code + digit;
+    setCode(next);
+    if (next.length === PASSCODE_LENGTH) void submit(next);
+  }
+
+  // Physische Tastatur unterstützen
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (/^\d$/.test(e.key)) press(e.key);
+      else if (e.key === "Backspace") setCode((c) => c.slice(0, -1));
+      else if (e.key === "Enter") void submit(code);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  const dots = Math.max(PASSCODE_LENGTH, code.length);
 
   return (
-    <div className="mx-auto max-w-md px-4 py-16 space-y-4">
-      <div className="border border-border p-6 space-y-5">
-        <div className="space-y-2">
-          <span className="tag-label">Rave Safe / Administration</span>
-          <h1 className="text-2xl font-extrabold leading-tight tracking-tight">Admin öffnen</h1>
-          <p className="text-xs text-muted-foreground">
-            Zwei Wege: Admin-Schlüssel (serverseitig geprüft) oder ein Einmal-Link per
-            E-Mail. Kein Account nötig.
-          </p>
-        </div>
+    <div className="mx-auto flex min-h-[80dvh] max-w-sm flex-col items-center justify-center px-6 py-10">
+      <div className="flex flex-col items-center gap-2">
+        <span className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-border">
+          <Lock className="h-5 w-5 text-primary" />
+        </span>
+        <h1 className="text-lg font-semibold tracking-tight">Code eingeben</h1>
+        <p className="text-xs text-muted-foreground">Admin-Zugang für Rave Safe</p>
+      </div>
 
-        <div className="grid grid-cols-2 border border-border" role="tablist">
-          {(
-            [
-              { id: "key" as const, label: "Schlüssel", icon: KeyRound },
-              { id: "magic" as const, label: "Magic-Link", icon: Mail },
-            ]
-          ).map((m) => (
+      <div
+        className={`mt-7 flex items-center justify-center gap-4 ${shake ? "animate-[shake_0.4s_ease-in-out]" : ""}`}
+        aria-label={`${code.length} von ${PASSCODE_LENGTH} Ziffern eingegeben`}
+        role="status"
+      >
+        {Array.from({ length: dots }).map((_, i) => (
+          <span
+            key={i}
+            className={`h-3.5 w-3.5 rounded-full border transition-colors ${
+              i < code.length ? "border-foreground bg-foreground" : "border-muted-foreground/50"
+            }`}
+          />
+        ))}
+      </div>
+
+      <p className="mt-4 h-5 text-xs text-destructive" role="alert">
+        {isLocked
+          ? `Zu viele Fehlversuche · noch ${Math.ceil(lockedSecs / 60)} min gesperrt`
+          : busy
+            ? ""
+            : (err ?? "")}
+      </p>
+
+      <div className="mt-2 grid grid-cols-3 gap-5">
+        {KEYPAD.map((k) =>
+          k.digit === null ? (
+            k.action === "delete" ? (
+              <button
+                key="del"
+                type="button"
+                onClick={() => setCode((c) => c.slice(0, -1))}
+                disabled={busy || isLocked || code.length === 0}
+                aria-label="Löschen"
+                className="inline-flex h-[4.5rem] w-[4.5rem] items-center justify-center text-xs text-muted-foreground transition-opacity disabled:opacity-30"
+              >
+                <Delete className="h-5 w-5" />
+              </button>
+            ) : (
+              <button
+                key="ok"
+                type="button"
+                onClick={() => void submit(code)}
+                disabled={busy || isLocked || code.length === 0}
+                aria-label="Bestätigen"
+                className="inline-flex h-[4.5rem] w-[4.5rem] items-center justify-center text-xs font-semibold text-primary transition-opacity disabled:opacity-30"
+              >
+                {busy ? "…" : "OK"}
+              </button>
+            )
+          ) : (
             <button
-              key={m.id}
+              key={k.digit}
               type="button"
-              role="tab"
-              aria-selected={method === m.id}
-              onClick={() => setMethod(m.id)}
-              className={`inline-flex items-center justify-center gap-2 py-2.5 text-xs font-semibold transition-colors ${
-                method === m.id
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <m.icon className="h-3.5 w-3.5" /> {m.label}
-            </button>
-          ))}
-        </div>
-
-        {method === "key" ? (
-          <form onSubmit={submit} className="space-y-4">
-            <label className="block">
-              <span className="block text-xs font-medium text-muted-foreground mb-1">
-                Admin-Schlüssel
-              </span>
-              <div className="flex items-center border border-border bg-input">
-                <input
-                  type={showKey ? "text" : "password"}
-                  required
-                  value={key}
-                  onChange={(e) => setKey(e.target.value)}
-                  className="w-full bg-transparent px-3 py-2.5 text-sm outline-none"
-                  autoComplete="current-password"
-                  autoFocus
-                  disabled={isLocked}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowKey((v) => !v)}
-                  className="px-3 py-2.5 text-muted-foreground hover:text-foreground"
-                  aria-label={showKey ? "Schlüssel verbergen" : "Schlüssel anzeigen"}
-                >
-                  {showKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
-            </label>
-
-            {isLocked && (
-              <p className="text-xs text-destructive" role="alert">
-                Zu viele Fehlversuche. Bitte in {Math.ceil(lockedSecs / 60)} min erneut versuchen.
-              </p>
-            )}
-            {!isLocked && err && (
-              <p className="text-xs text-destructive" role="alert">
-                {err}
-              </p>
-            )}
-
-            <button
-              type="submit"
+              onClick={() => press(k.digit!)}
               disabled={busy || isLocked}
-              className="w-full inline-flex items-center justify-center gap-2 border border-primary bg-primary py-3 text-sm font-semibold text-primary-foreground transition-opacity disabled:opacity-50 min-h-11"
+              className="inline-flex h-[4.5rem] w-[4.5rem] flex-col items-center justify-center rounded-full border border-border bg-muted/20 text-2xl font-light tracking-wide transition-colors hover:bg-muted/40 active:bg-muted/60 disabled:opacity-40"
             >
-              <ShieldCheck className="h-4 w-4" /> {busy ? "Prüfe…" : "Admin öffnen"}
+              {k.digit}
+              {k.letters && (
+                <span className="text-[0.55rem] font-medium tracking-[0.18em] text-muted-foreground">
+                  {k.letters}
+                </span>
+              )}
             </button>
-          </form>
-        ) : (
-          <MagicLinkCard />
+          ),
         )}
       </div>
 
-      <p className="text-center text-[0.7rem] text-muted-foreground">
-        Zugriff wird protokolliert · Schlüssel bleiben ausschließlich serverseitig.
-        <br />
-        <Link to="/admin-notfall" className="underline hover:text-foreground">
-          Notfall-Zugang (geschützter Einmal-Link)
-        </Link>
+      <p className="mt-8 text-center text-[0.7rem] text-muted-foreground">
+        Zugriff wird protokolliert · Codes bleiben ausschließlich serverseitig.
       </p>
-
     </div>
   );
 }
 
-function MagicLinkCard() {
-  const [busy, setBusy] = useState(false);
-  const [sent, setSent] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
+const PASSCODE_LENGTH = 6;
 
-  async function send() {
-    setBusy(true);
-    setErr(null);
-    try {
-      const redirect =
-        typeof window !== "undefined" ? `${window.location.origin}/admin` : undefined;
-      const { error } = await supabase.auth.signInWithOtp({
-        email: ADMIN_MAGIC_EMAIL,
-        options: { emailRedirectTo: redirect },
-      });
-      if (error) throw new Error(error.message);
-      setSent(true);
-    } catch (e: unknown) {
-      setErr(e instanceof Error ? e.message : "Senden fehlgeschlagen");
-    } finally {
-      setBusy(false);
-    }
-  }
+const KEYPAD: { digit: string | null; letters?: string; action?: "delete" | "ok" }[] = [
+  { digit: "1" },
+  { digit: "2", letters: "ABC" },
+  { digit: "3", letters: "DEF" },
+  { digit: "4", letters: "GHI" },
+  { digit: "5", letters: "JKL" },
+  { digit: "6", letters: "MNO" },
+  { digit: "7", letters: "PQRS" },
+  { digit: "8", letters: "TUV" },
+  { digit: "9", letters: "WXYZ" },
+  { digit: null, action: "delete" },
+  { digit: "0" },
+  { digit: null, action: "ok" },
+];
 
-  return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-2">
-        <Mail className="h-4 w-4 text-primary" />
-        <h2 className="text-sm font-semibold">Magic-Link per E-Mail</h2>
-      </div>
-      <p className="text-xs text-muted-foreground">
-        Sendet einen einmaligen Anmelde-Link an <strong>{ADMIN_MAGIC_EMAIL}</strong>. Nach
-        dem Klick auf den Link öffnet sich der Admin-Bereich automatisch.
-      </p>
-      {sent && (
-        <p className="text-xs text-primary" role="status">
-          Link gesendet — bitte Postfach prüfen (auch Spam).
-        </p>
-      )}
-      {err && (
-        <p className="text-xs text-destructive" role="alert">
-          {err}
-        </p>
-      )}
-      <button
-        type="button"
-        onClick={() => void send()}
-        disabled={busy}
-        className="w-full inline-flex items-center justify-center gap-2 border border-primary/50 py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary/10 disabled:opacity-50 min-h-11"
-      >
-        <Mail className="h-4 w-4" /> {busy ? "Sende…" : "Magic-Link senden"}
-      </button>
-    </div>
-  );
-}
 
 function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [posts, setPosts] = useState<Post[]>([]);
