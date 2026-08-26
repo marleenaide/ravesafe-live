@@ -31,7 +31,6 @@ import { DetailGate } from "@/components/DetailGate";
 import { DetailLevelSwitch } from "@/components/DetailLevelSwitch";
 import { MixRiskParameters } from "@/components/MixRiskParameters";
 
-
 export const Route = createFileRoute("/mix")({
   component: MixPage,
   head: () => ({
@@ -303,8 +302,6 @@ function MixPage() {
 
       {/* Risiko-Parameter der Gesamtauswahl */}
       <MixRiskParameters selected={selected} />
-
-
 
       {/* Pair breakdown */}
       {pairs.length > 0 && (

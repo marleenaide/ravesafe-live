@@ -12,7 +12,13 @@
 
 import { SUBSTANCES, type Substance, type SubstanceCategory } from "./substances";
 
-export type RiskAxis = "respiratory" | "cardio" | "thermo" | "serotonin" | "consciousness" | "organ";
+export type RiskAxis =
+  | "respiratory"
+  | "cardio"
+  | "thermo"
+  | "serotonin"
+  | "consciousness"
+  | "organ";
 
 export const RISK_AXES: RiskAxis[] = [
   "respiratory",
@@ -304,7 +310,10 @@ export interface MixRiskProfile {
   /** Achsen ab "erhöht", nach Score sortiert. */
   top: AxisResult[];
   /** Kürzeste und längste Wirkdauer der Auswahl (Stunden), wenn ableitbar. */
-  durationSpread?: { shortest: { name: string; hours: number }; longest: { name: string; hours: number } };
+  durationSpread?: {
+    shortest: { name: string; hours: number };
+    longest: { name: string; hours: number };
+  };
 }
 
 /** Extrahiert die obere Grenze der Wirkdauer in Stunden aus Freitext wie "8–12 h" / "45–90 min". */
