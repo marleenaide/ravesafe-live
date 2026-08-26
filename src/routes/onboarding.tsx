@@ -189,11 +189,11 @@ function Onboarding() {
             <div className="inline-flex items-center gap-2 rounded-full glass px-3 py-1 text-xs">
               <Sparkles className="h-3.5 w-3.5 text-secondary" /> ~2 Minuten · komplett lokal
             </div>
-            <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
+            <h2 className="text-3xl md:text-4xl font-bold tracking-tight">
               Hey.{" "}
               <span className="text-aurora bg-aurora animate-aurora bg-clip-text">Erzähl uns</span>{" "}
               kurz von dir.
-            </h1>
+            </h2>
             <p className="text-muted-foreground leading-relaxed">
               Damit Rave Safe, have Fun dir relevantere Hinweise geben kann — bessere
               Dosis-Bereiche, präzisere Wechselwirkungs-Checks, eine KI, die weiß, wovon du
