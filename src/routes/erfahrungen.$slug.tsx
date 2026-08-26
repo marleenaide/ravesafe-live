@@ -90,7 +90,6 @@ export const Route = createFileRoute("/erfahrungen/$slug")({
 function PostDetailPage() {
   const { post } = Route.useLoaderData();
 
-
   return (
     <article className="mx-auto max-w-2xl px-4 py-10 space-y-6">
       <Link
