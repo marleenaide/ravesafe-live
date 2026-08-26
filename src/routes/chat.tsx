@@ -400,7 +400,7 @@ function ChatPage() {
               onClick={newChat}
               title="Neuer Chat"
               aria-label="Neuen Chat starten"
-              className="rounded-full glass p-2 hover:bg-muted/30"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full glass hover:bg-muted/30"
             >
               <Plus className="h-4 w-4" />
             </button>
@@ -411,7 +411,7 @@ function ChatPage() {
               }}
               title="Verlauf"
               aria-label="Chat-Verlauf öffnen"
-              className="rounded-full glass p-2 hover:bg-muted/30 relative"
+              className="relative inline-flex h-11 w-11 items-center justify-center rounded-full glass hover:bg-muted/30"
             >
               <History className="h-4 w-4" />
               {sessions.length > 0 && (
@@ -730,7 +730,7 @@ function ChatPage() {
         <div className="flex items-center justify-between gap-2 px-1 pt-1">
           <div className="flex items-center gap-1">
             <label
-              className="cursor-pointer rounded-full p-2 hover:bg-muted/40"
+              className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full hover:bg-muted/40"
               title="Datei anhängen"
               aria-label="Datei anhängen"
             >
@@ -749,7 +749,7 @@ function ChatPage() {
             <button
               type="button"
               onClick={toggleVoice}
-              className={`rounded-full p-2 transition ${listening ? "bg-risk-danger/30 text-risk-danger" : "hover:bg-muted/40"}`}
+              className={`inline-flex h-11 w-11 items-center justify-center rounded-full transition ${listening ? "bg-risk-danger/30 text-risk-danger" : "hover:bg-muted/40"}`}
               title={listening ? "Aufnahme stoppen" : "Sprache → Text"}
               aria-label={listening ? "Sprachaufnahme stoppen" : "Sprache in Text aufnehmen"}
               aria-pressed={listening}
@@ -762,7 +762,7 @@ function ChatPage() {
                 setSpeak(!speak);
                 if (speak) cancelSpeech();
               }}
-              className={`rounded-full p-2 transition ${speak ? "bg-secondary/30 text-secondary" : "hover:bg-muted/40"}`}
+              className={`inline-flex h-11 w-11 items-center justify-center rounded-full transition ${speak ? "bg-secondary/30 text-secondary" : "hover:bg-muted/40"}`}
               title={
                 speak
                   ? `Auto-Vorlesen an · ${TTS_PROVIDER_LABEL[ttsProvider]}`
@@ -789,7 +789,7 @@ function ChatPage() {
             <button
               type="button"
               onClick={() => stop()}
-              className="rounded-full bg-destructive/80 p-2 text-destructive-foreground"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-destructive/80 text-destructive-foreground"
               title="Stoppen"
               aria-label="Antwort stoppen"
             >
@@ -799,7 +799,7 @@ function ChatPage() {
             <button
               type="submit"
               disabled={!input.trim() && attachments.length === 0}
-              className="rounded-full bg-aurora animate-aurora p-2 text-primary-foreground glow disabled:opacity-40 disabled:bg-none"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-aurora animate-aurora text-primary-foreground glow disabled:opacity-40 disabled:bg-none"
               title="Senden"
               aria-label="Nachricht senden"
             >
