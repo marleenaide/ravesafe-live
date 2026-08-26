@@ -72,7 +72,8 @@ export function SplashGreeting() {
     >
       <div className="pointer-events-none relative w-full max-w-md px-8 animate-fade-in">
         <span className="tag-label">Rave Safe / Harm Reduction</span>
-        <h1 className="mt-4 text-4xl font-extrabold leading-[0.95] tracking-tight">{title}</h1>
+        {/* bewusst kein <h1>: der Splash ist ein Overlay – die Seite darunter behält ihre einzige H1. */}
+        <p className="mt-4 text-4xl font-extrabold leading-[0.95] tracking-tight">{title}</p>
         <p className="mt-3 text-sm text-muted-foreground">{subtitle}</p>
         <div className="mt-6 h-px w-full bg-border">
           <div className="h-px bg-primary animate-[splash-line_1.4s_linear_forwards]" />
