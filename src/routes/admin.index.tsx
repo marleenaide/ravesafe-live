@@ -10,6 +10,7 @@ import {
   EyeOff,
   Lock,
   Fingerprint,
+  KeyRound,
   Delete,
   ArrowLeft,
 } from "lucide-react";
@@ -50,6 +51,7 @@ import {
   adminPasskeyAuthOptions,
   adminPasskeyAuthVerify,
 } from "@/lib/adminPasskey.functions";
+import { adminLoginWithRecoveryCode } from "@/lib/adminRecovery.functions";
 
 
 
@@ -373,6 +375,27 @@ function LoginCard({ onSuccess }: { onSuccess: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bioAvailable]);
 
+  // Recovery-Code
+  const [recoveryOpen, setRecoveryOpen] = useState(false);
+  const [recoveryCode, setRecoveryCode] = useState("");
+  const [recoveryBusy, setRecoveryBusy] = useState(false);
+
+  async function submitRecovery(e: React.FormEvent) {
+    e.preventDefault();
+    if (recoveryBusy || !recoveryCode.trim()) return;
+    setRecoveryBusy(true);
+    setErr(null);
+    try {
+      await adminLoginWithRecoveryCode({ data: { code: recoveryCode.trim() } });
+      logAdminAudit("login_success", "Recovery-Code");
+      onSuccess();
+    } catch (e2) {
+      setErr(e2 instanceof Error ? e2.message : "Recovery-Code ungültig");
+    } finally {
+      setRecoveryBusy(false);
+    }
+  }
+
   const dots = Math.max(PASSCODE_LENGTH, code.length);
 
   return (
@@ -462,6 +485,51 @@ function LoginCard({ onSuccess }: { onSuccess: () => void }) {
         >
           <Fingerprint className="h-5 w-5" />
           {bioBusy ? "Warte auf Face ID / Touch ID…" : "Mit Face ID / Touch ID entsperren"}
+        </button>
+      )}
+
+      {recoveryOpen ? (
+        <form onSubmit={submitRecovery} className="mt-6 w-full">
+          <label htmlFor="recovery" className="text-xs text-muted-foreground">
+            Recovery-Code (einmalig verwendbar)
+          </label>
+          <input
+            id="recovery"
+            autoFocus
+            value={recoveryCode}
+            onChange={(e) => setRecoveryCode(e.target.value)}
+            placeholder="XXXXX-XXXXX"
+            autoComplete="one-time-code"
+            className="mt-2 w-full rounded-md border border-border bg-background px-3 py-2 text-center font-mono text-sm tracking-[0.2em] uppercase"
+          />
+          <div className="mt-3 flex gap-2">
+            <button
+              type="submit"
+              disabled={recoveryBusy || !recoveryCode.trim()}
+              className="flex-1 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-40"
+            >
+              {recoveryBusy ? "Prüfe…" : "Entsperren"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setRecoveryOpen(false);
+                setRecoveryCode("");
+              }}
+              className="rounded-md border border-border px-3 py-2 text-sm text-muted-foreground"
+            >
+              Abbrechen
+            </button>
+          </div>
+        </form>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setRecoveryOpen(true)}
+          className="mt-5 inline-flex items-center gap-2 text-xs font-medium text-muted-foreground underline-offset-4 hover:underline"
+        >
+          <KeyRound className="h-4 w-4" />
+          Recovery-Code verwenden
         </button>
       )}
 

@@ -4,6 +4,7 @@ import { adminGetKeyOverview } from "@/lib/adminKeys.functions";
 import { AdminAiKeyCard } from "@/components/admin/AdminAiKeyCard";
 import { AdminGithubTokenCard } from "@/components/admin/AdminGithubTokenCard";
 import { AdminPasskeyCard } from "@/components/admin/AdminPasskeyCard";
+import { AdminRecoveryCard } from "@/components/admin/AdminRecoveryCard";
 
 type Row = {
   name: string;
@@ -31,6 +32,7 @@ export function AdminKeysTab() {
   return (
     <div className="space-y-5">
       <AdminPasskeyCard />
+      <AdminRecoveryCard />
       <section className="space-y-3 border border-border p-5">
         <div className="flex items-center gap-2">
           <KeyRound className="text-muted-foreground" size={20} />

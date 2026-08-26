@@ -107,6 +107,30 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_recovery_codes: {
+        Row: {
+          code_hash: string
+          created_at: string
+          id: string
+          label: string | null
+          used_at: string | null
+        }
+        Insert: {
+          code_hash: string
+          created_at?: string
+          id?: string
+          label?: string | null
+          used_at?: string | null
+        }
+        Update: {
+          code_hash?: string
+          created_at?: string
+          id?: string
+          label?: string | null
+          used_at?: string | null
+        }
+        Relationships: []
+      }
       admin_secrets: {
         Row: {
           name: string
