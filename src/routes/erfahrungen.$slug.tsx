@@ -89,26 +89,8 @@ export const Route = createFileRoute("/erfahrungen/$slug")({
 });
 
 function PostDetailPage() {
-  const { slug } = Route.useParams();
-  const [post, setPost] = useState<Post | null | undefined>(undefined);
+  const { post } = Route.useLoaderData();
 
-  useEffect(() => {
-    getPostBySlug(slug).then((p) => {
-      // RLS hides drafts → null for non-admin readers
-      setPost(p && p.published ? p : null);
-    });
-  }, [slug]);
-
-  if (post === undefined) {
-    return (
-      <div className="mx-auto max-w-2xl px-4 py-16 text-center text-muted-foreground text-sm">
-        Lade Beitrag…
-      </div>
-    );
-  }
-  if (post === null) {
-    throw notFound();
-  }
 
   return (
     <article className="mx-auto max-w-2xl px-4 py-10 space-y-6">
