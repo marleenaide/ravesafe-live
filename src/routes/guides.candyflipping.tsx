@@ -32,10 +32,10 @@ export const Route = createFileRoute("/guides/candyflipping")({
           "Timing, Risiken und Safer-Use-Regeln für die Kombination aus LSD und MDMA — sachlich, evidenzbasiert, ohne Verharmlosung.",
       },
       { property: "og:type", content: "article" },
-      { property: "og:url", content: "https://ravesave.fun/guides/candyflipping" },
+      { property: "og:url", content: "https://ravesave-havefun.lovable.app/guides/candyflipping" },
     ],
     links: [
-      { rel: "canonical", href: "https://ravesave.fun/guides/candyflipping" },
+      { rel: "canonical", href: "https://ravesave-havefun.lovable.app/guides/candyflipping" },
     ],
   }),
 });

@@ -47,9 +47,9 @@ export const Route = createFileRoute("/substances")({
         content:
           "Kompakte, scanbare Substanzinfos: Dosis, Wirkdauer und Risiken pro Applikationsweg.",
       },
-      { property: "og:url", content: "https://ravesave.fun/substances" },
+      { property: "og:url", content: "https://ravesave-havefun.lovable.app/substances" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave.fun/substances" }],
+    links: [{ rel: "canonical", href: "https://ravesave-havefun.lovable.app/substances" }],
   }),
 });
 

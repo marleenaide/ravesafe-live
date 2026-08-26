@@ -38,9 +38,9 @@ export const Route = createFileRoute("/settings")({
       },
       { property: "og:title", content: "Einstellungen — Rave Safe, have Fun" },
       { property: "og:description", content: "Profil und Notfallpass lokal verwalten." },
-      { property: "og:url", content: "https://ravesave.fun/settings" },
+      { property: "og:url", content: "https://ravesave-havefun.lovable.app/settings" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave.fun/settings" }],
+    links: [{ rel: "canonical", href: "https://ravesave-havefun.lovable.app/settings" }],
   }),
 });
 

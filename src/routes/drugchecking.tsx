@@ -23,9 +23,9 @@ export const Route = createFileRoute("/drugchecking")({
         property: "og:description",
         content: "checkit!, Saferparty, drugchecking.berlin & Co. — Stellen mit Adresse und Link.",
       },
-      { property: "og:url", content: "https://ravesave.fun/drugchecking" },
+      { property: "og:url", content: "https://ravesave-havefun.lovable.app/drugchecking" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave.fun/drugchecking" }],
+    links: [{ rel: "canonical", href: "https://ravesave-havefun.lovable.app/drugchecking" }],
   }),
 });
 

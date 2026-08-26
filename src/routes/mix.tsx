@@ -45,9 +45,9 @@ export const Route = createFileRoute("/mix")({
         property: "og:description",
         content: "Ampel-Risikobewertung für Substanzkombinationen mit Quellen und Erklärungen.",
       },
-      { property: "og:url", content: "https://ravesave.fun/mix" },
+      { property: "og:url", content: "https://ravesave-havefun.lovable.app/mix" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave.fun/mix" }],
+    links: [{ rel: "canonical", href: "https://ravesave-havefun.lovable.app/mix" }],
   }),
 });
 
