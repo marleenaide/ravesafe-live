@@ -1,3 +1,5 @@
+import { resolveSecret } from "@/lib/adminSecrets.server";
+
 const OWNER = "justinspoden2912LBL";
 const REPO = "ravesave";
 const BRANCH = "main";
@@ -13,9 +15,9 @@ export class GithubPushError extends Error {
   }
 }
 
-function token(): string {
-  const value = process.env.GITHUB_TOKEN?.trim();
-  if (!value) throw new GithubPushError("GITHUB_TOKEN fehlt auf dem Server.", 500);
+async function token(): Promise<string> {
+  const value = await resolveSecret("GITHUB_TOKEN");
+  if (!value) throw new GithubPushError("GITHUB_TOKEN fehlt. Bitte im Admin unter 'Keys & Zugänge' hinterlegen.", 500);
   return value;
 }
 
@@ -33,7 +35,7 @@ async function github<T>(url: string, init?: RequestInit): Promise<T> {
     ...init,
     headers: {
       Accept: "application/vnd.github+json",
-      Authorization: `Bearer ${token()}`,
+      Authorization: `Bearer ${await token()}`,
       "X-GitHub-Api-Version": "2022-11-28",
       "User-Agent": "ravesave-admin-design-studio",
       ...(init?.headers ?? {}),
@@ -101,6 +103,6 @@ export async function pushRepoFile(path: string, content: string, message: strin
   return { sha: data.commit.sha, url: data.commit.html_url, path };
 }
 
-export function githubReady() {
-  return Boolean(process.env.GITHUB_TOKEN?.trim());
+export async function githubReady(): Promise<boolean> {
+  return (await resolveSecret("GITHUB_TOKEN")).length > 0;
 }
