@@ -342,7 +342,10 @@ export function mixRiskProfile(ids: string[]): MixRiskProfile {
     let score = base;
     let interaction: string | undefined;
 
-    if (subs.length >= 2 && second >= 1) {
+    if (axis === "organ" && subs.length >= 2 && second >= 2) {
+      // Organbelastung ist eher kumulativ als akut supra-additiv.
+      score = base + 0.5;
+    } else if (subs.length >= 2 && second >= 1) {
       // Zwei Substanzen auf derselben Achse: überproportionaler Aufschlag.
       score = base + (second >= 2 ? 1.5 : 0.5);
       const third = values[2] ?? 0;
