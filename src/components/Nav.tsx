@@ -167,17 +167,44 @@ const META_ITEMS: NavItem[] = [
   { to: "/settings", label: "Profil", icon: SettingsIcon },
 ];
 
-const toneClasses: Record<Tone, { idle: string; iconIdle: string }> = {
-  primary: { idle: "border-border/70 hover:border-primary/60", iconIdle: "text-primary/80" },
-  secondary: { idle: "border-border/70 hover:border-secondary/60", iconIdle: "text-secondary/80" },
-  accent: { idle: "border-border/70 hover:border-accent/60", iconIdle: "text-accent/80" },
+const toneClasses: Record<
+  Tone,
+  { idle: string; iconIdle: string; activeBorder: string; activeIcon: string; activeBg: string }
+> = {
+  primary: {
+    idle: "border-border/70 hover:border-primary/60",
+    iconIdle: "text-primary/80",
+    activeBorder: "border-primary",
+    activeIcon: "text-primary",
+    activeBg: "bg-primary/10",
+  },
+  secondary: {
+    idle: "border-border/70 hover:border-secondary/60",
+    iconIdle: "text-secondary/80",
+    activeBorder: "border-secondary",
+    activeIcon: "text-secondary",
+    activeBg: "bg-secondary/10",
+  },
+  accent: {
+    idle: "border-border/70 hover:border-accent/60",
+    iconIdle: "text-accent/80",
+    activeBorder: "border-accent",
+    activeIcon: "text-accent",
+    activeBg: "bg-accent/10",
+  },
   danger: {
     idle: "border-destructive/35 hover:border-destructive/70",
     iconIdle: "text-destructive",
+    activeBorder: "border-destructive",
+    activeIcon: "text-destructive",
+    activeBg: "bg-destructive/10",
   },
   neutral: {
     idle: "border-border/70 hover:border-foreground/40",
     iconIdle: "text-muted-foreground",
+    activeBorder: "border-foreground/60",
+    activeIcon: "text-foreground",
+    activeBg: "bg-foreground/5",
   },
 };
 
@@ -272,11 +299,11 @@ export function Nav() {
                   onClick={() => setOpenGroup(isOpen ? null : g.id)}
                   className={`inline-flex min-h-11 items-center gap-1.5 px-3 text-[13px] font-semibold uppercase tracking-[0.08em] whitespace-nowrap border-b-2 transition-colors focus-visible:outline-none ${
                     isOpen
-                      ? "border-primary text-foreground"
+                      ? `${t.activeBorder} ${t.activeBg} text-foreground`
                       : "border-transparent text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  <g.icon className={`h-4 w-4 ${isOpen ? "text-primary" : t.iconIdle}`} />
+                  <g.icon className={`h-4 w-4 ${isOpen ? t.activeIcon : t.iconIdle}`} />
                   {g.label}
                 </button>
               </li>
