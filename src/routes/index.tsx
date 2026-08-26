@@ -190,7 +190,7 @@ function Home() {
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(to top, var(--background) 8%, oklch(0.15 0.006 285 / 0.75) 55%, oklch(0.15 0.006 285 / 0.35))",
+                "linear-gradient(to top, var(--background) 6%, color-mix(in oklab, var(--background) 72%, transparent) 55%, color-mix(in oklab, var(--cat-violet) 22%, transparent))",
             }}
             aria-hidden="true"
           />
