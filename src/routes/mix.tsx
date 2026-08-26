@@ -299,6 +299,11 @@ function MixPage() {
           })()}
       </div>
 
+      {/* Risiko-Parameter der Gesamtauswahl */}
+      <MixRiskParameters selected={selected} />
+
+
+
       {/* Pair breakdown */}
       {pairs.length > 0 && (
         <div className="border border-border/60 bg-card/50 p-5">
