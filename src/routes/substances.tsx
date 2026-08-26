@@ -171,7 +171,7 @@ function SubstancesPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl glass p-3 flex items-center justify-between gap-3 flex-wrap">
+        <div className="border border-border/60 bg-card/50 p-3 flex items-center justify-between gap-3 flex-wrap">
           <span className="text-[10px] uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
             <FlaskConical className="h-3 w-3" /> Detailtiefe
           </span>
@@ -179,7 +179,7 @@ function SubstancesPage() {
         </div>
       </header>
 
-      <div className="rounded-2xl glass p-4 space-y-3">
+      <div className="border border-border/60 bg-card/50 p-4 space-y-3">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <input
@@ -218,7 +218,7 @@ function SubstancesPage() {
           const count = Object.values(cats).reduce((n, arr) => n + (arr?.length ?? 0), 0);
           const isOpen = searching || !!openSuper[sup];
           return (
-            <div key={sup} className="rounded-2xl glass overflow-hidden">
+            <div key={sup} className="border border-border/60 bg-card/50 overflow-hidden">
               <button
                 onClick={() => setOpenSuper((p) => ({ ...p, [sup]: !p[sup] }))}
                 aria-expanded={isOpen}
@@ -284,13 +284,13 @@ function SubstancesPage() {
         })}
 
         {matches.length === 0 && (
-          <div className="rounded-2xl glass p-8 text-center text-sm text-muted-foreground">
+          <div className="border border-border/60 bg-card/50 p-8 text-center text-sm text-muted-foreground">
             {query ? `Keine Treffer für „${query}".` : "Keine Substanzen in dieser Kategorie."}
           </div>
         )}
       </div>
 
-      <footer className="rounded-2xl glass p-4 flex items-center justify-between gap-3 flex-wrap text-sm">
+      <footer className="border border-border/60 bg-card/50 p-4 flex items-center justify-between gap-3 flex-wrap text-sm">
         <div className="flex items-center gap-2 text-muted-foreground">
           <Mail className="h-4 w-4 text-secondary" />
           <span>Feedback, Korrekturen oder Anregungen?</span>

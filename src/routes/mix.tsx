@@ -118,7 +118,7 @@ function MixPage() {
       </header>
 
       <DetailGate min="extended">
-        <aside className="rounded-2xl glass p-5 border border-border/40">
+        <aside className="border border-border/60 bg-card/50 p-5">
           <div className="flex items-start gap-3">
             <Info className="h-5 w-5 text-secondary shrink-0 mt-0.5" />
             <div className="text-sm leading-relaxed space-y-2">
@@ -144,7 +144,7 @@ function MixPage() {
       </DetailGate>
 
       {/* Selected */}
-      <div className="rounded-2xl glass p-5">
+      <div className="border border-border/60 bg-card/50 p-5">
         <div className="flex flex-wrap items-center gap-2 min-h-[2.5rem]">
           {selected.length === 0 && (
             <span className="text-sm text-muted-foreground">Noch nichts ausgewählt.</span>
@@ -294,7 +294,7 @@ function MixPage() {
 
       {/* Pair breakdown */}
       {pairs.length > 0 && (
-        <div className="rounded-2xl glass p-5">
+        <div className="border border-border/60 bg-card/50 p-5">
           <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
             <h2 className="font-semibold">Alle Paare</h2>
             <DetailLevelSwitch size="sm" />
@@ -340,7 +340,7 @@ function MixPage() {
       )}
 
       {/* Picker — grouped by super category */}
-      <div className="rounded-2xl glass p-5">
+      <div className="border border-border/60 bg-card/50 p-5">
         <input
           ref={searchRef}
           value={query}
@@ -358,7 +358,7 @@ function MixPage() {
       </div>
 
       {/* Legend */}
-      <div className="rounded-2xl glass p-5">
+      <div className="border border-border/60 bg-card/50 p-5">
         <h3 className="font-semibold mb-3">Legende</h3>
         <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
           {(Object.keys(RISK_META) as Array<keyof typeof RISK_META>).map((k) => (

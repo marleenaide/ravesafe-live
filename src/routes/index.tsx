@@ -228,8 +228,14 @@ function Home() {
           className="group bg-background p-5 sm:p-6 hover:bg-secondary/10 transition-colors"
         >
           <HeartPulse className="h-6 w-6 text-secondary" strokeWidth={1.5} />
-          <h2 className="mt-3 text-lg sm:text-xl font-bold leading-snug">
+          <h2 className="mt-3 flex items-center gap-2 text-lg sm:text-xl font-bold leading-snug">
             Ich brauche akute Hilfe
+            <span
+              aria-hidden="true"
+              className="text-secondary opacity-0 -translate-x-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0"
+            >
+              →
+            </span>
           </h2>
           <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">
             Ruhige Schritte zwischen Alltag und 112: Atmung, Erden, Comedown. Bei echter Gefahr
@@ -241,8 +247,14 @@ function Home() {
           className="group bg-background p-5 sm:p-6 hover:bg-destructive/10 transition-colors"
         >
           <ShieldAlert className="h-6 w-6 text-destructive" strokeWidth={1.5} />
-          <h2 className="mt-3 text-lg sm:text-xl font-bold leading-snug text-destructive">
+          <h2 className="mt-3 flex items-center gap-2 text-lg sm:text-xl font-bold leading-snug text-destructive">
             Notfall — 112
+            <span
+              aria-hidden="true"
+              className="opacity-0 -translate-x-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0"
+            >
+              →
+            </span>
           </h2>
           <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">
             Bewusstlosigkeit, Krampf, Atemnot, sehr hohe Temperatur: sofort Notruf. Hier stehen die
@@ -250,6 +262,7 @@ function Home() {
           </p>
         </Link>
       </section>
+
 
       {/* Phasen — Accordion, immer nur eine Ebene offen */}
       <section className="mt-12 border-t border-border pt-5" aria-label="Bereiche nach Situation">
