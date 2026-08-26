@@ -38,9 +38,9 @@ export const Route = createFileRoute("/risks")({
         property: "og:description",
         content: "Wechselwirkungen pro Substanz, sortiert nach Risikostufe.",
       },
-      { property: "og:url", content: "https://ravesave.fun/risks" },
+      { property: "og:url", content: "https://ravesave-havefun.lovable.app/risks" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave.fun/risks" }],
+    links: [{ rel: "canonical", href: "https://ravesave-havefun.lovable.app/risks" }],
   }),
 });
 

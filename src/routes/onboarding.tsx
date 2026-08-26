@@ -59,9 +59,9 @@ export const Route = createFileRoute("/onboarding")({
         property: "og:description",
         content: "Lokales Profil für persönlichere Dosis- und Risikohinweise.",
       },
-      { property: "og:url", content: "https://ravesave.fun/onboarding" },
+      { property: "og:url", content: "https://ravesave-havefun.lovable.app/onboarding" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave.fun/onboarding" }],
+    links: [{ rel: "canonical", href: "https://ravesave-havefun.lovable.app/onboarding" }],
   }),
 });
 
