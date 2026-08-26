@@ -149,7 +149,7 @@
     font-weight: 700;
   }
 
-  /* Sehr dezentes Licht + Filmkorn statt Farbverläufen */
+  /* Farbiges Hintergrundlicht + sehr feines Filmkorn */
   body::before {
     content: "";
     position: fixed;
@@ -157,8 +157,9 @@
     z-index: -2;
     pointer-events: none;
     background:
-      radial-gradient(60vw 40vh at 12% -5%, oklch(0.6 0.23 300 / 0.16), transparent 70%),
-      radial-gradient(50vw 35vh at 95% 8%, oklch(0.66 0.22 345 / 0.1), transparent 70%);
+      radial-gradient(65vw 45vh at 10% -8%, oklch(0.7 0.23 300 / 0.26), transparent 70%),
+      radial-gradient(55vw 40vh at 96% 4%, oklch(0.72 0.23 345 / 0.2), transparent 70%),
+      radial-gradient(70vw 50vh at 50% 105%, oklch(0.78 0.15 200 / 0.14), transparent 70%);
   }
   body::after {
     content: "";
@@ -166,9 +167,10 @@
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    opacity: 0.22;
+    opacity: 0.1;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
   }
+
 
   /* Einheitlicher, ruhiger Fokus-Ring für Tastatur-Navigation */
   :focus-visible {
