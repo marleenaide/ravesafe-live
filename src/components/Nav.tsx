@@ -200,6 +200,7 @@ export function Nav() {
         </button>
         <Link
           to="/notfall"
+          aria-label="Notruf 112"
           className="shrink-0 inline-flex items-center gap-1.5 h-9 px-3 border border-destructive/50 text-destructive text-[11px] font-bold uppercase tracking-[0.14em] hover:bg-destructive/10 transition-colors"
         >
           <ShieldAlert className="h-4 w-4" /> <span className="hidden xs:inline sm:inline">112</span>
