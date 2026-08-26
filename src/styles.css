@@ -506,9 +506,18 @@
   .print-report li {
     margin: 0 0 0.8mm;
   }
-  .print-report .axis {
-    break-inside: avoid;
-    page-break-inside: avoid;
+  body::before,
+  body::after {
+    display: none !important;
+  }
+  .print-report h2,
+  .print-report h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  .print-report ul,
+  .print-report table {
+    break-inside: auto;
   }
   .print-report .axis {
     margin: 0 0 4mm;
