@@ -7,10 +7,13 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { loadEnv } from "vite";
 
-// Lovable's own VITE_* injection can fail to reach import.meta.env after workspace
-// migrations or stale build caches. This define fallback resolves the public Supabase
-// values at build time from whatever source is available: actual process.env first,
-// then the .env file via loadEnv. Only publishable/anon values — safe for client bundles.
+// The Lovable plugin already injects VITE_* vars into import.meta.env. As a safety net
+// (e.g. after workspace migrations or stale build caches where that injection fails),
+// resolve the public Supabase values at build time from whatever source is available:
+// actual process.env first, then the local .env file via loadEnv. Only publishable/anon
+// values — safe for client bundles. Crucially, we only emit a `define` entry when we
+// actually resolve a non-empty value, so we never clobber the Lovable plugin's own
+// injection with an empty string.
 const env = loadEnv(process.env.NODE_ENV ?? "production", process.cwd(), "");
 const publicBackendUrl =
   process.env.VITE_SUPABASE_URL ??
@@ -25,12 +28,17 @@ const publicBackendKey =
   env.SUPABASE_PUBLISHABLE_KEY ??
   "";
 
+const defineEntries: Record<string, string> = {};
+if (publicBackendUrl) {
+  defineEntries["import.meta.env.VITE_SUPABASE_URL"] = JSON.stringify(publicBackendUrl);
+}
+if (publicBackendKey) {
+  defineEntries["import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY"] = JSON.stringify(publicBackendKey);
+}
+
 export default defineConfig({
   vite: {
-    define: {
-      "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(publicBackendUrl),
-      "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": JSON.stringify(publicBackendKey),
-    },
+    define: defineEntries,
     ssr: { external: ["cloudflare:workers"] },
     build: { rollupOptions: { external: ["cloudflare:workers"] } },
   },
