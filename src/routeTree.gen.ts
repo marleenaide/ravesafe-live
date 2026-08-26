@@ -46,6 +46,7 @@ import { Route as ApiVoiceTokenRouteImport } from './routes/api/voice-token'
 import { Route as ErfahrungenIndexRouteImport } from './routes/erfahrungen.index'
 import { Route as ErfahrungenSlugRouteImport } from './routes/erfahrungen.$slug'
 import { Route as ErfahrungenEinsendenRouteImport } from './routes/erfahrungen.einsenden'
+import { Route as GuidesCandyflippingRouteImport } from './routes/guides.candyflipping'
 import { Route as SessionActiveRouteImport } from './routes/session.active'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
@@ -238,6 +239,11 @@ const ErfahrungenEinsendenRoute = ErfahrungenEinsendenRouteImport.update({
   path: '/erfahrungen/einsenden',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GuidesCandyflippingRoute = GuidesCandyflippingRouteImport.update({
+  id: '/guides/candyflipping',
+  path: '/guides/candyflipping',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SessionActiveRoute = SessionActiveRouteImport.update({
   id: '/session/active',
   path: '/session/active',
@@ -296,6 +302,7 @@ export interface FileRoutesByFullPath {
   '/api/voice-token': typeof ApiVoiceTokenRoute
   '/erfahrungen/$slug': typeof ErfahrungenSlugRoute
   '/erfahrungen/einsenden': typeof ErfahrungenEinsendenRoute
+  '/guides/candyflipping': typeof GuidesCandyflippingRoute
   '/session/active': typeof SessionActiveRoute
   '/admin/': typeof AdminIndexRoute
   '/erfahrungen/': typeof ErfahrungenIndexRoute
@@ -338,6 +345,7 @@ export interface FileRoutesByTo {
   '/api/voice-token': typeof ApiVoiceTokenRoute
   '/erfahrungen/$slug': typeof ErfahrungenSlugRoute
   '/erfahrungen/einsenden': typeof ErfahrungenEinsendenRoute
+  '/guides/candyflipping': typeof GuidesCandyflippingRoute
   '/session/active': typeof SessionActiveRoute
   '/admin': typeof AdminIndexRoute
   '/erfahrungen': typeof ErfahrungenIndexRoute
@@ -382,6 +390,7 @@ export interface FileRoutesById {
   '/api/voice-token': typeof ApiVoiceTokenRoute
   '/erfahrungen/$slug': typeof ErfahrungenSlugRoute
   '/erfahrungen/einsenden': typeof ErfahrungenEinsendenRoute
+  '/guides/candyflipping': typeof GuidesCandyflippingRoute
   '/session/active': typeof SessionActiveRoute
   '/admin/': typeof AdminIndexRoute
   '/erfahrungen/': typeof ErfahrungenIndexRoute
@@ -427,6 +436,7 @@ export interface FileRouteTypes {
     | '/api/voice-token'
     | '/erfahrungen/$slug'
     | '/erfahrungen/einsenden'
+    | '/guides/candyflipping'
     | '/session/active'
     | '/admin/'
     | '/erfahrungen/'
@@ -469,6 +479,7 @@ export interface FileRouteTypes {
     | '/api/voice-token'
     | '/erfahrungen/$slug'
     | '/erfahrungen/einsenden'
+    | '/guides/candyflipping'
     | '/session/active'
     | '/admin'
     | '/erfahrungen'
@@ -512,6 +523,7 @@ export interface FileRouteTypes {
     | '/api/voice-token'
     | '/erfahrungen/$slug'
     | '/erfahrungen/einsenden'
+    | '/guides/candyflipping'
     | '/session/active'
     | '/admin/'
     | '/erfahrungen/'
@@ -555,6 +567,7 @@ export interface RootRouteChildren {
   ApiVoiceTokenRoute: typeof ApiVoiceTokenRoute
   ErfahrungenSlugRoute: typeof ErfahrungenSlugRoute
   ErfahrungenEinsendenRoute: typeof ErfahrungenEinsendenRoute
+  GuidesCandyflippingRoute: typeof GuidesCandyflippingRoute
   SessionActiveRoute: typeof SessionActiveRoute
   ErfahrungenIndexRoute: typeof ErfahrungenIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
@@ -823,6 +836,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ErfahrungenEinsendenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guides/candyflipping': {
+      id: '/guides/candyflipping'
+      path: '/guides/candyflipping'
+      fullPath: '/guides/candyflipping'
+      preLoaderRoute: typeof GuidesCandyflippingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/session/active': {
       id: '/session/active'
       path: '/session/active'
@@ -902,6 +922,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiVoiceTokenRoute: ApiVoiceTokenRoute,
   ErfahrungenSlugRoute: ErfahrungenSlugRoute,
   ErfahrungenEinsendenRoute: ErfahrungenEinsendenRoute,
+  GuidesCandyflippingRoute: GuidesCandyflippingRoute,
   SessionActiveRoute: SessionActiveRoute,
   ErfahrungenIndexRoute: ErfahrungenIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,

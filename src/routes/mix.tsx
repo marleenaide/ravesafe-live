@@ -111,7 +111,14 @@ function MixPage() {
           <h1 className="text-3xl font-bold tracking-tight">Mischkonsum-Check</h1>
           <p className="text-muted-foreground mt-1">
             Wähle 2 oder mehr Substanzen — wir zeigen das paarweise Risiko, basierend auf TripSit,
-            EMCDDA und Fachliteratur.
+            EMCDDA und Fachliteratur. Beliebte Kombi im Detail:{" "}
+            <Link
+              to="/guides/candyflipping"
+              className="text-foreground underline underline-offset-4 hover:text-primary"
+            >
+              Candyflipping (LSD + MDMA) — Guide
+            </Link>
+            .
           </p>
         </div>
         <DetailLevelSwitch size="sm" />
