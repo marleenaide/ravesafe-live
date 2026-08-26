@@ -451,6 +451,11 @@
   body > *:not(.print-report) {
     display: none !important;
   }
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+  }
   .print-report {
     display: block;
     position: static;
@@ -501,7 +506,6 @@
   .print-report li {
     margin: 0 0 0.8mm;
   }
-  .print-report section,
   .print-report .axis {
     break-inside: avoid;
     page-break-inside: avoid;
