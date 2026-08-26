@@ -71,7 +71,7 @@ function InstallPage() {
           <button
             key={p.id}
             onClick={() => setPlatform(p.id)}
-            className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium ${
+            className={`shrink-0 inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium ${
               platform === p.id
                 ? "bg-primary text-primary-foreground"
                 : "glass text-muted-foreground"

@@ -54,8 +54,7 @@ function ReagentPage() {
         </div>
         <p className="mt-2 text-sm text-muted-foreground max-w-prose">
           Reagent-Tests sind das absolute Minimum vor dem Konsum. Sie zeigen, ob die{" "}
-          <em>Hauptsubstanz</em>
-          drin ist — sie erkennen <strong>keine</strong> Streckmittel, Dosierung oder gefährliche
+          <em>Hauptsubstanz</em> drin ist — sie erkennen <strong>keine</strong> Streckmittel, Dosierung oder gefährliche
           Beimischungen. Für Reinheit & Menge: Drug-Checking-Labor (siehe{" "}
           <Link to="/drugchecking" className="text-secondary underline">
             Anlaufstellen
@@ -69,7 +68,7 @@ function ReagentPage() {
         <div className="flex flex-wrap gap-2">
           <button
             onClick={() => setFilter("all")}
-            className={`rounded-full px-3 py-1 text-xs ${filter === "all" ? "bg-aurora animate-aurora text-primary-foreground" : "bg-muted/40 hover:bg-muted/60"}`}
+            className={`inline-flex min-h-9 items-center rounded-full px-4 py-1.5 text-xs ${filter === "all" ? "bg-aurora animate-aurora text-primary-foreground" : "bg-muted/40 hover:bg-muted/60"}`}
           >
             Alle
           </button>
@@ -77,7 +76,7 @@ function ReagentPage() {
             <button
               key={r}
               onClick={() => setFilter(r)}
-              className={`rounded-full px-3 py-1 text-xs ${filter === r ? "bg-aurora animate-aurora text-primary-foreground" : "bg-muted/40 hover:bg-muted/60"}`}
+              className={`inline-flex min-h-9 items-center rounded-full px-4 py-1.5 text-xs ${filter === r ? "bg-aurora animate-aurora text-primary-foreground" : "bg-muted/40 hover:bg-muted/60"}`}
             >
               {REAGENT_LABEL[r]}
             </button>

@@ -127,7 +127,7 @@ function RisksPage() {
       <header className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-            <ShieldAlert className="h-7 w-7 text-aurora" />
+            <ShieldAlert className="h-7 w-7 shrink-0 text-primary" />
             Risiko-Übersicht
           </h1>
           <p className="text-muted-foreground mt-1">
@@ -242,7 +242,7 @@ function RisksPage() {
               {selected.warnings.length > 0 && (
                 <div className="rounded-2xl glass p-5">
                   <h3 className="font-semibold flex items-center gap-2 mb-2">
-                    <AlertTriangle className="h-4 w-4 text-aurora" />
+                    <AlertTriangle className="h-4 w-4 text-primary" />
                     Allgemeine Warnhinweise zu {selected.name}
                   </h3>
                   <ul className="text-sm text-muted-foreground list-disc pl-5 space-y-1">
@@ -310,7 +310,7 @@ function FilterChip({
   return (
     <button
       onClick={onClick}
-      className={`rounded-full px-3 py-1 text-xs transition ${
+      className={`inline-flex min-h-9 items-center rounded-full px-4 py-1.5 text-xs transition ${
         active ? "bg-foreground text-background" : "glass hover:bg-muted/40 text-muted-foreground"
       }`}
     >
@@ -342,7 +342,7 @@ function DetailToggle({
           key={l}
           onClick={() => onChange(l)}
           title={l === profileDetail ? "Aus deinem Profil" : undefined}
-          className={`px-2.5 py-1 rounded-full transition ${
+          className={`inline-flex min-h-9 items-center rounded-full px-3.5 transition ${
             value === l
               ? "bg-aurora animate-aurora text-primary-foreground"
               : "text-muted-foreground hover:text-foreground"
@@ -560,7 +560,7 @@ function PairingCard({
                     className="rounded-lg bg-background/50 p-2.5 border border-border/40"
                   >
                     <div className="text-[10px] uppercase tracking-wider font-semibold text-foreground/70 mb-1 flex items-center gap-1">
-                      <AlertTriangle className="h-3 w-3 text-aurora" />
+                      <AlertTriangle className="h-3 w-3 text-primary" />
                       Warnungen — {s.name}
                     </div>
                     <ul className="text-[11px] text-muted-foreground list-disc pl-4 space-y-0.5">

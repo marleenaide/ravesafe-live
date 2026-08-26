@@ -58,7 +58,7 @@ function DrugCheckingPage() {
           <button
             key={c}
             onClick={() => setCountry(c)}
-            className={`rounded-full px-3 py-1.5 text-xs ${country === c ? "bg-aurora animate-aurora text-primary-foreground" : "bg-muted/40 hover:bg-muted/60"}`}
+            className={`inline-flex min-h-9 items-center rounded-full px-4 py-1.5 text-xs ${country === c ? "bg-aurora animate-aurora text-primary-foreground" : "bg-muted/40 hover:bg-muted/60"}`}
           >
             {c === "all" ? "Alle" : COUNTRY_LABEL[c]}
           </button>
