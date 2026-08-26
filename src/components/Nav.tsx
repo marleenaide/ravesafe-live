@@ -318,7 +318,7 @@ export function Nav() {
 
       {/* Sekundär-Nav */}
       {active && (
-        <div className="border-t border-border/50 bg-muted/20">
+        <div className={`border-t border-border/50 ${toneClasses[active.tone].activeBg}`}>
           <div className="mx-auto max-w-6xl overflow-x-auto scrollbar-hide edge-fade-x touch-pan-x px-3 sm:px-4 py-1.5">
             <ul
               className="flex items-center gap-1 w-max"
