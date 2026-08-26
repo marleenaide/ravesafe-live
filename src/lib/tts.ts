@@ -95,7 +95,14 @@ function pickGermanFemaleVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisV
 
   // bekannte freundliche, weibliche deutsche Stimmen
   const preferred = [
-    "Anna", "Petra", "Helena", "Marlene", "Katja", "Vicki", "Hedda", "Eva",
+    "Anna",
+    "Petra",
+    "Helena",
+    "Marlene",
+    "Katja",
+    "Vicki",
+    "Hedda",
+    "Eva",
     "Google Deutsch",
   ];
   for (const name of preferred) {

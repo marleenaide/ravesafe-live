@@ -5,18 +5,47 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Mic, MicOff, Paperclip, Send, Square, Volume2, VolumeX, X, FileText, Loader2,
-  UserCircle2, History, Plus, Download, Trash2, Save, Check, Pencil, Sparkles,
+  Mic,
+  MicOff,
+  Paperclip,
+  Send,
+  Square,
+  Volume2,
+  VolumeX,
+  X,
+  FileText,
+  Loader2,
+  UserCircle2,
+  History,
+  Plus,
+  Download,
+  Trash2,
+  Save,
+  Check,
+  Pencil,
+  Sparkles,
 } from "lucide-react";
 import { loadProfile, summarizeProfile } from "@/lib/profile";
 import {
-  isPersistEnabled, setPersistEnabled,
-  listSessions, loadSession, saveSession, deleteSession, renameSession,
-  newSessionId, exportSessionJson, exportSessionMarkdown, exportAllJson,
+  isPersistEnabled,
+  setPersistEnabled,
+  listSessions,
+  loadSession,
+  saveSession,
+  deleteSession,
+  renameSession,
+  newSessionId,
+  exportSessionJson,
+  exportSessionMarkdown,
+  exportAllJson,
 } from "@/lib/chatHistory";
 import {
-  speak as ttsSpeak, cancelSpeech,
-  getTTSProvider, setTTSProvider, type TTSProviderId, TTS_PROVIDER_LABEL,
+  speak as ttsSpeak,
+  cancelSpeech,
+  getTTSProvider,
+  setTTSProvider,
+  type TTSProviderId,
+  TTS_PROVIDER_LABEL,
 } from "@/lib/tts";
 
 export const Route = createFileRoute("/chat")({
@@ -24,9 +53,16 @@ export const Route = createFileRoute("/chat")({
   head: () => ({
     meta: [
       { title: "Marleen — KI-Begleiterin · RaveSave" },
-      { name: "description", content: "Marleen ist die KI-Begleiterin von RaveSave. Stelle Fragen zu Substanzen, Mischkonsum und Harm Reduction — ruhig, evidenzbasiert, lokal." },
+      {
+        name: "description",
+        content:
+          "Marleen ist die KI-Begleiterin von RaveSave. Stelle Fragen zu Substanzen, Mischkonsum und Harm Reduction — ruhig, evidenzbasiert, lokal.",
+      },
       { property: "og:title", content: "Marleen — KI-Begleiterin · RaveSave" },
-      { property: "og:description", content: "KI-gestützter Chat zu Pharmakologie, Studien und Harm Reduction." },
+      {
+        property: "og:description",
+        content: "KI-gestützter Chat zu Pharmakologie, Studien und Harm Reduction.",
+      },
       { property: "og:url", content: "https://ravesave.fun/chat" },
     ],
     links: [{ rel: "canonical", href: "https://ravesave.fun/chat" }],
@@ -45,23 +81,35 @@ async function extractText(file: File): Promise<string> {
   const name = file.name.toLowerCase();
   // Plain text-ish files
   if (
-    name.endsWith(".txt") || name.endsWith(".md") || name.endsWith(".csv") ||
-    name.endsWith(".json") || name.endsWith(".log") || file.type.startsWith("text/")
+    name.endsWith(".txt") ||
+    name.endsWith(".md") ||
+    name.endsWith(".csv") ||
+    name.endsWith(".json") ||
+    name.endsWith(".log") ||
+    file.type.startsWith("text/")
   ) {
     return (await file.text()).slice(0, MAX_CHARS);
   }
   // Pages / docx / pptx / xlsx — zipped XML, extract text crudely
   if (
-    name.endsWith(".pages") || name.endsWith(".docx") || name.endsWith(".pptx") ||
-    name.endsWith(".xlsx") || name.endsWith(".key") || name.endsWith(".numbers") ||
+    name.endsWith(".pages") ||
+    name.endsWith(".docx") ||
+    name.endsWith(".pptx") ||
+    name.endsWith(".xlsx") ||
+    name.endsWith(".key") ||
+    name.endsWith(".numbers") ||
     file.type === "application/zip"
   ) {
     try {
       const JSZip = (await import("jszip")).default;
       const zip = await JSZip.loadAsync(await file.arrayBuffer());
       const parts: string[] = [];
-      const candidates = Object.keys(zip.files).filter((p) =>
-        p.endsWith(".xml") || p.endsWith("index.xml") || p.endsWith(".txt") || p.includes("preview")
+      const candidates = Object.keys(zip.files).filter(
+        (p) =>
+          p.endsWith(".xml") ||
+          p.endsWith("index.xml") ||
+          p.endsWith(".txt") ||
+          p.includes("preview"),
       );
       for (const p of candidates) {
         const f = zip.files[p];
@@ -70,7 +118,9 @@ async function extractText(file: File): Promise<string> {
           const raw = await f.async("string");
           // strip XML tags
           parts.push(raw.replace(/<[^>]+>/g, " ").replace(/\s+/g, " "));
-        } catch { /* skip binary */ }
+        } catch {
+          /* skip binary */
+        }
         if (parts.join("").length > MAX_CHARS) break;
       }
       const joined = parts.join("\n").trim();
@@ -116,7 +166,9 @@ function ChatPage() {
   const taRef = useRef<HTMLTextAreaElement>(null);
   const spokenIdsRef = useRef<Set<string>>(new Set());
 
-  useEffect(() => { setTtsProviderState(getTTSProvider()); }, []);
+  useEffect(() => {
+    setTtsProviderState(getTTSProvider());
+  }, []);
   function changeProvider(p: TTSProviderId) {
     setTTSProvider(p);
     setTtsProviderState(p);
@@ -125,23 +177,26 @@ function ChatPage() {
   }
 
   /** Sprich einen einzelnen Text (manueller "Vorlesen"-Button). */
-  const playText = useCallback(async (id: string, text: string) => {
-    if (!text.trim()) return;
-    if (speakingId === id) {
+  const playText = useCallback(
+    async (id: string, text: string) => {
+      if (!text.trim()) return;
+      if (speakingId === id) {
+        cancelSpeech();
+        setSpeakingId(null);
+        return;
+      }
       cancelSpeech();
-      setSpeakingId(null);
-      return;
-    }
-    cancelSpeech();
-    setSpeakingId(id);
-    try {
-      await ttsSpeak(text);
-    } catch (e) {
-      console.warn("[chat] tts error", e);
-    } finally {
-      setSpeakingId((cur) => (cur === id ? null : cur));
-    }
-  }, [speakingId]);
+      setSpeakingId(id);
+      try {
+        await ttsSpeak(text);
+      } catch (e) {
+        console.warn("[chat] tts error", e);
+      } finally {
+        setSpeakingId((cur) => (cur === id ? null : cur));
+      }
+    },
+    [speakingId],
+  );
 
   // ----- Local persistence -----
   const [persist, setPersist] = useState(false);
@@ -224,7 +279,10 @@ function ChatPage() {
     const last = messages[messages.length - 1];
     if (!last || last.role !== "assistant") return;
     if (spokenIdsRef.current.has(last.id)) return;
-    const text = last.parts.map((p: any) => (p.type === "text" ? p.text : "")).join(" ").trim();
+    const text = last.parts
+      .map((p: any) => (p.type === "text" ? p.text : ""))
+      .join(" ")
+      .trim();
     if (!text) return;
     spokenIdsRef.current.add(last.id);
     setSpeakingId(last.id);
@@ -233,7 +291,12 @@ function ChatPage() {
       .finally(() => setSpeakingId((cur) => (cur === last.id ? null : cur)));
   }, [messages, isLoading, speak]);
 
-  useEffect(() => () => { cancelSpeech(); }, []);
+  useEffect(
+    () => () => {
+      cancelSpeech();
+    },
+    [],
+  );
 
   async function handleFiles(files: FileList | null) {
     if (!files || files.length === 0) return;
@@ -324,7 +387,8 @@ function ChatPage() {
                 </span>
               </div>
               <p className="text-sm text-muted-foreground mt-1">
-                Frag mich was — zu Substanzen, Mischkonsum, Safer Use. Ruhig, evidenzbasiert, ohne Drama.
+                Frag mich was — zu Substanzen, Mischkonsum, Safer Use. Ruhig, evidenzbasiert, ohne
+                Drama.
                 {persist
                   ? " Verlauf bleibt lokal in deinem Browser."
                   : " Verlauf wird nicht gespeichert."}
@@ -332,11 +396,19 @@ function ChatPage() {
             </div>
           </div>
           <div className="flex items-center gap-1 shrink-0">
-            <button onClick={newChat} title="Neuer Chat" aria-label="Neuen Chat starten" className="rounded-full glass p-2 hover:bg-muted/30">
+            <button
+              onClick={newChat}
+              title="Neuer Chat"
+              aria-label="Neuen Chat starten"
+              className="rounded-full glass p-2 hover:bg-muted/30"
+            >
               <Plus className="h-4 w-4" />
             </button>
             <button
-              onClick={() => { refreshSessions(); setShowHistory(true); }}
+              onClick={() => {
+                refreshSessions();
+                setShowHistory(true);
+              }}
               title="Verlauf"
               aria-label="Chat-Verlauf öffnen"
               className="rounded-full glass p-2 hover:bg-muted/30 relative"
@@ -353,11 +425,17 @@ function ChatPage() {
 
         <div className="mt-2 flex flex-wrap items-center gap-2">
           {profileSummary ? (
-            <Link to="/settings" className="inline-flex items-center gap-1.5 rounded-full glass px-3 py-1 text-xs text-secondary">
+            <Link
+              to="/settings"
+              className="inline-flex items-center gap-1.5 rounded-full glass px-3 py-1 text-xs text-secondary"
+            >
               <UserCircle2 className="h-3.5 w-3.5" /> Profil aktiv
             </Link>
           ) : (
-            <Link to="/onboarding" className="inline-flex items-center gap-1.5 rounded-full glass px-3 py-1 text-xs">
+            <Link
+              to="/onboarding"
+              className="inline-flex items-center gap-1.5 rounded-full glass px-3 py-1 text-xs"
+            >
               <UserCircle2 className="h-3.5 w-3.5" /> Profil einrichten
             </Link>
           )}
@@ -382,13 +460,19 @@ function ChatPage() {
           {persist && messages.length > 0 && (
             <>
               <button
-                onClick={() => { const s = loadSession(sessionId); if (s) exportSessionMarkdown(s); }}
+                onClick={() => {
+                  const s = loadSession(sessionId);
+                  if (s) exportSessionMarkdown(s);
+                }}
                 className="inline-flex items-center gap-1.5 rounded-full glass px-3 py-1 text-xs hover:bg-muted/30"
               >
                 <Download className="h-3 w-3" /> .md
               </button>
               <button
-                onClick={() => { const s = loadSession(sessionId); if (s) exportSessionJson(s); }}
+                onClick={() => {
+                  const s = loadSession(sessionId);
+                  if (s) exportSessionJson(s);
+                }}
                 className="inline-flex items-center gap-1.5 rounded-full glass px-3 py-1 text-xs hover:bg-muted/30"
               >
                 <Download className="h-3 w-3" /> .json
@@ -400,11 +484,18 @@ function ChatPage() {
 
       {showHistory && (
         <div className="absolute inset-0 z-30 flex">
-          <div className="flex-1 bg-background/60 backdrop-blur-sm" onClick={() => setShowHistory(false)} />
+          <div
+            className="flex-1 bg-background/60 backdrop-blur-sm"
+            onClick={() => setShowHistory(false)}
+          />
           <aside className="w-full max-w-sm h-full glass border-l flex flex-col">
             <div className="p-4 flex items-center justify-between border-b">
               <h2 className="font-semibold">Chat-Verlauf</h2>
-              <button onClick={() => setShowHistory(false)} aria-label="Verlauf schließen" className="rounded-full p-1.5 hover:bg-muted/30">
+              <button
+                onClick={() => setShowHistory(false)}
+                aria-label="Verlauf schließen"
+                className="rounded-full p-1.5 hover:bg-muted/30"
+              >
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -413,7 +504,7 @@ function ChatPage() {
                 <div className="p-6 text-center text-sm text-muted-foreground">
                   {persist
                     ? "Noch keine gespeicherten Chats."
-                    : "Speichern ist deaktiviert. Aktiviere „Verlauf lokal speichern\" um Chats zu behalten."}
+                    : 'Speichern ist deaktiviert. Aktiviere „Verlauf lokal speichern" um Chats zu behalten.'}
                 </div>
               ) : (
                 <ul className="space-y-1">
@@ -421,7 +512,9 @@ function ChatPage() {
                     <li
                       key={s.id}
                       className={`rounded-xl p-2 group ${
-                        s.id === sessionId ? "bg-primary/10 ring-1 ring-primary/40" : "hover:bg-muted/20"
+                        s.id === sessionId
+                          ? "bg-primary/10 ring-1 ring-primary/40"
+                          : "hover:bg-muted/20"
                       }`}
                     >
                       {renameId === s.id ? (
@@ -436,13 +529,20 @@ function ChatPage() {
                             }}
                             className="flex-1 rounded-md bg-background/40 px-2 py-1 text-sm outline-none ring-1 ring-border focus:ring-primary"
                           />
-                          <button onClick={commitRename} aria-label="Neuen Namen speichern" className="rounded-md p-1 hover:bg-muted/30">
+                          <button
+                            onClick={commitRename}
+                            aria-label="Neuen Namen speichern"
+                            className="rounded-md p-1 hover:bg-muted/30"
+                          >
                             <Check className="h-4 w-4" />
                           </button>
                         </div>
                       ) : (
                         <div className="flex items-center gap-1">
-                          <button onClick={() => openSession(s.id)} className="flex-1 text-left min-w-0">
+                          <button
+                            onClick={() => openSession(s.id)}
+                            className="flex-1 text-left min-w-0"
+                          >
                             <div className="text-sm font-medium truncate">{s.title}</div>
                             <div className="text-[10px] text-muted-foreground">
                               {new Date(s.updatedAt).toLocaleString("de-DE")}
@@ -457,7 +557,10 @@ function ChatPage() {
                             <Pencil className="h-3.5 w-3.5" />
                           </button>
                           <button
-                            onClick={() => { const sess = loadSession(s.id); if (sess) exportSessionMarkdown(sess); }}
+                            onClick={() => {
+                              const sess = loadSession(s.id);
+                              if (sess) exportSessionMarkdown(sess);
+                            }}
                             title="Export .md"
                             aria-label="Chat als Markdown exportieren"
                             className="opacity-0 group-hover:opacity-100 rounded-md p-1 hover:bg-muted/30"
@@ -493,15 +596,14 @@ function ChatPage() {
         </div>
       )}
 
-
       {/* Messages */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto rounded-2xl glass p-4 space-y-4">
         {messages.length === 0 && !isLoading && (
           <div className="h-full flex flex-col items-center justify-center text-center text-muted-foreground py-12">
             <div className="h-16 w-16 rounded-full bg-aurora animate-aurora glow mb-4" />
             <p className="text-sm max-w-sm">
-              z.B. „Was sagt die Studienlage zu MDMA-Therapie?" oder lade ein PDF hoch
-              und frag „Fasse die wichtigsten Punkte zusammen".
+              z.B. „Was sagt die Studienlage zu MDMA-Therapie?" oder lade ein PDF hoch und frag
+              „Fasse die wichtigsten Punkte zusammen".
             </p>
           </div>
         )}
@@ -586,7 +688,10 @@ function ChatPage() {
             </div>
           )}
           {attachments.map((a, i) => (
-            <div key={i} className="inline-flex items-center gap-1.5 rounded-full glass px-3 py-1 text-xs">
+            <div
+              key={i}
+              className="inline-flex items-center gap-1.5 rounded-full glass px-3 py-1 text-xs"
+            >
               <FileText className="h-3 w-3" />
               <span className="max-w-[180px] truncate">{a.name}</span>
               <button
@@ -608,21 +713,35 @@ function ChatPage() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); }
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              submit();
+            }
           }}
-          placeholder={listening ? "Spricht… (Mikro tippen zum Stoppen)" : "Frag etwas oder lade eine Datei hoch…"}
+          placeholder={
+            listening
+              ? "Spricht… (Mikro tippen zum Stoppen)"
+              : "Frag etwas oder lade eine Datei hoch…"
+          }
           aria-label="Nachricht an die KI schreiben"
           rows={2}
           className="w-full resize-none bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground"
         />
         <div className="flex items-center justify-between gap-2 px-1 pt-1">
           <div className="flex items-center gap-1">
-            <label className="cursor-pointer rounded-full p-2 hover:bg-muted/40" title="Datei anhängen" aria-label="Datei anhängen">
+            <label
+              className="cursor-pointer rounded-full p-2 hover:bg-muted/40"
+              title="Datei anhängen"
+              aria-label="Datei anhängen"
+            >
               <Paperclip className="h-4 w-4" />
               <input
                 type="file"
                 multiple
-                onChange={(e) => { handleFiles(e.target.files); e.target.value = ""; }}
+                onChange={(e) => {
+                  handleFiles(e.target.files);
+                  e.target.value = "";
+                }}
                 aria-label="Datei auswählen"
                 className="hidden"
               />
@@ -639,9 +758,16 @@ function ChatPage() {
             </button>
             <button
               type="button"
-              onClick={() => { setSpeak(!speak); if (speak) cancelSpeech(); }}
+              onClick={() => {
+                setSpeak(!speak);
+                if (speak) cancelSpeech();
+              }}
               className={`rounded-full p-2 transition ${speak ? "bg-secondary/30 text-secondary" : "hover:bg-muted/40"}`}
-              title={speak ? `Auto-Vorlesen an · ${TTS_PROVIDER_LABEL[ttsProvider]}` : "Antworten automatisch vorlesen"}
+              title={
+                speak
+                  ? `Auto-Vorlesen an · ${TTS_PROVIDER_LABEL[ttsProvider]}`
+                  : "Antworten automatisch vorlesen"
+              }
               aria-label={speak ? "Auto-Vorlesen ausschalten" : "Antworten automatisch vorlesen"}
               aria-pressed={speak}
             >
@@ -660,7 +786,13 @@ function ChatPage() {
           </div>
 
           {isLoading ? (
-            <button type="button" onClick={() => stop()} className="rounded-full bg-destructive/80 p-2 text-destructive-foreground" title="Stoppen" aria-label="Antwort stoppen">
+            <button
+              type="button"
+              onClick={() => stop()}
+              className="rounded-full bg-destructive/80 p-2 text-destructive-foreground"
+              title="Stoppen"
+              aria-label="Antwort stoppen"
+            >
               <Square className="h-4 w-4" />
             </button>
           ) : (

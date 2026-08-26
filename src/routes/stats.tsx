@@ -8,7 +8,10 @@ export const Route = createFileRoute("/stats")({
   head: () => ({
     meta: [
       { title: "Statistik — Rave Safe, have Fun" },
-      { name: "description", content: "Muster, Häufigkeiten und Trends aus deinem lokalen Konsumprotokoll." },
+      {
+        name: "description",
+        content: "Muster, Häufigkeiten und Trends aus deinem lokalen Konsumprotokoll.",
+      },
       { property: "og:title", content: "Statistik — Rave Safe, have Fun" },
       { property: "og:description", content: "Auswertung deines lokalen Konsumprotokolls." },
       { property: "og:url", content: "https://ravesave.fun/stats" },
@@ -25,7 +28,8 @@ function StatsPage() {
     const bySubstance: Record<string, number> = {};
     const byCategory: Record<string, number> = {};
     const byDay: Record<string, number> = {};
-    let moodSum = 0, moodCount = 0;
+    let moodSum = 0,
+      moodCount = 0;
 
     entries.forEach((e) => {
       bySubstance[e.substanceId] = (bySubstance[e.substanceId] ?? 0) + 1;
@@ -33,7 +37,10 @@ function StatsPage() {
       if (s) byCategory[s.category] = (byCategory[s.category] ?? 0) + 1;
       const day = new Date(e.timestamp).toISOString().slice(0, 10);
       byDay[day] = (byDay[day] ?? 0) + 1;
-      if (e.mood) { moodSum += e.mood; moodCount++; }
+      if (e.mood) {
+        moodSum += e.mood;
+        moodCount++;
+      }
     });
 
     const last30: { day: string; count: number }[] = [];
@@ -58,7 +65,9 @@ function StatsPage() {
     <div className="mx-auto max-w-6xl px-4 py-8 space-y-6">
       <header>
         <h1 className="text-3xl font-bold tracking-tight">Statistik</h1>
-        <p className="text-muted-foreground mt-1">Muster aus deinem Logbuch. Bleibt zu 100% lokal.</p>
+        <p className="text-muted-foreground mt-1">
+          Muster aus deinem Logbuch. Bleibt zu 100% lokal.
+        </p>
       </header>
 
       <div className="grid gap-4 sm:grid-cols-3">
@@ -72,7 +81,11 @@ function StatsPage() {
         <h2 className="font-semibold mb-4">Letzte 30 Tage</h2>
         <div className="flex items-end gap-1 h-32">
           {stats.last30.map((d) => (
-            <div key={d.day} className="flex-1 flex flex-col items-center gap-1" title={`${d.day}: ${d.count}`}>
+            <div
+              key={d.day}
+              className="flex-1 flex flex-col items-center gap-1"
+              title={`${d.day}: ${d.count}`}
+            >
               <div
                 className="w-full rounded-t bg-aurora animate-aurora opacity-90"
                 style={{ height: `${(d.count / maxDay) * 100}%`, minHeight: d.count ? 4 : 0 }}
@@ -98,7 +111,10 @@ function StatsPage() {
                       <span className="text-muted-foreground">{n}</span>
                     </div>
                     <div className="mt-1 h-1.5 rounded-full bg-muted overflow-hidden">
-                      <div className="h-full bg-aurora animate-aurora" style={{ width: `${pct}%` }} />
+                      <div
+                        className="h-full bg-aurora animate-aurora"
+                        style={{ width: `${pct}%` }}
+                      />
                     </div>
                   </li>
                 );
@@ -118,7 +134,10 @@ function StatsPage() {
                       <span className="text-muted-foreground">{n}</span>
                     </div>
                     <div className="mt-1 h-1.5 rounded-full bg-muted overflow-hidden">
-                      <div className="h-full bg-aurora animate-aurora" style={{ width: `${pct}%` }} />
+                      <div
+                        className="h-full bg-aurora animate-aurora"
+                        style={{ width: `${pct}%` }}
+                      />
                     </div>
                   </li>
                 );
@@ -141,7 +160,10 @@ function Stat({ label, value }: { label: string; value: any }) {
   return (
     <div className="rounded-2xl glass p-5">
       <div className="text-xs uppercase tracking-wider text-muted-foreground">{label}</div>
-      <div className="mt-2 text-3xl font-bold text-aurora bg-aurora bg-clip-text" style={{ WebkitTextFillColor: "transparent" }}>
+      <div
+        className="mt-2 text-3xl font-bold text-aurora bg-aurora bg-clip-text"
+        style={{ WebkitTextFillColor: "transparent" }}
+      >
         {value}
       </div>
     </div>

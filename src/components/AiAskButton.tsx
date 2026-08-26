@@ -4,7 +4,23 @@ import { DefaultChatTransport, type UIMessage } from "ai";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useRouterState, Link } from "@tanstack/react-router";
-import { Sparkles, Send, Square, X, AlertTriangle, ShieldAlert, Volume2, VolumeX, Mic, MicOff, History, Plus, Trash2, ArrowLeft, ShieldCheck } from "lucide-react";
+import {
+  Sparkles,
+  Send,
+  Square,
+  X,
+  AlertTriangle,
+  ShieldAlert,
+  Volume2,
+  VolumeX,
+  Mic,
+  MicOff,
+  History,
+  Plus,
+  Trash2,
+  ArrowLeft,
+  ShieldCheck,
+} from "lucide-react";
 import { loadProfile, summarizeProfile } from "@/lib/profile";
 import {
   useAiContext,
@@ -151,7 +167,10 @@ function AiPanel({
   const mode = useAiMode();
   const ctx = useAiContext();
   // route immer mitgeben, auch wenn keine Seite es explizit registriert hat
-  const effectiveCtx = useMemo(() => ({ ...ctx, route: ctx.route ?? currentPath }), [ctx, currentPath]);
+  const effectiveCtx = useMemo(
+    () => ({ ...ctx, route: ctx.route ?? currentPath }),
+    [ctx, currentPath],
+  );
   const baseCtxStr = useMemo(() => serializeAiContext(effectiveCtx), [effectiveCtx]);
   const quickActions = useMemo(() => quickActionsFor(effectiveCtx), [effectiveCtx]);
 
@@ -482,7 +501,8 @@ function AiPanel({
   // kompakter Kontext-Chip, der zeigt was die KI gerade sieht
   const ctxChips: string[] = [];
   if (effectiveCtx.wikiSubstance) ctxChips.push(`Substanz: ${effectiveCtx.wikiSubstance.name}`);
-  if (effectiveCtx.mixSelected?.length) ctxChips.push(`Mix: ${effectiveCtx.mixSelected.map((s) => s.name).join(" + ")}`);
+  if (effectiveCtx.mixSelected?.length)
+    ctxChips.push(`Mix: ${effectiveCtx.mixSelected.map((s) => s.name).join(" + ")}`);
   if (effectiveCtx.mixRisk) ctxChips.push(`Risiko: ${effectiveCtx.mixRisk.level}`);
   if (effectiveCtx.logForm?.substance) ctxChips.push(`Log: ${effectiveCtx.logForm.substance}`);
   if (effectiveCtx.emergencyActive) ctxChips.push("Notfall-Modus");
@@ -553,7 +573,11 @@ function AiPanel({
                 onClick={toggleVoiceConvo}
                 aria-label={voiceConvo ? "Voice-Chat beenden" : "Voice-Chat starten"}
                 aria-pressed={voiceConvo}
-                title={voiceConvo ? "Voice-Chat beenden" : "Voice-Chat (sprich, Marleen antwortet als Stimme)"}
+                title={
+                  voiceConvo
+                    ? "Voice-Chat beenden"
+                    : "Voice-Chat (sprich, Marleen antwortet als Stimme)"
+                }
                 className={`rounded-full p-1.5 min-h-9 min-w-9 inline-flex items-center justify-center transition ${
                   voiceConvo
                     ? "bg-aurora animate-aurora text-primary-foreground glow ring-1 ring-secondary/40"
@@ -662,13 +686,17 @@ function AiPanel({
               <ShieldAlert className="h-4 w-4 mt-0.5 shrink-0 text-secondary" />
               <p>
                 Deine Eingaben werden zur Beantwortung an einen externen KI-Anbieter gesendet.
-                <strong className="text-foreground"> Gib keine Informationen ein, die du nicht teilen möchtest.</strong>
+                <strong className="text-foreground">
+                  {" "}
+                  Gib keine Informationen ein, die du nicht teilen möchtest.
+                </strong>
               </p>
             </div>
             <p className="text-xs text-muted-foreground">
-              Lokale Profil- und Protokolldaten werden nur einbezogen, wenn du das unten ausdrücklich aktivierst.
-              Die KI sieht außerdem, auf welcher Seite du gerade bist (z.B. „Mix-Checker mit MDMA + Alkohol"), um
-              passend zu antworten — keine personenbezogenen Daten.
+              Lokale Profil- und Protokolldaten werden nur einbezogen, wenn du das unten
+              ausdrücklich aktivierst. Die KI sieht außerdem, auf welcher Seite du gerade bist (z.B.
+              „Mix-Checker mit MDMA + Alkohol"), um passend zu antworten — keine personenbezogenen
+              Daten.
             </p>
             <button
               type="button"
@@ -689,7 +717,10 @@ function AiPanel({
           <>
             {ttsError && voiceOn && (
               <div className="px-4 py-2 border-b border-border/60 text-[11px] text-muted-foreground bg-muted/20 flex items-center justify-between gap-2">
-                <span>Stimme gerade nicht verfügbar — ich antworte dir als Text. Du kannst mich trotzdem weiter fragen.</span>
+                <span>
+                  Stimme gerade nicht verfügbar — ich antworte dir als Text. Du kannst mich trotzdem
+                  weiter fragen.
+                </span>
                 <button
                   type="button"
                   onClick={() => setTtsError(false)}
@@ -704,7 +735,9 @@ function AiPanel({
             <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
               {messages.length === 0 && !emergencyWarn && (
                 <div className="text-xs text-muted-foreground space-y-3">
-                  <p className="text-sm text-foreground">Hi, ich bin Marleen. Womit kann ich dich begleiten?</p>
+                  <p className="text-sm text-foreground">
+                    Hi, ich bin Marleen. Womit kann ich dich begleiten?
+                  </p>
 
                   {activePlan ? (
                     <Link
@@ -723,7 +756,9 @@ function AiPanel({
                           {activePlan.intentions}
                         </div>
                       )}
-                      <div className="mt-1 text-[10px] text-secondary/80">Tippen zum Anpassen →</div>
+                      <div className="mt-1 text-[10px] text-secondary/80">
+                        Tippen zum Anpassen →
+                      </div>
                     </Link>
                   ) : (
                     <Link
@@ -734,7 +769,9 @@ function AiPanel({
                       <div className="flex items-center gap-2 text-secondary text-[10px] uppercase tracking-widest font-medium">
                         <ShieldCheck className="h-3.5 w-3.5" /> Safety-Plan
                       </div>
-                      <div className="mt-1 text-sm text-foreground">Plan für heute Nacht anlegen</div>
+                      <div className="mt-1 text-sm text-foreground">
+                        Plan für heute Nacht anlegen
+                      </div>
                       <div className="mt-0.5 text-[11px] text-muted-foreground">
                         Vorsätze, Heimweg, Begleitung — Marleen kennt ihn dann.
                       </div>
@@ -776,7 +813,10 @@ function AiPanel({
                   )}
                   <p className="pt-1 text-[10px] text-muted-foreground/80">
                     Verlauf bleibt lokal auf deinem Gerät. Im Notfall immer{" "}
-                    <a href="tel:112" className="font-semibold text-destructive hover:underline">112</a>.
+                    <a href="tel:112" className="font-semibold text-destructive hover:underline">
+                      112
+                    </a>
+                    .
                   </p>
                 </div>
               )}
@@ -798,12 +838,16 @@ function AiPanel({
               )}
 
               {messages.map((m) => {
-                const text = m.parts
-                  ?.filter((p): p is { type: "text"; text: string } => p.type === "text")
-                  .map((p) => p.text)
-                  .join("") ?? "";
+                const text =
+                  m.parts
+                    ?.filter((p): p is { type: "text"; text: string } => p.type === "text")
+                    .map((p) => p.text)
+                    .join("") ?? "";
                 const isUser = m.role === "user";
-                const time = new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+                const time = new Date().toLocaleTimeString("de-DE", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                });
                 return (
                   <div
                     key={m.id}
@@ -819,7 +863,9 @@ function AiPanel({
                     >
                       {isUser ? "Du" : <Sparkles className="h-3.5 w-3.5" />}
                     </div>
-                    <div className={`min-w-0 max-w-[85%] ${isUser ? "items-end" : "items-start"} flex flex-col`}>
+                    <div
+                      className={`min-w-0 max-w-[85%] ${isUser ? "items-end" : "items-start"} flex flex-col`}
+                    >
                       <div
                         className={
                           isUser
@@ -848,9 +894,18 @@ function AiPanel({
                   </div>
                   <div className="rounded-2xl rounded-bl-sm bg-muted/40 px-3 py-2.5 ring-1 ring-border/40">
                     <span className="inline-flex gap-1">
-                      <span className="h-1.5 w-1.5 rounded-full bg-secondary/70 animate-bounce" style={{ animationDelay: "0ms" }} />
-                      <span className="h-1.5 w-1.5 rounded-full bg-secondary/70 animate-bounce" style={{ animationDelay: "120ms" }} />
-                      <span className="h-1.5 w-1.5 rounded-full bg-secondary/70 animate-bounce" style={{ animationDelay: "240ms" }} />
+                      <span
+                        className="h-1.5 w-1.5 rounded-full bg-secondary/70 animate-bounce"
+                        style={{ animationDelay: "0ms" }}
+                      />
+                      <span
+                        className="h-1.5 w-1.5 rounded-full bg-secondary/70 animate-bounce"
+                        style={{ animationDelay: "120ms" }}
+                      />
+                      <span
+                        className="h-1.5 w-1.5 rounded-full bg-secondary/70 animate-bounce"
+                        style={{ animationDelay: "240ms" }}
+                      />
                     </span>
                   </div>
                 </div>
@@ -1063,7 +1118,12 @@ function HistoryView({
         <button
           type="button"
           onClick={() => {
-            if (!confirm("Wirklich alle Marleen-Verläufe löschen? Das lässt sich nicht rückgängig machen.")) return;
+            if (
+              !confirm(
+                "Wirklich alle Marleen-Verläufe löschen? Das lässt sich nicht rückgängig machen.",
+              )
+            )
+              return;
             clearAllSessions();
             refresh();
           }}
@@ -1080,14 +1140,20 @@ function HistoryView({
       ) : (
         <ul className="divide-y divide-border/40">
           {items.map((it) => (
-            <li key={it.id} className={`flex items-center gap-2 px-4 py-2.5 ${it.id === currentId ? "bg-muted/20" : ""}`}>
+            <li
+              key={it.id}
+              className={`flex items-center gap-2 px-4 py-2.5 ${it.id === currentId ? "bg-muted/20" : ""}`}
+            >
               <button
                 type="button"
                 onClick={() => onOpen(it.id)}
                 className="flex-1 min-w-0 text-left"
               >
                 <p className="text-sm truncate">{it.title}</p>
-                <p className="text-[10px] text-muted-foreground">{fmt(it.updatedAt)}{it.id === currentId ? " · aktuell" : ""}</p>
+                <p className="text-[10px] text-muted-foreground">
+                  {fmt(it.updatedAt)}
+                  {it.id === currentId ? " · aktuell" : ""}
+                </p>
               </button>
               <button
                 type="button"

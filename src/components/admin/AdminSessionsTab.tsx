@@ -70,9 +70,21 @@ export function AdminSessionsTab() {
       ) : (
         <>
           <div className="grid grid-cols-3 gap-2">
-            <Card icon={<Globe2 className="h-4 w-4" />} label="Live-Besucher" value={data.liveVisitors.length} />
-            <Card icon={<User className="h-4 w-4" />} label="Eingeloggt" value={data.authUsers.length} />
-            <Card icon={<Pill className="h-4 w-4" />} label="Substanz-Sessions" value={data.substanceSessions.length} />
+            <Card
+              icon={<Globe2 className="h-4 w-4" />}
+              label="Live-Besucher"
+              value={data.liveVisitors.length}
+            />
+            <Card
+              icon={<User className="h-4 w-4" />}
+              label="Eingeloggt"
+              value={data.authUsers.length}
+            />
+            <Card
+              icon={<Pill className="h-4 w-4" />}
+              label="Substanz-Sessions"
+              value={data.substanceSessions.length}
+            />
           </div>
 
           <section className="rounded-2xl glass p-4">
@@ -84,10 +96,15 @@ export function AdminSessionsTab() {
             ) : (
               <ul className="space-y-1.5">
                 {data.liveVisitors.map((v) => (
-                  <li key={v.sid} className="flex items-center gap-2 text-xs rounded-lg bg-muted/20 px-2 py-1.5">
+                  <li
+                    key={v.sid}
+                    className="flex items-center gap-2 text-xs rounded-lg bg-muted/20 px-2 py-1.5"
+                  >
                     <span className="text-base">{flag(v.country)}</span>
                     <span className="truncate flex-1 font-mono">{v.path}</span>
-                    <span className="text-muted-foreground tabular-nums">{v.views}× · {relTime(v.lastSeen)}</span>
+                    <span className="text-muted-foreground tabular-nums">
+                      {v.views}× · {relTime(v.lastSeen)}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -103,7 +120,10 @@ export function AdminSessionsTab() {
             ) : (
               <ul className="space-y-1.5">
                 {data.authUsers.map((u) => (
-                  <li key={u.id} className="flex items-center gap-2 text-xs rounded-lg bg-muted/20 px-2 py-1.5">
+                  <li
+                    key={u.id}
+                    className="flex items-center gap-2 text-xs rounded-lg bg-muted/20 px-2 py-1.5"
+                  >
                     <span className="truncate flex-1">{u.email ?? u.id}</span>
                     {u.lastSignIn && (
                       <span className="text-muted-foreground">{relTime(u.lastSignIn)}</span>

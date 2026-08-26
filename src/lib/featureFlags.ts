@@ -54,9 +54,7 @@ export function initFeatureFlags(): void {
 
 export async function refreshFeatureFlags(): Promise<void> {
   try {
-    const { data, error } = await supabase
-      .from("feature_flags")
-      .select("key,enabled");
+    const { data, error } = await supabase.from("feature_flags").select("key,enabled");
     if (error || !data) return;
     const next: Record<string, boolean> = {};
     for (const row of data) next[row.key] = !!row.enabled;

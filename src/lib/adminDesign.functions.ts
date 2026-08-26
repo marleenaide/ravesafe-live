@@ -15,7 +15,6 @@ import {
 
 const requireAdmin = requireAdminSession;
 
-
 const SYSTEM_PROMPT = `Du bist der Design-Copilot von RaveSave. Antworte NUR als JSON:
 {"path":"src/routes/....tsx","message":"kurze commit message","reason":"kurze Begründung","content":"vollständiger neuer Dateiinhalt"}
 Regeln:
@@ -45,9 +44,10 @@ export const designStudioStatus = createServerFn({ method: "GET" }).handler(asyn
   };
 });
 
-
 export const designStudioList = createServerFn({ method: "GET" })
-  .inputValidator((d: unknown) => z.object({ path: z.string().default("src/routes") }).parse(d ?? {}))
+  .inputValidator((d: unknown) =>
+    z.object({ path: z.string().default("src/routes") }).parse(d ?? {}),
+  )
   .handler(async ({ data }) => {
     await requireAdmin();
     return listRepoPath(data.path);
@@ -61,7 +61,9 @@ export const designStudioRead = createServerFn({ method: "GET" })
   });
 
 export const designStudioPropose = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => z.object({ path: z.string(), prompt: z.string().min(8).max(2000) }).parse(d))
+  .inputValidator((d: unknown) =>
+    z.object({ path: z.string(), prompt: z.string().min(8).max(2000) }).parse(d),
+  )
   .handler(async ({ data }) => {
     await requireAdmin();
     if (!isAllowedPath(data.path)) throw new Error("Datei nicht erlaubt.");

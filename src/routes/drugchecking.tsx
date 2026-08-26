@@ -1,16 +1,28 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { MapPin, ArrowLeft, ExternalLink } from "lucide-react";
-import { DRUG_CHECK_SITES, COUNTRY_LABEL, SITE_TYPE_LABEL, type Country } from "@/lib/drugCheckingSites";
+import {
+  DRUG_CHECK_SITES,
+  COUNTRY_LABEL,
+  SITE_TYPE_LABEL,
+  type Country,
+} from "@/lib/drugCheckingSites";
 
 export const Route = createFileRoute("/drugchecking")({
   component: DrugCheckingPage,
   head: () => ({
     meta: [
       { title: "Drug-Checking — Anlaufstellen DE/AT/CH" },
-      { name: "description", content: "Kuratierte Liste echter Drug-Checking-Stellen in Deutschland, Österreich und der Schweiz." },
+      {
+        name: "description",
+        content:
+          "Kuratierte Liste echter Drug-Checking-Stellen in Deutschland, Österreich und der Schweiz.",
+      },
       { property: "og:title", content: "Drug-Checking-Anlaufstellen — Rave Safe, have Fun" },
-      { property: "og:description", content: "checkit!, Saferparty, drugchecking.berlin & Co. — Stellen mit Adresse und Link." },
+      {
+        property: "og:description",
+        content: "checkit!, Saferparty, drugchecking.berlin & Co. — Stellen mit Adresse und Link.",
+      },
       { property: "og:url", content: "https://ravesave.fun/drugchecking" },
     ],
     links: [{ rel: "canonical", href: "https://ravesave.fun/drugchecking" }],
@@ -23,7 +35,10 @@ function DrugCheckingPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6 space-y-6">
-      <Link to="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+      <Link
+        to="/"
+        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+      >
         <ArrowLeft className="h-4 w-4" /> zur Startseite
       </Link>
       <div>
@@ -32,8 +47,9 @@ function DrugCheckingPage() {
           <h1 className="text-2xl font-bold">Drug-Checking-Anlaufstellen</h1>
         </div>
         <p className="mt-2 text-sm text-muted-foreground max-w-prose">
-          Echte Labor-Analyse statt Reagent-Test. Diese Stellen sind frei zugänglich, anonym und meist kostenlos.
-          Adressen und Öffnungszeiten ändern sich — bitte vor Anfahrt auf der jeweiligen Webseite verifizieren.
+          Echte Labor-Analyse statt Reagent-Test. Diese Stellen sind frei zugänglich, anonym und
+          meist kostenlos. Adressen und Öffnungszeiten ändern sich — bitte vor Anfahrt auf der
+          jeweiligen Webseite verifizieren.
         </p>
       </div>
 
@@ -60,7 +76,9 @@ function DrugCheckingPage() {
           >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <div className="text-xs text-muted-foreground">{COUNTRY_LABEL[s.country]} · {s.city}</div>
+                <div className="text-xs text-muted-foreground">
+                  {COUNTRY_LABEL[s.country]} · {s.city}
+                </div>
                 <div className="font-semibold truncate group-hover:text-secondary">{s.name}</div>
               </div>
               <ExternalLink className="h-4 w-4 text-muted-foreground shrink-0" />
@@ -81,14 +99,22 @@ function DrugCheckingPage() {
               )}
             </div>
             <p className="mt-2 text-xs text-muted-foreground leading-relaxed">{s.description}</p>
-            {s.address && <p className="mt-1.5 text-[11px] text-muted-foreground">📍 {s.address}</p>}
+            {s.address && (
+              <p className="mt-1.5 text-[11px] text-muted-foreground">📍 {s.address}</p>
+            )}
             {s.hours && <p className="text-[11px] text-muted-foreground">🕒 {s.hours}</p>}
           </a>
         ))}
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Stelle fehlt? <a className="text-secondary underline" href="mailto:Ravesafe.live@gmail.com?subject=Drug-Checking-Stelle">Schreib uns.</a>
+        Stelle fehlt?{" "}
+        <a
+          className="text-secondary underline"
+          href="mailto:Ravesafe.live@gmail.com?subject=Drug-Checking-Stelle"
+        >
+          Schreib uns.
+        </a>
       </p>
     </div>
   );

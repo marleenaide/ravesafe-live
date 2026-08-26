@@ -14,14 +14,24 @@ const tabs = [
   { id: "home", to: "/", label: "Home", icon: Home, kind: "link" as const },
   { id: "wissen", to: "/substances", label: "Wissen", icon: BookOpen, kind: "link" as const },
   { id: "marlene", to: "/chat", label: "Marleen", icon: Sparkles, kind: "link" as const },
-  { id: "notfall", label: "Notfall", icon: ShieldAlert, kind: "event" as const, event: "ravesave:open-emergency" },
+  {
+    id: "notfall",
+    label: "Notfall",
+    icon: ShieldAlert,
+    kind: "event" as const,
+    event: "ravesave:open-emergency",
+  },
 ];
 
 export function BottomNav() {
   const loc = useLocation();
   const path = loc.pathname;
 
-  if (path.startsWith("/admin") || path.startsWith("/reset-password") || path.startsWith("/onboarding")) {
+  if (
+    path.startsWith("/admin") ||
+    path.startsWith("/reset-password") ||
+    path.startsWith("/onboarding")
+  ) {
     return null;
   }
 
@@ -38,9 +48,7 @@ export function BottomNav() {
             const active =
               t.kind === "link" && (t.to === "/" ? path === "/" : path.startsWith(t.to!));
             const cls = `flex flex-col items-center justify-center gap-1 py-2 min-h-14 text-[10px] font-bold uppercase tracking-[0.12em] transition-colors ${
-              active
-                ? "text-foreground"
-                : "text-muted-foreground hover:text-foreground"
+              active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
             }`;
             const indicator = active ? (
               <span

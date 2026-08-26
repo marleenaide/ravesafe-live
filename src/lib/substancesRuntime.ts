@@ -48,9 +48,7 @@ export function initSubstanceOverrides(): void {
 
 export async function refreshSubstanceOverrides(): Promise<void> {
   try {
-    const { data, error } = await supabase
-      .from("substance_overrides")
-      .select("slug,patch");
+    const { data, error } = await supabase.from("substance_overrides").select("slug,patch");
     if (error || !data) return;
     const rows = data as CacheRow[];
     saveCache(rows);

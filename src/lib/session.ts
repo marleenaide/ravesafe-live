@@ -100,10 +100,17 @@ export function getPhaseInfo(entry: LogEntry, now: number = Date.now()): PhaseIn
   const progress = Math.max(0, Math.min(1, elapsedMin / m.peakEndMin));
 
   let nextEvent: { label: string; inMin: number } | undefined;
-  if (phase === "anflug") nextEvent = { label: "Peak", inMin: Math.max(0, m.onsetMin - elapsedMin) };
-  else if (phase === "peak") nextEvent = { label: "Comedown", inMin: Math.max(0, m.peakEndMin * 0.7 - elapsedMin) };
-  else if (phase === "comedown") nextEvent = { label: "Ende Wirkung", inMin: Math.max(0, m.peakEndMin - elapsedMin) };
-  else if (phase === "afterglow") nextEvent = { label: "Vollständig abgeklungen", inMin: Math.max(0, m.afterglowEndMin - elapsedMin) };
+  if (phase === "anflug")
+    nextEvent = { label: "Peak", inMin: Math.max(0, m.onsetMin - elapsedMin) };
+  else if (phase === "peak")
+    nextEvent = { label: "Comedown", inMin: Math.max(0, m.peakEndMin * 0.7 - elapsedMin) };
+  else if (phase === "comedown")
+    nextEvent = { label: "Ende Wirkung", inMin: Math.max(0, m.peakEndMin - elapsedMin) };
+  else if (phase === "afterglow")
+    nextEvent = {
+      label: "Vollständig abgeklungen",
+      inMin: Math.max(0, m.afterglowEndMin - elapsedMin),
+    };
 
   return {
     phase,
@@ -119,7 +126,9 @@ export function getPhaseInfo(entry: LogEntry, now: number = Date.now()): PhaseIn
 }
 
 /** Returns log entries tagged as active (manually toggled) and not yet expired. */
-export function getActiveSessions(now: number = Date.now()): { entry: LogEntry; info: PhaseInfo }[] {
+export function getActiveSessions(
+  now: number = Date.now(),
+): { entry: LogEntry; info: PhaseInfo }[] {
   const ids = loadActiveIds();
   if (ids.length === 0) return [];
   const entries = loadEntries();

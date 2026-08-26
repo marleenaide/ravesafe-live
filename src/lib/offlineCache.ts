@@ -16,14 +16,7 @@
 const READY_KEY = "rs_offline_ready_v1";
 const READY_AT_KEY = "rs_offline_ready_at_v1";
 
-const OFFLINE_ROUTES = [
-  "/substances",
-  "/mix",
-  "/checkliste",
-  "/risks",
-  "/akut",
-  "/notfall",
-];
+const OFFLINE_ROUTES = ["/substances", "/mix", "/checkliste", "/risks", "/akut", "/notfall"];
 
 export function isOfflineReady(): boolean {
   if (typeof window === "undefined") return false;

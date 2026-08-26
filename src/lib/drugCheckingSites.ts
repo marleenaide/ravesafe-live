@@ -31,7 +31,8 @@ export const DRUG_CHECK_SITES: DrugCheckSite[] = [
     type: "stationär",
     hours: "Termine über Webseite",
     url: "https://drugchecking.berlin/",
-    description: "Erstes legales Drug-Checking Deutschlands. Gratis, anonym, mit psychosozialem Beratungsgespräch. Erweitertes Spektrum (HPLC).",
+    description:
+      "Erstes legales Drug-Checking Deutschlands. Gratis, anonym, mit psychosozialem Beratungsgespräch. Erweitertes Spektrum (HPLC).",
     free: true,
     remoteResults: true,
   },
@@ -52,7 +53,8 @@ export const DRUG_CHECK_SITES: DrugCheckSite[] = [
     country: "DE",
     type: "mobil",
     url: "https://eve-rave.net/",
-    description: "Drug-Checking-Trupps auf Partys & Festivals (mit DJ-Crews). Beratung, Reagenztests, Safer-Use-Material. Eigene Drug-Test-App.",
+    description:
+      "Drug-Checking-Trupps auf Partys & Festivals (mit DJ-Crews). Beratung, Reagenztests, Safer-Use-Material. Eigene Drug-Test-App.",
     free: true,
   },
   {
@@ -62,7 +64,8 @@ export const DRUG_CHECK_SITES: DrugCheckSite[] = [
     country: "DE",
     type: "festival",
     url: "https://alice-project.de/",
-    description: "Festival-Outreach mit Beratung, Awareness und Reagenz-Tests. Jährlich auf großen DE-Festivals.",
+    description:
+      "Festival-Outreach mit Beratung, Awareness und Reagenz-Tests. Jährlich auf großen DE-Festivals.",
     free: true,
   },
   // ─── Österreich ──────────────────────────────────────────
@@ -75,7 +78,8 @@ export const DRUG_CHECK_SITES: DrugCheckSite[] = [
     hours: "Mo–Fr 14–19 Uhr (Termin)",
     address: "Gumpendorfer Straße 8, 1060 Wien",
     url: "https://checkyourdrugs.at/",
-    description: "Gratis-Substanzanalyse (HPLC-DAD, GC-MS), Beratung, Warnungen. Auch mobil auf Festivals (Frequency, Snowbombing, Donauinselfest).",
+    description:
+      "Gratis-Substanzanalyse (HPLC-DAD, GC-MS), Beratung, Warnungen. Auch mobil auf Festivals (Frequency, Snowbombing, Donauinselfest).",
     free: true,
     remoteResults: true,
   },
@@ -99,7 +103,8 @@ export const DRUG_CHECK_SITES: DrugCheckSite[] = [
     hours: "Di + Do 16–19 Uhr (Termin online)",
     address: "Konradstrasse 32, 8005 Zürich",
     url: "https://saferparty.ch/",
-    description: "Gratis-Drug-Checking (Stadt Zürich). Substanzliste, Warnungen, Pillenanalyse. Mobil auch in Clubs (Hive, Zukunft).",
+    description:
+      "Gratis-Drug-Checking (Stadt Zürich). Substanzliste, Warnungen, Pillenanalyse. Mobil auch in Clubs (Hive, Zukunft).",
     free: true,
     remoteResults: true,
   },
@@ -110,7 +115,8 @@ export const DRUG_CHECK_SITES: DrugCheckSite[] = [
     country: "CH",
     type: "stationär",
     url: "https://www.contactmail.ch/dib/",
-    description: "Drogeninformation Bern. Substanzanalyse, Beratung, Mobile Tests an Veranstaltungen.",
+    description:
+      "Drogeninformation Bern. Substanzanalyse, Beratung, Mobile Tests an Veranstaltungen.",
     free: true,
     remoteResults: true,
   },
@@ -142,7 +148,8 @@ export const DRUG_CHECK_SITES: DrugCheckSite[] = [
     country: "EU",
     type: "anonym-versand",
     url: "https://energycontrol-international.org/drug-testing-service/",
-    description: "Anonymer Versand-Service: Probe per Brief schicken, Ergebnis online (ca. 100 €, dauert ~3 Wochen). Quantitative GC-MS-Analyse.",
+    description:
+      "Anonymer Versand-Service: Probe per Brief schicken, Ergebnis online (ca. 100 €, dauert ~3 Wochen). Quantitative GC-MS-Analyse.",
     free: false,
     remoteResults: true,
   },

@@ -9,6 +9,7 @@
 ## Was ist neu?
 
 ### Datenbank-Schema
+
 - ✅ `substances` — Substanzen-Profile mit Dosis, Wirkdauer, Risiken, Harm-Reduction-Tipps
 - ✅ `mix_risks` — Mischkonsum-Ampel mit Risikobewertungen (low, medium, high, very_high)
 - ✅ `sessions` — Konsum-Protokolle mit User-Zuordnung
@@ -16,10 +17,12 @@
 - ✅ `safety_plans` — NotfallplÃ¤ne mit Kontakten und Strategien
 
 ### Seed-Daten
+
 - 6 Substanzen: Alkohol, MDMA, Ketamin, Kokain, GHB/GBL, Benzodiazepine
 - 5 Mischkonsum-Kombinationen mit Risikobewertungen
 
 ### Features
+
 - ✅ Supabase-Integration mit Row-Level Security
 - ✅ Vercel-Deployment mit automatischen Builds
 - ✅ Domains: ravesave.de, www.ravesave.de, ravesave.vercel.app
@@ -31,16 +34,19 @@
 ## Technische Details
 
 ### Stack
+
 - **Frontend:** TanStack Start (React/Vite)
 - **Backend:** Supabase (Postgres)
 - **Hosting:** Vercel
 - **Domain:** Cloudflare DNS
 
 ### Migrationen
+
 - Latest Migration: `20260822120000_release_schema_consolidated.sql`
 - Alle Migrationen liegen unter `supabase/migrations/`
 
 ### Commits
+
 - `3a6d011e` — feat(release): consolidated schema
 - `dd1f3e74` — docs: add release notes
 - `d23b3174` — chore: trigger deployment
@@ -49,12 +55,12 @@
 
 ## Live-Status
 
-| Komponente | Status | URL/ID |
-|------------|--------|---------|
-| **Production** | ✅ READY | https://ravesave.de |
-| **Vercel Deployment** | ✅ READY | `dpl_7gVKrwPJf8tnYhMxR5gwwJZ7ZFU9` |
-| **Supabase** | ✅ LIVE | `lzdxfosharqononhzlvk` |
-| **GitHub** | ✅ Alle Commits | `justinspoden2912LBL/ravesave` |
+| Komponente            | Status          | URL/ID                             |
+| --------------------- | --------------- | ---------------------------------- |
+| **Production**        | ✅ READY        | https://ravesave.de                |
+| **Vercel Deployment** | ✅ READY        | `dpl_7gVKrwPJf8tnYhMxR5gwwJZ7ZFU9` |
+| **Supabase**          | ✅ LIVE         | `lzdxfosharqononhzlvk`             |
+| **GitHub**            | ✅ Alle Commits | `justinspoden2912LBL/ravesave`     |
 
 ---
 

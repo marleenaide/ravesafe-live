@@ -1,10 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Save, Trash2, Search, Plus, RefreshCw } from "lucide-react";
-import {
-  adminListTexts,
-  adminUpsertText,
-  adminDeleteText,
-} from "@/lib/adminContent.functions";
+import { adminListTexts, adminUpsertText, adminDeleteText } from "@/lib/adminContent.functions";
 import { getSeenKeys, refreshI18n } from "@/lib/i18n";
 
 type Row = {
@@ -21,9 +17,11 @@ export function AdminTextsTab() {
   const [filter, setFilter] = useState("");
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<string | null>(null);
-  const [draft, setDraft] = useState<{ value: string; description: string; category: string }>(
-    { value: "", description: "", category: "" },
-  );
+  const [draft, setDraft] = useState<{ value: string; description: string; category: string }>({
+    value: "",
+    description: "",
+    category: "",
+  });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -75,7 +73,13 @@ export function AdminTextsTab() {
     return arr;
   }, [rows, seen, filter]);
 
-  function startEdit(row: { key: string; value: string; description: string | null; category: string | null; fallback: string }) {
+  function startEdit(row: {
+    key: string;
+    value: string;
+    description: string | null;
+    category: string | null;
+    fallback: string;
+  }) {
     setEditing(row.key);
     setDraft({
       value: row.value || row.fallback,
@@ -106,7 +110,8 @@ export function AdminTextsTab() {
   }
 
   async function remove(key: string) {
-    if (!confirm(`Override für "${key}" entfernen? Es wird wieder der Default-Text angezeigt.`)) return;
+    if (!confirm(`Override für "${key}" entfernen? Es wird wieder der Default-Text angezeigt.`))
+      return;
     try {
       await adminDeleteText({ data: { key } });
       await load();
@@ -135,8 +140,10 @@ export function AdminTextsTab() {
     <div className="space-y-4">
       <div className="rounded-2xl glass p-4 space-y-3">
         <p className="text-xs text-muted-foreground">
-          Alle UI-Texte, die mit <code className="px-1 rounded bg-muted/40">t(&quot;key&quot;, …)</code> markiert sind, erscheinen hier automatisch –
-          sobald die jeweilige Seite einmal aufgerufen wurde. Lass das Wert-Feld leer, um den Default-Text aus dem Code zu zeigen.
+          Alle UI-Texte, die mit{" "}
+          <code className="px-1 rounded bg-muted/40">t(&quot;key&quot;, …)</code> markiert sind,
+          erscheinen hier automatisch – sobald die jeweilige Seite einmal aufgerufen wurde. Lass das
+          Wert-Feld leer, um den Default-Text aus dem Code zu zeigen.
         </p>
         <div className="flex items-center gap-2 flex-wrap">
           <div className="relative flex-1 min-w-[200px]">
@@ -182,7 +189,8 @@ export function AdminTextsTab() {
         <div className="rounded-2xl glass p-8 text-center text-sm text-muted-foreground">Lade…</div>
       ) : merged.length === 0 ? (
         <div className="rounded-2xl glass p-8 text-center text-sm text-muted-foreground">
-          Keine Texte gefunden. Surfe einmal durch die App, damit Defaults registriert werden, oder lege oben einen Key an.
+          Keine Texte gefunden. Surfe einmal durch die App, damit Defaults registriert werden, oder
+          lege oben einen Key an.
         </div>
       ) : (
         <ul className="space-y-2">
@@ -198,7 +206,9 @@ export function AdminTextsTab() {
                       </span>
                     )}
                     {r.category && (
-                      <span className="text-[10px] rounded-full bg-primary/15 text-primary px-2 py-0.5">{r.category}</span>
+                      <span className="text-[10px] rounded-full bg-primary/15 text-primary px-2 py-0.5">
+                        {r.category}
+                      </span>
                     )}
                   </div>
                   {r.fallback && (

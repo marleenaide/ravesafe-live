@@ -8,7 +8,10 @@ export const Route = createFileRoute("/tolerance")({
   head: () => ({
     meta: [
       { title: "Toleranz & Cooldowns — Rave Safe, have Fun" },
-      { name: "description", content: "Empfohlene Mindestabstände pro Substanz, automatisch aus deinem lokalen Log." },
+      {
+        name: "description",
+        content: "Empfohlene Mindestabstände pro Substanz, automatisch aus deinem lokalen Log.",
+      },
       { property: "og:title", content: "Toleranz & Cooldowns — Rave Safe, have Fun" },
       { property: "og:description", content: "Cooldowns und Pausen — basierend auf deinem Log." },
       { property: "og:url", content: "https://ravesave.fun/tolerance" },
@@ -23,7 +26,10 @@ function TolerancePage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 space-y-6">
-      <Link to="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+      <Link
+        to="/"
+        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+      >
         <ArrowLeft className="h-4 w-4" /> zur Startseite
       </Link>
       <div>
@@ -33,7 +39,10 @@ function TolerancePage() {
         </div>
         <p className="mt-2 text-sm text-muted-foreground max-w-prose">
           Pausen schützen Körper und Wirkung. Werte stammen aus deinem lokalen{" "}
-          <Link to="/log" className="text-secondary underline">Konsum-Protokoll</Link>.
+          <Link to="/log" className="text-secondary underline">
+            Konsum-Protokoll
+          </Link>
+          .
         </p>
       </div>
 
@@ -49,13 +58,16 @@ function TolerancePage() {
                   </Link>
                   <div className="text-xs text-muted-foreground mt-0.5">{status.message}</div>
                 </div>
-                <span className={`text-xs rounded-full px-3 py-1 ${meta.bg} ${meta.color} ring-1 ${meta.ring} shrink-0`}>
+                <span
+                  className={`text-xs rounded-full px-3 py-1 ${meta.bg} ${meta.color} ring-1 ${meta.ring} shrink-0`}
+                >
                   {meta.label}
                 </span>
               </div>
               {status.cooldown && (
                 <p className="text-[11px] text-muted-foreground mt-2 italic">
-                  Empfohlen ≥ {status.cooldown.minDays} Tage · ideal {status.cooldown.idealDays} · {status.cooldown.reason}
+                  Empfohlen ≥ {status.cooldown.minDays} Tage · ideal {status.cooldown.idealDays} ·{" "}
+                  {status.cooldown.reason}
                 </p>
               )}
             </li>

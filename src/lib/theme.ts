@@ -22,7 +22,12 @@ export const THEME_TOKENS: { key: string; cssVar: string; label: string; categor
   { key: "foreground", cssVar: "--foreground", label: "Textfarbe", category: "color" },
   { key: "radius", cssVar: "--radius", label: "Ecken-Rundung", category: "shape" },
   { key: "font-scale", cssVar: "--rs-font-scale", label: "Schrift-Skalierung", category: "shape" },
-  { key: "glass-opacity", cssVar: "--rs-glass-opacity", label: "Glas-Deckkraft", category: "effect" },
+  {
+    key: "glass-opacity",
+    cssVar: "--rs-glass-opacity",
+    label: "Glas-Deckkraft",
+    category: "effect",
+  },
 ];
 
 export const THEME_KEYS = THEME_TOKENS.map((t) => t.key);

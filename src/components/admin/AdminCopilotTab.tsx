@@ -80,7 +80,8 @@ export function AdminCopilotTab() {
       const res = await copilotPlan({ data: { prompt: text } });
       setReply(res.reply);
       setProposals(res.proposals);
-      if (res.proposals.length === 0) setMsg("Keine konkrete Änderung erkannt — formuliere es etwas genauer.");
+      if (res.proposals.length === 0)
+        setMsg("Keine konkrete Änderung erkannt — formuliere es etwas genauer.");
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Fehler");
     } finally {
@@ -139,7 +140,11 @@ export function AdminCopilotTab() {
   }
 
   if (!sessionOk) {
-    return <p className="text-sm text-muted-foreground">Admin-Sitzung abgelaufen — bitte neu anmelden.</p>;
+    return (
+      <p className="text-sm text-muted-foreground">
+        Admin-Sitzung abgelaufen — bitte neu anmelden.
+      </p>
+    );
   }
 
   return (
@@ -149,8 +154,9 @@ export function AdminCopilotTab() {
           <Wand2 className="h-4 w-4" /> Copilot — Änderungen per Prompt
         </h2>
         <p className="text-xs text-muted-foreground">
-          Beschreibe in einfachen Worten, was sich ändern soll. Du siehst erst einen Vorschlag (Vorher → Nachher)
-          und bestätigst selbst. Läuft über das kostenfreie KI-Modell aus dem KI-Tab.
+          Beschreibe in einfachen Worten, was sich ändern soll. Du siehst erst einen Vorschlag
+          (Vorher → Nachher) und bestätigst selbst. Läuft über das kostenfreie KI-Modell aus dem
+          KI-Tab.
         </p>
       </div>
 
@@ -284,7 +290,10 @@ export function AdminCopilotTab() {
       <div className="glass rounded-2xl p-4 space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold">Verlauf</h3>
-          <button onClick={() => void loadAll()} className="text-xs text-muted-foreground hover:text-foreground">
+          <button
+            onClick={() => void loadAll()}
+            className="text-xs text-muted-foreground hover:text-foreground"
+          >
             <RefreshCw className="h-3.5 w-3.5" />
           </button>
         </div>

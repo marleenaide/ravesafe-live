@@ -17,7 +17,11 @@ export class GithubPushError extends Error {
 
 async function token(): Promise<string> {
   const value = await resolveSecret("GITHUB_TOKEN");
-  if (!value) throw new GithubPushError("GITHUB_TOKEN fehlt. Bitte im Admin unter 'Keys & Zugänge' hinterlegen.", 500);
+  if (!value)
+    throw new GithubPushError(
+      "GITHUB_TOKEN fehlt. Bitte im Admin unter 'Keys & Zugänge' hinterlegen.",
+      500,
+    );
   return value;
 }
 
@@ -59,16 +63,20 @@ export async function listRepoPath(path = "src/routes"): Promise<RepoFile[]> {
   );
   return data
     .filter((item) => item.type === "file" || item.type === "dir")
-    .map((item): RepoFile => ({
-      path: item.path,
-      type: item.type === "dir" ? "dir" : "file",
-      size: item.size,
-      sha: item.sha,
-    }))
+    .map(
+      (item): RepoFile => ({
+        path: item.path,
+        type: item.type === "dir" ? "dir" : "file",
+        size: item.size,
+        sha: item.sha,
+      }),
+    )
     .sort((a, b) => a.path.localeCompare(b.path));
 }
 
-export async function getRepoFile(path: string): Promise<{ path: string; sha: string; content: string; size: number }> {
+export async function getRepoFile(
+  path: string,
+): Promise<{ path: string; sha: string; content: string; size: number }> {
   if (!isAllowedPath(path)) throw new GithubPushError("Datei nicht erlaubt.");
   const data = await github<{
     sha: string;

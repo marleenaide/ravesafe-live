@@ -26,7 +26,9 @@ function ResetPasswordPage() {
   useEffect(() => {
     // Supabase parses the recovery token from the URL hash automatically
     // and emits a PASSWORD_RECOVERY event with an active session.
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "PASSWORD_RECOVERY" || session) {
         setHasSession(true);
       }
@@ -69,7 +71,6 @@ function ResetPasswordPage() {
         await supabase.auth.signOut();
         navigate({ to: "/admin" });
       }, 1800);
-
     } catch (e: unknown) {
       setErr(e instanceof Error ? e.message : "Aktualisierung fehlgeschlagen");
     } finally {
@@ -92,7 +93,6 @@ function ResetPasswordPage() {
           <p className="text-sm text-muted-foreground">
             Du wirst gleich zum Admin-Login weitergeleitet…
           </p>
-
         </div>
       </div>
     );
@@ -103,9 +103,7 @@ function ResetPasswordPage() {
       <div className="mx-auto max-w-md px-4 py-16">
         <div className="rounded-2xl glass p-6 space-y-4 text-center">
           <h1 className="text-xl font-bold">Link ungültig oder abgelaufen</h1>
-          <p className="text-sm text-muted-foreground">
-            Bitte fordere einen neuen Reset-Link an.
-          </p>
+          <p className="text-sm text-muted-foreground">Bitte fordere einen neuen Reset-Link an.</p>
           <Link
             to="/admin"
             className="inline-flex items-center justify-center gap-2 rounded-full bg-aurora animate-aurora px-4 py-2.5 text-sm font-semibold text-primary-foreground glow min-h-11"
@@ -156,7 +154,6 @@ function ResetPasswordPage() {
             autoComplete="new-password"
           />
         </label>
-
 
         {err && (
           <p className="text-xs text-destructive" role="alert">

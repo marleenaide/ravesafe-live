@@ -57,8 +57,8 @@ function ExperiencesPage() {
         </div>
         <h1 className="text-4xl font-bold tracking-tight">Meine Erfahrungen</h1>
         <p className="text-lg text-muted-foreground">
-          Persönliche Reflexionen, Safer-Use-Notizen und längere Gedanken rund um
-          Konsum, Rave-Kultur und das, was ich unterwegs gelernt habe.
+          Persönliche Reflexionen, Safer-Use-Notizen und längere Gedanken rund um Konsum,
+          Rave-Kultur und das, was ich unterwegs gelernt habe.
         </p>
       </header>
 
@@ -68,8 +68,8 @@ function ExperiencesPage() {
       >
         <div className="font-semibold text-secondary">Eigenen Beitrag einsenden</div>
         <p className="mt-1 text-foreground/90">
-          Teile deine Erfahrung — die Einsendung ist <strong>nur für den Admin sichtbar</strong>,
-          es werden keine personenbezogenen Daten erhoben, und nichts wird ohne Freigabe
+          Teile deine Erfahrung — die Einsendung ist <strong>nur für den Admin sichtbar</strong>, es
+          werden keine personenbezogenen Daten erhoben, und nichts wird ohne Freigabe
           veröffentlicht.
         </p>
       </Link>
@@ -79,8 +79,8 @@ function ExperiencesPage() {
           <ShieldAlert className="h-4 w-4" /> Wichtig
         </div>
         <p className="mt-2 text-foreground/90">
-          Persönliche Erfahrungen ersetzen keine medizinische Beratung.
-          Im Notfall immer <strong>112</strong> wählen.
+          Persönliche Erfahrungen ersetzen keine medizinische Beratung. Im Notfall immer{" "}
+          <strong>112</strong> wählen.
         </p>
       </aside>
 

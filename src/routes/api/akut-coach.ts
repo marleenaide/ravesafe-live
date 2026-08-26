@@ -22,7 +22,8 @@ const TOOL = {
   type: "function" as const,
   function: {
     name: "akut_advice",
-    description: "Strukturierte Erste-Hilfe-Antwort für eine akute, nicht-lebensbedrohliche Situation.",
+    description:
+      "Strukturierte Erste-Hilfe-Antwort für eine akute, nicht-lebensbedrohliche Situation.",
     parameters: {
       type: "object",
       properties: {
@@ -59,13 +60,18 @@ type Body = {
 };
 
 const PRESETS: Record<string, string> = {
-  overwhelm: "Mir wird gerade alles zu viel — zu laut, zu hell, zu viele Leute. Ich bin nicht in Lebensgefahr, aber ich brauche Schritte, um runterzukommen.",
-  bad_trip: "Ich habe einen schlechten Trip / starke Angst nach Psychedelikum oder Dissoziativum. Bewusstsein klar, aber ich erlebe Panik / verzerrte Wahrnehmung.",
-  comedown: "Comedown / Crash nach Stimulanzien (z. B. MDMA, Speed). Erschöpft, leer, frösteln, Stimmung im Keller.",
+  overwhelm:
+    "Mir wird gerade alles zu viel — zu laut, zu hell, zu viele Leute. Ich bin nicht in Lebensgefahr, aber ich brauche Schritte, um runterzukommen.",
+  bad_trip:
+    "Ich habe einen schlechten Trip / starke Angst nach Psychedelikum oder Dissoziativum. Bewusstsein klar, aber ich erlebe Panik / verzerrte Wahrnehmung.",
+  comedown:
+    "Comedown / Crash nach Stimulanzien (z. B. MDMA, Speed). Erschöpft, leer, frösteln, Stimmung im Keller.",
   hot: "Mir ist sehr heiß und schwindelig auf der Tanzfläche, ich schwitze stark, Herz rast.",
   cold: "Mir ist plötzlich kalt, ich zittere, Lippen leicht bläulich, fühle mich schwach. Noch ansprechbar.",
-  someone_unwell: "Eine Freundin / ein Freund neben mir geht es nicht gut — wirkt verwirrt, blass, weniger ansprechbar als sonst, atmet aber.",
-  cant_sleep: "Ich komme nach dem Konsum nicht runter und nicht zur Ruhe, will eigentlich schlafen.",
+  someone_unwell:
+    "Eine Freundin / ein Freund neben mir geht es nicht gut — wirkt verwirrt, blass, weniger ansprechbar als sonst, atmet aber.",
+  cant_sleep:
+    "Ich komme nach dem Konsum nicht runter und nicht zur Ruhe, will eigentlich schlafen.",
 };
 
 export const Route = createFileRoute("/api/akut-coach")({
@@ -87,7 +93,8 @@ export const Route = createFileRoute("/api/akut-coach")({
 
           const scenarioKey = sanitize(body.scenario, 64);
           const custom = sanitize(body.customText, 600);
-          const mode = body.mode === "expert" ? "expert" : body.mode === "extended" ? "extended" : "basic";
+          const mode =
+            body.mode === "expert" ? "expert" : body.mode === "extended" ? "extended" : "basic";
 
           let userPrompt: string;
           if (custom.trim().length > 0) {

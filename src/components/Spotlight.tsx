@@ -34,8 +34,10 @@ export function Spotlight() {
     setOpen(false);
     setQ("");
     if (item.kind === "action") {
-      if (item.id === "a-emergency") window.dispatchEvent(new CustomEvent("ravesave:open-emergency"));
-      else if (item.id === "a-marleen") window.dispatchEvent(new CustomEvent("ravesave:open-marlene"));
+      if (item.id === "a-emergency")
+        window.dispatchEvent(new CustomEvent("ravesave:open-emergency"));
+      else if (item.id === "a-marleen")
+        window.dispatchEvent(new CustomEvent("ravesave:open-marlene"));
       else if (item.to) navigate({ to: item.to as string, hash: item.hash });
       return;
     }
@@ -60,13 +62,19 @@ export function Spotlight() {
             placeholder='Substanz, Seite, Aktion… (z. B. "Pep" oder "Reagent")'
             className="flex-1 bg-transparent outline-none text-sm"
           />
-          <button onClick={() => setOpen(false)} className="text-muted-foreground hover:text-foreground" aria-label="Schließen">
+          <button
+            onClick={() => setOpen(false)}
+            className="text-muted-foreground hover:text-foreground"
+            aria-label="Schließen"
+          >
             <X className="h-4 w-4" />
           </button>
         </div>
         <ul className="max-h-[60vh] overflow-y-auto py-1">
           {results.length === 0 && (
-            <li className="px-4 py-6 text-center text-sm text-muted-foreground">Nichts gefunden.</li>
+            <li className="px-4 py-6 text-center text-sm text-muted-foreground">
+              Nichts gefunden.
+            </li>
           )}
           {results.map((item) => (
             <li key={item.id}>
@@ -75,11 +83,19 @@ export function Spotlight() {
                 className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-muted/40 text-left transition"
               >
                 <span className="text-[10px] uppercase tracking-wider text-muted-foreground w-16 shrink-0">
-                  {item.kind === "substance" ? "Stoff" : item.kind === "action" ? "Aktion" : "Seite"}
+                  {item.kind === "substance"
+                    ? "Stoff"
+                    : item.kind === "action"
+                      ? "Aktion"
+                      : "Seite"}
                 </span>
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-medium truncate">{item.title}</div>
-                  {item.subtitle && <div className="text-[11px] text-muted-foreground truncate">{item.subtitle}</div>}
+                  {item.subtitle && (
+                    <div className="text-[11px] text-muted-foreground truncate">
+                      {item.subtitle}
+                    </div>
+                  )}
                 </div>
               </button>
             </li>

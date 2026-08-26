@@ -19,6 +19,7 @@ Bei jedem Push auf `main`/`fix/**` und bei Pull Requests laufen zwei Jobs
 `bun run typecheck`, `bun run build`.
 
 **Job `security`**
+
 - Lockfile-Guard: bricht ab, wenn eine binäre `bun.lockb` existiert oder
   `bun.lock` nicht zu `package.json` passt.
 - `bun audit --audit-level=high` – schlägt bei High-/Critical-Schwachstellen fehl.

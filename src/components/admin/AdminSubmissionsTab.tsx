@@ -53,8 +53,7 @@ export function AdminSubmissionsTab() {
             <Inbox className="h-4 w-4" /> Einsendungen von Leser:innen
           </h2>
           <p className="text-xs text-muted-foreground">
-            Nur hier sichtbar. Übernehmen erzeugt einen unveröffentlichten Entwurf unter
-            „Beiträge“.
+            Nur hier sichtbar. Übernehmen erzeugt einen unveröffentlichten Entwurf unter „Beiträge“.
           </p>
         </div>
         <button

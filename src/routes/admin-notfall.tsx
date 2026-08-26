@@ -9,7 +9,10 @@ export const Route = createFileRoute("/admin-notfall")({
   head: () => ({
     meta: [
       { title: "Notfall-Zugang — Admin" },
-      { name: "description", content: "Geschützter Notfall-Zugang zum RaveSave Admin-Bereich per Einmal-Link." },
+      {
+        name: "description",
+        content: "Geschützter Notfall-Zugang zum RaveSave Admin-Bereich per Einmal-Link.",
+      },
       { name: "robots", content: "noindex,nofollow" },
     ],
   }),
@@ -50,10 +53,10 @@ function AdminEmergencyPage() {
         </div>
         <h1 className="text-2xl font-bold tracking-tight">Admin ohne Schlüssel öffnen</h1>
         <p className="text-sm text-muted-foreground">
-          Falls der Admin-Schlüssel nicht verfügbar ist: Wir senden einen einmaligen,
-          geschützten Anmelde-Link ausschließlich an{" "}
-          <strong className="text-foreground">{ADMIN_MAGIC_EMAIL}</strong>. Nur diese Adresse
-          erhält Admin-Rechte.
+          Falls der Admin-Schlüssel nicht verfügbar ist: Wir senden einen einmaligen, geschützten
+          Anmelde-Link ausschließlich an{" "}
+          <strong className="text-foreground">{ADMIN_MAGIC_EMAIL}</strong>. Nur diese Adresse erhält
+          Admin-Rechte.
         </p>
       </header>
 
@@ -74,8 +77,7 @@ function AdminEmergencyPage() {
           disabled={busy}
           className="w-full inline-flex items-center justify-center gap-2 border border-primary bg-primary py-3 text-sm font-semibold text-primary-foreground disabled:opacity-50 min-h-11"
         >
-          <Mail className="h-4 w-4" aria-hidden="true" />{" "}
-          {busy ? "Sende…" : "Notfall-Link senden"}
+          <Mail className="h-4 w-4" aria-hidden="true" /> {busy ? "Sende…" : "Notfall-Link senden"}
         </button>
         <Link
           to="/admin"

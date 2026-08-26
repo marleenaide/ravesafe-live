@@ -55,9 +55,7 @@ export function AdminPagesTab() {
   async function toggle(flag: Flag) {
     try {
       await adminToggleFeatureFlag({ data: { key: flag.key, enabled: !flag.enabled } });
-      setFlags((arr) =>
-        arr.map((f) => (f.key === flag.key ? { ...f, enabled: !f.enabled } : f)),
-      );
+      setFlags((arr) => arr.map((f) => (f.key === flag.key ? { ...f, enabled: !f.enabled } : f)));
       void refreshFeatureFlags();
     } catch (e: unknown) {
       alert(e instanceof Error ? e.message : "Fehler");
@@ -94,9 +92,7 @@ export function AdminPagesTab() {
       )}
 
       {loading ? (
-        <div className="rounded-2xl glass p-8 text-center text-sm text-muted-foreground">
-          Lade…
-        </div>
+        <div className="rounded-2xl glass p-8 text-center text-sm text-muted-foreground">Lade…</div>
       ) : flags.length === 0 ? (
         <div className="rounded-2xl glass p-8 text-center text-sm text-muted-foreground">
           Keine Seiten gefunden.
@@ -149,7 +145,14 @@ function PageCard({
   const merged = useMemo(() => {
     const map = new Map<
       string,
-      { key: string; value: string; description: string | null; category: string | null; fallback: string; isOverride: boolean }
+      {
+        key: string;
+        value: string;
+        description: string | null;
+        category: string | null;
+        fallback: string;
+        isOverride: boolean;
+      }
     >();
     for (const [k, fb] of Object.entries(seen)) {
       if (!k.startsWith(prefix)) continue;
@@ -181,10 +184,7 @@ function PageCard({
   return (
     <li className={`rounded-2xl glass p-3 transition-opacity ${flag.enabled ? "" : "opacity-70"}`}>
       <div className="flex items-center gap-3 flex-wrap">
-        <button
-          onClick={onToggleOpen}
-          className="flex items-center gap-2 flex-1 min-w-0 text-left"
-        >
+        <button onClick={onToggleOpen} className="flex items-center gap-2 flex-1 min-w-0 text-left">
           {isOpen ? (
             <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
           ) : (
@@ -231,17 +231,13 @@ function PageCard({
         <div className="mt-3 pt-3 border-t border-border/40 space-y-2">
           {merged.length === 0 ? (
             <p className="text-xs text-muted-foreground italic">
-              Noch keine Texte registriert. Öffne die Seite einmal im Frontend, damit ihre Default-Texte hier erscheinen.
+              Noch keine Texte registriert. Öffne die Seite einmal im Frontend, damit ihre
+              Default-Texte hier erscheinen.
             </p>
           ) : (
             <ul className="space-y-2">
               {merged.map((row) => (
-                <TextRowEditor
-                  key={row.key}
-                  row={row}
-                  page={flag.page}
-                  reload={reloadTexts}
-                />
+                <TextRowEditor key={row.key} row={row} page={flag.page} reload={reloadTexts} />
               ))}
             </ul>
           )}
@@ -256,7 +252,14 @@ function TextRowEditor({
   page,
   reload,
 }: {
-  row: { key: string; value: string; description: string | null; category: string | null; fallback: string; isOverride: boolean };
+  row: {
+    key: string;
+    value: string;
+    description: string | null;
+    category: string | null;
+    fallback: string;
+    isOverride: boolean;
+  };
   page: string;
   reload: () => Promise<void>;
 }) {

@@ -29,7 +29,10 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
         <p className="text-sm text-muted-foreground">
           Dieser Bereich ist nur für angemeldete Admins.
         </p>
-        <Link to="/admin" className="inline-block border border-primary/40 px-4 py-2 text-sm text-primary">
+        <Link
+          to="/admin"
+          className="inline-block border border-primary/40 px-4 py-2 text-sm text-primary"
+        >
           Zum Admin-Login
         </Link>
       </div>

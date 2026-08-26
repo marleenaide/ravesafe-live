@@ -1,12 +1,6 @@
 import { defineTool, ToolError } from "@lovable.dev/mcp-js";
 import { z } from "zod";
-import {
-  HARM_REDUCTION,
-  RISK_META,
-  SUBSTANCES,
-  assessPair,
-  overallRisk,
-} from "@/lib/substances";
+import { HARM_REDUCTION, RISK_META, SUBSTANCES, assessPair, overallRisk } from "@/lib/substances";
 
 function resolve(input: string) {
   const q = input.trim().toLowerCase();
@@ -42,7 +36,13 @@ export default defineTool({
     const meta = RISK_META[overall.level];
     const checklist = HARM_REDUCTION[overall.level];
 
-    const pairs: Array<{ a: string; b: string; level: string; reason: string; mechanism?: string }> = [];
+    const pairs: Array<{
+      a: string;
+      b: string;
+      level: string;
+      reason: string;
+      mechanism?: string;
+    }> = [];
     for (let i = 0; i < ids.length; i++) {
       for (let j = i + 1; j < ids.length; j++) {
         const info = assessPair(ids[i], ids[j]);
@@ -67,11 +67,15 @@ export default defineTool({
         )
         .join("\n"),
       checklist ? `Ziel: ${checklist.intent}` : null,
-      checklist?.abort.length ? `Abbruchkriterien:\n${checklist.abort.map((x) => `- ${x}`).join("\n")}` : null,
+      checklist?.abort.length
+        ? `Abbruchkriterien:\n${checklist.abort.map((x) => `- ${x}`).join("\n")}`
+        : null,
       checklist?.warningSigns.length
         ? `Warnzeichen:\n${checklist.warningSigns.map((x) => `- ${x}`).join("\n")}`
         : null,
-      checklist?.actions.length ? `Sofort umsetzbar:\n${checklist.actions.map((x) => `- ${x}`).join("\n")}` : null,
+      checklist?.actions.length
+        ? `Sofort umsetzbar:\n${checklist.actions.map((x) => `- ${x}`).join("\n")}`
+        : null,
       "Bei Atemnot, Bewusstlosigkeit, Krampf oder Brustschmerz: sofort 112 rufen.",
     ]
       .filter(Boolean)

@@ -124,7 +124,8 @@ export const MODE_LABEL: Record<AiMode, string> = {
 export function serializeAiContext(ctx: AiAppContext): string {
   const lines: string[] = [];
   if (ctx.route) lines.push(`Aktuelle Seite: ${ctx.route}`);
-  if (ctx.emergencyActive) lines.push("Notfall-UI ist gerade offen — priorisiere Notfallzeichen und 112.");
+  if (ctx.emergencyActive)
+    lines.push("Notfall-UI ist gerade offen — priorisiere Notfallzeichen und 112.");
   if (ctx.wikiSubstance) {
     lines.push(
       `Aktuell geöffnete Substanz: ${ctx.wikiSubstance.name}${ctx.wikiSubstance.category ? ` (${ctx.wikiSubstance.category})` : ""}.`,
@@ -134,7 +135,9 @@ export function serializeAiContext(ctx: AiAppContext): string {
     lines.push(`Im Mix-Checker gewählt: ${ctx.mixSelected.map((s) => s.name).join(" + ")}`);
   }
   if (ctx.mixRisk) {
-    lines.push(`Aktuelles Mix-Risiko: ${ctx.mixRisk.level}${ctx.mixRisk.summary ? ` — ${ctx.mixRisk.summary}` : ""}`);
+    lines.push(
+      `Aktuelles Mix-Risiko: ${ctx.mixRisk.level}${ctx.mixRisk.summary ? ` — ${ctx.mixRisk.summary}` : ""}`,
+    );
   }
   if (ctx.logForm) {
     const parts: string[] = [];
@@ -153,31 +156,71 @@ export function serializeAiContext(ctx: AiAppContext): string {
 export type QuickAction = { label: string; prompt: string };
 
 const GENERAL: QuickAction[] = [
-  { label: "Kurz erklären", prompt: "Erklär mir kurz und einfach, was hier auf dieser Seite gerade wichtig ist." },
+  {
+    label: "Kurz erklären",
+    prompt: "Erklär mir kurz und einfach, was hier auf dieser Seite gerade wichtig ist.",
+  },
   { label: "Risiko zusammenfassen", prompt: "Fasse das wichtigste Risiko in 3 Punkten zusammen." },
-  { label: "Worauf achten?", prompt: "Was sollte ich beachten? Nenne 3 konkrete Safer-Use-Hinweise." },
-  { label: "Notfallzeichen", prompt: "Welche Notfallzeichen sollte ich erkennen können? Wann muss ich 112 rufen?" },
-  { label: "Quellen anzeigen", prompt: "Zeige die Quellen aus der App-Datenbank zum aktuellen Thema." },
+  {
+    label: "Worauf achten?",
+    prompt: "Was sollte ich beachten? Nenne 3 konkrete Safer-Use-Hinweise.",
+  },
+  {
+    label: "Notfallzeichen",
+    prompt: "Welche Notfallzeichen sollte ich erkennen können? Wann muss ich 112 rufen?",
+  },
+  {
+    label: "Quellen anzeigen",
+    prompt: "Zeige die Quellen aus der App-Datenbank zum aktuellen Thema.",
+  },
 ];
 
 const WIKI: QuickAction[] = [
-  { label: "Diese Substanz erklären", prompt: "Erklär mir diese Substanz in der gewählten Detailtiefe." },
-  { label: "Wirkdauer", prompt: "Wie ist die Wirkdauer (Onset, Peak, Gesamt) bei dieser Substanz?" },
-  { label: "Risiken einfach", prompt: "Erklär mir die Risiken dieser Substanz in einfacher Sprache." },
-  { label: "Mehr Details", prompt: "Gib mir mehr pharmakologische Details zu dieser Substanz (Mechanismus, Halbwertszeit)." },
+  {
+    label: "Diese Substanz erklären",
+    prompt: "Erklär mir diese Substanz in der gewählten Detailtiefe.",
+  },
+  {
+    label: "Wirkdauer",
+    prompt: "Wie ist die Wirkdauer (Onset, Peak, Gesamt) bei dieser Substanz?",
+  },
+  {
+    label: "Risiken einfach",
+    prompt: "Erklär mir die Risiken dieser Substanz in einfacher Sprache.",
+  },
+  {
+    label: "Mehr Details",
+    prompt:
+      "Gib mir mehr pharmakologische Details zu dieser Substanz (Mechanismus, Halbwertszeit).",
+  },
 ];
 
 const MIX: QuickAction[] = [
   { label: "Kombi erklären", prompt: "Erklär mir die gewählte Kombination und ihr Risikoprofil." },
-  { label: "Warum riskant?", prompt: "Warum genau ist diese Kombination riskant? Mechanismus bitte." },
+  {
+    label: "Warum riskant?",
+    prompt: "Warum genau ist diese Kombination riskant? Mechanismus bitte.",
+  },
   { label: "Worauf achten?", prompt: "Worauf sollte ich bei dieser Kombination konkret achten?" },
-  { label: "Wann Hilfe holen?", prompt: "Bei welchen Zeichen muss ich bei dieser Kombi 112 rufen?" },
+  {
+    label: "Wann Hilfe holen?",
+    prompt: "Bei welchen Zeichen muss ich bei dieser Kombi 112 rufen?",
+  },
 ];
 
 const LOG: QuickAction[] = [
-  { label: "Eintrag erklären", prompt: "Erklär meinen aktuellen Log-Eintrag sachlich — ohne ihn zu speichern oder zu ändern." },
-  { label: "Verlauf zusammenfassen", prompt: "Fasse meinen jüngsten Konsumverlauf neutral zusammen." },
-  { label: "Warnzeichen prüfen", prompt: "Gibt es in meinem aktuellen Verlauf Warnzeichen, auf die ich achten sollte?" },
+  {
+    label: "Eintrag erklären",
+    prompt: "Erklär meinen aktuellen Log-Eintrag sachlich — ohne ihn zu speichern oder zu ändern.",
+  },
+  {
+    label: "Verlauf zusammenfassen",
+    prompt: "Fasse meinen jüngsten Konsumverlauf neutral zusammen.",
+  },
+  {
+    label: "Warnzeichen prüfen",
+    prompt: "Gibt es in meinem aktuellen Verlauf Warnzeichen, auf die ich achten sollte?",
+  },
 ];
 
 const EMERGENCY: QuickAction[] = [

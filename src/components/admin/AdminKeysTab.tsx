@@ -86,7 +86,11 @@ export function AdminKeysTab() {
                           : "border-border text-muted-foreground"
                     }`}
                   >
-                    {r.set ? <CheckCircle2 className="h-3.5 w-3.5" /> : <AlertTriangle className="h-3.5 w-3.5" />}
+                    {r.set ? (
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                    ) : (
+                      <AlertTriangle className="h-3.5 w-3.5" />
+                    )}
                     {r.set ? `gesetzt · …${r.last4}` : "nicht gesetzt"}
                   </span>
                 </li>

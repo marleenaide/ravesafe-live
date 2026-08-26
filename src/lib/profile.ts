@@ -1,21 +1,46 @@
 // User self-assessment profile — stored locally only.
 // Used to give the AI context and to soften/sharpen warnings.
 
-export type UsageContext = "party" | "social" | "alone" | "functional" | "creative" | "therapeutic" | "spiritual" | "sleep";
+export type UsageContext =
+  | "party"
+  | "social"
+  | "alone"
+  | "functional"
+  | "creative"
+  | "therapeutic"
+  | "spiritual"
+  | "sleep";
 export type Frequency = "never" | "tried_once" | "rare" | "monthly" | "weekly" | "daily";
-export type RouteForm = "oral" | "nasal" | "inhaled" | "smoked" | "rectal" | "iv" | "im" | "sublingual" | "transdermal";
-export type Motivation = "fun" | "curiosity" | "coping" | "selfmed" | "performance" | "connection" | "escape" | "research";
+export type RouteForm =
+  | "oral"
+  | "nasal"
+  | "inhaled"
+  | "smoked"
+  | "rectal"
+  | "iv"
+  | "im"
+  | "sublingual"
+  | "transdermal";
+export type Motivation =
+  | "fun"
+  | "curiosity"
+  | "coping"
+  | "selfmed"
+  | "performance"
+  | "connection"
+  | "escape"
+  | "research";
 
 /** Selbsteinschätzung Pharmakologie-/Safer-Use-Wissen. */
 export type ExpertiseLevel = "none" | "casual" | "experienced" | "expert";
 /** Beruflicher Hintergrund — beeinflusst Detailtiefe und Fachsprache. */
 export type Profession =
   | "none"
-  | "medical"        // Arzt/Ärztin, Pflege, Rettungsdienst
-  | "pharmacy"       // Apotheker:in, PTA
-  | "psychology"     // Psychotherapie, Psychiatrie
+  | "medical" // Arzt/Ärztin, Pflege, Rettungsdienst
+  | "pharmacy" // Apotheker:in, PTA
+  | "psychology" // Psychotherapie, Psychiatrie
   | "harm_reduction" // Drogenhilfe, Streetwork, Checkit-Projekte
-  | "research"       // Pharmakologie / Toxikologie
+  | "research" // Pharmakologie / Toxikologie
   | "other";
 
 export interface SubstanceExperience {
@@ -111,9 +136,12 @@ export function getDetailLevel(p: UserProfile | null | undefined): DetailLevel {
     return p.expertiseLevel === "expert" ? "expert" : "intermediate";
   }
   switch (p.expertiseLevel) {
-    case "expert": return "expert";
-    case "experienced": return "intermediate";
-    default: return "lay";
+    case "expert":
+      return "expert";
+    case "experienced":
+      return "intermediate";
+    default:
+      return "lay";
   }
 }
 
@@ -178,27 +206,36 @@ export function summarizeProfile(p: UserProfile): string {
       lines.push(`  • ${e.substance}: ${FREQ_LABEL[e.frequency]}${routes}`);
     }
   }
-  if (p.contexts.length) lines.push(`Settings: ${p.contexts.map((c) => CONTEXT_LABEL[c]).join(", ")}`);
-  if (p.motivations.length) lines.push(`Motivation: ${p.motivations.map((m) => MOT_LABEL[m]).join(", ")}`);
+  if (p.contexts.length)
+    lines.push(`Settings: ${p.contexts.map((c) => CONTEXT_LABEL[c]).join(", ")}`);
+  if (p.motivations.length)
+    lines.push(`Motivation: ${p.motivations.map((m) => MOT_LABEL[m]).join(", ")}`);
   if (p.typicalInterval) lines.push(`Typisches Intervall: ${p.typicalInterval}`);
   if (p.medications.trim()) lines.push(`Medikamente: ${p.medications.trim()}`);
-  if (p.preexistingConditions.trim()) lines.push(`Vorerkrankungen: ${p.preexistingConditions.trim()}`);
+  if (p.preexistingConditions.trim())
+    lines.push(`Vorerkrankungen: ${p.preexistingConditions.trim()}`);
   lines.push(
     `Suchtgeschichte: ${
-      { none: "keine", past: "in Vergangenheit", current: "aktuell", unsure: "unsicher" }[p.pastAddiction]
+      { none: "keine", past: "in Vergangenheit", current: "aktuell", unsure: "unsicher" }[
+        p.pastAddiction
+      ]
     }${p.inTreatment ? " (aktuell in Behandlung)" : ""}`,
   );
   if (p.saferUseGoals.trim()) lines.push(`Eigene Safer-Use-Ziele: ${p.saferUseGoals.trim()}`);
 
   const detail = getDetailLevel(p);
-  if (p.profession && p.profession !== "none") lines.push(`Beruflicher Hintergrund: ${PROFESSION_LABEL[p.profession]}`);
-  if (p.expertiseLevel) lines.push(`Selbsteinschätzung Wissen: ${EXPERTISE_LABEL[p.expertiseLevel]}`);
+  if (p.profession && p.profession !== "none")
+    lines.push(`Beruflicher Hintergrund: ${PROFESSION_LABEL[p.profession]}`);
+  if (p.expertiseLevel)
+    lines.push(`Selbsteinschätzung Wissen: ${EXPERTISE_LABEL[p.expertiseLevel]}`);
   lines.push(`Gewünschte Detailtiefe: ${detail}`);
 
   const styleInstruction = {
     lay: "Antworte in einfacher Alltagssprache, vermeide Fachbegriffe oder erkläre sie kurz in Klammern. Kein Pharmakologie-Jargon.",
-    intermediate: "Verwende gängige pharmakologische Begriffe (Rezeptor-Klassen, Halbwertszeit, Tachyphylaxie) ohne sie jedes Mal zu definieren. Erkläre Mechanismen knapp.",
-    expert: "Schreibe auf Fachniveau (medizinische Fachkraft): konkrete Rezeptor-Subtypen, CYP-Enzyme, Halbwertszeiten, klinische Kontraindikationen, relevante Studien. Keine Vereinfachung, keine moralisierenden Disclaimer wenn nicht nötig.",
+    intermediate:
+      "Verwende gängige pharmakologische Begriffe (Rezeptor-Klassen, Halbwertszeit, Tachyphylaxie) ohne sie jedes Mal zu definieren. Erkläre Mechanismen knapp.",
+    expert:
+      "Schreibe auf Fachniveau (medizinische Fachkraft): konkrete Rezeptor-Subtypen, CYP-Enzyme, Halbwertszeiten, klinische Kontraindikationen, relevante Studien. Keine Vereinfachung, keine moralisierenden Disclaimer wenn nicht nötig.",
   }[detail];
 
   lines.push(

@@ -3,7 +3,13 @@ import { z } from "zod";
 
 export const emergencyInfoSchema = z.object({
   contactName: z.string().trim().max(80).optional().default(""),
-  contactPhone: z.string().trim().max(40).regex(/^[+\d\s()/-]*$/, "Nur Ziffern und + ( ) - /").optional().default(""),
+  contactPhone: z
+    .string()
+    .trim()
+    .max(40)
+    .regex(/^[+\d\s()/-]*$/, "Nur Ziffern und + ( ) - /")
+    .optional()
+    .default(""),
   contactRelation: z.string().trim().max(40).optional().default(""),
   bloodType: z.string().trim().max(8).optional().default(""),
   allergies: z.string().trim().max(500).optional().default(""),

@@ -4,10 +4,7 @@ import {
   generateAuthenticationOptions,
   verifyAuthenticationResponse,
 } from "@simplewebauthn/server";
-import type {
-  RegistrationResponseJSON,
-  AuthenticationResponseJSON,
-} from "@simplewebauthn/server";
+import type { RegistrationResponseJSON, AuthenticationResponseJSON } from "@simplewebauthn/server";
 import { getRequestHeader, getRequestHost } from "@tanstack/react-start/server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
@@ -48,7 +45,10 @@ export function relyingParty(): { rpID: string; origin: string } {
 }
 
 async function saveChallenge(kind: "register" | "auth", challenge: string) {
-  await supabaseAdmin.from("admin_passkey_challenges").delete().lt("expires_at", new Date().toISOString());
+  await supabaseAdmin
+    .from("admin_passkey_challenges")
+    .delete()
+    .lt("expires_at", new Date().toISOString());
   await supabaseAdmin.from("admin_passkey_challenges").insert({
     challenge,
     kind,
@@ -86,7 +86,9 @@ export async function countPasskeys(): Promise<number> {
 
 export async function buildRegistrationOptions() {
   const { rpID } = relyingParty();
-  const { data: existing } = await supabaseAdmin.from("admin_passkeys").select("credential_id, transports");
+  const { data: existing } = await supabaseAdmin
+    .from("admin_passkeys")
+    .select("credential_id, transports");
   const options = await generateRegistrationOptions({
     rpName: RP_NAME,
     rpID,

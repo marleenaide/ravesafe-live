@@ -12,7 +12,10 @@ import { requireAdminSession, getAdminSession } from "./adminSession.server";
 export const adminCreateRecoveryCodes = createServerFn({ method: "POST" })
   .inputValidator((d: { count?: number; replaceAll?: boolean }) =>
     z
-      .object({ count: z.number().int().min(1).max(20).default(8), replaceAll: z.boolean().default(true) })
+      .object({
+        count: z.number().int().min(1).max(20).default(8),
+        replaceAll: z.boolean().default(true),
+      })
       .parse(d ?? {}),
   )
   .handler(async ({ data }) => {
@@ -36,9 +39,7 @@ export const adminDeleteRecoveryCode = createServerFn({ method: "POST" })
 
 /** Login per Einmal-Recovery-Code (öffentlich, rate-limited, Code wird verbraucht). */
 export const adminLoginWithRecoveryCode = createServerFn({ method: "POST" })
-  .inputValidator((d: { code: string }) =>
-    z.object({ code: z.string().min(8).max(64) }).parse(d),
-  )
+  .inputValidator((d: { code: string }) => z.object({ code: z.string().min(8).max(64) }).parse(d))
   .handler(async ({ data }) => {
     const ok = await redeemRecoveryCode(data.code);
     if (!ok) throw new Error("Recovery-Code ungültig oder bereits verwendet.");

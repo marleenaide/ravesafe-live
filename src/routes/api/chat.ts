@@ -12,7 +12,8 @@ import { loadAiSettings, isGroqHealthy } from "@/lib/aiSettings.server";
 // das Modell bei Bedarf über den Verweis auf /substances — sonst sprengt der
 // System-Prompt die TPM-Limits (Groq free = 12k TPM).
 const substanceContext = SUBSTANCES.map(
-  (s) => `- ${s.name} (${CATEGORY_LABEL[s.category]}) — ${s.shortDescription} Onset ${s.onset}, Dauer ${s.duration}.`,
+  (s) =>
+    `- ${s.name} (${CATEGORY_LABEL[s.category]}) — ${s.shortDescription} Onset ${s.onset}, Dauer ${s.duration}.`,
 ).join("\n");
 
 const SYSTEM_PROMPT = `${AI_PERSONA_BLOCK}
@@ -165,7 +166,9 @@ export const Route = createFileRoute("/api/chat")({
             system: SYSTEM_PROMPT + profileBlock + ctxBlock + modeBlock + adminBlock,
             messages: await convertToModelMessages(safeMessages as UIMessage[]),
           });
-          return result.toUIMessageStreamResponse({ originalMessages: safeMessages as UIMessage[] });
+          return result.toUIMessageStreamResponse({
+            originalMessages: safeMessages as UIMessage[],
+          });
         } catch (e: any) {
           const status = typeof e?.statusCode === "number" ? e.statusCode : 500;
           console.error("[Chat] AI gateway error", e);
@@ -175,4 +178,3 @@ export const Route = createFileRoute("/api/chat")({
     },
   },
 });
-

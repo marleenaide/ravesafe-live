@@ -51,14 +51,14 @@ git push origin main
 
 ## Admin URLs
 
-| Page | URL |
-|------|-----|
-| Login | https://ravesave.de/admin/login |
-| Dashboard | https://ravesave.de/admin |
-| AI Chat | https://ravesave.de/admin/chat |
-| Settings | https://ravesave.de/admin/settings |
-| API Keys | https://ravesave.de/admin-key |
-| Design | https://ravesave.de/admin-design |
+| Page      | URL                                |
+| --------- | ---------------------------------- |
+| Login     | https://ravesave.de/admin/login    |
+| Dashboard | https://ravesave.de/admin          |
+| AI Chat   | https://ravesave.de/admin/chat     |
+| Settings  | https://ravesave.de/admin/settings |
+| API Keys  | https://ravesave.de/admin-key      |
+| Design    | https://ravesave.de/admin-design   |
 
 ## Security Notes
 
@@ -70,15 +70,18 @@ git push origin main
 ## Troubleshooting
 
 ### Login not working
+
 - Check environment variables in Vercel
 - Verify user exists in Supabase Auth
 - Check browser console for errors
 
 ### Redirect loop
+
 - Clear browser cache
 - Verify email is confirmed in Supabase
 
 ### 404 errors
+
 - Wait for Vercel build to complete
 - Check that all route files exist
 

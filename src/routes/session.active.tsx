@@ -9,7 +9,10 @@ export const Route = createFileRoute("/session/active")({
   head: () => ({
     meta: [
       { title: "Aktive Session — Rave Safe, have Fun" },
-      { name: "description", content: "Phasen-Anzeige, Quick-Reminder und Notfall-Zugang während einer aktiven Session." },
+      {
+        name: "description",
+        content: "Phasen-Anzeige, Quick-Reminder und Notfall-Zugang während einer aktiven Session.",
+      },
     ],
   }),
 });
@@ -24,7 +27,10 @@ function ActiveSessionPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 space-y-6">
-      <Link to="/log" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+      <Link
+        to="/log"
+        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+      >
         <ArrowLeft className="h-4 w-4" /> zum Log
       </Link>
       <div className="flex items-center gap-2">
@@ -35,7 +41,10 @@ function ActiveSessionPage() {
       {sessions.length === 0 && (
         <div className="rounded-2xl glass p-6 text-sm text-muted-foreground">
           Keine aktive Session. Markiere im{" "}
-          <Link to="/log" className="text-secondary underline">Protokoll</Link> einen Eintrag als „aktiv".
+          <Link to="/log" className="text-secondary underline">
+            Protokoll
+          </Link>{" "}
+          einen Eintrag als „aktiv".
         </div>
       )}
 
@@ -82,7 +91,11 @@ function ActiveSessionPage() {
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               <button
-                onClick={() => alert("💧 Glas Wasser, in Ruhe. Über die Stunden verteilt — keine Liter auf einmal.")}
+                onClick={() =>
+                  alert(
+                    "💧 Glas Wasser, in Ruhe. Über die Stunden verteilt — keine Liter auf einmal.",
+                  )
+                }
                 className="rounded-lg bg-muted/30 hover:bg-muted/50 px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5"
               >
                 <Droplets className="h-3.5 w-3.5" /> Wasser-Erinnerung

@@ -63,8 +63,8 @@ function SubmitPage() {
         <CheckCircle2 className="h-10 w-10 mx-auto text-secondary" />
         <h1 className="text-2xl font-bold">Danke für deinen Beitrag</h1>
         <p className="text-muted-foreground">
-          Deine Einsendung liegt jetzt ausschließlich im Admin-Bereich. Sie wird erst
-          öffentlich, wenn der Admin sie freigibt.
+          Deine Einsendung liegt jetzt ausschließlich im Admin-Bereich. Sie wird erst öffentlich,
+          wenn der Admin sie freigibt.
         </p>
         <Link
           to="/erfahrungen"
@@ -103,8 +103,8 @@ function SubmitPage() {
             E-Mail-Pflicht, keine IP-Speicherung, kein Tracking deiner Eingaben.
           </li>
           <li>
-            Auch der Entwickler dieser App hat keinen Einblick in personenbezogene Daten —
-            es gibt schlicht keine.
+            Auch der Entwickler dieser App hat keinen Einblick in personenbezogene Daten — es gibt
+            schlicht keine.
           </li>
           <li>Ein Beitrag wird erst öffentlich, wenn der Admin ihn freigibt.</li>
         </ul>

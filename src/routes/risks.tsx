@@ -1,6 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, Search, ShieldAlert, Clock, OctagonAlert, Activity, ListChecks, ExternalLink, Pill } from "lucide-react";
+import {
+  AlertTriangle,
+  Search,
+  ShieldAlert,
+  Clock,
+  OctagonAlert,
+  Activity,
+  ListChecks,
+  ExternalLink,
+  Pill,
+} from "lucide-react";
 import {
   SUBSTANCES,
   CATEGORY_LABEL,
@@ -18,9 +28,16 @@ export const Route = createFileRoute("/risks")({
   head: () => ({
     meta: [
       { title: "Risiko-Übersicht — Rave Safe, have Fun" },
-      { name: "description", content: "Alle Mischkonsum-Risiken pro Substanz auf einen Blick — gefiltert nach Kategorie und Risikostufe." },
+      {
+        name: "description",
+        content:
+          "Alle Mischkonsum-Risiken pro Substanz auf einen Blick — gefiltert nach Kategorie und Risikostufe.",
+      },
       { property: "og:title", content: "Risiko-Übersicht — Rave Safe, have Fun" },
-      { property: "og:description", content: "Wechselwirkungen pro Substanz, sortiert nach Risikostufe." },
+      {
+        property: "og:description",
+        content: "Wechselwirkungen pro Substanz, sortiert nach Risikostufe.",
+      },
       { property: "og:url", content: "https://ravesave.fun/risks" },
     ],
     links: [{ rel: "canonical", href: "https://ravesave.fun/risks" }],
@@ -49,7 +66,9 @@ function RisksPage() {
     const q = query.toLowerCase().trim();
     return SUBSTANCES.filter(
       (s) =>
-        (!q || s.name.toLowerCase().includes(q) || s.aliases.some((a) => a.toLowerCase().includes(q))),
+        !q ||
+        s.name.toLowerCase().includes(q) ||
+        s.aliases.some((a) => a.toLowerCase().includes(q)),
     );
   }, [query]);
 
@@ -72,7 +91,12 @@ function RisksPage() {
   // Gruppiert nach Risiko-Level (für die "Hotspots"-Ansicht)
   const grouped = useMemo(() => {
     const g: Record<RiskLevel, typeof pairings> = {
-      danger: [], unsafe: [], caution: [], unknown: [], synergy: [], safe: [],
+      danger: [],
+      unsafe: [],
+      caution: [],
+      unknown: [],
+      synergy: [],
+      safe: [],
     };
     for (const p of pairings) {
       if (catFilter !== "all" && p.other.category !== catFilter) continue;
@@ -86,7 +110,14 @@ function RisksPage() {
 
   // Counts pro Risiko-Level für die Zusammenfassung
   const counts = useMemo(() => {
-    const c: Record<RiskLevel, number> = { danger: 0, unsafe: 0, caution: 0, unknown: 0, synergy: 0, safe: 0 };
+    const c: Record<RiskLevel, number> = {
+      danger: 0,
+      unsafe: 0,
+      caution: 0,
+      unknown: 0,
+      synergy: 0,
+      safe: 0,
+    };
     for (const p of pairings) c[p.risk.level]++;
     return c;
   }, [pairings]);
@@ -100,7 +131,8 @@ function RisksPage() {
             Risiko-Übersicht
           </h1>
           <p className="text-muted-foreground mt-1">
-            Wähle eine Substanz — du siehst alle relevanten Mischkonsum-Risiken auf einen Blick, sortiert nach Schweregrad.
+            Wähle eine Substanz — du siehst alle relevanten Mischkonsum-Risiken auf einen Blick,
+            sortiert nach Schweregrad.
           </p>
         </div>
         <DetailToggle value={detail} onChange={setDetail} profileDetail={profileDetail} />
@@ -133,7 +165,9 @@ function RisksPage() {
                     }`}
                   >
                     <div className="font-medium">{s.name}</div>
-                    <div className={`text-[10px] uppercase tracking-wider mt-0.5 ${active ? "opacity-80" : "text-muted-foreground"}`}>
+                    <div
+                      className={`text-[10px] uppercase tracking-wider mt-0.5 ${active ? "opacity-80" : "text-muted-foreground"}`}
+                    >
                       {CATEGORY_LABEL[s.category]}
                     </div>
                   </button>
@@ -157,7 +191,9 @@ function RisksPage() {
                       {CATEGORY_LABEL[selected.category]}
                     </div>
                     <h2 className="text-2xl font-bold mt-0.5">{selected.name}</h2>
-                    <p className="text-sm text-muted-foreground mt-1">{selected.shortDescription}</p>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      {selected.shortDescription}
+                    </p>
                   </div>
                   <Link
                     to="/mix"
@@ -177,8 +213,12 @@ function RisksPage() {
                         riskFilter === lvl ? "ring-2 ring-foreground/30" : ""
                       }`}
                     >
-                      <div className={`text-lg font-bold ${RISK_META[lvl].color}`}>{counts[lvl]}</div>
-                      <div className={`text-[10px] uppercase tracking-wider ${RISK_META[lvl].color}`}>
+                      <div className={`text-lg font-bold ${RISK_META[lvl].color}`}>
+                        {counts[lvl]}
+                      </div>
+                      <div
+                        className={`text-[10px] uppercase tracking-wider ${RISK_META[lvl].color}`}
+                      >
                         {RISK_META[lvl].label}
                       </div>
                     </button>
@@ -206,7 +246,9 @@ function RisksPage() {
                     Allgemeine Warnhinweise zu {selected.name}
                   </h3>
                   <ul className="text-sm text-muted-foreground list-disc pl-5 space-y-1">
-                    {selected.warnings.map((w, i) => <li key={i}>{w}</li>)}
+                    {selected.warnings.map((w, i) => (
+                      <li key={i}>{w}</li>
+                    ))}
                   </ul>
                 </div>
               )}
@@ -245,7 +287,8 @@ function RisksPage() {
               )}
 
               <p className="text-xs text-muted-foreground">
-                Quellen: TripSit-Combo-Matrix, EMCDDA, PsychonautWiki, peer-reviewed Pharmakologie. Keine medizinische Beratung — im Zweifel Giftnotruf oder 112.
+                Quellen: TripSit-Combo-Matrix, EMCDDA, PsychonautWiki, peer-reviewed Pharmakologie.
+                Keine medizinische Beratung — im Zweifel Giftnotruf oder 112.
               </p>
             </>
           )}
@@ -300,7 +343,9 @@ function DetailToggle({
           onClick={() => onChange(l)}
           title={l === profileDetail ? "Aus deinem Profil" : undefined}
           className={`px-2.5 py-1 rounded-full transition ${
-            value === l ? "bg-aurora animate-aurora text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+            value === l
+              ? "bg-aurora animate-aurora text-primary-foreground"
+              : "text-muted-foreground hover:text-foreground"
           }`}
         >
           {DETAIL_LABEL[l]}
@@ -342,13 +387,7 @@ const SECTION_META = [
   { key: "actions" as const, label: "Sofort umsetzbar", Icon: ListChecks },
 ];
 
-function HarmReductionPanel({
-  level,
-  substanceId,
-}: {
-  level: RiskLevel;
-  substanceId: string;
-}) {
+function HarmReductionPanel({ level, substanceId }: { level: RiskLevel; substanceId: string }) {
   const data = HARM_REDUCTION[level];
   const storageKey = `trace.hr.${substanceId}.${level}`;
   const [checked, setChecked] = useState<Record<string, boolean>>({});
@@ -462,10 +501,7 @@ function PairingCard({
     <li className="rounded-xl bg-background/40 backdrop-blur-sm border border-border/50 overflow-hidden">
       <div className="p-3">
         <div className="flex items-center justify-between gap-2">
-          <button
-            onClick={onSelectOther}
-            className="font-medium text-sm hover:underline text-left"
-          >
+          <button onClick={onSelectOther} className="font-medium text-sm hover:underline text-left">
             + {other.name}
           </button>
           <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
@@ -519,7 +555,10 @@ function PairingCard({
             <div className="grid gap-2 sm:grid-cols-2">
               {[self, other].map((s) =>
                 s.warnings.length > 0 ? (
-                  <div key={s.id} className="rounded-lg bg-background/50 p-2.5 border border-border/40">
+                  <div
+                    key={s.id}
+                    className="rounded-lg bg-background/50 p-2.5 border border-border/40"
+                  >
                     <div className="text-[10px] uppercase tracking-wider font-semibold text-foreground/70 mb-1 flex items-center gap-1">
                       <AlertTriangle className="h-3 w-3 text-aurora" />
                       Warnungen — {s.name}
@@ -540,10 +579,14 @@ function PairingCard({
               {CATEGORY_LABEL[self.category]} × {CATEGORY_LABEL[other.category]}
             </span>
             {self.onset && (
-              <span className="rounded-full glass px-2 py-0.5">{self.name}: {self.onset}</span>
+              <span className="rounded-full glass px-2 py-0.5">
+                {self.name}: {self.onset}
+              </span>
             )}
             {other.onset && (
-              <span className="rounded-full glass px-2 py-0.5">{other.name}: {other.onset}</span>
+              <span className="rounded-full glass px-2 py-0.5">
+                {other.name}: {other.onset}
+              </span>
             )}
           </div>
         </div>
@@ -568,19 +611,23 @@ function SubstanceBrief({ s }: { s: import("@/lib/substances").Substance }) {
             {primary.route}
           </div>
           <div className="flex flex-wrap gap-1 text-[10px]">
-            {([
-              ["Schwelle", primary.threshold],
-              ["Leicht", primary.light],
-              ["Üblich", primary.common],
-              ["Stark", primary.strong],
-              ["Heavy", primary.heavy],
-            ] as const)
+            {(
+              [
+                ["Schwelle", primary.threshold],
+                ["Leicht", primary.light],
+                ["Üblich", primary.common],
+                ["Stark", primary.strong],
+                ["Heavy", primary.heavy],
+              ] as const
+            )
               .filter(([, v]) => v)
               .map(([k, v]) => (
                 <span
                   key={k}
                   className={`rounded-md px-1.5 py-0.5 font-mono ${
-                    k === "Üblich" ? "bg-secondary/20 text-secondary" : "bg-muted/60 text-foreground/80"
+                    k === "Üblich"
+                      ? "bg-secondary/20 text-secondary"
+                      : "bg-muted/60 text-foreground/80"
                   }`}
                 >
                   <span className="opacity-60 mr-1">{k}</span>
