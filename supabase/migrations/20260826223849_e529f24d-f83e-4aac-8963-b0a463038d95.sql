@@ -1,0 +1,1 @@
+UPDATE public.posts SET slug = 'panik-auf-thc-und-tiefenentspannt-auf-meth', updated_at = now() WHERE slug = 'erfahrungen';

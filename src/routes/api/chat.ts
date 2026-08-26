@@ -87,8 +87,14 @@ export const Route = createFileRoute("/api/chat")({
           return new Response("payload too large", { status: 413 });
         }
 
-        const safeMessages = (messages as Array<{ role?: unknown }>).filter(
-          (m) => m && (m.role === "user" || m.role === "assistant"),
+        // Nur UI-Messages im erwarteten Format (role + parts[]) durchlassen –
+        // sonst wirft convertToModelMessages und der Client sieht ein irreführendes 500.
+        const safeMessages = (messages as Array<{ role?: unknown; parts?: unknown }>).filter(
+          (m) =>
+            m &&
+            (m.role === "user" || m.role === "assistant") &&
+            Array.isArray(m.parts) &&
+            m.parts.length > 0,
         );
         if (safeMessages.length === 0) {
           return new Response("no valid messages", { status: 400 });
