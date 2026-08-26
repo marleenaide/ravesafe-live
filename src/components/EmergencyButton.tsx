@@ -41,7 +41,11 @@ import { loadEntries, type LogEntry } from "@/lib/log";
 import { setAiContext, clearAiContextKeys } from "@/lib/aiContext";
 
 import { SUBSTANCES } from "@/lib/substances";
-import { StepIllustration, ILLUSTRATION_LABEL, type IllusKey } from "@/components/EmergencyIllustrations";
+import {
+  StepIllustration,
+  ILLUSTRATION_LABEL,
+  type IllusKey,
+} from "@/components/EmergencyIllustrations";
 
 const SCENARIOS: { label: string; to: string; hint: string }[] = [
   { label: "Opioid-Überdosis (Atemstillstand)", to: "/substances", hint: "Naloxon, Atemspende" },
@@ -77,12 +81,48 @@ interface Symptom {
 }
 
 const SYMPTOMS: Symptom[] = [
-  { id: "no_breathing", icon: Wind, label: "Keine / flache Atmung", hint: "blaue Lippen, kein Heben des Brustkorbs", severity: "critical" },
-  { id: "unconscious", icon: Brain, label: "Bewusstlos / nicht ansprechbar", hint: "reagiert nicht auf Anrufen oder Schmerzreiz", severity: "critical" },
-  { id: "seizure", icon: Zap, label: "Krampfanfall", hint: "Zucken, Steifheit, Schaum vor dem Mund", severity: "critical" },
-  { id: "chest_pain", icon: Activity, label: "Brustschmerz / Herzrasen extrem", hint: "Druck auf der Brust, sehr schneller Puls", severity: "high" },
-  { id: "overheating", icon: Thermometer, label: "Überhitzung", hint: "heiße trockene Haut, Verwirrung, >39 °C", severity: "high" },
-  { id: "panic", icon: Frown, label: "Panik / Bad Trip", hint: "ansprechbar, atmet, fühlt sich verloren", severity: "moderate" },
+  {
+    id: "no_breathing",
+    icon: Wind,
+    label: "Keine / flache Atmung",
+    hint: "blaue Lippen, kein Heben des Brustkorbs",
+    severity: "critical",
+  },
+  {
+    id: "unconscious",
+    icon: Brain,
+    label: "Bewusstlos / nicht ansprechbar",
+    hint: "reagiert nicht auf Anrufen oder Schmerzreiz",
+    severity: "critical",
+  },
+  {
+    id: "seizure",
+    icon: Zap,
+    label: "Krampfanfall",
+    hint: "Zucken, Steifheit, Schaum vor dem Mund",
+    severity: "critical",
+  },
+  {
+    id: "chest_pain",
+    icon: Activity,
+    label: "Brustschmerz / Herzrasen extrem",
+    hint: "Druck auf der Brust, sehr schneller Puls",
+    severity: "high",
+  },
+  {
+    id: "overheating",
+    icon: Thermometer,
+    label: "Überhitzung",
+    hint: "heiße trockene Haut, Verwirrung, >39 °C",
+    severity: "high",
+  },
+  {
+    id: "panic",
+    icon: Frown,
+    label: "Panik / Bad Trip",
+    hint: "ansprechbar, atmet, fühlt sich verloren",
+    severity: "moderate",
+  },
 ];
 
 interface GuideStep {
@@ -105,10 +145,26 @@ const GUIDES: Record<SymptomId, Guide> = {
     intro: "Lebensbedrohlich. Jede Sekunde zählt — meistens Opioide, Benzos, GHB oder Mischkonsum.",
     steps: [
       { do: "112 anrufen", detail: "Lautsprecher an, Adresse zuerst.", illus: "phone112" },
-      { do: "Auf den Rücken legen, Kopf überstrecken, Kinn anheben", detail: "Atemweg frei machen.", illus: "airway" },
-      { do: "Falls Naloxon (Nyxoid/Narcan) verfügbar: 1 Sprühstoß pro Nasenloch", detail: "Bei Opioid-Verdacht. Alle 2–3 min wiederholen, bis Atmung kommt.", illus: "naloxone" },
-      { do: "Keine eigenständige Atmung? Beatmen: 2 Atemstöße, dann 30 Herzdruckmassagen", detail: "Tempo 100–120/min, 5–6 cm tief, Mitte Brustkorb.", illus: "cpr" },
-      { do: "Nicht aufhören, bis Rettung übernimmt", detail: "Auch wenn es ewig wirkt.", illus: "dontStop" },
+      {
+        do: "Auf den Rücken legen, Kopf überstrecken, Kinn anheben",
+        detail: "Atemweg frei machen.",
+        illus: "airway",
+      },
+      {
+        do: "Falls Naloxon (Nyxoid/Narcan) verfügbar: 1 Sprühstoß pro Nasenloch",
+        detail: "Bei Opioid-Verdacht. Alle 2–3 min wiederholen, bis Atmung kommt.",
+        illus: "naloxone",
+      },
+      {
+        do: "Keine eigenständige Atmung? Beatmen: 2 Atemstöße, dann 30 Herzdruckmassagen",
+        detail: "Tempo 100–120/min, 5–6 cm tief, Mitte Brustkorb.",
+        illus: "cpr",
+      },
+      {
+        do: "Nicht aufhören, bis Rettung übernimmt",
+        detail: "Auch wenn es ewig wirkt.",
+        illus: "dontStop",
+      },
     ],
     followup: { label: "Mehr zu Opioiden & Naloxon", to: "/substances" },
   },
@@ -117,60 +173,161 @@ const GUIDES: Record<SymptomId, Guide> = {
     call112: true,
     intro: "Stabile Seitenlage rettet Leben — verhindert Ersticken an Erbrochenem.",
     steps: [
-      { do: "Ansprechen, Schulter rütteln, Schmerzreiz (Brustbein reiben)", detail: "Wirklich bewusstlos?", illus: "shake" },
-      { do: "112 anrufen", detail: "Substanz(en) und Zeitpunkt ehrlich nennen.", illus: "phone112" },
-      { do: "Atmung 10 Sek prüfen", detail: "Hören, sehen, fühlen. Keine Atmung → Herzdruckmassage.", illus: "checkBreath" },
-      { do: "Stabile Seitenlage", detail: "Arm 90°, andere Hand an Wange, fernes Bein anwinkeln, zu dir drehen, Kopf überstrecken.", illus: "recovery" },
-      { do: "Bleib daneben, beobachte Atmung", detail: "Erbricht die Person, Mund ausräumen.", illus: "clearMouth" },
+      {
+        do: "Ansprechen, Schulter rütteln, Schmerzreiz (Brustbein reiben)",
+        detail: "Wirklich bewusstlos?",
+        illus: "shake",
+      },
+      {
+        do: "112 anrufen",
+        detail: "Substanz(en) und Zeitpunkt ehrlich nennen.",
+        illus: "phone112",
+      },
+      {
+        do: "Atmung 10 Sek prüfen",
+        detail: "Hören, sehen, fühlen. Keine Atmung → Herzdruckmassage.",
+        illus: "checkBreath",
+      },
+      {
+        do: "Stabile Seitenlage",
+        detail:
+          "Arm 90°, andere Hand an Wange, fernes Bein anwinkeln, zu dir drehen, Kopf überstrecken.",
+        illus: "recovery",
+      },
+      {
+        do: "Bleib daneben, beobachte Atmung",
+        detail: "Erbricht die Person, Mund ausräumen.",
+        illus: "clearMouth",
+      },
     ],
   },
   seizure: {
     title: "Krampfanfall",
     call112: true,
-    intro: "Häufig bei Stimulanzien-Überdosis, GHB-Entzug, Tramadol, Mischkonsum oder unbekannter RC.",
+    intro:
+      "Häufig bei Stimulanzien-Überdosis, GHB-Entzug, Tramadol, Mischkonsum oder unbekannter RC.",
     steps: [
-      { do: "Person nicht festhalten", detail: "Krampf nicht stoppen wollen — Verletzungsgefahr.", illus: "dontHold" },
-      { do: "Umgebung sichern: harte Kanten weg, Kopf weich polstern", detail: "Jacke unter den Kopf.", illus: "seizurePad" },
-      { do: "Nichts in den Mund stecken", detail: "Kein Löffel, kein Finger — Erstickungs- und Bissgefahr.", illus: "noMouth" },
-      { do: "Zeit messen", detail: "Krampf >2 Min oder zweiter Anfall hintereinander = sofort 112.", illus: "stopwatch" },
-      { do: "Nach dem Krampf: stabile Seitenlage, ansprechen, ruhig bleiben", detail: "Verwirrung danach ist normal.", illus: "recovery" },
+      {
+        do: "Person nicht festhalten",
+        detail: "Krampf nicht stoppen wollen — Verletzungsgefahr.",
+        illus: "dontHold",
+      },
+      {
+        do: "Umgebung sichern: harte Kanten weg, Kopf weich polstern",
+        detail: "Jacke unter den Kopf.",
+        illus: "seizurePad",
+      },
+      {
+        do: "Nichts in den Mund stecken",
+        detail: "Kein Löffel, kein Finger — Erstickungs- und Bissgefahr.",
+        illus: "noMouth",
+      },
+      {
+        do: "Zeit messen",
+        detail: "Krampf >2 Min oder zweiter Anfall hintereinander = sofort 112.",
+        illus: "stopwatch",
+      },
+      {
+        do: "Nach dem Krampf: stabile Seitenlage, ansprechen, ruhig bleiben",
+        detail: "Verwirrung danach ist normal.",
+        illus: "recovery",
+      },
     ],
     followup: { label: "Risiken nachschlagen", to: "/risks" },
   },
   overheating: {
     title: "Überhitzung / Hyperthermie",
     call112: true,
-    intro: "Klassiker bei MDMA, Amphetamin, Kokain, 2C-B + Tanzen + warmer Raum. Ab 40 °C lebensbedrohlich.",
+    intro:
+      "Klassiker bei MDMA, Amphetamin, Kokain, 2C-B + Tanzen + warmer Raum. Ab 40 °C lebensbedrohlich.",
     steps: [
-      { do: "Sofort raus aus der Hitze", detail: "Kühler Raum, Schatten, vor den Lüfter.", illus: "coolRoom" },
-      { do: "Kleidung lockern, Haut nass machen", detail: "Lauwarmes Wasser auf Hals, Achseln, Leisten. Fächeln.", illus: "cooling" },
-      { do: "Schluckweise Wasser oder isotonisches Getränk", detail: "Max ~500 ml/h — kein Wasser ex, sonst Hyponatriämie.", illus: "hydrate" },
-      { do: "Bewusstsein & Atmung beobachten", detail: "Verwirrung, Krampf, Bewusstlosigkeit → 112.", illus: "checkBreath" },
-      { do: "Nicht weiter tanzen, nicht nachlegen", detail: "Der Abend ist vorbei. Wirklich.", illus: "noSubstance" },
+      {
+        do: "Sofort raus aus der Hitze",
+        detail: "Kühler Raum, Schatten, vor den Lüfter.",
+        illus: "coolRoom",
+      },
+      {
+        do: "Kleidung lockern, Haut nass machen",
+        detail: "Lauwarmes Wasser auf Hals, Achseln, Leisten. Fächeln.",
+        illus: "cooling",
+      },
+      {
+        do: "Schluckweise Wasser oder isotonisches Getränk",
+        detail: "Max ~500 ml/h — kein Wasser ex, sonst Hyponatriämie.",
+        illus: "hydrate",
+      },
+      {
+        do: "Bewusstsein & Atmung beobachten",
+        detail: "Verwirrung, Krampf, Bewusstlosigkeit → 112.",
+        illus: "checkBreath",
+      },
+      {
+        do: "Nicht weiter tanzen, nicht nachlegen",
+        detail: "Der Abend ist vorbei. Wirklich.",
+        illus: "noSubstance",
+      },
     ],
     followup: { label: "Stimulanzien-Risiken", to: "/risks" },
   },
   chest_pain: {
     title: "Brustschmerz / Herzrasen extrem",
     call112: true,
-    intro: "Stimulanzien (Kokain, Speed, MDMA) + Vorerkrankung oder hohe Dosis können Herzinfarkt auslösen.",
+    intro:
+      "Stimulanzien (Kokain, Speed, MDMA) + Vorerkrankung oder hohe Dosis können Herzinfarkt auslösen.",
     steps: [
-      { do: "112 anrufen", detail: "Genau sagen: Brustschmerz, Substanz, Dosis.", illus: "phone112" },
-      { do: "Hinsetzen, Oberkörper hoch, beruhigen", detail: "Nicht hinlegen — erleichtert die Atmung.", illus: "sitUp" },
-      { do: "Keine weitere Substanz, kein Alkohol", detail: "Keine Aufputscher, kein Energy Drink.", illus: "noSubstance" },
-      { do: "Wenn Atmung aussetzt: Herzdruckmassage", detail: "100–120/min, ohne Pause bis Rettung kommt.", illus: "cpr" },
+      {
+        do: "112 anrufen",
+        detail: "Genau sagen: Brustschmerz, Substanz, Dosis.",
+        illus: "phone112",
+      },
+      {
+        do: "Hinsetzen, Oberkörper hoch, beruhigen",
+        detail: "Nicht hinlegen — erleichtert die Atmung.",
+        illus: "sitUp",
+      },
+      {
+        do: "Keine weitere Substanz, kein Alkohol",
+        detail: "Keine Aufputscher, kein Energy Drink.",
+        illus: "noSubstance",
+      },
+      {
+        do: "Wenn Atmung aussetzt: Herzdruckmassage",
+        detail: "100–120/min, ohne Pause bis Rettung kommt.",
+        illus: "cpr",
+      },
     ],
   },
   panic: {
     title: "Bad Trip / akute Panik",
     call112: false,
-    intro: "Meistens psychisch, nicht akut lebensgefährlich — solange Atmung und Bewusstsein stabil sind.",
+    intro:
+      "Meistens psychisch, nicht akut lebensgefährlich — solange Atmung und Bewusstsein stabil sind.",
     steps: [
-      { do: "Ruhigen, vertrauten Ort aufsuchen", detail: "Weg von Crowd, Stroboskop, lauter Musik.", illus: "quietRoom" },
-      { do: "Atem führen: 4 Sek ein, 6 Sek aus", detail: "Gemeinsam atmen, sanft Hand auf den Bauch.", illus: "breath" },
-      { do: "Sätze wie 'Das geht vorbei. Du bist sicher. Ich bleibe da.'", detail: "Talkdown — nicht diskutieren, nicht widersprechen.", illus: "talkdown" },
-      { do: "Wasser, evtl. Süßes, warme Decke", detail: "Erdung über den Körper.", illus: "blanket" },
-      { do: "Bei Atemnot, Krampf, Bewusstlosigkeit → 112", detail: "Auch bei Suizidgedanken sofort Hilfe holen.", illus: "phone112" },
+      {
+        do: "Ruhigen, vertrauten Ort aufsuchen",
+        detail: "Weg von Crowd, Stroboskop, lauter Musik.",
+        illus: "quietRoom",
+      },
+      {
+        do: "Atem führen: 4 Sek ein, 6 Sek aus",
+        detail: "Gemeinsam atmen, sanft Hand auf den Bauch.",
+        illus: "breath",
+      },
+      {
+        do: "Sätze wie 'Das geht vorbei. Du bist sicher. Ich bleibe da.'",
+        detail: "Talkdown — nicht diskutieren, nicht widersprechen.",
+        illus: "talkdown",
+      },
+      {
+        do: "Wasser, evtl. Süßes, warme Decke",
+        detail: "Erdung über den Körper.",
+        illus: "blanket",
+      },
+      {
+        do: "Bei Atemnot, Krampf, Bewusstlosigkeit → 112",
+        detail: "Auch bei Suizidgedanken sofort Hilfe holen.",
+        illus: "phone112",
+      },
     ],
     followup: { label: "Drogenknigge & Awareness", to: "/knigge" },
   },
@@ -205,11 +362,16 @@ export function EmergencyButton() {
     setTimeout(reset, 200);
   }
 
-
   const guide = active ? GUIDES[active] : null;
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) reset(); }}>
+    <Dialog
+      open={open}
+      onOpenChange={(v) => {
+        setOpen(v);
+        if (!v) reset();
+      }}
+    >
       <DialogTrigger asChild>
         <button
           aria-label="Notfall-Hilfe öffnen"
@@ -230,7 +392,9 @@ export function EmergencyButton() {
             <Siren className="h-5 w-5" /> Notfall-Hilfe
           </DialogTitle>
           <DialogDescription>
-            {guide ? "Schritt-für-Schritt-Anleitung. Ruhig bleiben." : "Ruhig bleiben. Atmen. Person nicht allein lassen."}
+            {guide
+              ? "Schritt-für-Schritt-Anleitung. Ruhig bleiben."
+              : "Ruhig bleiben. Atmen. Person nicht allein lassen."}
           </DialogDescription>
         </DialogHeader>
 
@@ -244,7 +408,8 @@ export function EmergencyButton() {
             <Phone className="h-6 w-6" /> 112 anrufen
           </a>
           <p className="text-center text-xs text-muted-foreground">
-            Oder ruf jetzt direkt <strong className="text-foreground">112</strong> an — kostenlos, EU-weit, ohne Guthaben.
+            Oder ruf jetzt direkt <strong className="text-foreground">112</strong> an — kostenlos,
+            EU-weit, ohne Guthaben.
           </p>
           <p className="text-center text-xs text-muted-foreground/80">
             ↓ Weiter unten: Symptom-Check, stabile Seitenlage, Hotlines.
@@ -256,7 +421,6 @@ export function EmergencyButton() {
 
         {/* Übergabe für Rettungsdienst — neutral, ohne Bewertung */}
         <HandoverCard />
-
 
         {!guide && (
           <>
@@ -296,10 +460,18 @@ export function EmergencyButton() {
                 <HeartPulse className="h-4 w-4 text-destructive" /> Stabile Seitenlage — 4 Schritte
               </h3>
               <ol className="space-y-1.5 text-sm leading-relaxed list-decimal pl-5">
-                <li>Naheliegenden Arm im 90°-Winkel <strong>nach oben</strong> anwinkeln.</li>
-                <li>Anderen Arm über die Brust, <strong>Handrücken an die Wange</strong>.</li>
-                <li>Fernes Bein anwinkeln, am Knie <strong>zur Seite ziehen</strong>.</li>
-                <li>Kopf <strong>leicht überstrecken</strong>, Mund öffnen — Atemweg frei.</li>
+                <li>
+                  Naheliegenden Arm im 90°-Winkel <strong>nach oben</strong> anwinkeln.
+                </li>
+                <li>
+                  Anderen Arm über die Brust, <strong>Handrücken an die Wange</strong>.
+                </li>
+                <li>
+                  Fernes Bein anwinkeln, am Knie <strong>zur Seite ziehen</strong>.
+                </li>
+                <li>
+                  Kopf <strong>leicht überstrecken</strong>, Mund öffnen — Atemweg frei.
+                </li>
               </ol>
             </section>
 
@@ -326,16 +498,36 @@ export function EmergencyButton() {
             <section className="rounded-2xl bg-muted/10 p-4 space-y-2 text-xs">
               <h3 className="text-sm font-semibold text-foreground">Hotlines & Giftnotruf</h3>
               <ul className="space-y-1">
-                <li>Sucht- & Drogen-Hotline DE: <a className="font-medium underline" href="tel:01806313031">01806 313031</a></li>
-                <li>Telefonseelsorge DE: <a className="font-medium underline" href="tel:08001110111">0800 111 0 111</a></li>
-                <li>Drogennotruf AT: <a className="font-medium underline" href="tel:+4314069595">01 406 95 95</a></li>
+                <li>
+                  Sucht- & Drogen-Hotline DE:{" "}
+                  <a className="font-medium underline" href="tel:01806313031">
+                    01806 313031
+                  </a>
+                </li>
+                <li>
+                  Telefonseelsorge DE:{" "}
+                  <a className="font-medium underline" href="tel:08001110111">
+                    0800 111 0 111
+                  </a>
+                </li>
+                <li>
+                  Drogennotruf AT:{" "}
+                  <a className="font-medium underline" href="tel:+4314069595">
+                    01 406 95 95
+                  </a>
+                </li>
               </ul>
               <details>
-                <summary className="cursor-pointer text-muted-foreground">Giftnotruf (DACH)</summary>
+                <summary className="cursor-pointer text-muted-foreground">
+                  Giftnotruf (DACH)
+                </summary>
                 <ul className="mt-1 space-y-0.5">
                   {POISON.map((p) => (
                     <li key={p.region}>
-                      {p.region}: <a className="underline" href={`tel:${p.number.replace(/\s/g, "")}`}>{p.number}</a>
+                      {p.region}:{" "}
+                      <a className="underline" href={`tel:${p.number.replace(/\s/g, "")}`}>
+                        {p.number}
+                      </a>
                     </li>
                   ))}
                 </ul>
@@ -382,7 +574,9 @@ export function EmergencyButton() {
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-medium leading-snug">{step.do}</p>
                         {step.detail && (
-                          <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">{step.detail}</p>
+                          <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
+                            {step.detail}
+                          </p>
                         )}
                       </div>
                       {step.illus && (
@@ -437,7 +631,11 @@ function HandoverCard() {
 
   useEffect(() => {
     const cutoff = Date.now() - 12 * 3600 * 1000;
-    setRecent(loadEntries().filter((e) => e.timestamp >= cutoff).sort((a, b) => b.timestamp - a.timestamp));
+    setRecent(
+      loadEntries()
+        .filter((e) => e.timestamp >= cutoff)
+        .sort((a, b) => b.timestamp - a.timestamp),
+    );
     setInfo(loadEmergencyInfo());
   }, [open]);
 
@@ -449,7 +647,9 @@ function HandoverCard() {
         onClick={() => setOpen((o) => !o)}
         className="w-full flex items-center justify-between gap-2 text-left min-h-11 -mx-1 px-1 rounded-lg hover:bg-muted/30"
         aria-expanded={open}
-        aria-label={open ? "Übergabe für Rettungsdienst schließen" : "Übergabe für Rettungsdienst zeigen"}
+        aria-label={
+          open ? "Übergabe für Rettungsdienst schließen" : "Übergabe für Rettungsdienst zeigen"
+        }
       >
         <h3 className="flex items-center gap-2 text-sm font-semibold">
           <IdCard className="h-4 w-4 text-secondary" /> Übergabe für Rettungsdienst
@@ -461,7 +661,8 @@ function HandoverCard() {
       {open && (
         <div className="space-y-2 text-sm">
           <p className="text-xs text-muted-foreground">
-            Neutrale Übersicht — keine Bewertung, keine Diagnose. Zeig dem Rettungsdienst diese Infos oder lies sie laut vor.
+            Neutrale Übersicht — keine Bewertung, keine Diagnose. Zeig dem Rettungsdienst diese
+            Infos oder lies sie laut vor.
           </p>
           {recent.length > 0 ? (
             <div className="rounded-lg bg-background/60 p-2.5 space-y-1.5">
@@ -475,21 +676,46 @@ function HandoverCard() {
                   return (
                     <li key={e.id} className="text-sm">
                       <span className="font-medium">{s?.name ?? e.substanceId}</span>
-                      <span className="text-muted-foreground"> · {e.dose} {e.unit} · {e.route} · {t.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</span>
+                      <span className="text-muted-foreground">
+                        {" "}
+                        · {e.dose} {e.unit} · {e.route} ·{" "}
+                        {t.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}
+                      </span>
                     </li>
                   );
                 })}
               </ul>
             </div>
           ) : (
-            <p className="text-xs text-muted-foreground">Keine Einträge im Protokoll der letzten 12 Stunden.</p>
+            <p className="text-xs text-muted-foreground">
+              Keine Einträge im Protokoll der letzten 12 Stunden.
+            </p>
           )}
           {(info.medications || info.allergies || info.conditions || info.contactPhone) && (
             <div className="rounded-lg bg-background/60 p-2.5 space-y-1 text-sm">
-              {info.medications && <div><span className="text-muted-foreground text-xs">Medikamente:</span> {info.medications}</div>}
-              {info.allergies && <div><span className="text-muted-foreground text-xs">Allergien:</span> {info.allergies}</div>}
-              {info.conditions && <div><span className="text-muted-foreground text-xs">Vorerkrankungen:</span> {info.conditions}</div>}
-              {info.contactPhone && <div><span className="text-muted-foreground text-xs">Notfallkontakt:</span> {info.contactName ?? ""} {info.contactPhone}</div>}
+              {info.medications && (
+                <div>
+                  <span className="text-muted-foreground text-xs">Medikamente:</span>{" "}
+                  {info.medications}
+                </div>
+              )}
+              {info.allergies && (
+                <div>
+                  <span className="text-muted-foreground text-xs">Allergien:</span> {info.allergies}
+                </div>
+              )}
+              {info.conditions && (
+                <div>
+                  <span className="text-muted-foreground text-xs">Vorerkrankungen:</span>{" "}
+                  {info.conditions}
+                </div>
+              )}
+              {info.contactPhone && (
+                <div>
+                  <span className="text-muted-foreground text-xs">Notfallkontakt:</span>{" "}
+                  {info.contactName ?? ""} {info.contactPhone}
+                </div>
+              )}
             </div>
           )}
           {!hasData && (
@@ -521,9 +747,16 @@ function MedicalCard() {
   useEffect(() => {
     if (!showcase) return;
     let sentinel: WakeLockSentinel | null = null;
-    const nav = navigator as Navigator & { wakeLock?: { request: (type: "screen") => Promise<WakeLockSentinel> } };
-    nav.wakeLock?.request("screen").then((s) => (sentinel = s)).catch(() => {});
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setShowcase(false); };
+    const nav = navigator as Navigator & {
+      wakeLock?: { request: (type: "screen") => Promise<WakeLockSentinel> };
+    };
+    nav.wakeLock
+      ?.request("screen")
+      .then((s) => (sentinel = s))
+      .catch(() => {});
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowcase(false);
+    };
     window.addEventListener("keydown", onKey);
     return () => {
       sentinel?.release().catch(() => {});
@@ -591,30 +824,38 @@ function MedicalCard() {
       </div>
 
       <p className="text-xs text-muted-foreground -mt-1">
-        Trag <strong className="text-foreground">deine eigenen</strong> Gesundheitsdaten ein und separat eine
-        <strong className="text-foreground"> Person, die im Notfall erreichbar</strong> ist. Alles bleibt lokal in
-        deinem Browser.
+        Trag <strong className="text-foreground">deine eigenen</strong> Gesundheitsdaten ein und
+        separat eine
+        <strong className="text-foreground"> Person, die im Notfall erreichbar</strong> ist. Alles
+        bleibt lokal in deinem Browser.
       </p>
 
       {showcase && (
         <FullscreenMedicalCard info={editing ? draft : info} onClose={() => setShowcase(false)} />
       )}
 
-      {!editing && (
-        has ? (
+      {!editing &&
+        (has ? (
           <div className="space-y-2 text-sm">
             <p className="text-xs text-muted-foreground">
               Zeige diesen Bereich Ersthelfer:innen oder dem Rettungsdienst.
             </p>
             {(info.contactName || info.contactPhone) && (
               <div className="rounded-lg bg-background/50 p-2.5">
-                <div className="text-xs uppercase tracking-wide text-muted-foreground">Notfallkontakt</div>
+                <div className="text-xs uppercase tracking-wide text-muted-foreground">
+                  Notfallkontakt
+                </div>
                 <div className="font-medium">
                   {info.contactName}
-                  {info.contactRelation && <span className="text-muted-foreground"> · {info.contactRelation}</span>}
+                  {info.contactRelation && (
+                    <span className="text-muted-foreground"> · {info.contactRelation}</span>
+                  )}
                 </div>
                 {info.contactPhone && (
-                  <a href={`tel:${info.contactPhone.replace(/[^\d+]/g, "")}`} className="text-secondary underline">
+                  <a
+                    href={`tel:${info.contactPhone.replace(/[^\d+]/g, "")}`}
+                    className="text-secondary underline"
+                  >
                     {info.contactPhone}
                   </a>
                 )}
@@ -624,17 +865,18 @@ function MedicalCard() {
               {info.bloodType && <Row label="Blutgruppe" value={info.bloodType} />}
               {info.allergies && <Row label="Allergien" value={info.allergies} highlight />}
               {info.conditions && <Row label="Vorerkrankungen" value={info.conditions} highlight />}
-              {info.medications && <Row label="Aktuelle Medikamente" value={info.medications} highlight />}
+              {info.medications && (
+                <Row label="Aktuelle Medikamente" value={info.medications} highlight />
+              )}
               {info.notes && <Row label="Sonstiges" value={info.notes} />}
             </dl>
           </div>
         ) : (
           <p className="text-xs text-muted-foreground">
-            Noch nichts hinterlegt. Tippe auf <strong>Anlegen</strong>, um deine Gesundheitsdaten und einen
-            Notfallkontakt zu hinterlegen.
+            Noch nichts hinterlegt. Tippe auf <strong>Anlegen</strong>, um deine Gesundheitsdaten
+            und einen Notfallkontakt zu hinterlegen.
           </p>
-        )
-      )}
+        ))}
 
       {editing && (
         <div className="space-y-4 text-sm">
@@ -644,13 +886,44 @@ function MedicalCard() {
               Über dich — deine Gesundheitsdaten
             </legend>
             <p className="text-[11px] text-muted-foreground">
-              Diese Infos beziehen sich auf <strong>dich selbst</strong>. Sie helfen dem Rettungsdienst, schnell richtig zu reagieren.
+              Diese Infos beziehen sich auf <strong>dich selbst</strong>. Sie helfen dem
+              Rettungsdienst, schnell richtig zu reagieren.
             </p>
-            <Field label="Blutgruppe" value={draft.bloodType ?? ""} max={8} placeholder="0+, A−, …" onChange={(v) => setDraft({ ...draft, bloodType: v })} />
-            <Area label="Allergien" value={draft.allergies ?? ""} max={500} placeholder="z. B. Penicillin, Erdnüsse" onChange={(v) => setDraft({ ...draft, allergies: v })} />
-            <Area label="Vorerkrankungen" value={draft.conditions ?? ""} max={500} placeholder="z. B. Epilepsie, Asthma, Herzfehler" onChange={(v) => setDraft({ ...draft, conditions: v })} />
-            <Area label="Aktuelle Medikamente" value={draft.medications ?? ""} max={500} placeholder="z. B. SSRI Sertralin 50 mg" onChange={(v) => setDraft({ ...draft, medications: v })} />
-            <Area label="Sonstiges" value={draft.notes ?? ""} max={500} placeholder="Organspende-Ausweis, Sprache, …" onChange={(v) => setDraft({ ...draft, notes: v })} />
+            <Field
+              label="Blutgruppe"
+              value={draft.bloodType ?? ""}
+              max={8}
+              placeholder="0+, A−, …"
+              onChange={(v) => setDraft({ ...draft, bloodType: v })}
+            />
+            <Area
+              label="Allergien"
+              value={draft.allergies ?? ""}
+              max={500}
+              placeholder="z. B. Penicillin, Erdnüsse"
+              onChange={(v) => setDraft({ ...draft, allergies: v })}
+            />
+            <Area
+              label="Vorerkrankungen"
+              value={draft.conditions ?? ""}
+              max={500}
+              placeholder="z. B. Epilepsie, Asthma, Herzfehler"
+              onChange={(v) => setDraft({ ...draft, conditions: v })}
+            />
+            <Area
+              label="Aktuelle Medikamente"
+              value={draft.medications ?? ""}
+              max={500}
+              placeholder="z. B. SSRI Sertralin 50 mg"
+              onChange={(v) => setDraft({ ...draft, medications: v })}
+            />
+            <Area
+              label="Sonstiges"
+              value={draft.notes ?? ""}
+              max={500}
+              placeholder="Organspende-Ausweis, Sprache, …"
+              onChange={(v) => setDraft({ ...draft, notes: v })}
+            />
           </fieldset>
 
           {/* SEKTION 2: Notfallkontakt */}
@@ -659,26 +932,58 @@ function MedicalCard() {
               Notfallkontakt — wen sollen wir anrufen?
             </legend>
             <p className="text-[11px] text-muted-foreground">
-              <strong>Eine andere Person</strong>, die im Ernstfall benachrichtigt werden soll — nicht du selbst.
+              <strong>Eine andere Person</strong>, die im Ernstfall benachrichtigt werden soll —
+              nicht du selbst.
             </p>
             <div className="grid grid-cols-2 gap-2">
-              <Field label="Name" value={draft.contactName ?? ""} max={80} placeholder="z. B. Sam Müller" onChange={(v) => setDraft({ ...draft, contactName: v })} />
-              <Field label="Beziehung" value={draft.contactRelation ?? ""} max={40} placeholder="z. B. Partnerin" onChange={(v) => setDraft({ ...draft, contactRelation: v })} />
+              <Field
+                label="Name"
+                value={draft.contactName ?? ""}
+                max={80}
+                placeholder="z. B. Sam Müller"
+                onChange={(v) => setDraft({ ...draft, contactName: v })}
+              />
+              <Field
+                label="Beziehung"
+                value={draft.contactRelation ?? ""}
+                max={40}
+                placeholder="z. B. Partnerin"
+                onChange={(v) => setDraft({ ...draft, contactRelation: v })}
+              />
             </div>
-            <Field label="Telefonnummer" value={draft.contactPhone ?? ""} max={40} placeholder="+49 …" onChange={(v) => setDraft({ ...draft, contactPhone: v })} />
+            <Field
+              label="Telefonnummer"
+              value={draft.contactPhone ?? ""}
+              max={40}
+              placeholder="+49 …"
+              onChange={(v) => setDraft({ ...draft, contactPhone: v })}
+            />
           </fieldset>
 
-          {error && <p className="text-xs text-destructive" role="alert">{error}</p>}
+          {error && (
+            <p className="text-xs text-destructive" role="alert">
+              {error}
+            </p>
+          )}
 
           <div className="flex flex-wrap gap-2 pt-1">
-            <button onClick={save} className="inline-flex items-center gap-1.5 min-h-11 rounded-full bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground hover:brightness-110">
+            <button
+              onClick={save}
+              className="inline-flex items-center gap-1.5 min-h-11 rounded-full bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground hover:brightness-110"
+            >
               <Save className="h-4 w-4" /> Speichern
             </button>
-            <button onClick={cancel} className="min-h-11 rounded-full glass px-4 py-2 text-sm hover:bg-muted/40">
+            <button
+              onClick={cancel}
+              className="min-h-11 rounded-full glass px-4 py-2 text-sm hover:bg-muted/40"
+            >
               Abbrechen
             </button>
             {has && (
-              <button onClick={reset} className="ml-auto inline-flex items-center gap-1 min-h-11 rounded-full bg-destructive/15 px-4 py-2 text-sm text-destructive hover:bg-destructive/25">
+              <button
+                onClick={reset}
+                className="ml-auto inline-flex items-center gap-1 min-h-11 rounded-full bg-destructive/15 px-4 py-2 text-sm text-destructive hover:bg-destructive/25"
+              >
                 <Trash2 className="h-4 w-4" /> Löschen
               </button>
             )}
@@ -694,14 +999,30 @@ function MedicalCard() {
 
 function Row({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
   return (
-    <div className={`rounded-lg p-2.5 ${highlight ? "bg-destructive/10 ring-1 ring-destructive/20" : "bg-background/50"}`}>
+    <div
+      className={`rounded-lg p-2.5 ${highlight ? "bg-destructive/10 ring-1 ring-destructive/20" : "bg-background/50"}`}
+    >
       <div className="text-xs uppercase tracking-wide text-muted-foreground">{label}</div>
-      <div className={`whitespace-pre-wrap ${highlight ? "font-medium text-foreground" : ""}`}>{value}</div>
+      <div className={`whitespace-pre-wrap ${highlight ? "font-medium text-foreground" : ""}`}>
+        {value}
+      </div>
     </div>
   );
 }
 
-function Field({ label, value, onChange, max, placeholder }: { label: string; value: string; onChange: (v: string) => void; max: number; placeholder?: string }) {
+function Field({
+  label,
+  value,
+  onChange,
+  max,
+  placeholder,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  max: number;
+  placeholder?: string;
+}) {
   return (
     <label className="block space-y-1">
       <span className="text-xs text-muted-foreground">{label}</span>
@@ -717,10 +1038,27 @@ function Field({ label, value, onChange, max, placeholder }: { label: string; va
   );
 }
 
-function Area({ label, value, onChange, max, placeholder }: { label: string; value: string; onChange: (v: string) => void; max: number; placeholder?: string }) {
+function Area({
+  label,
+  value,
+  onChange,
+  max,
+  placeholder,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  max: number;
+  placeholder?: string;
+}) {
   return (
     <label className="block space-y-1">
-      <span className="text-xs text-muted-foreground">{label} <span className="text-[10px]">({value.length}/{max})</span></span>
+      <span className="text-xs text-muted-foreground">
+        {label}{" "}
+        <span className="text-[10px]">
+          ({value.length}/{max})
+        </span>
+      </span>
       <textarea
         value={value}
         maxLength={max}
@@ -785,21 +1123,13 @@ function FullscreenMedicalCard({ info, onClose }: { info: EmergencyInfo; onClose
           </section>
         )}
 
-        {info.bloodType && (
-          <BigRow label="Blutgruppe" value={info.bloodType} />
-        )}
-        {info.allergies && (
-          <BigRow label="Allergien" value={info.allergies} highlight />
-        )}
-        {info.conditions && (
-          <BigRow label="Vorerkrankungen" value={info.conditions} highlight />
-        )}
+        {info.bloodType && <BigRow label="Blutgruppe" value={info.bloodType} />}
+        {info.allergies && <BigRow label="Allergien" value={info.allergies} highlight />}
+        {info.conditions && <BigRow label="Vorerkrankungen" value={info.conditions} highlight />}
         {info.medications && (
           <BigRow label="Aktuelle Medikamente" value={info.medications} highlight />
         )}
-        {info.notes && (
-          <BigRow label="Sonstiges" value={info.notes} />
-        )}
+        {info.notes && <BigRow label="Sonstiges" value={info.notes} />}
 
         <a
           href="tel:112"
@@ -816,7 +1146,15 @@ function FullscreenMedicalCard({ info, onClose }: { info: EmergencyInfo; onClose
   );
 }
 
-function BigRow({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
+function BigRow({
+  label,
+  value,
+  highlight,
+}: {
+  label: string;
+  value: string;
+  highlight?: boolean;
+}) {
   return (
     <section
       className={`rounded-3xl p-5 sm:p-7 ${

@@ -9,7 +9,6 @@ import { requireAdminSession } from "@/lib/adminSession.server";
 
 const requireAdmin = requireAdminSession;
 
-
 export const adminGetAiKeyStatus = createServerFn({ method: "GET" }).handler(async () => {
   try {
     await requireAdmin();

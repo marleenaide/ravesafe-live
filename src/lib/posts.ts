@@ -48,11 +48,7 @@ export async function listPublishedPosts(): Promise<Post[]> {
 }
 
 export async function getPostBySlug(slug: string): Promise<Post | null> {
-  const { data, error } = await supabase
-    .from("posts")
-    .select("*")
-    .eq("slug", slug)
-    .maybeSingle();
+  const { data, error } = await supabase.from("posts").select("*").eq("slug", slug).maybeSingle();
   if (error) throw error;
   return (data as Post) ?? null;
 }

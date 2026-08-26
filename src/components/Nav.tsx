@@ -65,7 +65,12 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     to: "/akut",
     items: [
       { to: "/akut", label: "Ruhig werden", icon: HeartPulse, desc: "Atmen, erden, Comedown" },
-      { to: "/notfall", label: "Notfall & 112", icon: ShieldAlert, desc: "Erste Hilfe, stabile Seitenlage" },
+      {
+        to: "/notfall",
+        label: "Notfall & 112",
+        icon: ShieldAlert,
+        desc: "Erste Hilfe, stabile Seitenlage",
+      },
       { to: "/risks", label: "Risiken", icon: Shield, desc: "Was wirklich gefährlich wird" },
     ],
   },
@@ -76,9 +81,19 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     tone: "accent",
     to: "/checkliste",
     items: [
-      { to: "/checkliste", label: "Checkliste", icon: ListChecks, desc: "Set & Setting, Wasser, Kontakte" },
+      {
+        to: "/checkliste",
+        label: "Checkliste",
+        icon: ListChecks,
+        desc: "Set & Setting, Wasser, Kontakte",
+      },
       { to: "/safety-plan", label: "Safety-Plan", icon: Shield, desc: "Vorsätze festhalten" },
-      { to: "/drugchecking", label: "Drug-Checking", icon: MapPin, desc: "Stellen in DE / AT / CH" },
+      {
+        to: "/drugchecking",
+        label: "Drug-Checking",
+        icon: MapPin,
+        desc: "Stellen in DE / AT / CH",
+      },
       { to: "/reagenztest", label: "Reagenztest", icon: TestTube, desc: "Marquis, Mecke & Co." },
       { to: "/tolerance", label: "Toleranz", icon: Clock, desc: "Wann ist wieder ok?" },
     ],
@@ -90,7 +105,12 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     tone: "primary",
     to: "/session/active",
     items: [
-      { to: "/session/active", label: "Aktive Session", icon: Activity, desc: "Anflug → Peak → Comedown" },
+      {
+        to: "/session/active",
+        label: "Aktive Session",
+        icon: Activity,
+        desc: "Anflug → Peak → Comedown",
+      },
       { to: "/mix", label: "Mix-Check", icon: GitMerge, desc: "Ampel für Mischkonsum" },
       { to: "/knigge", label: "Knigge", icon: HandHeart, desc: "Respektvolles Nightlife" },
       { to: "/chat", label: "KI-Chat", icon: MessageCircle, desc: "Marleen fragen" },
@@ -128,7 +148,12 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     tone: "danger",
     to: "/notfall",
     items: [
-      { to: "/notfall", label: "Erste Hilfe", icon: ShieldAlert, desc: "Wenn es jemandem schlecht geht" },
+      {
+        to: "/notfall",
+        label: "Erste Hilfe",
+        icon: ShieldAlert,
+        desc: "Wenn es jemandem schlecht geht",
+      },
       { to: "/akut", label: "Beruhigen & begleiten", icon: HeartPulse, desc: "Da sein ohne Panik" },
       { to: "/knigge", label: "Knigge", icon: HandHeart, desc: "Konsens & Rücksicht" },
       { to: "/chat", label: "Marleen fragen", icon: MessageCircle, desc: "Einschätzung holen" },
@@ -146,8 +171,14 @@ const toneClasses: Record<Tone, { idle: string; iconIdle: string }> = {
   primary: { idle: "border-border/70 hover:border-primary/60", iconIdle: "text-primary/80" },
   secondary: { idle: "border-border/70 hover:border-secondary/60", iconIdle: "text-secondary/80" },
   accent: { idle: "border-border/70 hover:border-accent/60", iconIdle: "text-accent/80" },
-  danger: { idle: "border-destructive/35 hover:border-destructive/70", iconIdle: "text-destructive" },
-  neutral: { idle: "border-border/70 hover:border-foreground/40", iconIdle: "text-muted-foreground" },
+  danger: {
+    idle: "border-destructive/35 hover:border-destructive/70",
+    iconIdle: "text-destructive",
+  },
+  neutral: {
+    idle: "border-border/70 hover:border-foreground/40",
+    iconIdle: "text-muted-foreground",
+  },
 };
 
 function groupForPath(path: string): string | null {
@@ -179,8 +210,10 @@ export function Nav() {
           aria-label="Rave Safe, have Fun — zur Startseite"
         >
           <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" />
-          <span className="font-display text-sm font-800 uppercase tracking-[0.2em] whitespace-nowrap"
-            style={{ fontFamily: "var(--font-display)", fontWeight: 800 }}>
+          <span
+            className="font-display text-sm font-800 uppercase tracking-[0.2em] whitespace-nowrap"
+            style={{ fontFamily: "var(--font-display)", fontWeight: 800 }}
+          >
             Rave&nbsp;Safe
           </span>
         </Link>
@@ -203,7 +236,8 @@ export function Nav() {
           aria-label="Notruf 112"
           className="shrink-0 inline-flex items-center gap-1.5 h-9 px-3 border border-destructive/50 text-destructive text-[11px] font-bold uppercase tracking-[0.14em] hover:bg-destructive/10 transition-colors"
         >
-          <ShieldAlert className="h-4 w-4" /> <span className="hidden xs:inline sm:inline">112</span>
+          <ShieldAlert className="h-4 w-4" />{" "}
+          <span className="hidden xs:inline sm:inline">112</span>
         </Link>
       </div>
 
@@ -259,7 +293,10 @@ export function Nav() {
       {active && (
         <div className="border-t border-border/50 bg-muted/20">
           <div className="mx-auto max-w-6xl overflow-x-auto scrollbar-hide touch-pan-x px-3 sm:px-4 py-1.5">
-            <ul className="flex items-center gap-1 w-max" aria-label={`Unternavigation ${active.label}`}>
+            <ul
+              className="flex items-center gap-1 w-max"
+              aria-label={`Unternavigation ${active.label}`}
+            >
               {active.items.map((i) => {
                 const isActive = path === i.to;
                 return (
@@ -287,10 +324,12 @@ export function Nav() {
   );
 }
 
-
 export function Footer() {
   const cols: { title: string; items: NavItem[] }[] = [
-    ...NAV_GROUPS.filter((g) => g.id !== "andere").map((g) => ({ title: g.label, items: g.items.slice(0, 4) })),
+    ...NAV_GROUPS.filter((g) => g.id !== "andere").map((g) => ({
+      title: g.label,
+      items: g.items.slice(0, 4),
+    })),
     { title: "Mehr", items: META_ITEMS },
   ];
 
@@ -299,7 +338,9 @@ export function Footer() {
       <nav aria-label="Footernavigation" className="grid gap-6 grid-cols-2 md:grid-cols-5">
         {cols.map((c) => (
           <div key={c.title}>
-            <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-foreground/80">{c.title}</h2>
+            <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-foreground/80">
+              {c.title}
+            </h2>
             <ul className="mt-2 space-y-0.5">
               {c.items.map((i) => (
                 <li key={`${c.title}-${i.to}`}>
@@ -323,10 +364,11 @@ export function Footer() {
         </p>
         <p className="leading-relaxed">
           <strong className="text-foreground">Rave Safe, have Fun</strong> ist ein
-          Harm-Reduction-Companion — aktuell in der <strong className="text-secondary">Open Beta</strong>.
-          Dosis-Angaben sind grobe Orientierungswerte aus PsychonautWiki, TripSit, EMCDDA und
-          Fachliteratur — keine medizinische Empfehlung. Start low, go slow. Teste, was du nimmst.
-          Sei nicht allein. Im Notfall: <strong className="text-foreground">112</strong>.
+          Harm-Reduction-Companion — aktuell in der{" "}
+          <strong className="text-secondary">Open Beta</strong>. Dosis-Angaben sind grobe
+          Orientierungswerte aus PsychonautWiki, TripSit, EMCDDA und Fachliteratur — keine
+          medizinische Empfehlung. Start low, go slow. Teste, was du nimmst. Sei nicht allein. Im
+          Notfall: <strong className="text-foreground">112</strong>.
         </p>
         <p>
           <Link

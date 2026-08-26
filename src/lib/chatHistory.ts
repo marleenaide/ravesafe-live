@@ -22,7 +22,12 @@ export function setPersistEnabled(v: boolean) {
   localStorage.setItem(ENABLED_KEY, v ? "1" : "0");
 }
 
-interface IndexEntry { id: string; title: string; updatedAt: string; createdAt: string }
+interface IndexEntry {
+  id: string;
+  title: string;
+  updatedAt: string;
+  createdAt: string;
+}
 
 export function listSessions(): IndexEntry[] {
   if (typeof window === "undefined") return [];
@@ -60,7 +65,11 @@ function deriveTitle(messages: UIMessage[]): string {
   return (clean || "Neuer Chat").slice(0, 60);
 }
 
-export function saveSession(id: string, messages: UIMessage[], existingTitle?: string): ChatSession {
+export function saveSession(
+  id: string,
+  messages: UIMessage[],
+  existingTitle?: string,
+): ChatSession {
   const now = new Date().toISOString();
   const prev = loadSession(id);
   const session: ChatSession = {
@@ -75,7 +84,12 @@ export function saveSession(id: string, messages: UIMessage[], existingTitle?: s
 
   localStorage.setItem(SESSION_PREFIX + id, JSON.stringify(session));
   const idx = listSessions().filter((e) => e.id !== id);
-  idx.unshift({ id, title: session.title, createdAt: session.createdAt, updatedAt: session.updatedAt });
+  idx.unshift({
+    id,
+    title: session.title,
+    createdAt: session.createdAt,
+    updatedAt: session.updatedAt,
+  });
   writeIndex(idx);
   return session;
 }
@@ -86,7 +100,9 @@ export function renameSession(id: string, title: string) {
   s.title = title.trim() || s.title;
   s.updatedAt = new Date().toISOString();
   localStorage.setItem(SESSION_PREFIX + id, JSON.stringify(s));
-  const idx = listSessions().map((e) => (e.id === id ? { ...e, title: s.title, updatedAt: s.updatedAt } : e));
+  const idx = listSessions().map((e) =>
+    e.id === id ? { ...e, title: s.title, updatedAt: s.updatedAt } : e,
+  );
   writeIndex(idx);
 }
 
@@ -101,19 +117,15 @@ export function clearAllSessions() {
 }
 
 export function newSessionId(): string {
-  return (
-    "c-" +
-    Date.now().toString(36) +
-    "-" +
-    Math.random().toString(36).slice(2, 8)
-  );
+  return "c-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
 }
 
 // ---------- Export ----------
 export function sessionToMarkdown(s: ChatSession): string {
   const lines: string[] = [`# ${s.title}`, "", `_Erstellt: ${s.createdAt}_`, ""];
   for (const m of s.messages) {
-    const role = m.role === "user" ? "**Du**" : m.role === "assistant" ? "**Rave Safe KI**" : `**${m.role}**`;
+    const role =
+      m.role === "user" ? "**Du**" : m.role === "assistant" ? "**Rave Safe KI**" : `**${m.role}**`;
     const text = (m.parts ?? []).map((p: any) => (p.type === "text" ? p.text : "")).join("");
     lines.push(role, "", text, "", "---", "");
   }
@@ -139,6 +151,8 @@ export function exportSessionMarkdown(s: ChatSession) {
   downloadBlob(`trace-chat-${s.id}.md`, sessionToMarkdown(s), "text/markdown");
 }
 export function exportAllJson() {
-  const all = listSessions().map((e) => loadSession(e.id)).filter(Boolean);
+  const all = listSessions()
+    .map((e) => loadSession(e.id))
+    .filter(Boolean);
   downloadBlob(`trace-chats-${Date.now()}.json`, JSON.stringify(all, null, 2), "application/json");
 }

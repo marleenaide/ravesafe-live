@@ -1,6 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Trash2, Edit3, Sparkles, GraduationCap, Download, Upload, Volume2, BookOpen, History as HistoryIcon } from "lucide-react";
+import {
+  Trash2,
+  Edit3,
+  Sparkles,
+  GraduationCap,
+  Download,
+  Upload,
+  Volume2,
+  BookOpen,
+  History as HistoryIcon,
+} from "lucide-react";
 import { isSoundEnabled, setSoundEnabled } from "@/lib/sound";
 import { clearAllSessions, listSessions } from "@/lib/chatHistory";
 import { downloadBackup, readBackupFile, applyBackup } from "@/lib/backup";
@@ -22,7 +32,10 @@ export const Route = createFileRoute("/settings")({
   head: () => ({
     meta: [
       { title: "Einstellungen — Rave Safe, have Fun" },
-      { name: "description", content: "Profil, Erfahrung und Notfallpass verwalten — alles lokal in deinem Browser." },
+      {
+        name: "description",
+        content: "Profil, Erfahrung und Notfallpass verwalten — alles lokal in deinem Browser.",
+      },
       { property: "og:title", content: "Einstellungen — Rave Safe, have Fun" },
       { property: "og:description", content: "Profil und Notfallpass lokal verwalten." },
       { property: "og:url", content: "https://ravesave.fun/settings" },
@@ -58,7 +71,6 @@ function SettingsPage() {
     }
     location.reload();
   }
-
 
   function reset() {
     if (!confirm("Profil wirklich löschen? Diese Aktion ist nicht rückgängig zu machen.")) return;
@@ -111,7 +123,10 @@ function SettingsPage() {
       <section className="rounded-3xl glass p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">Dein Profil</h2>
-          <Link to="/onboarding" className="inline-flex items-center gap-1.5 rounded-full glass px-3 py-1.5 text-xs">
+          <Link
+            to="/onboarding"
+            className="inline-flex items-center gap-1.5 rounded-full glass px-3 py-1.5 text-xs"
+          >
             <Edit3 className="h-3.5 w-3.5" /> Bearbeiten
           </Link>
         </div>
@@ -119,7 +134,9 @@ function SettingsPage() {
         {!p ? (
           <div className="rounded-xl bg-muted/20 p-6 text-center text-sm text-muted-foreground">
             Noch kein Profil angelegt.{" "}
-            <Link to="/onboarding" className="text-foreground underline">Jetzt einrichten</Link>
+            <Link to="/onboarding" className="text-foreground underline">
+              Jetzt einrichten
+            </Link>
           </div>
         ) : (
           <>
@@ -128,8 +145,9 @@ function SettingsPage() {
                 <GraduationCap className="h-4 w-4 text-secondary" /> Detailtiefe & Fachsprache
               </div>
               <p className="text-xs text-muted-foreground">
-                Bestimmt, wie ausführlich Mischkonsum-Risiken erklärt werden — und auf welchem Niveau die KI antwortet.
-                Aktuell: <strong className="text-foreground">{detail}</strong>.
+                Bestimmt, wie ausführlich Mischkonsum-Risiken erklärt werden — und auf welchem
+                Niveau die KI antwortet. Aktuell:{" "}
+                <strong className="text-foreground">{detail}</strong>.
               </p>
 
               <div className="space-y-1">
@@ -140,7 +158,9 @@ function SettingsPage() {
                       key={lvl}
                       onClick={() => updateField("expertiseLevel", lvl)}
                       className={`text-left rounded-lg px-3 py-2 text-xs ring-1 transition ${
-                        p.expertiseLevel === lvl ? "ring-primary bg-primary/10" : "ring-border hover:ring-foreground/30"
+                        p.expertiseLevel === lvl
+                          ? "ring-primary bg-primary/10"
+                          : "ring-border hover:ring-foreground/30"
                       }`}
                     >
                       {EXPERTISE_LABEL[lvl]}
@@ -157,7 +177,9 @@ function SettingsPage() {
                       key={pr}
                       onClick={() => updateField("profession", pr)}
                       className={`text-left rounded-lg px-3 py-2 text-xs ring-1 transition ${
-                        p.profession === pr ? "ring-primary bg-primary/10" : "ring-border hover:ring-foreground/30"
+                        p.profession === pr
+                          ? "ring-primary bg-primary/10"
+                          : "ring-border hover:ring-foreground/30"
                       }`}
                     >
                       {PROFESSION_LABEL[pr]}
@@ -257,7 +279,8 @@ function SettingsPage() {
               <Volume2 className="h-4 w-4 text-secondary" /> Soundeffekte
             </strong>
             <span className="block text-muted-foreground mt-1">
-              Sehr leise Töne bei Aufnahme-Start/-Ende und nach Marleens Sprachantwort. System-Lautstärke wird respektiert.
+              Sehr leise Töne bei Aufnahme-Start/-Ende und nach Marleens Sprachantwort.
+              System-Lautstärke wird respektiert.
             </span>
           </span>
         </label>
@@ -267,7 +290,8 @@ function SettingsPage() {
             <HistoryIcon className="h-4 w-4 text-secondary" /> Chat-Verlauf
           </div>
           <p className="text-xs text-muted-foreground">
-            Verläufe mit Marleen werden lokal in deinem Browser gespeichert ({historyCount} gespeichert). Sie verlassen dein Gerät nicht.
+            Verläufe mit Marleen werden lokal in deinem Browser gespeichert ({historyCount}{" "}
+            gespeichert). Sie verlassen dein Gerät nicht.
           </p>
           <button
             onClick={clearHistory}

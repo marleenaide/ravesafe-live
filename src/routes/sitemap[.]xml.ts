@@ -39,7 +39,6 @@ const STATIC_ENTRIES: SitemapEntry[] = [
   { path: "/tolerance", changefreq: "monthly", priority: "0.6" },
 ];
 
-
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {

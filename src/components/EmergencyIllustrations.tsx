@@ -405,7 +405,6 @@ function DontStop(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-
 function Talkdown(props: SVGProps<SVGSVGElement>) {
   return (
     <svg {...base} {...props}>

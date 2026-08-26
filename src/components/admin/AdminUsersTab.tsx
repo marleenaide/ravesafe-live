@@ -155,9 +155,7 @@ export function AdminUsersTab() {
         toast.error("Nicht authentifiziert");
         return;
       }
-      toast.success(
-        `Gelöscht: ${r.deletedViews} Page-Views · ${r.deletedEvents} Events`,
-      );
+      toast.success(`Gelöscht: ${r.deletedViews} Page-Views · ${r.deletedEvents} Events`);
       void load();
     } catch (e) {
       toast.error((e as Error).message);
@@ -254,11 +252,7 @@ export function AdminUsersTab() {
                       title={isAdmin ? "Admin-Rolle entziehen" : "Admin-Rolle vergeben"}
                       className="rounded-full p-2 hover:bg-primary/15 text-muted-foreground hover:text-primary disabled:opacity-50"
                     >
-                      {isAdmin ? (
-                        <ShieldOff className="h-4 w-4" />
-                      ) : (
-                        <Shield className="h-4 w-4" />
-                      )}
+                      {isAdmin ? <ShieldOff className="h-4 w-4" /> : <Shield className="h-4 w-4" />}
                     </button>
                     <button
                       onClick={() => void toggleBan(u.id, u.banned)}
@@ -372,8 +366,8 @@ export function AdminUsersTab() {
           </button>
         </div>
         <p className="text-[11px] text-muted-foreground">
-          Wirkt nur auf <code>page_views</code> + <code>usage_events</code>. Inhalte
-          (Beiträge, Texte, Substanzen, Flags) bleiben unangetastet.
+          Wirkt nur auf <code>page_views</code> + <code>usage_events</code>. Inhalte (Beiträge,
+          Texte, Substanzen, Flags) bleiben unangetastet.
         </p>
       </section>
     </div>

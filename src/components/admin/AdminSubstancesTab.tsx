@@ -102,10 +102,11 @@ export function AdminSubstancesTab() {
     <div className="space-y-4">
       <div className="rounded-2xl glass p-4 space-y-2">
         <p className="text-xs text-muted-foreground">
-          Patches werden flach auf den jeweiligen Substanz-Eintrag gemerged. Setze nur Felder, die du überschreiben willst, z. B.:
+          Patches werden flach auf den jeweiligen Substanz-Eintrag gemerged. Setze nur Felder, die
+          du überschreiben willst, z. B.:
         </p>
         <pre className="text-[11px] bg-muted/30 rounded p-2 overflow-x-auto">
-{`{
+          {`{
   "summary": "Neuer Kurztext…",
   "safer_use": ["Tipp 1", "Tipp 2"]
 }`}

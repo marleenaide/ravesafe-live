@@ -81,8 +81,8 @@ export function WelcomeOnboarding() {
               <ShieldAlert className="h-3.5 w-3.5 mt-0.5 shrink-0 text-secondary" />
               <p>
                 Wenn du später die KI nutzt, werden deine Eingaben zur Antwort an einen externen
-                KI-Anbieter gesendet. Profil- und Protokolldaten werden nur einbezogen, wenn du
-                das ausdrücklich aktivierst.
+                KI-Anbieter gesendet. Profil- und Protokolldaten werden nur einbezogen, wenn du das
+                ausdrücklich aktivierst.
               </p>
             </div>
 
@@ -118,7 +118,9 @@ export function WelcomeOnboarding() {
           </>
         )}
 
-        {step === "tour" && <Tour idx={tourIdx} onNext={() => setTourIdx((i) => i + 1)} onDone={dismiss} />}
+        {step === "tour" && (
+          <Tour idx={tourIdx} onNext={() => setTourIdx((i) => i + 1)} onDone={dismiss} />
+        )}
       </div>
     </div>
   );
@@ -127,23 +129,19 @@ export function WelcomeOnboarding() {
 const TOUR_STEPS: Array<{ title: string; body: string }> = [
   {
     title: "Marleen ist dein Harm-Reduction-Companion",
-    body:
-      "Marleen ist eine KI-Begleiterin — keine Ärztin, keine Therapeutin. Sie hilft dir dabei, sicherer zu feiern: Risiken einordnen, Mischkonsum verstehen, im Zweifel ruhig durch eine Situation reden.",
+    body: "Marleen ist eine KI-Begleiterin — keine Ärztin, keine Therapeutin. Sie hilft dir dabei, sicherer zu feiern: Risiken einordnen, Mischkonsum verstehen, im Zweifel ruhig durch eine Situation reden.",
   },
   {
     title: "Was Marleen gut kann",
-    body:
-      "Risiken erklären, Wechselwirkungen beim Mischkonsum einordnen, Safer-Use-Tipps geben (Pausen, Wasser, Buddy, Drug-Checking) und dich Schritt für Schritt durch eine schwierige Lage begleiten.",
+    body: "Risiken erklären, Wechselwirkungen beim Mischkonsum einordnen, Safer-Use-Tipps geben (Pausen, Wasser, Buddy, Drug-Checking) und dich Schritt für Schritt durch eine schwierige Lage begleiten.",
   },
   {
     title: "Was Marleen nicht macht",
-    body:
-      "Keine konkreten Dosierungsempfehlungen, keine medizinische Diagnose, keine Tipps zur Beschaffung. Wenn die Datenlage dünn ist, sagt sie das ehrlich, statt zu raten.",
+    body: "Keine konkreten Dosierungsempfehlungen, keine medizinische Diagnose, keine Tipps zur Beschaffung. Wenn die Datenlage dünn ist, sagt sie das ehrlich, statt zu raten.",
   },
   {
     title: "Im Notfall: 112",
-    body:
-      "Bei Bewusstlosigkeit, Krampfanfall, Atemnot, Brustschmerz, starker Überhitzung oder Suizidgedanken: Rettungsdienst hat Priorität. KI ersetzt keinen Notruf.",
+    body: "Bei Bewusstlosigkeit, Krampfanfall, Atemnot, Brustschmerz, starker Überhitzung oder Suizidgedanken: Rettungsdienst hat Priorität. KI ersetzt keinen Notruf.",
   },
 ];
 

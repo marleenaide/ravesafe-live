@@ -83,7 +83,11 @@ export const SAFER_USE_QUICK_PROMPTS: Array<{ label: string; prompt: string }> =
  * Core-Job Quick Actions — immer sichtbar im leeren Marleen-Panel.
  * Werden direkt als Prompt an Marleen gesendet.
  */
-export const CORE_QUICK_ACTIONS: Array<{ label: string; prompt: string; tone?: "default" | "warning" }> = [
+export const CORE_QUICK_ACTIONS: Array<{
+  label: string;
+  prompt: string;
+  tone?: "default" | "warning";
+}> = [
   {
     label: "Mischkonsum prüfen",
     prompt:

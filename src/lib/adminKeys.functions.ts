@@ -14,15 +14,55 @@ type KeyDef = {
 };
 
 const KEYS: KeyDef[] = [
-  { name: "GROQ_API_KEY", label: "Groq (Marleen KI)", purpose: "Primärer, kostenfreier KI-Anbieter", required: true },
-  { name: "LOVABLE_API_KEY", label: "Lovable AI (Fallback)", purpose: "Ersatz, wenn Groq ausfällt", required: false },
-  { name: "ELEVENLABS_API_KEY", label: "ElevenLabs", purpose: "Optionale Sprachausgabe", required: false },
-  { name: "ELEVENLABS_AGENT_ID", label: "ElevenLabs Agent", purpose: "Optionaler Voice-Agent", required: false },
-  { name: "ADMIN_ACCESS_KEY", label: "Admin-Passwort", purpose: "Login für diesen Bereich", required: true },
-  { name: "ADMIN_SESSION_SECRET", label: "Admin-Session-Secret", purpose: "Signiert das Admin-Cookie", required: false },
-  { name: "GITHUB_TOKEN", label: "GitHub Token", purpose: "Code-Push aus dem Design Studio", required: false },
+  {
+    name: "GROQ_API_KEY",
+    label: "Groq (Marleen KI)",
+    purpose: "Primärer, kostenfreier KI-Anbieter",
+    required: true,
+  },
+  {
+    name: "LOVABLE_API_KEY",
+    label: "Lovable AI (Fallback)",
+    purpose: "Ersatz, wenn Groq ausfällt",
+    required: false,
+  },
+  {
+    name: "ELEVENLABS_API_KEY",
+    label: "ElevenLabs",
+    purpose: "Optionale Sprachausgabe",
+    required: false,
+  },
+  {
+    name: "ELEVENLABS_AGENT_ID",
+    label: "ElevenLabs Agent",
+    purpose: "Optionaler Voice-Agent",
+    required: false,
+  },
+  {
+    name: "ADMIN_ACCESS_KEY",
+    label: "Admin-Passwort",
+    purpose: "Login für diesen Bereich",
+    required: true,
+  },
+  {
+    name: "ADMIN_SESSION_SECRET",
+    label: "Admin-Session-Secret",
+    purpose: "Signiert das Admin-Cookie",
+    required: false,
+  },
+  {
+    name: "GITHUB_TOKEN",
+    label: "GitHub Token",
+    purpose: "Code-Push aus dem Design Studio",
+    required: false,
+  },
   { name: "SUPABASE_URL", label: "Backend-URL", purpose: "Datenbank-Verbindung", required: true },
-  { name: "SUPABASE_SERVICE_ROLE_KEY", label: "Backend Service-Key", purpose: "Serverseitiger Datenbankzugriff", required: true },
+  {
+    name: "SUPABASE_SERVICE_ROLE_KEY",
+    label: "Backend Service-Key",
+    purpose: "Serverseitiger Datenbankzugriff",
+    required: true,
+  },
 ];
 
 export const adminGetKeyOverview = createServerFn({ method: "GET" }).handler(async () => {

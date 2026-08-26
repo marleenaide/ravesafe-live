@@ -14,7 +14,8 @@ export interface BackupBundle {
 
 export function buildBackup(): BackupBundle {
   const data: Record<string, string> = {};
-  if (typeof window === "undefined") return { app: "ravesave", version: 1, exportedAt: new Date().toISOString(), data };
+  if (typeof window === "undefined")
+    return { app: "ravesave", version: 1, exportedAt: new Date().toISOString(), data };
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
     if (!k) continue;
@@ -40,7 +41,10 @@ export function downloadBackup() {
 
 export type ImportMode = "merge" | "replace";
 
-export function applyBackup(bundle: BackupBundle, mode: ImportMode = "merge"): { imported: number } {
+export function applyBackup(
+  bundle: BackupBundle,
+  mode: ImportMode = "merge",
+): { imported: number } {
   if (typeof window === "undefined") return { imported: 0 };
   if (bundle.app !== "ravesave") throw new Error("Datei stammt nicht aus Ravesave.");
   if (mode === "replace") {

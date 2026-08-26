@@ -52,7 +52,12 @@ async function requireAdmin() {
 export const copilotGetTheme = createServerFn({ method: "GET" }).handler(async () => {
   if (!(await isAdmin())) return null;
   const { data } = await supabaseAdmin.from("site_theme").select("key, value, label, category");
-  const rows = (data ?? []) as { key: string; value: string | null; label: string | null; category: string }[];
+  const rows = (data ?? []) as {
+    key: string;
+    value: string | null;
+    label: string | null;
+    category: string;
+  }[];
   return rows.filter((r) => THEME_KEYS.includes(r.key));
 });
 
@@ -67,7 +72,9 @@ export const copilotSaveTheme = createServerFn({ method: "POST" })
     const now = new Date().toISOString();
     for (const [key, value] of Object.entries(data.values)) {
       if (!THEME_KEYS.includes(key)) continue;
-      await supabaseAdmin.from("site_theme").upsert({ key, value, updated_at: now }, { onConflict: "key" });
+      await supabaseAdmin
+        .from("site_theme")
+        .upsert({ key, value, updated_at: now }, { onConflict: "key" });
     }
     return { ok: true };
   });
@@ -118,7 +125,12 @@ async function callModel(messages: { role: string; content: string }[]) {
   const groqKey = process.env.GROQ_API_KEY;
   const lovableKey = process.env.LOVABLE_API_KEY;
 
-  const attempts: { url: string; headers: Record<string, string>; model: string; extra?: Record<string, unknown> }[] = [];
+  const attempts: {
+    url: string;
+    headers: Record<string, string>;
+    model: string;
+    extra?: Record<string, unknown>;
+  }[] = [];
   if (settings.provider !== "lovable" && groqKey && (await isGroqHealthy(groqKey))) {
     attempts.push({
       url: `${GROQ_BASE_URL}/chat/completions`,
@@ -134,7 +146,8 @@ async function callModel(messages: { role: string; content: string }[]) {
       extra: { reasoning_effort: "none" },
     });
   }
-  if (attempts.length === 0) throw new Error("Kein KI-Anbieter verfügbar. Manuelle Regler funktionieren weiterhin.");
+  if (attempts.length === 0)
+    throw new Error("Kein KI-Anbieter verfügbar. Manuelle Regler funktionieren weiterhin.");
 
   let lastError = "KI nicht erreichbar";
   for (const a of attempts) {
@@ -152,7 +165,8 @@ async function callModel(messages: { role: string; content: string }[]) {
         }),
       });
       if (!res.ok) {
-        lastError = res.status === 429 ? "Zu viele Anfragen — kurz warten." : `KI-Fehler (${res.status})`;
+        lastError =
+          res.status === 429 ? "Zu viele Anfragen — kurz warten." : `KI-Fehler (${res.status})`;
         continue;
       }
       const json = (await res.json()) as {
@@ -183,7 +197,9 @@ async function buildContext(): Promise<string> {
     supabaseAdmin.from("ui_texts").select("key, value").limit(150),
     supabaseAdmin.from("site_content").select("key").limit(60),
   ]);
-  const flagList = (flags ?? []).map((f) => `${f.key} (${f.label}) = ${f.enabled ? "an" : "aus"}`).join("; ");
+  const flagList = (flags ?? [])
+    .map((f) => `${f.key} (${f.label}) = ${f.enabled ? "an" : "aus"}`)
+    .join("; ");
   const textList = (texts ?? [])
     .map((t) => `${t.key}: ${String(t.value ?? "").slice(0, 60)}`)
     .join("\n");
@@ -251,7 +267,11 @@ export const copilotPlan = createServerFn({ method: "POST" })
       });
     }
 
-    return { reply: content || (proposals.length ? "Vorschlag erstellt." : "Keine passende Änderung gefunden."), proposals };
+    return {
+      reply:
+        content || (proposals.length ? "Vorschlag erstellt." : "Keine passende Änderung gefunden."),
+      proposals,
+    };
   });
 
 const ApplyInput = z.object({
@@ -312,7 +332,11 @@ export const copilotApply = createServerFn({ method: "POST" })
         });
         results.push({ target: p.target, ok: true });
       } catch (e) {
-        results.push({ target: p.target, ok: false, error: e instanceof Error ? e.message : "Fehler" });
+        results.push({
+          target: p.target,
+          ok: false,
+          error: e instanceof Error ? e.message : "Fehler",
+        });
       }
     }
 

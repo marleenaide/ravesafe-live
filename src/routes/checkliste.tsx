@@ -162,8 +162,7 @@ function ChecklistePage() {
     }
   }, [checked]);
 
-  const toggle = (id: string) =>
-    setChecked((prev) => ({ ...prev, [id]: !prev[id] }));
+  const toggle = (id: string) => setChecked((prev) => ({ ...prev, [id]: !prev[id] }));
   const reset = () => setChecked({});
 
   const doneCount = allIds.filter((id) => checked[id]).length;
@@ -183,13 +182,11 @@ function ChecklistePage() {
         <div>
           <div className="flex items-center gap-2">
             <ListChecks className="h-5 w-5 text-secondary" />
-            <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
-              Pre-Rave-Checkliste
-            </h1>
+            <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Pre-Rave-Checkliste</h1>
           </div>
           <p className="mt-2 text-sm text-muted-foreground max-w-prose">
-            Zwei Minuten, einmal durchklicken. Wird lokal in deinem Browser
-            gespeichert — verlässt dein Gerät nicht.
+            Zwei Minuten, einmal durchklicken. Wird lokal in deinem Browser gespeichert — verlässt
+            dein Gerät nicht.
           </p>
         </div>
         <DetailLevelSwitch size="sm" />
@@ -230,8 +227,7 @@ function ChecklistePage() {
             erledigt
           </p>
           <p className="text-xs text-muted-foreground">
-            Du musst nicht alle haken — aber Notfallzeichen und Buddy lohnen
-            sich immer.
+            Du musst nicht alle haken — aber Notfallzeichen und Buddy lohnen sich immer.
           </p>
         </div>
         <button
@@ -263,9 +259,7 @@ function ChecklistePage() {
                     onClick={() => toggle(item.id)}
                     aria-pressed={isOn}
                     className={`w-full text-left rounded-2xl glass p-4 transition border ${
-                      isOn
-                        ? "border-secondary/50 bg-secondary/5"
-                        : "border-border/40"
+                      isOn ? "border-secondary/50 bg-secondary/5" : "border-border/40"
                     }`}
                   >
                     <div className="flex items-start gap-3">
@@ -280,22 +274,14 @@ function ChecklistePage() {
                         {isOn && <CheckCircle2 className="h-4 w-4" />}
                       </span>
                       <div className="min-w-0 space-y-1">
-                        <div
-                          className={`text-sm font-medium leading-tight ${
-                            isOn ? "" : ""
-                          }`}
-                        >
+                        <div className={`text-sm font-medium leading-tight ${isOn ? "" : ""}`}>
                           {item.label}
                         </div>
-                        <p className="text-xs text-muted-foreground leading-relaxed">
-                          {item.why}
-                        </p>
+                        <p className="text-xs text-muted-foreground leading-relaxed">{item.why}</p>
                         {item.expert && (
                           <DetailGate min="expert">
                             <p className="text-[11px] text-muted-foreground/80 leading-relaxed border-l-2 border-secondary/60 pl-2">
-                              <span className="font-semibold text-secondary">
-                                Fachebene:
-                              </span>{" "}
+                              <span className="font-semibold text-secondary">Fachebene:</span>{" "}
                               {item.expert}
                             </p>
                           </DetailGate>

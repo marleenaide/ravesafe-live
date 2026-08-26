@@ -81,9 +81,13 @@ function AkutPage() {
         body: JSON.stringify({ ...payload, mode: detail }),
       });
       if (!resp.ok) {
-        if (resp.status === 429) throw new Error("Marleen ist gerade überlastet — versuch's in einer Minute nochmal.");
-        if (resp.status === 402) throw new Error("KI-Kontingent ist aufgebraucht. Frag den Workspace-Admin.");
-        throw new Error("Marleen konnte gerade nicht antworten. Die Schritte unten gelten trotzdem.");
+        if (resp.status === 429)
+          throw new Error("Marleen ist gerade überlastet — versuch's in einer Minute nochmal.");
+        if (resp.status === 402)
+          throw new Error("KI-Kontingent ist aufgebraucht. Frag den Workspace-Admin.");
+        throw new Error(
+          "Marleen konnte gerade nicht antworten. Die Schritte unten gelten trotzdem.",
+        );
       }
       const data = (await resp.json()) as Advice;
       if (!Array.isArray(data.steps) || data.steps.length === 0) {
@@ -123,10 +127,12 @@ function AkutPage() {
     <div className="mx-auto max-w-3xl px-4 py-8 space-y-6">
       <header className="space-y-2">
         <p className="text-xs uppercase tracking-wider text-secondary">Akute Hilfe</p>
-        <h1 className="text-3xl md:text-4xl font-bold tracking-tight">Akute Hilfe — Atme. Du bist hier richtig.</h1>
+        <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
+          Akute Hilfe — Atme. Du bist hier richtig.
+        </h1>
         <p className="text-muted-foreground leading-relaxed">
-          Wenn dir gerade viel ist, aber es (noch) kein Notfall ist. Wähle ein Szenario oder beschreib
-          es selbst — Marleen baut dir personalisierte Schritte.
+          Wenn dir gerade viel ist, aber es (noch) kein Notfall ist. Wähle ein Szenario oder
+          beschreib es selbst — Marleen baut dir personalisierte Schritte.
         </p>
       </header>
 
@@ -312,9 +318,8 @@ function AkutPage() {
         ]}
         deeper={
           <p>
-            Was du spürst, ist meist Sympathikus-Aktivität (Stress­achse). Box-Atmung
-            aktiviert den Vagus und senkt Herzfrequenz und gefühlte Bedrohung
-            messbar in 60–90 Sekunden.
+            Was du spürst, ist meist Sympathikus-Aktivität (Stress­achse). Box-Atmung aktiviert den
+            Vagus und senkt Herzfrequenz und gefühlte Bedrohung messbar in 60–90 Sekunden.
           </p>
         }
       />
@@ -331,9 +336,9 @@ function AkutPage() {
         ]}
         deeper={
           <p>
-            Psychedelika und Dissoziativa verstärken Erwartung. Setting ändern, vertraute
-            Stimme hören, Körper wahrnehmen — das verschiebt die Erfahrung sehr
-            zuverlässig in Richtung sicher.
+            Psychedelika und Dissoziativa verstärken Erwartung. Setting ändern, vertraute Stimme
+            hören, Körper wahrnehmen — das verschiebt die Erfahrung sehr zuverlässig in Richtung
+            sicher.
           </p>
         }
       />
@@ -350,9 +355,9 @@ function AkutPage() {
         ]}
         deeper={
           <p>
-            Nach Stimulanzien sind Dopamin- und Serotonin-Speicher kurzzeitig leer.
-            Mehr nachlegen verstärkt nur den Crash. Schlaf, Magnesium und ein leichtes
-            Frühstück sind die schnellste Hilfe — siehe{" "}
+            Nach Stimulanzien sind Dopamin- und Serotonin-Speicher kurzzeitig leer. Mehr nachlegen
+            verstärkt nur den Crash. Schlaf, Magnesium und ein leichtes Frühstück sind die
+            schnellste Hilfe — siehe{" "}
             <Link to="/aftercare" className="underline text-secondary">
               Aftercare
             </Link>

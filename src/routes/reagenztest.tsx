@@ -9,23 +9,42 @@ export const Route = createFileRoute("/reagenztest")({
   head: () => ({
     meta: [
       { title: "Reagent-Test-Guide — Rave Safe, have Fun" },
-      { name: "description", content: "Marquis, Mecke, Mandelin & Co. — erwartete Farbreaktionen pro Substanz mit Hex-Vorschau." },
+      {
+        name: "description",
+        content:
+          "Marquis, Mecke, Mandelin & Co. — erwartete Farbreaktionen pro Substanz mit Hex-Vorschau.",
+      },
       { property: "og:title", content: "Reagent-Test-Guide — Rave Safe, have Fun" },
-      { property: "og:description", content: "Farbreaktionen für Marquis/Mecke/Mandelin pro Substanz." },
+      {
+        property: "og:description",
+        content: "Farbreaktionen für Marquis/Mecke/Mandelin pro Substanz.",
+      },
       { property: "og:url", content: "https://ravesave.fun/reagenztest" },
     ],
     links: [{ rel: "canonical", href: "https://ravesave.fun/reagenztest" }],
   }),
 });
 
-const REAGENTS: Reagent[] = ["marquis", "mecke", "mandelin", "simons", "liebermann", "morris", "folin", "ehrlich"];
+const REAGENTS: Reagent[] = [
+  "marquis",
+  "mecke",
+  "mandelin",
+  "simons",
+  "liebermann",
+  "morris",
+  "folin",
+  "ehrlich",
+];
 
 function ReagentPage() {
   const [filter, setFilter] = useState<Reagent | "all">("all");
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 space-y-6">
-      <Link to="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+      <Link
+        to="/"
+        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+      >
         <ArrowLeft className="h-4 w-4" /> zur Startseite
       </Link>
       <div>
@@ -34,9 +53,14 @@ function ReagentPage() {
           <h1 className="text-2xl font-bold">Reagent-Test-Guide</h1>
         </div>
         <p className="mt-2 text-sm text-muted-foreground max-w-prose">
-          Reagent-Tests sind das absolute Minimum vor dem Konsum. Sie zeigen, ob die <em>Hauptsubstanz</em>
-          drin ist — sie erkennen <strong>keine</strong> Streckmittel, Dosierung oder gefährliche Beimischungen.
-          Für Reinheit & Menge: Drug-Checking-Labor (siehe <Link to="/drugchecking" className="text-secondary underline">Anlaufstellen</Link>).
+          Reagent-Tests sind das absolute Minimum vor dem Konsum. Sie zeigen, ob die{" "}
+          <em>Hauptsubstanz</em>
+          drin ist — sie erkennen <strong>keine</strong> Streckmittel, Dosierung oder gefährliche
+          Beimischungen. Für Reinheit & Menge: Drug-Checking-Labor (siehe{" "}
+          <Link to="/drugchecking" className="text-secondary underline">
+            Anlaufstellen
+          </Link>
+          ).
         </p>
       </div>
 
@@ -70,7 +94,10 @@ function ReagentPage() {
         {REAGENT_DATA.map((entry) => {
           const sub = SUBSTANCES.find((s) => s.id === entry.substanceId);
           if (!sub) return null;
-          const reactions = filter === "all" ? entry.reactions : entry.reactions.filter((r) => r.reagent === filter);
+          const reactions =
+            filter === "all"
+              ? entry.reactions
+              : entry.reactions.filter((r) => r.reagent === filter);
           if (reactions.length === 0) return null;
           return (
             <div key={entry.substanceId} className="rounded-2xl glass p-4 space-y-3">
@@ -92,7 +119,11 @@ function ReagentPage() {
                     <div className="min-w-0 flex-1">
                       <div className="text-xs font-medium">{REAGENT_LABEL[r.reagent]}</div>
                       <div className="text-xs text-muted-foreground">{r.color}</div>
-                      {r.notes && <div className="text-[11px] text-muted-foreground mt-0.5 italic">{r.notes}</div>}
+                      {r.notes && (
+                        <div className="text-[11px] text-muted-foreground mt-0.5 italic">
+                          {r.notes}
+                        </div>
+                      )}
                     </div>
                   </li>
                 ))}

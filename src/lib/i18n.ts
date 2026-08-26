@@ -80,9 +80,7 @@ export function initI18n(): void {
 /** Refresh from server. Best-effort, fails silently when offline. */
 export async function refreshI18n(): Promise<void> {
   try {
-    const { data, error } = await supabase
-      .from("ui_texts")
-      .select("key,value");
+    const { data, error } = await supabase.from("ui_texts").select("key,value");
     if (error || !data) return;
     const next: TextMap = {};
     for (const row of data) {

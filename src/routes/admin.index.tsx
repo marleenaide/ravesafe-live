@@ -53,8 +53,6 @@ import {
 } from "@/lib/adminPasskey.functions";
 import { adminLoginWithRecoveryCode } from "@/lib/adminRecovery.functions";
 
-
-
 const ADMIN_FAILED_KEY = "ravesave_admin_failed_count";
 const ADMIN_LOCKOUT_KEY = "ravesave_admin_lockout_until";
 const ADMIN_LOCKOUT_MS = 15 * 60 * 1000; // 15min
@@ -90,7 +88,21 @@ export const Route = createFileRoute("/admin/")({
 
 type Mode = { type: "list" } | { type: "edit"; post: Post } | { type: "new" };
 
-type Tab = "pages" | "copilot" | "design" | "info" | "sessions" | "stats" | "texts" | "substances" | "posts" | "submissions" | "ai" | "keys" | "users" | "dev";
+type Tab =
+  | "pages"
+  | "copilot"
+  | "design"
+  | "info"
+  | "sessions"
+  | "stats"
+  | "texts"
+  | "substances"
+  | "posts"
+  | "submissions"
+  | "ai"
+  | "keys"
+  | "users"
+  | "dev";
 
 const TAB_KEY = "ravesave_admin_tab";
 
@@ -134,7 +146,6 @@ function AdminPage() {
     setTab(next);
     writeLs(TAB_KEY, next);
   }
-
 
   async function check() {
     try {
@@ -244,7 +255,6 @@ function AdminPage() {
     </div>
   );
 }
-
 
 function LoginCard({ onSuccess }: { onSuccess: () => void }) {
   const [code, setCode] = useState("");
@@ -557,7 +567,6 @@ const KEYPAD: { digit: string | null; letters?: string; action?: "delete" | "ok"
   { digit: null, action: "ok" },
 ];
 
-
 function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [posts, setPosts] = useState<Post[]>([]);
   const [mode, setMode] = useState<Mode>({ type: "list" });
@@ -663,10 +672,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
       ) : (
         <ul className="space-y-2">
           {posts.map((p) => (
-            <li
-              key={p.id}
-              className="rounded-2xl glass p-4 flex items-start gap-4 flex-wrap"
-            >
+            <li key={p.id} className="rounded-2xl glass p-4 flex items-start gap-4 flex-wrap">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-semibold">{p.title}</span>
@@ -828,9 +834,7 @@ function AuditLogSection() {
                 >
                   {auditLabel(e.type)}
                 </span>
-                {e.detail && (
-                  <span className="truncate text-muted-foreground">{e.detail}</span>
-                )}
+                {e.detail && <span className="truncate text-muted-foreground">{e.detail}</span>}
               </div>
               <time className="shrink-0 text-muted-foreground tabular-nums">
                 {new Date(e.ts).toLocaleString("de-DE")}
@@ -841,9 +845,8 @@ function AuditLogSection() {
       )}
 
       <p className="text-[11px] text-muted-foreground">
-        Hinweis: Das Log wird ausschließlich lokal in diesem Browser gespeichert. Es geht
-        verloren, wenn du den Browser-Speicher leerst, und enthält keine Daten von anderen
-        Geräten.
+        Hinweis: Das Log wird ausschließlich lokal in diesem Browser gespeichert. Es geht verloren,
+        wenn du den Browser-Speicher leerst, und enthält keine Daten von anderen Geräten.
       </p>
     </section>
   );

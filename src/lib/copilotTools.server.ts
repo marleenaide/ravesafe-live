@@ -16,7 +16,12 @@ export type Proposal = {
   summary: string;
 };
 
-const cssValue = z.string().trim().min(1).max(80).regex(/^[a-zA-Z0-9().,%#\s/_-]+$/, "ungültiger Wert");
+const cssValue = z
+  .string()
+  .trim()
+  .min(1)
+  .max(80)
+  .regex(/^[a-zA-Z0-9().,%#\s/_-]+$/, "ungültiger Wert");
 
 export const TOOL_SCHEMAS = {
   set_theme_token: z.object({
@@ -95,7 +100,8 @@ export const OPENAI_TOOLS = [
     type: "function",
     function: {
       name: "set_site_content",
-      description: "Ersetzt einen längeren redaktionellen Inhalt (Info-/Wissenstext) anhand seines Keys.",
+      description:
+        "Ersetzt einen längeren redaktionellen Inhalt (Info-/Wissenstext) anhand seines Keys.",
       parameters: {
         type: "object",
         properties: { key: { type: "string" }, content: { type: "string" } },
@@ -107,7 +113,8 @@ export const OPENAI_TOOLS = [
     type: "function",
     function: {
       name: "set_substance_override",
-      description: "Passt ein einzelnes Feld einer Substanz an (Override, überschreibt den Standardtext).",
+      description:
+        "Passt ein einzelnes Feld einer Substanz an (Override, überschreibt den Standardtext).",
       parameters: {
         type: "object",
         properties: {
@@ -140,7 +147,10 @@ export const OPENAI_TOOLS = [
 ] as const;
 
 /** Aktuellen Wert lesen, damit die UI ein Vorher/Nachher zeigen kann. */
-export async function readCurrent(tool: ToolName, args: Record<string, unknown>): Promise<string | null> {
+export async function readCurrent(
+  tool: ToolName,
+  args: Record<string, unknown>,
+): Promise<string | null> {
   try {
     if (tool === "set_theme_token") {
       const { data } = await supabaseAdmin
@@ -199,7 +209,10 @@ export async function readCurrent(tool: ToolName, args: Record<string, unknown>)
 }
 
 /** Führt ein Tool aus. Gibt eine kurze Zusammenfassung zurück. */
-export async function executeTool(tool: ToolName, rawArgs: unknown): Promise<{ target: string; new_value: string }> {
+export async function executeTool(
+  tool: ToolName,
+  rawArgs: unknown,
+): Promise<{ target: string; new_value: string }> {
   const args = TOOL_SCHEMAS[tool].parse(rawArgs) as Record<string, never>;
   const now = new Date().toISOString();
 
@@ -247,7 +260,11 @@ export async function executeTool(tool: ToolName, rawArgs: unknown): Promise<{ t
   }
 
   if (tool === "set_substance_override") {
-    const { slug, field, value } = args as unknown as { slug: string; field: string; value: string };
+    const { slug, field, value } = args as unknown as {
+      slug: string;
+      field: string;
+      value: string;
+    };
     const { data } = await supabaseAdmin
       .from("substance_overrides")
       .select("patch")
@@ -285,34 +302,51 @@ export async function revertChange(row: {
   const now = new Date().toISOString();
 
   if (kind === "theme") {
-    await supabaseAdmin.from("site_theme").upsert({ key: id, value: old, updated_at: now }, { onConflict: "key" });
+    await supabaseAdmin
+      .from("site_theme")
+      .upsert({ key: id, value: old, updated_at: now }, { onConflict: "key" });
     return;
   }
   if (kind === "flag") {
-    await supabaseAdmin.from("feature_flags").update({ enabled: old === "true", updated_at: now }).eq("key", id);
+    await supabaseAdmin
+      .from("feature_flags")
+      .update({ enabled: old === "true", updated_at: now })
+      .eq("key", id);
     return;
   }
   if (kind === "text") {
-    await supabaseAdmin.from("ui_texts").upsert({ key: id, value: old, updated_at: now }, { onConflict: "key" });
+    await supabaseAdmin
+      .from("ui_texts")
+      .upsert({ key: id, value: old, updated_at: now }, { onConflict: "key" });
     return;
   }
   if (kind === "content") {
-    await supabaseAdmin.from("site_content").upsert({ key: id, content: old, updated_at: now }, { onConflict: "key" });
+    await supabaseAdmin
+      .from("site_content")
+      .upsert({ key: id, content: old, updated_at: now }, { onConflict: "key" });
     return;
   }
   if (kind === "substanz") {
     const [slug, field] = id.split(".");
-    const { data } = await supabaseAdmin.from("substance_overrides").select("patch").eq("slug", slug).maybeSingle();
+    const { data } = await supabaseAdmin
+      .from("substance_overrides")
+      .select("patch")
+      .eq("slug", slug)
+      .maybeSingle();
     const patch = { ...((data?.patch ?? {}) as Record<string, string>) };
     if (old) patch[field] = old;
     else delete patch[field];
-    await supabaseAdmin.from("substance_overrides").upsert({ slug, patch, updated_at: now }, { onConflict: "slug" });
+    await supabaseAdmin
+      .from("substance_overrides")
+      .upsert({ slug, patch, updated_at: now }, { onConflict: "slug" });
     return;
   }
   if (kind === "ki") {
     try {
       const prev = JSON.parse(old || "{}") as Record<string, string>;
-      await supabaseAdmin.from("ai_settings").upsert({ id: "default", ...prev, updated_at: now }, { onConflict: "id" });
+      await supabaseAdmin
+        .from("ai_settings")
+        .upsert({ id: "default", ...prev, updated_at: now }, { onConflict: "id" });
     } catch {
       /* ignore */
     }

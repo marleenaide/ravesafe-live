@@ -1,10 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import {
-  DEFAULT_AI_SETTINGS,
-  normalizeAiSettings,
-  type AiSettings,
-} from "@/lib/aiSettings";
+import { DEFAULT_AI_SETTINGS, normalizeAiSettings, type AiSettings } from "@/lib/aiSettings";
 
 /**
  * Admin-Server-Funktionen für Marleen (KI).
@@ -66,7 +62,9 @@ export const adminUpdateAiSettings = createServerFn({ method: "POST" })
 
     const clean = normalizeAiSettings(data);
     if (clean.provider === "groq" && !process.env.GROQ_API_KEY?.trim()) {
-      throw new Error("Kein Groq-Key hinterlegt — wähle „Automatisch“ oder trage GROQ_API_KEY ein.");
+      throw new Error(
+        "Kein Groq-Key hinterlegt — wähle „Automatisch“ oder trage GROQ_API_KEY ein.",
+      );
     }
     if (clean.provider === "lovable" && !process.env.LOVABLE_API_KEY?.trim()) {
       throw new Error("Kein Fallback-Key hinterlegt — wähle „Automatisch“ oder „Nur Groq“.");
@@ -98,7 +96,9 @@ export const adminUpdateAiSettings = createServerFn({ method: "POST" })
 /** Live-Test: einmalige Mini-Anfrage an den gewählten Anbieter. */
 export const adminTestAiSettings = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
-    z.object({ provider: SettingsSchema.shape.provider, model: z.string().trim().min(1).max(120) }).parse(d),
+    z
+      .object({ provider: SettingsSchema.shape.provider, model: z.string().trim().min(1).max(120) })
+      .parse(d),
   )
   .handler(async ({ data }): Promise<{ ok: boolean; via: string; sample: string }> => {
     const { requireAdminSession } = await import("@/lib/adminSession.server");
@@ -133,7 +133,8 @@ export const adminTestAiSettings = createServerFn({ method: "POST" })
       return {
         ok: true,
         via: "groq",
-        sample: (json.choices?.[0]?.message?.content ?? "").trim().slice(0, 300) || "(leere Antwort)",
+        sample:
+          (json.choices?.[0]?.message?.content ?? "").trim().slice(0, 300) || "(leere Antwort)",
       };
     } catch (e) {
       throw new Error(e instanceof Error ? e.message : "Test fehlgeschlagen.");

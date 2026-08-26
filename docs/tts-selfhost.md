@@ -7,13 +7,13 @@ selbst gehosteten Open-Source-TTS-Server umstellen.
 
 ## Provider-Optionen im Code
 
-| Provider     | Kosten | Qualität     | Latenz   | Setup |
-|--------------|--------|--------------|----------|-------|
-| `browser`    | 0 €    | OK           | sofort   | nichts |
-| `elevenlabs` | $$     | sehr hoch    | ~1-2 s   | API-Key |
-| `custom`     | 0 €*   | hoch         | 0,5-2 s  | eigener Server |
+| Provider     | Kosten | Qualität  | Latenz  | Setup          |
+| ------------ | ------ | --------- | ------- | -------------- |
+| `browser`    | 0 €    | OK        | sofort  | nichts         |
+| `elevenlabs` | $$     | sehr hoch | ~1-2 s  | API-Key        |
+| `custom`     | 0 €\*  | hoch      | 0,5-2 s | eigener Server |
 
-(*Strom & Hardware)
+(\*Strom & Hardware)
 
 ## Vertrag des `custom`-Backends
 
@@ -48,7 +48,7 @@ services:
     volumes:
       - ./voices:/data
     environment:
-      - VOICE=de_DE-thorsten-medium   # oder de_DE-eva_k-x_low (weiblich)
+      - VOICE=de_DE-thorsten-medium # oder de_DE-eva_k-x_low (weiblich)
 ```
 
 Vor Piper einen kleinen HTTP-Adapter (z. B. FastAPI) setzen, der `POST /tts`
@@ -136,11 +136,13 @@ Für **Browser-TTS**: Pitch leicht über 1.0 (in `src/lib/tts.ts` aktuell
 `pitch=1.05`, `rate=1.0`).
 
 Für **Piper / Coqui**:
+
 - `length_scale ≈ 1.05` (etwas langsamer = warmer)
 - `noise_scale ≈ 0.667` (Standard, natürliches Vibrato)
 - `noise_w ≈ 0.8` (mehr Variation in Aussprache)
 
 Stimm-Empfehlungen (deutsch, weiblich, freundlich):
+
 - Piper: `de_DE-eva_k-x_low`
 - Coqui: `tts_models/de/thorsten-emotion/tacotron2-DDC` mit `emotion=happy`
 - ElevenLabs: `Sarah` (EXAVITQu4vr4xnSDxMaL) oder `Matilda` (XrExE9yKIg1WjnnlVkGX)

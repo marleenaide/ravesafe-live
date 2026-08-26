@@ -5,10 +5,7 @@ import { AdminAiKeyCard } from "@/components/admin/AdminAiKeyCard";
 export const Route = createFileRoute("/admin/ai-keys")({
   component: AdminAiKeysPage,
   head: () => ({
-    meta: [
-      { title: "KI-Keys — Admin" },
-      { name: "robots", content: "noindex,nofollow" },
-    ],
+    meta: [{ title: "KI-Keys — Admin" }, { name: "robots", content: "noindex,nofollow" }],
   }),
 });
 

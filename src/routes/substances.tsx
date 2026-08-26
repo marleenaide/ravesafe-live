@@ -1,6 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ChevronRight, ExternalLink, Mail, Search, FlaskConical, Sparkles, Zap, Brain, Wind, Pill, Cloud, Beaker, CircleDot } from "lucide-react";
+import {
+  ChevronRight,
+  ExternalLink,
+  Mail,
+  Search,
+  FlaskConical,
+  Sparkles,
+  Zap,
+  Brain,
+  Wind,
+  Pill,
+  Cloud,
+  Beaker,
+  CircleDot,
+} from "lucide-react";
 import {
   SUBSTANCES,
   CATEGORY_LABEL,
@@ -17,16 +31,22 @@ import { useRegisterAiContext } from "@/lib/aiContext";
 import { useDetailLevel } from "@/lib/detailLevel";
 import { DetailLevelSwitch } from "@/components/DetailLevelSwitch";
 
-
-
 export const Route = createFileRoute("/substances")({
   component: SubstancesPage,
   head: () => ({
     meta: [
       { title: "Substanz-Wiki — Rave Safe, have Fun" },
-      { name: "description", content: "Kompakte, scanbare Substanzinfos: Dosis, Wirkdauer und Risiken pro Applikationsweg. Expertenmodus für Pharmakologie." },
+      {
+        name: "description",
+        content:
+          "Kompakte, scanbare Substanzinfos: Dosis, Wirkdauer und Risiken pro Applikationsweg. Expertenmodus für Pharmakologie.",
+      },
       { property: "og:title", content: "Substanz-Wiki — Rave Safe, have Fun" },
-      { property: "og:description", content: "Kompakte, scanbare Substanzinfos: Dosis, Wirkdauer und Risiken pro Applikationsweg." },
+      {
+        property: "og:description",
+        content:
+          "Kompakte, scanbare Substanzinfos: Dosis, Wirkdauer und Risiken pro Applikationsweg.",
+      },
       { property: "og:url", content: "https://ravesave.fun/substances" },
     ],
     links: [{ rel: "canonical", href: "https://ravesave.fun/substances" }],
@@ -35,10 +55,31 @@ export const Route = createFileRoute("/substances")({
 
 type Depth = "einfach" | "fortgeschritten" | "experte";
 
-const TAB_LABELS: Record<Depth, Record<"overview" | "dose" | "duration" | "risks" | "pharma", string>> = {
-  einfach: { overview: "Was ist das?", dose: "Wie viel?", duration: "Wie lange?", risks: "Worauf achten", pharma: "Pharma" },
-  fortgeschritten: { overview: "Übersicht", dose: "Dosis", duration: "Wirkdauer", risks: "Risiken", pharma: "Pharma" },
-  experte: { overview: "Übersicht", dose: "Dosis", duration: "Pharmakokinetik", risks: "Risikoprofil", pharma: "Pharmakologie" },
+const TAB_LABELS: Record<
+  Depth,
+  Record<"overview" | "dose" | "duration" | "risks" | "pharma", string>
+> = {
+  einfach: {
+    overview: "Was ist das?",
+    dose: "Wie viel?",
+    duration: "Wie lange?",
+    risks: "Worauf achten",
+    pharma: "Pharma",
+  },
+  fortgeschritten: {
+    overview: "Übersicht",
+    dose: "Dosis",
+    duration: "Wirkdauer",
+    risks: "Risiken",
+    pharma: "Pharma",
+  },
+  experte: {
+    overview: "Übersicht",
+    dose: "Dosis",
+    duration: "Pharmakokinetik",
+    risks: "Risikoprofil",
+    pharma: "Pharmakologie",
+  },
 };
 
 function SubstancesPage() {
@@ -51,7 +92,11 @@ function SubstancesPage() {
   // Globale Detailtiefe → lokale Depth-Variante mappen
   const detailLevel = useDetailLevel();
   const depth: Depth =
-    detailLevel === "basic" ? "einfach" : detailLevel === "extended" ? "fortgeschritten" : "experte";
+    detailLevel === "basic"
+      ? "einfach"
+      : detailLevel === "extended"
+        ? "fortgeschritten"
+        : "experte";
   const expert = depth === "experte";
 
   // KI-Kontext: aktuell geöffnetes Wiki-Item
@@ -59,10 +104,13 @@ function SubstancesPage() {
   useRegisterAiContext({
     route: "/substances",
     wikiSubstance: openSubstance
-      ? { id: openSubstance.id, name: openSubstance.name, category: CATEGORY_LABEL[openSubstance.category] }
+      ? {
+          id: openSubstance.id,
+          name: openSubstance.name,
+          category: CATEGORY_LABEL[openSubstance.category],
+        }
       : undefined,
   });
-
 
   const q = query.toLowerCase().trim();
   const searching = q.length > 0 || filterSuper !== "all";
@@ -110,8 +158,8 @@ function SubstancesPage() {
     depth === "einfach"
       ? "Hier findest du das Wichtigste zu jeder Substanz — locker erklärt, ohne Fachchinesisch, aber ehrlich zu den Risiken."
       : depth === "fortgeschritten"
-      ? "Übersichten zu Dosis, Wirkdauer und Risiken pro Applikationsweg — mit klaren Safer-Use-Hinweisen."
-      : "Volle pharmakologische Tiefe: Rezeptorprofile, Pharmakokinetik, CYP-Interaktionen, Quellen.";
+        ? "Übersichten zu Dosis, Wirkdauer und Risiken pro Applikationsweg — mit klaren Safer-Use-Hinweisen."
+        : "Volle pharmakologische Tiefe: Rezeptorprofile, Pharmakokinetik, CYP-Interaktionen, Quellen.";
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 space-y-6">
@@ -130,7 +178,6 @@ function SubstancesPage() {
           <DetailLevelSwitch size="sm" />
         </div>
       </header>
-
 
       <div className="rounded-2xl glass p-4 space-y-3">
         <div className="relative">
@@ -178,7 +225,9 @@ function SubstancesPage() {
                 className="w-full flex items-center justify-between gap-2 px-4 py-3 text-left hover:bg-muted/30 transition"
               >
                 <div className="flex items-center gap-2">
-                  <ChevronRight className={`h-4 w-4 transition-transform ${isOpen ? "rotate-90" : ""}`} />
+                  <ChevronRight
+                    className={`h-4 w-4 transition-transform ${isOpen ? "rotate-90" : ""}`}
+                  />
                   <h2 className="font-semibold text-base m-0">{SUPER_CATEGORY_LABEL[sup]}</h2>
                 </div>
                 <span className="text-[11px] tabular-nums text-muted-foreground rounded-full bg-muted/50 px-2 py-0.5">
@@ -188,37 +237,46 @@ function SubstancesPage() {
 
               {isOpen && (
                 <div className="px-3 pb-3 space-y-2">
-                  {(Object.entries(cats) as [SubstanceCategory, Substance[]][]).map(([cat, list]) => {
-                    const catOpen = searching || !!openCat[cat];
-                    return (
-                      <div key={cat} className="rounded-xl border border-border/50 bg-background/30">
-                        <button
-                          onClick={() => setOpenCat((p) => ({ ...p, [cat]: !p[cat] }))}
-                          aria-expanded={catOpen}
-                          className="w-full flex items-center justify-between gap-2 px-3 py-2 text-left hover:bg-muted/30 transition"
+                  {(Object.entries(cats) as [SubstanceCategory, Substance[]][]).map(
+                    ([cat, list]) => {
+                      const catOpen = searching || !!openCat[cat];
+                      return (
+                        <div
+                          key={cat}
+                          className="rounded-xl border border-border/50 bg-background/30"
                         >
-                          <div className="flex items-center gap-2">
-                            <ChevronRight className={`h-3.5 w-3.5 transition-transform ${catOpen ? "rotate-90" : ""}`} />
-                            <span className="text-sm font-medium">{CATEGORY_LABEL[cat]}</span>
-                          </div>
-                          <span className="text-[10px] tabular-nums text-muted-foreground">{list.length}</span>
-                        </button>
-                        {catOpen && (
-                          <ul className="px-2 pb-2 space-y-1.5">
-                            {list.map((s) => (
-                              <SubstanceCard
-                                key={s.id}
-                                s={s}
-                                open={openId === s.id}
-                                onToggle={() => setOpenId(openId === s.id ? null : s.id)}
-                                depth={depth}
+                          <button
+                            onClick={() => setOpenCat((p) => ({ ...p, [cat]: !p[cat] }))}
+                            aria-expanded={catOpen}
+                            className="w-full flex items-center justify-between gap-2 px-3 py-2 text-left hover:bg-muted/30 transition"
+                          >
+                            <div className="flex items-center gap-2">
+                              <ChevronRight
+                                className={`h-3.5 w-3.5 transition-transform ${catOpen ? "rotate-90" : ""}`}
                               />
-                            ))}
-                          </ul>
-                        )}
-                      </div>
-                    );
-                  })}
+                              <span className="text-sm font-medium">{CATEGORY_LABEL[cat]}</span>
+                            </div>
+                            <span className="text-[10px] tabular-nums text-muted-foreground">
+                              {list.length}
+                            </span>
+                          </button>
+                          {catOpen && (
+                            <ul className="px-2 pb-2 space-y-1.5">
+                              {list.map((s) => (
+                                <SubstanceCard
+                                  key={s.id}
+                                  s={s}
+                                  open={openId === s.id}
+                                  onToggle={() => setOpenId(openId === s.id ? null : s.id)}
+                                  depth={depth}
+                                />
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      );
+                    },
+                  )}
                 </div>
               )}
             </div>
@@ -241,13 +299,13 @@ function SubstancesPage() {
           href="mailto:Ravesafe.live@gmail.com?subject=Rave%20Safe%20Feedback%20(Substanz-Wiki)"
           className="inline-flex items-center gap-1.5 rounded-full bg-primary/15 text-primary px-3 py-1.5 text-xs font-medium hover:bg-primary/25 transition"
         >
-          <Mail className="h-3.5 w-3.5" /><span>Ravesafe.live@gmail.com</span>
+          <Mail className="h-3.5 w-3.5" />
+          <span>Ravesafe.live@gmail.com</span>
         </a>
       </footer>
     </div>
   );
 }
-
 
 /* ─────────── Substance card with tabs ─────────── */
 
@@ -275,11 +333,13 @@ function SubstanceCard({
     { key: "dose", label: labels.dose },
     { key: "duration", label: labels.duration },
     { key: "risks", label: labels.risks },
-    ...(expert ? ([{ key: "pharma" as const, label: labels.pharma }]) : []),
+    ...(expert ? [{ key: "pharma" as const, label: labels.pharma }] : []),
   ];
 
   return (
-    <li className={`rounded-lg bg-background/60 border ${open ? "border-primary/50" : "border-border/40"}`}>
+    <li
+      className={`rounded-lg bg-background/60 border ${open ? "border-primary/50" : "border-border/40"}`}
+    >
       <button onClick={onToggle} className="w-full text-left px-3 py-2">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">
@@ -290,7 +350,9 @@ function SubstanceCard({
               </span>
             </div>
             {s.aliases.length > 0 && (
-              <div className="text-[10px] text-muted-foreground truncate">{s.aliases.join(", ")}</div>
+              <div className="text-[10px] text-muted-foreground truncate">
+                {s.aliases.join(", ")}
+              </div>
             )}
             {!open && (
               <div className="mt-1 flex items-center gap-2 text-[11px] text-muted-foreground">
@@ -359,7 +421,6 @@ function SubstanceCard({
   );
 }
 
-
 function quickDose(d?: DoseRange) {
   if (!d) return "";
   const c = d.common ?? d.light ?? d.threshold;
@@ -377,7 +438,8 @@ function OverviewTab({ s, depth }: { s: Substance; depth: Depth }) {
       <p className="text-muted-foreground">{s.shortDescription}</p>
       {casual && (
         <p className="text-xs text-muted-foreground/90 italic">
-          Locker gesagt: probier's nie ohne Plan. Niedrig anfangen, Zeit lassen, jemand Nüchterner in der Nähe — das ist nicht spießig, das ist clever.
+          Locker gesagt: probier's nie ohne Plan. Niedrig anfangen, Zeit lassen, jemand Nüchterner
+          in der Nähe — das ist nicht spießig, das ist clever.
         </p>
       )}
       <Row label="Klasse">{CATEGORY_LABEL[s.category]}</Row>
@@ -391,7 +453,9 @@ function OverviewTab({ s, depth }: { s: Substance; depth: Depth }) {
       )}
       {depth !== "einfach" && s.evidence.length > 0 && (
         <div className="pt-1">
-          <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Quellen</div>
+          <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">
+            Quellen
+          </div>
           <ul className="space-y-0.5">
             {s.evidence.map((e, i) => (
               <li key={i}>
@@ -434,7 +498,8 @@ function DoseTab({ s, d, depth }: { s: Substance; d?: DoseRange; depth: Depth })
       {d.notes && <p className="text-xs text-muted-foreground">{d.notes}</p>}
       {casual && (
         <p className="text-[11px] text-muted-foreground">
-          Mengen sind grobe Richtwerte aus Erfahrungsberichten — nicht für dich persönlich kalibriert. Körpergewicht, Tagesform und Reinheit verschieben alles.
+          Mengen sind grobe Richtwerte aus Erfahrungsberichten — nicht für dich persönlich
+          kalibriert. Körpergewicht, Tagesform und Reinheit verschieben alles.
         </p>
       )}
       {expert && s.expert?.bioavailability && (
@@ -455,7 +520,8 @@ function DurationTab({ s, d, depth }: { s: Substance; d?: DoseRange; depth: Dept
     <div className="space-y-3">
       {casual && (
         <p className="text-xs text-muted-foreground">
-          Plan deinen Abend grob: bis es richtig anflutet dauert's, und das Runterkommen kostet auch nochmal Zeit. Nicht nachlegen, bevor du sicher weißt, wo du stehst.
+          Plan deinen Abend grob: bis es richtig anflutet dauert's, und das Runterkommen kostet auch
+          nochmal Zeit. Nicht nachlegen, bevor du sicher weißt, wo du stehst.
         </p>
       )}
       <div className="grid grid-cols-2 gap-2">
@@ -467,7 +533,9 @@ function DurationTab({ s, d, depth }: { s: Substance; d?: DoseRange; depth: Dept
       {expert && (s.expert?.halfLife || s.expert?.pharmacokinetics) && (
         <ExpertBlock>
           {s.expert?.halfLife && <Row label="Halbwertszeit">{s.expert.halfLife}</Row>}
-          {s.expert?.pharmacokinetics && <Row label="Pharmakokinetik">{s.expert.pharmacokinetics}</Row>}
+          {s.expert?.pharmacokinetics && (
+            <Row label="Pharmakokinetik">{s.expert.pharmacokinetics}</Row>
+          )}
         </ExpertBlock>
       )}
     </div>
@@ -482,7 +550,8 @@ function RisksTab({ s, d, depth }: { s: Substance; d?: DoseRange; depth: Depth }
     <div className="space-y-3">
       {casual && (
         <p className="text-xs text-muted-foreground">
-          Ehrlich: nichts davon ist „safe". Aber wer die Punkte hier kennt und beachtet, fängt schon mal sehr viel ab.
+          Ehrlich: nichts davon ist „safe". Aber wer die Punkte hier kennt und beachtet, fängt schon
+          mal sehr viel ab.
         </p>
       )}
       {d?.riskNotes && (
@@ -524,7 +593,6 @@ function RisksTab({ s, d, depth }: { s: Substance; d?: DoseRange; depth: Depth }
   );
 }
 
-
 function ExpertBlock({ children }: { children: React.ReactNode }) {
   return (
     <div className="rounded-md border border-primary/30 bg-primary/5 px-3 py-2 space-y-1">
@@ -548,7 +616,9 @@ function PharmaTab({ s }: { s: Substance }) {
       {e?.pharmacokinetics && <Row label="Pharmakokinetik">{e.pharmacokinetics}</Row>}
       {e?.receptorAffinities && e.receptorAffinities.length > 0 && (
         <div>
-          <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Rezeptor-Affinitäten</div>
+          <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">
+            Rezeptor-Affinitäten
+          </div>
           <div className="rounded-md border border-border/40 overflow-hidden">
             <table className="w-full text-[11px]">
               <thead className="bg-muted/30 text-muted-foreground">
@@ -576,7 +646,8 @@ function PharmaTab({ s }: { s: Substance }) {
       {e?.notes && <p className="text-muted-foreground">{e.notes}</p>}
       {!e && (
         <p className="text-muted-foreground italic">
-          Detaillierte Pharmakologie für diese Substanz noch nicht eingepflegt. Siehe Quellen im Übersichts-Tab.
+          Detaillierte Pharmakologie für diese Substanz noch nicht eingepflegt. Siehe Quellen im
+          Übersichts-Tab.
         </p>
       )}
     </div>
@@ -620,9 +691,13 @@ function SuperChip({
     >
       <Icon className="h-4 w-4 shrink-0" />
       <span className="flex-1 text-left truncate font-medium">{label}</span>
-      <span className={`tabular-nums text-xs rounded-full px-1.5 py-0.5 ${
-        active ? "bg-primary-foreground/20" : "bg-muted/60"
-      }`}>{count}</span>
+      <span
+        className={`tabular-nums text-xs rounded-full px-1.5 py-0.5 ${
+          active ? "bg-primary-foreground/20" : "bg-muted/60"
+        }`}
+      >
+        {count}
+      </span>
     </button>
   );
 }
@@ -649,7 +724,9 @@ function Stat({ label, v }: { label: string; v: string }) {
 
 function Dose({ label, v }: { label: string; v?: string }) {
   return (
-    <div className={`rounded-md px-1.5 py-1 text-center ${v ? "bg-muted/60" : "bg-muted/20 text-muted-foreground/40"}`}>
+    <div
+      className={`rounded-md px-1.5 py-1 text-center ${v ? "bg-muted/60" : "bg-muted/20 text-muted-foreground/40"}`}
+    >
       <div className="text-[9px] uppercase tracking-wider opacity-60">{label}</div>
       <div className="font-mono">{v ?? "—"}</div>
     </div>

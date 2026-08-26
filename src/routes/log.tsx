@@ -6,15 +6,22 @@ import { addEntry, deleteEntry, loadEntries, type LogEntry } from "@/lib/log";
 import { isActive, markActive, unmarkActive } from "@/lib/session";
 import { useRegisterAiContext } from "@/lib/aiContext";
 
-
 export const Route = createFileRoute("/log")({
   component: LogPage,
   head: () => ({
     meta: [
       { title: "Protokoll — Rave Safe, have Fun" },
-      { name: "description", content: "Dokumentiere Substanz, Dosis, Set & Setting lokal im Browser und erkenne riskante Kombinationen der letzten Stunden." },
+      {
+        name: "description",
+        content:
+          "Dokumentiere Substanz, Dosis, Set & Setting lokal im Browser und erkenne riskante Kombinationen der letzten Stunden.",
+      },
       { property: "og:title", content: "Konsum-Protokoll — Rave Safe, have Fun" },
-      { property: "og:description", content: "Dokumentiere Substanz, Dosis und Stimmung lokal — mit Live-Warnung bei kritischen Kombinationen." },
+      {
+        property: "og:description",
+        content:
+          "Dokumentiere Substanz, Dosis und Stimmung lokal — mit Live-Warnung bei kritischen Kombinationen.",
+      },
       { property: "og:url", content: "https://ravesave.fun/log" },
     ],
     links: [{ rel: "canonical", href: "https://ravesave.fun/log" }],
@@ -62,7 +69,6 @@ function LogPage() {
     logForm: { substance: sName, dose: dose || undefined, unit, route, mood },
     recentLogSummary: recentSummary,
   });
-
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -185,7 +191,9 @@ function LogPage() {
               className="w-full rounded-lg bg-input px-3 py-2 text-sm"
             >
               {SUBSTANCES.map((s) => (
-                <option key={s.id} value={s.id}>{s.name}</option>
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
               ))}
             </select>
           </Field>
@@ -201,8 +209,16 @@ function LogPage() {
               />
             </Field>
             <Field label="Einheit">
-              <select value={unit} onChange={(e) => setUnit(e.target.value)} className="w-full rounded-lg bg-input px-3 py-2 text-sm">
-                <option>mg</option><option>µg</option><option>g</option><option>ml</option><option>Stück</option>
+              <select
+                value={unit}
+                onChange={(e) => setUnit(e.target.value)}
+                className="w-full rounded-lg bg-input px-3 py-2 text-sm"
+              >
+                <option>mg</option>
+                <option>µg</option>
+                <option>g</option>
+                <option>ml</option>
+                <option>Stück</option>
               </select>
             </Field>
           </div>
@@ -213,9 +229,20 @@ function LogPage() {
           )}
 
           <Field label="Applikation">
-            <select value={route} onChange={(e) => setRoute(e.target.value)} className="w-full rounded-lg bg-input px-3 py-2 text-sm">
-              <option>oral</option><option>insufflated</option><option>inhaliert</option><option>vaporisiert</option>
-              <option>sublingual</option><option>i.v.</option><option>i.m.</option><option>rektal</option><option>transdermal</option>
+            <select
+              value={route}
+              onChange={(e) => setRoute(e.target.value)}
+              className="w-full rounded-lg bg-input px-3 py-2 text-sm"
+            >
+              <option>oral</option>
+              <option>insufflated</option>
+              <option>inhaliert</option>
+              <option>vaporisiert</option>
+              <option>sublingual</option>
+              <option>i.v.</option>
+              <option>i.m.</option>
+              <option>rektal</option>
+              <option>transdermal</option>
             </select>
           </Field>
 
@@ -228,9 +255,12 @@ function LogPage() {
             />
           </Field>
 
-          <Field label={`Stimmung ${["⛈","🌧","🌤","☀️","✨"][mood - 1]}`}>
+          <Field label={`Stimmung ${["⛈", "🌧", "🌤", "☀️", "✨"][mood - 1]}`}>
             <input
-              type="range" min={1} max={5} value={mood}
+              type="range"
+              min={1}
+              max={5}
+              value={mood}
               onChange={(e) => setMood(+e.target.value)}
               className="w-full accent-primary"
               aria-label="Stimmung von schlecht (1) bis sehr gut (5)"
@@ -278,7 +308,9 @@ function LogPage() {
                     <span className="rounded-full glass px-2 py-0.5 text-xs">{sa.name}</span>
                     <span>+</span>
                     <span className="rounded-full glass px-2 py-0.5 text-xs">{sb.name}</span>
-                    <span className={`rounded-full px-2 py-0.5 text-xs border ${RISK_META[r.risk.level].bg}`}>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-xs border ${RISK_META[r.risk.level].bg}`}
+                    >
                       {RISK_META[r.risk.level].label}
                     </span>
                     <span className="text-muted-foreground">— {r.risk.reason}</span>
@@ -295,8 +327,8 @@ function LogPage() {
             <div className="mx-auto h-12 w-12 rounded-full bg-aurora animate-aurora glow" />
             <h3 className="text-base font-semibold">Noch keine Einträge</h3>
             <p className="text-sm text-muted-foreground">
-              Halte fest, was du wann genommen hast. Alles bleibt lokal auf deinem Gerät und hilft dir,
-              riskante Kombinationen früh zu erkennen.
+              Halte fest, was du wann genommen hast. Alles bleibt lokal auf deinem Gerät und hilft
+              dir, riskante Kombinationen früh zu erkennen.
             </p>
             <button
               onClick={() => {
@@ -326,7 +358,9 @@ function LogPage() {
                     <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
                       <Clock className="h-3 w-3" />
                       {d.toLocaleString("de-DE", { dateStyle: "medium", timeStyle: "short" })}
-                      <span className="ml-2">{["⛈","🌧","🌤","☀️","✨"][(e.mood ?? 3) - 1]}</span>
+                      <span className="ml-2">
+                        {["⛈", "🌧", "🌤", "☀️", "✨"][(e.mood ?? 3) - 1]}
+                      </span>
                     </div>
                     {e.notes && <p className="mt-2 text-sm whitespace-pre-wrap">{e.notes}</p>}
                   </div>
@@ -338,8 +372,12 @@ function LogPage() {
                           ? "bg-secondary/30 text-secondary ring-1 ring-secondary/50"
                           : "hover:bg-secondary/20 text-muted-foreground hover:text-secondary"
                       }`}
-                      aria-label={isActive(e.id) ? "Als beendet markieren" : "Als aktive Session markieren"}
-                      title={isActive(e.id) ? "Aktive Session — beenden" : "Als aktive Session markieren"}
+                      aria-label={
+                        isActive(e.id) ? "Als beendet markieren" : "Als aktive Session markieren"
+                      }
+                      title={
+                        isActive(e.id) ? "Aktive Session — beenden" : "Als aktive Session markieren"
+                      }
                     >
                       <Activity className={`h-4 w-4 ${isActive(e.id) ? "animate-pulse" : ""}`} />
                     </button>

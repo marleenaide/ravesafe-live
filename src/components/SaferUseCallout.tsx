@@ -1,4 +1,13 @@
-import { AlertTriangle, ChevronDown, Copy, Check, Info, Lightbulb, ShieldAlert, type LucideIcon } from "lucide-react";
+import {
+  AlertTriangle,
+  ChevronDown,
+  Copy,
+  Check,
+  Info,
+  Lightbulb,
+  ShieldAlert,
+  type LucideIcon,
+} from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 /**
@@ -16,10 +25,34 @@ const STYLES: Record<
   Variant,
   { ring: string; bg: string; iconColor: string; Icon: LucideIcon; label: string }
 > = {
-  tip: { ring: "ring-secondary/40", bg: "bg-secondary/10", iconColor: "text-secondary", Icon: Lightbulb, label: "Tipp" },
-  info: { ring: "ring-primary/30", bg: "bg-primary/10", iconColor: "text-primary", Icon: Info, label: "Info" },
-  warning: { ring: "ring-accent/40", bg: "bg-accent/10", iconColor: "text-accent", Icon: AlertTriangle, label: "Warnung" },
-  emergency: { ring: "ring-destructive/50", bg: "bg-destructive/10", iconColor: "text-destructive", Icon: ShieldAlert, label: "Notfall" },
+  tip: {
+    ring: "ring-secondary/40",
+    bg: "bg-secondary/10",
+    iconColor: "text-secondary",
+    Icon: Lightbulb,
+    label: "Tipp",
+  },
+  info: {
+    ring: "ring-primary/30",
+    bg: "bg-primary/10",
+    iconColor: "text-primary",
+    Icon: Info,
+    label: "Info",
+  },
+  warning: {
+    ring: "ring-accent/40",
+    bg: "bg-accent/10",
+    iconColor: "text-accent",
+    Icon: AlertTriangle,
+    label: "Warnung",
+  },
+  emergency: {
+    ring: "ring-destructive/50",
+    bg: "bg-destructive/10",
+    iconColor: "text-destructive",
+    Icon: ShieldAlert,
+    label: "Notfall",
+  },
 };
 
 export function SaferUseCallout({
@@ -70,9 +103,11 @@ export function SaferUseCallout({
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <div className={`text-[10px] font-semibold uppercase tracking-widest ${s.iconColor}`}>{s.label}</div>
-              {title && (
-                collapsible ? (
+              <div className={`text-[10px] font-semibold uppercase tracking-widest ${s.iconColor}`}>
+                {s.label}
+              </div>
+              {title &&
+                (collapsible ? (
                   <button
                     type="button"
                     onClick={() => setOpen((v) => !v)}
@@ -86,9 +121,10 @@ export function SaferUseCallout({
                     />
                   </button>
                 ) : (
-                  <h3 className="mt-0.5 text-sm font-semibold leading-snug text-foreground">{title}</h3>
-                )
-              )}
+                  <h3 className="mt-0.5 text-sm font-semibold leading-snug text-foreground">
+                    {title}
+                  </h3>
+                ))}
             </div>
             {copyText && (
               <button

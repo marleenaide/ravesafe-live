@@ -144,7 +144,14 @@ function SafetyPlanPage() {
         </button>
       )}
 
-      {active && !editing && <ActiveSummary plan={active} onEdit={() => setEditing(true)} onComplete={handleComplete} onDelete={handleDeleteActive} />}
+      {active && !editing && (
+        <ActiveSummary
+          plan={active}
+          onEdit={() => setEditing(true)}
+          onComplete={handleComplete}
+          onDelete={handleDeleteActive}
+        />
+      )}
 
       {editing && (
         <PlanForm
@@ -237,10 +244,18 @@ function ActiveSummary({
 
       <ul className="space-y-2 text-sm">
         {plan.companions && (
-          <Row icon={<Users className="h-4 w-4 text-secondary" />} label="Mit dabei" value={plan.companions} />
+          <Row
+            icon={<Users className="h-4 w-4 text-secondary" />}
+            label="Mit dabei"
+            value={plan.companions}
+          />
         )}
         {plan.homeRoute && (
-          <Row icon={<Home className="h-4 w-4 text-secondary" />} label="Heimweg" value={plan.homeRoute} />
+          <Row
+            icon={<Home className="h-4 w-4 text-secondary" />}
+            label="Heimweg"
+            value={plan.homeRoute}
+          />
         )}
         {plan.intentions && (
           <Row
@@ -250,7 +265,11 @@ function ActiveSummary({
           />
         )}
         <Row
-          icon={<HeartPulse className={`h-4 w-4 ${plan.hasFirstAid ? "text-secondary" : "text-muted-foreground"}`} />}
+          icon={
+            <HeartPulse
+              className={`h-4 w-4 ${plan.hasFirstAid ? "text-secondary" : "text-muted-foreground"}`}
+            />
+          }
           label="Erste-Hilfe / Naloxon"
           value={plan.hasFirstAid ? "dabei" : "nicht dabei"}
         />
@@ -336,7 +355,9 @@ function PlanForm({
   return (
     <form onSubmit={submit} className="rounded-2xl glass border border-border p-5 space-y-4">
       <div>
-        <label className={labelCls} htmlFor="sp-event">Event / Ort</label>
+        <label className={labelCls} htmlFor="sp-event">
+          Event / Ort
+        </label>
         <input
           id="sp-event"
           type="text"
@@ -349,7 +370,9 @@ function PlanForm({
       </div>
 
       <div>
-        <label className={labelCls} htmlFor="sp-companions">Mit wem bist du unterwegs?</label>
+        <label className={labelCls} htmlFor="sp-companions">
+          Mit wem bist du unterwegs?
+        </label>
         <input
           id="sp-companions"
           type="text"
@@ -362,7 +385,9 @@ function PlanForm({
       </div>
 
       <div>
-        <label className={labelCls} htmlFor="sp-home">Wie kommst du heim?</label>
+        <label className={labelCls} htmlFor="sp-home">
+          Wie kommst du heim?
+        </label>
         <input
           id="sp-home"
           type="text"
@@ -375,7 +400,9 @@ function PlanForm({
       </div>
 
       <div>
-        <label className={labelCls} htmlFor="sp-intent">Was nimmst du dir vor?</label>
+        <label className={labelCls} htmlFor="sp-intent">
+          Was nimmst du dir vor?
+        </label>
         <textarea
           id="sp-intent"
           value={intentions}

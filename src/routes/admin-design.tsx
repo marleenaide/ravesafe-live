@@ -5,10 +5,7 @@ import { AdminDesignStudioTab } from "@/components/admin/AdminDesignStudioTab";
 export const Route = createFileRoute("/admin-design")({
   component: AdminDesignPage,
   head: () => ({
-    meta: [
-      { title: "Design Studio — Admin" },
-      { name: "robots", content: "noindex,nofollow" },
-    ],
+    meta: [{ title: "Design Studio — Admin" }, { name: "robots", content: "noindex,nofollow" }],
   }),
 });
 

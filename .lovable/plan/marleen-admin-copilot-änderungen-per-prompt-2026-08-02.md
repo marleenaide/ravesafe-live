@@ -5,6 +5,7 @@ Ziel: Du als Admin änderst RaveSave selbst — per einfachem Prompt, mit einem 
 ## Was du bekommst
 
 Ein neuer Tab „Copilot" im Admin-Panel: ein Chatfeld, in das du schreibst, z. B.
+
 - „Mach die Akzentfarbe wärmer, mehr orange"
 - „Blende die Seite Tolerance aus"
 - „Ändere die Überschrift auf der Startseite zu ‚Sicher feiern beginnt hier'"
@@ -14,14 +15,14 @@ Der Copilot schlägt konkrete Änderungen vor, zeigt sie als Liste („Vorher �
 
 ## Was der Copilot ändern darf
 
-| Bereich | Beispiel |
-| --- | --- |
-| Design/Theme | Farben, Rundungen, Schriftgröße, Abstände, Glas-Effekt-Stärke |
-| Seiten an/aus | einzelne Seiten oder Funktionen sperren/freigeben |
-| Texte | jede Überschrift/Beschriftung der Oberfläche |
-| Redaktionelle Inhalte | Info-/Wissenstexte |
-| Substanz-Angaben | bestehende Overrides anpassen |
-| Marleens KI-Regeln | Persona, Antwortstil, gesperrte Themen |
+| Bereich               | Beispiel                                                      |
+| --------------------- | ------------------------------------------------------------- |
+| Design/Theme          | Farben, Rundungen, Schriftgröße, Abstände, Glas-Effekt-Stärke |
+| Seiten an/aus         | einzelne Seiten oder Funktionen sperren/freigeben             |
+| Texte                 | jede Überschrift/Beschriftung der Oberfläche                  |
+| Redaktionelle Inhalte | Info-/Wissenstexte                                            |
+| Substanz-Angaben      | bestehende Overrides anpassen                                 |
+| Marleens KI-Regeln    | Persona, Antwortstil, gesperrte Themen                        |
 
 Nicht erlaubt: Löschen von Nutzerdaten, Statistiken oder Einsendungen, und keine Änderung am Quellcode (Sicherheitsgrenze — Code-Änderungen bleiben beim Deploy-Weg im Dev-Tab).
 

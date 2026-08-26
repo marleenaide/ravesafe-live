@@ -14,7 +14,10 @@ export const Route = createFileRoute("/about")({
           "Warum es Rave Safe, have Fun gibt — eine persönliche Notiz von Justin, dem Entwickler, über Erfahrung, Verantwortung und Harm Reduction.",
       },
       { property: "og:title", content: "Über den Entwickler — Rave Safe, have Fun" },
-      { property: "og:description", content: "Eine persönliche Notiz von Justin: Motivation, Erfahrung und Harm Reduction." },
+      {
+        property: "og:description",
+        content: "Eine persönliche Notiz von Justin: Motivation, Erfahrung und Harm Reduction.",
+      },
       { property: "og:url", content: "https://ravesave.fun/about" },
     ],
     links: [{ rel: "canonical", href: "https://ravesave.fun/about" }],
@@ -27,13 +30,15 @@ Genau deshalb gibt es dieses Tool. Es soll dir helfen, in wenigen Sekunden einzu
 
 function renderMarkdownish(text: string) {
   return text.split(/\n{2,}/).map((para, i) => {
-    const parts = para.split(/(\*\*[^*]+\*\*)/g).map((seg, j) =>
-      seg.startsWith("**") && seg.endsWith("**") ? (
-        <strong key={j}>{seg.slice(2, -2)}</strong>
-      ) : (
-        <span key={j}>{seg}</span>
-      )
-    );
+    const parts = para
+      .split(/(\*\*[^*]+\*\*)/g)
+      .map((seg, j) =>
+        seg.startsWith("**") && seg.endsWith("**") ? (
+          <strong key={j}>{seg.slice(2, -2)}</strong>
+        ) : (
+          <span key={j}>{seg}</span>
+        ),
+      );
     return <p key={i}>{parts}</p>;
   });
 }
@@ -98,8 +103,8 @@ function AboutPage() {
         </div>
         <h1 className="text-4xl font-bold tracking-tight">Hi, ich bin Justin.</h1>
         <p className="text-lg text-muted-foreground">
-          Rave Safe, have Fun ist aus persönlicher Erfahrung entstanden — und aus dem Wunsch,
-          dass andere möglichst sicher durch ihre eigene reisen.
+          Rave Safe, have Fun ist aus persönlicher Erfahrung entstanden — und aus dem Wunsch, dass
+          andere möglichst sicher durch ihre eigene reisen.
         </p>
       </header>
 
@@ -144,9 +149,7 @@ function AboutPage() {
         ) : (
           <>
             {renderMarkdownish(intro)}
-            {savedAt && (
-              <div className="text-[11px] text-secondary">Gespeichert ✓</div>
-            )}
+            {savedAt && <div className="text-[11px] text-secondary">Gespeichert ✓</div>}
           </>
         )}
 
@@ -155,16 +158,17 @@ function AboutPage() {
             <ShieldAlert className="h-4 w-4" /> Ehrlich bleiben
           </div>
           <p className="mt-2 text-foreground/90">
-            Auch wenn dieses Tool Risiken minimiert — Drogenkonsum bleibt nie risikofrei.
-            Reinheit, Tagesform, Set &amp; Setting, individuelle Veranlagung: vieles lässt
-            sich nicht vollständig kontrollieren. Im Zweifel gilt immer: lieber eine Nummer
-            vorsichtiger als eine zu mutig. Niedriger dosieren, länger warten, jemanden
-            dabei haben, der nüchtern ist. Das ist nicht uncool — das ist erfahren.
+            Auch wenn dieses Tool Risiken minimiert — Drogenkonsum bleibt nie risikofrei. Reinheit,
+            Tagesform, Set &amp; Setting, individuelle Veranlagung: vieles lässt sich nicht
+            vollständig kontrollieren. Im Zweifel gilt immer: lieber eine Nummer vorsichtiger als
+            eine zu mutig. Niedriger dosieren, länger warten, jemanden dabei haben, der nüchtern
+            ist. Das ist nicht uncool — das ist erfahren.
           </p>
         </div>
         <p className="text-sm text-muted-foreground">
-          Mit Respekt und in der Hoffnung, dass niemand etwas Schlimmes erlebt, was sich
-          mit ein bisschen Wissen hätte vermeiden lassen — <strong className="text-foreground">Justin</strong>
+          Mit Respekt und in der Hoffnung, dass niemand etwas Schlimmes erlebt, was sich mit ein
+          bisschen Wissen hätte vermeiden lassen —{" "}
+          <strong className="text-foreground">Justin</strong>
         </p>
       </section>
 
@@ -200,7 +204,9 @@ function AboutPage() {
               className="block rounded-lg bg-background/40 border border-border/60 px-3 py-2 hover:border-secondary/60 hover:text-foreground transition"
             >
               <div className="font-medium">TripSit</div>
-              <div className="text-xs text-muted-foreground">Wechselwirkungs-Matrix &amp; Factsheets</div>
+              <div className="text-xs text-muted-foreground">
+                Wechselwirkungs-Matrix &amp; Factsheets
+              </div>
             </a>
           </li>
           <li>
@@ -211,7 +217,9 @@ function AboutPage() {
               className="block rounded-lg bg-background/40 border border-border/60 px-3 py-2 hover:border-secondary/60 hover:text-foreground transition"
             >
               <div className="font-medium">EMCDDA / EUDA</div>
-              <div className="text-xs text-muted-foreground">Europäische Drogen­beobachtungs­stelle</div>
+              <div className="text-xs text-muted-foreground">
+                Europäische Drogen­beobachtungs­stelle
+              </div>
             </a>
           </li>
           <li>
@@ -222,7 +230,9 @@ function AboutPage() {
               className="block rounded-lg bg-background/40 border border-border/60 px-3 py-2 hover:border-secondary/60 hover:text-foreground transition"
             >
               <div className="font-medium">PsychonautWiki</div>
-              <div className="text-xs text-muted-foreground">Pharmakologie &amp; subjektive Effekte</div>
+              <div className="text-xs text-muted-foreground">
+                Pharmakologie &amp; subjektive Effekte
+              </div>
             </a>
           </li>
         </ul>

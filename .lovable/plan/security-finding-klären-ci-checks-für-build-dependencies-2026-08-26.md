@@ -9,6 +9,7 @@ aktuell **gar keine** Tabellen-Grants an `anon`. Anonyme Zugriffe sind damit
 nicht möglich — der Scanner meldet hier einen False Positive.
 
 Geplant:
+
 - Migration, die die beiden Policies explizit neu anlegt mit
   `TO authenticated` plus zusätzlicher `auth.uid() IS NOT NULL`-Bedingung, damit
   der Scanner die Absicht eindeutig erkennt.

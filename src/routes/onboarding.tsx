@@ -50,9 +50,15 @@ export const Route = createFileRoute("/onboarding")({
   head: () => ({
     meta: [
       { title: "Dein Profil — Rave Safe, have Fun" },
-      { name: "description", content: "Richte dein lokales Profil ein: Erfahrung, Beruf und Notfallplan in 2 Minuten." },
+      {
+        name: "description",
+        content: "Richte dein lokales Profil ein: Erfahrung, Beruf und Notfallplan in 2 Minuten.",
+      },
       { property: "og:title", content: "Profil einrichten — Rave Safe, have Fun" },
-      { property: "og:description", content: "Lokales Profil für persönlichere Dosis- und Risikohinweise." },
+      {
+        property: "og:description",
+        content: "Lokales Profil für persönlichere Dosis- und Risikohinweise.",
+      },
       { property: "og:url", content: "https://ravesave.fun/onboarding" },
     ],
     links: [{ rel: "canonical", href: "https://ravesave.fun/onboarding" }],
@@ -102,7 +108,15 @@ const MOTIVATIONS: { v: Motivation; label: string; Icon: any }[] = [
   { v: "escape", label: "Eskapismus", Icon: Moon },
 ];
 
-const STEPS = ["Hallo", "Über dich", "Erfahrung", "Settings", "Motivation", "Gesundheit", "Fertig"] as const;
+const STEPS = [
+  "Hallo",
+  "Über dich",
+  "Erfahrung",
+  "Settings",
+  "Motivation",
+  "Gesundheit",
+  "Fertig",
+] as const;
 
 function Onboarding() {
   const navigate = useNavigate();
@@ -129,11 +143,20 @@ function Onboarding() {
   }
 
   function getExp(name: string): SubstanceExperience {
-    return p.experiences.find((e) => e.substance === name) ?? { substance: name, frequency: "never", routes: [] };
+    return (
+      p.experiences.find((e) => e.substance === name) ?? {
+        substance: name,
+        frequency: "never",
+        routes: [],
+      }
+    );
   }
 
   function finish() {
-    saveProfile({ ...p, experiences: p.experiences.filter((e) => e.frequency !== "never" || e.routes.length > 0) });
+    saveProfile({
+      ...p,
+      experiences: p.experiences.filter((e) => e.frequency !== "never" || e.routes.length > 0),
+    });
     navigate({ to: "/" });
   }
 
@@ -163,23 +186,41 @@ function Onboarding() {
               <Sparkles className="h-3.5 w-3.5 text-secondary" /> ~2 Minuten · komplett lokal
             </div>
             <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
-              Hey. <span className="text-aurora bg-aurora animate-aurora bg-clip-text">Erzähl uns</span> kurz von dir.
+              Hey.{" "}
+              <span className="text-aurora bg-aurora animate-aurora bg-clip-text">Erzähl uns</span>{" "}
+              kurz von dir.
             </h1>
             <p className="text-muted-foreground leading-relaxed">
-              Damit Rave Safe, have Fun dir relevantere Hinweise geben kann — bessere Dosis-Bereiche, präzisere
-              Wechselwirkungs-Checks, eine KI, die weiß, wovon du sprichst. Es geht nicht um Bewertung.
-              Du entscheidest, was du teilst, alles bleibt auf deinem Gerät.
+              Damit Rave Safe, have Fun dir relevantere Hinweise geben kann — bessere
+              Dosis-Bereiche, präzisere Wechselwirkungs-Checks, eine KI, die weiß, wovon du
+              sprichst. Es geht nicht um Bewertung. Du entscheidest, was du teilst, alles bleibt auf
+              deinem Gerät.
             </p>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li className="flex gap-2"><Check className="h-4 w-4 text-secondary mt-0.5" /> Keine Konten, keine Cloud, kein Tracking.</li>
-              <li className="flex gap-2"><Check className="h-4 w-4 text-secondary mt-0.5" /> Jede Frage ist optional — überspring, was du nicht teilen willst.</li>
-              <li className="flex gap-2"><Check className="h-4 w-4 text-secondary mt-0.5" /> Jederzeit in den Einstellungen änder- oder löschbar.</li>
+              <li className="flex gap-2">
+                <Check className="h-4 w-4 text-secondary mt-0.5" /> Keine Konten, keine Cloud, kein
+                Tracking.
+              </li>
+              <li className="flex gap-2">
+                <Check className="h-4 w-4 text-secondary mt-0.5" /> Jede Frage ist optional —
+                überspring, was du nicht teilen willst.
+              </li>
+              <li className="flex gap-2">
+                <Check className="h-4 w-4 text-secondary mt-0.5" /> Jederzeit in den Einstellungen
+                änder- oder löschbar.
+              </li>
             </ul>
             <div className="flex flex-wrap gap-3 pt-2">
-              <button onClick={() => setStep(1)} className="inline-flex items-center gap-2 rounded-full bg-aurora animate-aurora px-6 py-3 text-sm font-semibold text-primary-foreground glow">
+              <button
+                onClick={() => setStep(1)}
+                className="inline-flex items-center gap-2 rounded-full bg-aurora animate-aurora px-6 py-3 text-sm font-semibold text-primary-foreground glow"
+              >
                 Los geht's <ArrowRight className="h-4 w-4" />
               </button>
-              <button onClick={skip} className="rounded-full px-5 py-3 text-sm text-muted-foreground hover:text-foreground">
+              <button
+                onClick={skip}
+                className="rounded-full px-5 py-3 text-sm text-muted-foreground hover:text-foreground"
+              >
                 Später
               </button>
             </div>
@@ -214,7 +255,9 @@ function Onboarding() {
               <input
                 type="number"
                 value={p.bodyWeightKg ?? ""}
-                onChange={(e) => update("bodyWeightKg", e.target.value ? Number(e.target.value) : undefined)}
+                onChange={(e) =>
+                  update("bodyWeightKg", e.target.value ? Number(e.target.value) : undefined)
+                }
                 placeholder="z.B. 72"
                 className="w-32 rounded-xl bg-background/40 px-4 py-2.5 outline-none ring-1 ring-border focus:ring-primary"
               />
@@ -228,7 +271,9 @@ function Onboarding() {
                     type="button"
                     onClick={() => update("expertiseLevel", lvl)}
                     className={`w-full text-left rounded-xl px-3 py-2 text-sm ring-1 transition ${
-                      p.expertiseLevel === lvl ? "ring-primary bg-primary/10" : "ring-border hover:ring-foreground/30"
+                      p.expertiseLevel === lvl
+                        ? "ring-primary bg-primary/10"
+                        : "ring-border hover:ring-foreground/30"
                     }`}
                   >
                     {EXPERTISE_LABEL[lvl]}
@@ -245,7 +290,9 @@ function Onboarding() {
                     type="button"
                     onClick={() => update("profession", pr)}
                     className={`text-left rounded-xl px-3 py-2 text-xs ring-1 transition ${
-                      p.profession === pr ? "ring-primary bg-primary/10" : "ring-border hover:ring-foreground/30"
+                      p.profession === pr
+                        ? "ring-primary bg-primary/10"
+                        : "ring-border hover:ring-foreground/30"
                     }`}
                   >
                     {PROFESSION_LABEL[pr]}
@@ -268,13 +315,13 @@ function Onboarding() {
           />
         )}
 
-
         {step === 3 && (
           <div className="space-y-6">
             <div>
               <h2 className="text-2xl font-bold">In welchen Settings?</h2>
               <p className="text-sm text-muted-foreground mt-1">
-                Mehrfachauswahl. Hilft uns, Kontext-spezifische Hinweise zu geben (z.B. Hitze auf Festivals, Mischkonsum-Trigger).
+                Mehrfachauswahl. Hilft uns, Kontext-spezifische Hinweise zu geben (z.B. Hitze auf
+                Festivals, Mischkonsum-Trigger).
               </p>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
@@ -285,7 +332,9 @@ function Onboarding() {
                     key={v}
                     onClick={() => update("contexts", toggleArr(p.contexts, v))}
                     className={`flex flex-col items-center gap-2 rounded-2xl p-4 text-sm transition ${
-                      on ? "bg-aurora animate-aurora text-primary-foreground glow" : "glass hover:bg-muted/30"
+                      on
+                        ? "bg-aurora animate-aurora text-primary-foreground glow"
+                        : "glass hover:bg-muted/30"
                     }`}
                   >
                     <Icon className="h-5 w-5" />
@@ -328,7 +377,9 @@ function Onboarding() {
                     key={v}
                     onClick={() => update("motivations", toggleArr(p.motivations, v))}
                     className={`flex flex-col items-center gap-2 rounded-2xl p-4 text-sm transition ${
-                      on ? "bg-aurora animate-aurora text-primary-foreground glow" : "glass hover:bg-muted/30"
+                      on
+                        ? "bg-aurora animate-aurora text-primary-foreground glow"
+                        : "glass hover:bg-muted/30"
                     }`}
                   >
                     <Icon className="h-5 w-5" />
@@ -405,8 +456,12 @@ function Onboarding() {
           <div className="space-y-5">
             <h2 className="text-2xl font-bold">Fertig.</h2>
             <p className="text-muted-foreground">
-              Dein Profil wird ausschließlich lokal in deinem Browser gespeichert. Du kannst es jederzeit
-              ändern oder löschen unter <Link to="/settings" className="underline">Einstellungen</Link>.
+              Dein Profil wird ausschließlich lokal in deinem Browser gespeichert. Du kannst es
+              jederzeit ändern oder löschen unter{" "}
+              <Link to="/settings" className="underline">
+                Einstellungen
+              </Link>
+              .
             </p>
             <label className="flex items-start gap-3 rounded-xl glass p-4 text-sm">
               <input
@@ -418,16 +473,22 @@ function Onboarding() {
               <span>
                 <strong>Profil mit KI-Chat teilen.</strong>
                 <span className="block text-muted-foreground mt-1">
-                  Wenn aktiv, bekommt die KI dein Profil als Kontext, um dir präzisere Antworten zu geben.
-                  Wird pro Anfrage mitgeschickt — kein dauerhafter Speicher beim Anbieter.
+                  Wenn aktiv, bekommt die KI dein Profil als Kontext, um dir präzisere Antworten zu
+                  geben. Wird pro Anfrage mitgeschickt — kein dauerhafter Speicher beim Anbieter.
                 </span>
               </span>
             </label>
             <div className="flex flex-wrap gap-3">
-              <button onClick={() => setStep(5)} className="inline-flex items-center gap-2 rounded-full glass px-5 py-3 text-sm">
+              <button
+                onClick={() => setStep(5)}
+                className="inline-flex items-center gap-2 rounded-full glass px-5 py-3 text-sm"
+              >
                 <ArrowLeft className="h-4 w-4" /> Zurück
               </button>
-              <button onClick={finish} className="inline-flex items-center gap-2 rounded-full bg-aurora animate-aurora px-6 py-3 text-sm font-semibold text-primary-foreground glow">
+              <button
+                onClick={finish}
+                className="inline-flex items-center gap-2 rounded-full bg-aurora animate-aurora px-6 py-3 text-sm font-semibold text-primary-foreground glow"
+              >
                 <Check className="h-4 w-4" /> Profil speichern
               </button>
             </div>
@@ -450,10 +511,16 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 function NavRow({ onBack, onNext }: { onBack: () => void; onNext: () => void }) {
   return (
     <div className="flex justify-between pt-2">
-      <button onClick={onBack} className="inline-flex items-center gap-2 rounded-full glass px-5 py-2.5 text-sm">
+      <button
+        onClick={onBack}
+        className="inline-flex items-center gap-2 rounded-full glass px-5 py-2.5 text-sm"
+      >
         <ArrowLeft className="h-4 w-4" /> Zurück
       </button>
-      <button onClick={onNext} className="inline-flex items-center gap-2 rounded-full bg-aurora animate-aurora px-6 py-2.5 text-sm font-semibold text-primary-foreground glow">
+      <button
+        onClick={onNext}
+        className="inline-flex items-center gap-2 rounded-full bg-aurora animate-aurora px-6 py-2.5 text-sm font-semibold text-primary-foreground glow"
+      >
         Weiter <ArrowRight className="h-4 w-4" />
       </button>
     </div>
@@ -485,7 +552,9 @@ function Chips({
             type="button"
             onClick={() => (multi ? onToggle?.(o.v) : onSelect?.(o.v))}
             className={`rounded-full px-3 py-1.5 text-xs transition ${
-              on ? "bg-aurora animate-aurora text-primary-foreground glow" : "glass hover:bg-muted/30"
+              on
+                ? "bg-aurora animate-aurora text-primary-foreground glow"
+                : "glass hover:bg-muted/30"
             }`}
           >
             {o.label}
@@ -547,12 +616,14 @@ function ExperienceStep({
       <div>
         <h2 className="text-2xl font-bold">Erfahrung</h2>
         <p className="text-sm text-muted-foreground mt-1">
-          Tipp einfach an, mit welchen <strong className="text-foreground">Gruppen</strong> du Erfahrung hast — das reicht völlig.
-          Details (Häufigkeit, Applikation, einzelne Substanzen) kannst du unten <em>optional</em> ergänzen.
-          Wir nutzen das nur zur Kalibrierung. Keine Bewertung, keine Pflicht.
+          Tipp einfach an, mit welchen <strong className="text-foreground">Gruppen</strong> du
+          Erfahrung hast — das reicht völlig. Details (Häufigkeit, Applikation, einzelne Substanzen)
+          kannst du unten <em>optional</em> ergänzen. Wir nutzen das nur zur Kalibrierung. Keine
+          Bewertung, keine Pflicht.
         </p>
         <p className="text-[11px] text-muted-foreground mt-2">
-          Diese Angaben helfen nur bei Selbsteinschätzung und Notfallkontext. Sie ersetzen keine medizinische Beratung.
+          Diese Angaben helfen nur bei Selbsteinschätzung und Notfallkontext. Sie ersetzen keine
+          medizinische Beratung.
         </p>
       </div>
 
@@ -569,7 +640,9 @@ function ExperienceStep({
                 onClick={() => toggleGroup(sup)}
                 aria-pressed={on}
                 className={`rounded-full px-3 py-1.5 text-xs transition ${
-                  on ? "bg-aurora animate-aurora text-primary-foreground glow" : "glass hover:bg-muted/30"
+                  on
+                    ? "bg-aurora animate-aurora text-primary-foreground glow"
+                    : "glass hover:bg-muted/30"
                 }`}
               >
                 {SUPER_CATEGORY_LABEL[sup]}
@@ -587,129 +660,146 @@ function ExperienceStep({
           Optional: einzelne Substanzen genauer angeben
         </summary>
         <div className="px-4 pb-4 pt-1">
+          <div className="max-h-[480px] overflow-y-auto pr-1 space-y-2">
+            {SUPER_CATEGORY_ORDER.map((sup) => {
+              const cats = tree[sup];
+              if (!cats) return null;
+              const supOpen = !!openSuper[sup];
+              const totalActive = Object.values(cats).reduce(
+                (n, arr) =>
+                  n +
+                  (arr?.filter((s) => {
+                    const e = getExp(s.name);
+                    return e.frequency !== "never" || e.routes.length > 0;
+                  }).length ?? 0),
+                0,
+              );
+              const total = Object.values(cats).reduce((n, arr) => n + (arr?.length ?? 0), 0);
+              return (
+                <div key={sup} className="rounded-xl ring-1 ring-border overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setOpenSuper((p) => ({ ...p, [sup]: !p[sup] }))}
+                    className="w-full flex items-center justify-between gap-2 px-4 py-3 hover:bg-muted/20 transition"
+                  >
+                    <div className="flex items-center gap-2">
+                      <ChevronRight
+                        className={`h-4 w-4 transition-transform ${supOpen ? "rotate-90" : ""}`}
+                      />
+                      <span className="font-semibold">{SUPER_CATEGORY_LABEL[sup]}</span>
+                    </div>
+                    <span className="text-[11px] tabular-nums text-muted-foreground">
+                      {totalActive > 0 ? `${totalActive} markiert · ` : ""}
+                      {total}
+                    </span>
+                  </button>
 
+                  {supOpen && (
+                    <div className="px-2 pb-2 space-y-1.5">
+                      {(Object.entries(cats) as [SubstanceCategory, Substance[]][]).map(
+                        ([cat, list]) => {
+                          const catOpen = !!openCat[cat];
+                          return (
+                            <div key={cat} className="rounded-lg bg-background/30">
+                              <button
+                                type="button"
+                                onClick={() => setOpenCat((p) => ({ ...p, [cat]: !p[cat] }))}
+                                className="w-full flex items-center justify-between gap-2 px-3 py-2 hover:bg-muted/20 transition"
+                              >
+                                <div className="flex items-center gap-1.5">
+                                  <ChevronRight
+                                    className={`h-3.5 w-3.5 transition-transform ${catOpen ? "rotate-90" : ""}`}
+                                  />
+                                  <span className="text-xs font-medium">{CATEGORY_LABEL[cat]}</span>
+                                </div>
+                                <span className="text-[10px] tabular-nums text-muted-foreground">
+                                  {list.length}
+                                </span>
+                              </button>
 
-      <div className="max-h-[480px] overflow-y-auto pr-1 space-y-2">
-        {SUPER_CATEGORY_ORDER.map((sup) => {
-          const cats = tree[sup];
-          if (!cats) return null;
-          const supOpen = !!openSuper[sup];
-          const totalActive = Object.values(cats).reduce(
-            (n, arr) =>
-              n + (arr?.filter((s) => {
-                const e = getExp(s.name);
-                return e.frequency !== "never" || e.routes.length > 0;
-              }).length ?? 0),
-            0
-          );
-          const total = Object.values(cats).reduce((n, arr) => n + (arr?.length ?? 0), 0);
-          return (
-            <div key={sup} className="rounded-xl ring-1 ring-border overflow-hidden">
-              <button
-                type="button"
-                onClick={() => setOpenSuper((p) => ({ ...p, [sup]: !p[sup] }))}
-                className="w-full flex items-center justify-between gap-2 px-4 py-3 hover:bg-muted/20 transition"
-              >
-                <div className="flex items-center gap-2">
-                  <ChevronRight className={`h-4 w-4 transition-transform ${supOpen ? "rotate-90" : ""}`} />
-                  <span className="font-semibold">{SUPER_CATEGORY_LABEL[sup]}</span>
+                              {catOpen && (
+                                <ul className="px-2 pb-2 space-y-1">
+                                  {list.map((s) => {
+                                    const e = getExp(s.name);
+                                    const active = e.frequency !== "never" || e.routes.length > 0;
+                                    const isOpen = openId === s.id;
+                                    return (
+                                      <li
+                                        key={s.id}
+                                        className={`rounded-lg ring-1 transition ${
+                                          active ? "ring-primary/50 bg-primary/5" : "ring-border/40"
+                                        }`}
+                                      >
+                                        <button
+                                          type="button"
+                                          onClick={() => setOpenId(isOpen ? null : s.id)}
+                                          className="w-full flex items-center justify-between gap-2 px-3 py-2 text-left"
+                                        >
+                                          <span className="text-sm">{s.name}</span>
+                                          <span className="text-[10px] text-muted-foreground">
+                                            {active
+                                              ? `${FREQ_SHORT[e.frequency]}${e.routes.length ? " · " + e.routes.join("/") : ""}`
+                                              : "tippen"}
+                                          </span>
+                                        </button>
+                                        {isOpen && (
+                                          <div className="px-3 pb-3 space-y-2 border-t border-border/30 pt-2">
+                                            <div>
+                                              <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">
+                                                Wie oft?
+                                              </div>
+                                              <Chips
+                                                options={FREQS.map((f) => ({
+                                                  v: f.v,
+                                                  label: f.label,
+                                                }))}
+                                                value={e.frequency}
+                                                onSelect={(v) =>
+                                                  setExp(s.name, { frequency: v as Frequency })
+                                                }
+                                              />
+                                            </div>
+                                            <div>
+                                              <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">
+                                                Wie eingenommen?{" "}
+                                                <span className="opacity-60">(optional)</span>
+                                              </div>
+                                              <Chips
+                                                multi
+                                                options={ROUTES.map((r) => ({
+                                                  v: r.v,
+                                                  label: r.label,
+                                                }))}
+                                                values={e.routes}
+                                                onToggle={(v) =>
+                                                  setExp(s.name, {
+                                                    routes: toggleArr(e.routes, v as RouteForm),
+                                                  })
+                                                }
+                                              />
+                                            </div>
+                                          </div>
+                                        )}
+                                      </li>
+                                    );
+                                  })}
+                                </ul>
+                              )}
+                            </div>
+                          );
+                        },
+                      )}
+                    </div>
+                  )}
                 </div>
-                <span className="text-[11px] tabular-nums text-muted-foreground">
-                  {totalActive > 0 ? `${totalActive} markiert · ` : ""}
-                  {total}
-                </span>
-              </button>
-
-              {supOpen && (
-                <div className="px-2 pb-2 space-y-1.5">
-                  {(Object.entries(cats) as [SubstanceCategory, Substance[]][]).map(([cat, list]) => {
-                    const catOpen = !!openCat[cat];
-                    return (
-                      <div key={cat} className="rounded-lg bg-background/30">
-                        <button
-                          type="button"
-                          onClick={() => setOpenCat((p) => ({ ...p, [cat]: !p[cat] }))}
-                          className="w-full flex items-center justify-between gap-2 px-3 py-2 hover:bg-muted/20 transition"
-                        >
-                          <div className="flex items-center gap-1.5">
-                            <ChevronRight className={`h-3.5 w-3.5 transition-transform ${catOpen ? "rotate-90" : ""}`} />
-                            <span className="text-xs font-medium">{CATEGORY_LABEL[cat]}</span>
-                          </div>
-                          <span className="text-[10px] tabular-nums text-muted-foreground">{list.length}</span>
-                        </button>
-
-                        {catOpen && (
-                          <ul className="px-2 pb-2 space-y-1">
-                            {list.map((s) => {
-                              const e = getExp(s.name);
-                              const active = e.frequency !== "never" || e.routes.length > 0;
-                              const isOpen = openId === s.id;
-                              return (
-                                <li
-                                  key={s.id}
-                                  className={`rounded-lg ring-1 transition ${
-                                    active ? "ring-primary/50 bg-primary/5" : "ring-border/40"
-                                  }`}
-                                >
-                                  <button
-                                    type="button"
-                                    onClick={() => setOpenId(isOpen ? null : s.id)}
-                                    className="w-full flex items-center justify-between gap-2 px-3 py-2 text-left"
-                                  >
-                                    <span className="text-sm">{s.name}</span>
-                                    <span className="text-[10px] text-muted-foreground">
-                                      {active
-                                        ? `${FREQ_SHORT[e.frequency]}${e.routes.length ? " · " + e.routes.join("/") : ""}`
-                                        : "tippen"}
-                                    </span>
-                                  </button>
-                                  {isOpen && (
-                                    <div className="px-3 pb-3 space-y-2 border-t border-border/30 pt-2">
-                                      <div>
-                                        <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">
-                                          Wie oft?
-                                        </div>
-                                        <Chips
-                                          options={FREQS.map((f) => ({ v: f.v, label: f.label }))}
-                                          value={e.frequency}
-                                          onSelect={(v) => setExp(s.name, { frequency: v as Frequency })}
-                                        />
-                                      </div>
-                                      <div>
-                                        <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">
-                                          Wie eingenommen? <span className="opacity-60">(optional)</span>
-                                        </div>
-                                        <Chips
-                                          multi
-                                          options={ROUTES.map((r) => ({ v: r.v, label: r.label }))}
-                                          values={e.routes}
-                                          onToggle={(v) =>
-                                            setExp(s.name, { routes: toggleArr(e.routes, v as RouteForm) })
-                                          }
-                                        />
-                                      </div>
-                                    </div>
-                                  )}
-                                </li>
-                              );
-                            })}
-                          </ul>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
+              );
+            })}
+          </div>
         </div>
       </details>
 
       <NavRow onBack={onBack} onNext={onNext} />
     </div>
-
   );
 }
 

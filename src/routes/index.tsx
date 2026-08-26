@@ -18,7 +18,6 @@ import {
   ShieldAlert,
   Sparkles,
   TestTube,
-  
   Users,
   X,
   type LucideIcon,
@@ -29,7 +28,6 @@ import { loadProfile, isDismissed, dismissOnboarding } from "@/lib/profile";
 import { DetailLevelSwitch } from "@/components/DetailLevelSwitch";
 import { useText } from "@/lib/i18n";
 import heroImage from "@/assets/hero-rave.jpg";
-
 
 export const Route = createFileRoute("/")({
   component: Home,
@@ -72,8 +70,18 @@ const PHASES: {
     icon: ListChecks,
     tone: "accent",
     items: [
-      { to: "/checkliste", icon: ListChecks, title: "Checkliste", desc: "Set & Setting, Wasser, Kontakte" },
-      { to: "/substances", icon: BookOpen, title: "Substanzen", desc: `${SUBSTANCES.length}+ Profile` },
+      {
+        to: "/checkliste",
+        icon: ListChecks,
+        title: "Checkliste",
+        desc: "Set & Setting, Wasser, Kontakte",
+      },
+      {
+        to: "/substances",
+        icon: BookOpen,
+        title: "Substanzen",
+        desc: `${SUBSTANCES.length}+ Profile`,
+      },
       { to: "/mix", icon: GitMerge, title: "Mix-Check", desc: "Ampel für Mischkonsum" },
       { to: "/drugchecking", icon: MapPin, title: "Drug-Checking", desc: "Stellen DE / AT / CH" },
       { to: "/reagenztest", icon: TestTube, title: "Reagenztest", desc: "Marquis, Mecke & Co." },
@@ -88,7 +96,12 @@ const PHASES: {
     icon: Activity,
     tone: "primary",
     items: [
-      { to: "/session/active", icon: Activity, title: "Aktive Session", desc: "Anflug → Peak → Comedown" },
+      {
+        to: "/session/active",
+        icon: Activity,
+        title: "Aktive Session",
+        desc: "Anflug → Peak → Comedown",
+      },
       { to: "/mix", icon: GitMerge, title: "Mix-Check", desc: "Bevor du kombinierst" },
       { to: "/knigge", icon: HandHeart, title: "Knigge", desc: "Konsens & Rücksicht" },
       { to: "/chat", icon: MessageCircle, title: "KI-Chat", desc: "Marleen fragen" },
@@ -136,11 +149,10 @@ function Home() {
       {showPrompt && (
         <div className="mt-4 border-l-2 border-primary/60 bg-muted/15 px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold leading-snug">
-              Profil einrichten — ca. 2 Minuten.
-            </p>
+            <p className="text-sm font-semibold leading-snug">Profil einrichten — ca. 2 Minuten.</p>
             <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
-              Damit Dosis-Hinweise, Mischkonsum-Checks und KI-Antworten zu dir passen. Komplett lokal.
+              Damit Dosis-Hinweise, Mischkonsum-Checks und KI-Antworten zu dir passen. Komplett
+              lokal.
             </p>
           </div>
           <div className="flex items-center gap-1 shrink-0">
@@ -202,7 +214,9 @@ function Home() {
           <span className="inline-flex items-center gap-1.5 text-xs text-secondary">
             <Shield className="h-3.5 w-3.5" /> 100 % lokal
           </span>
-          <span className="text-border" aria-hidden="true">·</span>
+          <span className="text-border" aria-hidden="true">
+            ·
+          </span>
           <DetailLevelSwitch size="sm" />
         </div>
       </header>
@@ -214,9 +228,12 @@ function Home() {
           className="group bg-background p-5 sm:p-6 hover:bg-secondary/10 transition-colors"
         >
           <HeartPulse className="h-6 w-6 text-secondary" strokeWidth={1.5} />
-          <h2 className="mt-3 text-lg sm:text-xl font-bold leading-snug">Ich brauche akute Hilfe</h2>
+          <h2 className="mt-3 text-lg sm:text-xl font-bold leading-snug">
+            Ich brauche akute Hilfe
+          </h2>
           <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">
-            Ruhige Schritte zwischen Alltag und 112: Atmung, Erden, Comedown. Bei echter Gefahr immer 112 rufen.
+            Ruhige Schritte zwischen Alltag und 112: Atmung, Erden, Comedown. Bei echter Gefahr
+            immer 112 rufen.
           </p>
         </Link>
         <Link
@@ -224,9 +241,12 @@ function Home() {
           className="group bg-background p-5 sm:p-6 hover:bg-destructive/10 transition-colors"
         >
           <ShieldAlert className="h-6 w-6 text-destructive" strokeWidth={1.5} />
-          <h2 className="mt-3 text-lg sm:text-xl font-bold leading-snug text-destructive">Notfall — 112</h2>
+          <h2 className="mt-3 text-lg sm:text-xl font-bold leading-snug text-destructive">
+            Notfall — 112
+          </h2>
           <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">
-            Bewusstlosigkeit, Krampf, Atemnot, sehr hohe Temperatur: sofort Notruf. Hier stehen die Schritte.
+            Bewusstlosigkeit, Krampf, Atemnot, sehr hohe Temperatur: sofort Notruf. Hier stehen die
+            Schritte.
           </p>
         </Link>
       </section>
@@ -235,40 +255,41 @@ function Home() {
       <section className="mt-12 border-t border-border pt-5" aria-label="Bereiche nach Situation">
         <h2 className="section-label">Wo stehst du gerade?</h2>
         <div className="mt-3 border-t border-border">
-        {PHASES.map((p) => {
-          const isOpen = open === p.id;
-          return (
-            <div key={p.id} className="border-b border-border">
-
-              <button
-                type="button"
-                aria-expanded={isOpen}
-                onClick={() => setOpen(isOpen ? null : p.id)}
-                className="w-full min-h-14 py-3.5 flex items-center gap-3.5 text-left hover:bg-muted/20 transition-colors"
-              >
-                <span className={`h-9 w-9 shrink-0 grid place-items-center border ${TILE_TONES[p.tone].chip}`}>
-                  <p.icon className="h-4.5 w-4.5" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-bold leading-snug">{p.label}</span>
-                  <span className="block text-xs text-muted-foreground">{p.hint}</span>
-                </span>
-                <ChevronDown
-                  className={`h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-300 ${
-                    isOpen ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
-              {isOpen && (
-                <div className="pb-4 grid gap-px bg-border grid-cols-2 lg:grid-cols-4 border-t border-border">
-                  {p.items.map((i) => (
-                    <QuickTile key={`${p.id}-${i.to}`} {...i} tone={p.tone} />
-                  ))}
-                </div>
-              )}
-            </div>
-          );
-        })}
+          {PHASES.map((p) => {
+            const isOpen = open === p.id;
+            return (
+              <div key={p.id} className="border-b border-border">
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpen(isOpen ? null : p.id)}
+                  className="w-full min-h-14 py-3.5 flex items-center gap-3.5 text-left hover:bg-muted/20 transition-colors"
+                >
+                  <span
+                    className={`h-9 w-9 shrink-0 grid place-items-center border ${TILE_TONES[p.tone].chip}`}
+                  >
+                    <p.icon className="h-4.5 w-4.5" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-bold leading-snug">{p.label}</span>
+                    <span className="block text-xs text-muted-foreground">{p.hint}</span>
+                  </span>
+                  <ChevronDown
+                    className={`h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-300 ${
+                      isOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+                {isOpen && (
+                  <div className="pb-4 grid gap-px bg-border grid-cols-2 lg:grid-cols-4 border-t border-border">
+                    {p.items.map((i) => (
+                      <QuickTile key={`${p.id}-${i.to}`} {...i} tone={p.tone} />
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </section>
 
@@ -277,7 +298,10 @@ function Home() {
         <h2 className="section-label pt-5">Vier Grundregeln</h2>
         <div className="mt-3 grid gap-px bg-border sm:grid-cols-2">
           {[
-            ["Start low, go slow.", "Niedrig dosieren, besonders bei neuen Chargen. Warte, bevor du nachlegst."],
+            [
+              "Start low, go slow.",
+              "Niedrig dosieren, besonders bei neuen Chargen. Warte, bevor du nachlegst.",
+            ],
             ["Test, was du nimmst.", "Drug-Checking oder mindestens ein Reagenztest."],
             ["Mischkonsum ist der größte Risikofaktor.", "Vor allem alles, was die Atmung dämpft."],
             ["Sei nicht allein.", "Eine nüchterne Vertrauensperson in der Nähe. Im Notfall: 112."],
@@ -326,7 +350,6 @@ function Home() {
     </div>
   );
 }
-
 
 const TILE_TONES: Record<Tone, { chip: string; ring: string; text: string }> = {
   emergency: {

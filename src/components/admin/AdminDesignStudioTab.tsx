@@ -72,7 +72,9 @@ export function AdminDesignStudioTab() {
         setGithubReady(false);
         setAiReady(false);
       });
-    loadList("src/routes").catch((e) => setError(e instanceof Error ? e.message : "Liste fehlgeschlagen"));
+    loadList("src/routes").catch((e) =>
+      setError(e instanceof Error ? e.message : "Liste fehlgeschlagen"),
+    );
   }, []);
 
   async function openFile(next: string) {
@@ -139,10 +141,14 @@ export function AdminDesignStudioTab() {
             Datei wählen, Änderung beschreiben, Vorschlag prüfen, direkt auf main pushen.
           </p>
         </div>
-        <span className={`text-xs rounded-full px-3 py-1 ${githubReady ? "bg-emerald-500/15 text-emerald-300" : "bg-amber-500/15 text-amber-300"}`}>
+        <span
+          className={`text-xs rounded-full px-3 py-1 ${githubReady ? "bg-emerald-500/15 text-emerald-300" : "bg-amber-500/15 text-amber-300"}`}
+        >
           {githubReady ? "GitHub verbunden" : "GITHUB_TOKEN fehlt"}
         </span>
-        <span className={`text-xs rounded-full px-3 py-1 ${aiReady ? "bg-emerald-500/15 text-emerald-300" : "bg-amber-500/15 text-amber-300"}`}>
+        <span
+          className={`text-xs rounded-full px-3 py-1 ${aiReady ? "bg-emerald-500/15 text-emerald-300" : "bg-amber-500/15 text-amber-300"}`}
+        >
           {aiReady ? "KI verbunden" : "GROQ_API_KEY fehlt"}
         </span>
       </header>
@@ -153,7 +159,11 @@ export function AdminDesignStudioTab() {
             {START_PATHS.map((p) => (
               <button
                 key={p}
-                onClick={() => loadList(p).catch((e) => setError(e instanceof Error ? e.message : "Liste fehlgeschlagen"))}
+                onClick={() =>
+                  loadList(p).catch((e) =>
+                    setError(e instanceof Error ? e.message : "Liste fehlgeschlagen"),
+                  )
+                }
                 className={`rounded-full px-2.5 py-1 text-[11px] ${path === p ? "bg-foreground text-background" : "glass text-muted-foreground"}`}
               >
                 {p.replace("src/", "")}
@@ -167,7 +177,8 @@ export function AdminDesignStudioTab() {
                   onClick={() => (file.type === "dir" ? loadList(file.path) : openFile(file.path))}
                   className={`w-full text-left rounded-lg px-3 py-2 text-sm ${selected === file.path ? "bg-aurora animate-aurora text-primary-foreground" : "hover:bg-muted/40"}`}
                 >
-                  {file.type === "dir" ? "📁 " : "📄 "}{file.path.split("/").pop()}
+                  {file.type === "dir" ? "📁 " : "📄 "}
+                  {file.path.split("/").pop()}
                 </button>
               </li>
             ))}
@@ -176,7 +187,9 @@ export function AdminDesignStudioTab() {
 
         <section className="space-y-4">
           <div className="rounded-2xl glass p-5 space-y-3">
-            <div className="text-xs uppercase tracking-wider text-muted-foreground">{selected || "Keine Datei gewählt"}</div>
+            <div className="text-xs uppercase tracking-wider text-muted-foreground">
+              {selected || "Keine Datei gewählt"}
+            </div>
             <textarea
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
@@ -184,17 +197,33 @@ export function AdminDesignStudioTab() {
               className="w-full min-h-28 rounded-xl bg-input p-3 text-sm"
             />
             <div className="flex flex-wrap gap-2">
-              <button disabled={busy || !selected} onClick={propose} className="rounded-full bg-aurora animate-aurora px-4 py-2 text-sm text-primary-foreground disabled:opacity-50">
+              <button
+                disabled={busy || !selected}
+                onClick={propose}
+                className="rounded-full bg-aurora animate-aurora px-4 py-2 text-sm text-primary-foreground disabled:opacity-50"
+              >
                 {busy ? "Arbeitet…" : "Vorschlag erzeugen"}
               </button>
-              <button disabled={busy || !proposal} onClick={push} className="rounded-full glass px-4 py-2 text-sm disabled:opacity-50">
+              <button
+                disabled={busy || !proposal}
+                onClick={push}
+                className="rounded-full glass px-4 py-2 text-sm disabled:opacity-50"
+              >
                 Auf main pushen
               </button>
             </div>
           </div>
 
-          {error && <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-300">{error}</div>}
-          {ok && <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm text-emerald-300">{ok}</div>}
+          {error && (
+            <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-300">
+              {error}
+            </div>
+          )}
+          {ok && (
+            <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm text-emerald-300">
+              {ok}
+            </div>
+          )}
 
           {proposal && (
             <div className="rounded-2xl glass p-5 space-y-3">
@@ -202,11 +231,19 @@ export function AdminDesignStudioTab() {
               <p className="text-xs text-muted-foreground">{proposal.message}</p>
               <div className="max-h-72 overflow-auto rounded-xl border border-border/40 text-[12px] font-mono">
                 {changed.map((row, i) => (
-                  <div key={i} className={`px-3 py-1 ${row.kind === "add" ? "bg-emerald-500/10 text-emerald-300" : "bg-red-500/10 text-red-300"}`}>
-                    {row.kind === "add" ? "+ " : "- "}{row.text}
+                  <div
+                    key={i}
+                    className={`px-3 py-1 ${row.kind === "add" ? "bg-emerald-500/10 text-emerald-300" : "bg-red-500/10 text-red-300"}`}
+                  >
+                    {row.kind === "add" ? "+ " : "- "}
+                    {row.text}
                   </div>
                 ))}
-                {changed.length === 0 && <div className="px-3 py-2 text-muted-foreground">Keine sichtbaren Zeilenunterschiede.</div>}
+                {changed.length === 0 && (
+                  <div className="px-3 py-2 text-muted-foreground">
+                    Keine sichtbaren Zeilenunterschiede.
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -214,7 +251,9 @@ export function AdminDesignStudioTab() {
           {source && (
             <div className="rounded-2xl glass p-5">
               <h3 className="font-semibold mb-2">Aktuelle Datei</h3>
-              <pre className="max-h-80 overflow-auto text-[11px] leading-relaxed text-muted-foreground whitespace-pre-wrap">{source}</pre>
+              <pre className="max-h-80 overflow-auto text-[11px] leading-relaxed text-muted-foreground whitespace-pre-wrap">
+                {source}
+              </pre>
             </div>
           )}
         </section>

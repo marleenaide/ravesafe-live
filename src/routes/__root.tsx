@@ -26,7 +26,6 @@ import { initFeatureFlags, refreshFeatureFlags } from "@/lib/featureFlags";
 import { initTheme, refreshTheme } from "@/lib/theme";
 import { PathFeatureGate } from "@/components/FeatureGate";
 
-
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -90,7 +89,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { title: "Rave Safe, have Fun — Der Copilot für Psychonauten" },
-      { name: "description", content: "Modernes Safer Use / Harmreduction Tool \nFaktenbasiert / Substanz-Wiki \nKi unterstützt von psychonauten-für psychonauten" },
+      {
+        name: "description",
+        content:
+          "Modernes Safer Use / Harmreduction Tool \nFaktenbasiert / Substanz-Wiki \nKi unterstützt von psychonauten-für psychonauten",
+      },
       { name: "author", content: "Rave Safe, have Fun" },
       { name: "google-site-verification", content: "8zd5q1onAZPjcC8x2xqBOhDizbBdr-GlepN4l-qzmG0" },
       { name: "theme-color", content: "#0c0a1c" },
@@ -102,12 +105,28 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@Lovable" },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/0246fab4-81cc-4ef2-b1c0-491d79e5bc4e" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/0246fab4-81cc-4ef2-b1c0-491d79e5bc4e" },
+      {
+        property: "og:image",
+        content:
+          "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/0246fab4-81cc-4ef2-b1c0-491d79e5bc4e",
+      },
+      {
+        name: "twitter:image",
+        content:
+          "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/0246fab4-81cc-4ef2-b1c0-491d79e5bc4e",
+      },
       { property: "og:title", content: "Rave Safe, have Fun — Der Copilot für Psychonauten" },
       { name: "twitter:title", content: "Rave Safe, have Fun — Der Copilot für Psychonauten" },
-      { property: "og:description", content: "Modernes Safer Use / Harmreduction Tool \nFaktenbasiert / Substanz-Wiki \nKi unterstützt von psychonauten-für psychonauten" },
-      { name: "twitter:description", content: "Modernes Safer Use / Harmreduction Tool \nFaktenbasiert / Substanz-Wiki \nKi unterstützt von psychonauten-für psychonauten" },
+      {
+        property: "og:description",
+        content:
+          "Modernes Safer Use / Harmreduction Tool \nFaktenbasiert / Substanz-Wiki \nKi unterstützt von psychonauten-für psychonauten",
+      },
+      {
+        name: "twitter:description",
+        content:
+          "Modernes Safer Use / Harmreduction Tool \nFaktenbasiert / Substanz-Wiki \nKi unterstützt von psychonauten-für psychonauten",
+      },
     ],
     links: [
       {
@@ -201,7 +220,9 @@ function RootComponent() {
         trackEvent("pwa_standalone_open");
         localStorage.setItem(KEY, "1");
       }
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
 
     const onBeforeInstall = () => trackEvent("pwa_install_prompt_shown");
     const onInstalled = () => trackEvent("pwa_installed");
@@ -237,4 +258,3 @@ function RootComponent() {
     </QueryClientProvider>
   );
 }
-

@@ -41,13 +41,15 @@ export const Route = createFileRoute("/erfahrungen/$slug")({
   head: ({ params, loaderData }) => {
     const post = loaderData?.post;
     const url = `https://ravesave.fun/erfahrungen/${params.slug}`;
-    const title = post
-      ? `${post.title} — RaveSave`
-      : `Erfahrungsbericht — RaveSave`;
+    const title = post ? `${post.title} — RaveSave` : `Erfahrungsbericht — RaveSave`;
     const rawDesc =
       post?.excerpt ||
       (post?.content
-        ? post.content.replace(/[#*_>`\-]/g, "").replace(/\s+/g, " ").trim().slice(0, 200)
+        ? post.content
+            .replace(/[#*_>`\-]/g, "")
+            .replace(/\s+/g, " ")
+            .trim()
+            .slice(0, 200)
         : "");
     const description = rawDesc
       ? rawDesc.length > 160
@@ -146,8 +148,8 @@ function PostDetailPage() {
           <ShieldAlert className="h-4 w-4" /> Disclaimer
         </div>
         <p className="mt-2 text-foreground/90">
-          Persönliche Erfahrungen ersetzen keine medizinische Beratung.
-          Im Notfall immer <strong>112</strong> wählen.
+          Persönliche Erfahrungen ersetzen keine medizinische Beratung. Im Notfall immer{" "}
+          <strong>112</strong> wählen.
         </p>
       </aside>
     </article>

@@ -34,7 +34,7 @@ export const GENERAL_AFTERCARE: AftercareTopic[] = [
   },
   {
     title: "Supplements — nüchtern betrachtet",
-    body: "Es gibt keine Studie, die Magnesium+ALA+EGCG (\"Rolling Rolls\") als Schutz vor MDMA-Neurotoxizität klinisch nachweist — die Evidenz ist Tierversuch + Anekdote. Magnesium 200–400 mg vor/während kann gegen Kieferpressen helfen. 5-HTP frühestens 12–24 h nach MDMA und nicht zusammen mit MAOI.",
+    body: 'Es gibt keine Studie, die Magnesium+ALA+EGCG ("Rolling Rolls") als Schutz vor MDMA-Neurotoxizität klinisch nachweist — die Evidenz ist Tierversuch + Anekdote. Magnesium 200–400 mg vor/während kann gegen Kieferpressen helfen. 5-HTP frühestens 12–24 h nach MDMA und nicht zusammen mit MAOI.',
   },
 ];
 

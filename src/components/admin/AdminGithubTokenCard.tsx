@@ -8,7 +8,9 @@ import {
 } from "@/lib/adminSecrets.functions";
 
 export function AdminGithubTokenCard() {
-  const [status, setStatus] = useState<{ set: boolean; storedInDb: boolean; last4: string } | null>(null);
+  const [status, setStatus] = useState<{ set: boolean; storedInDb: boolean; last4: string } | null>(
+    null,
+  );
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -74,7 +76,9 @@ export function AdminGithubTokenCard() {
           disabled={busy || value.trim().length < 20}
           onClick={() =>
             run(async () => {
-              const r = await adminSecretSave({ data: { name: "GITHUB_TOKEN", value: value.trim() } });
+              const r = await adminSecretSave({
+                data: { name: "GITHUB_TOKEN", value: value.trim() },
+              });
               setValue("");
               return `Token gespeichert · …${r.last4}`;
             })

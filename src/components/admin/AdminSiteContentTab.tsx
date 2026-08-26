@@ -16,8 +16,7 @@ const KNOWN: { key: string; label: string; hint: string; placeholder: string }[]
     key: "about_intro",
     label: "Über-mich-Text (Justin)",
     hint: "Der persönliche Einleitungstext auf /about. Markdown-light: **fett**, Absätze durch Leerzeile.",
-    placeholder:
-      "Ich habe selbst Erfahrungen mit über **84 psychoaktiven Substanzen** gemacht …",
+    placeholder: "Ich habe selbst Erfahrungen mit über **84 psychoaktiven Substanzen** gemacht …",
   },
   {
     key: "home_hero_lead",
@@ -99,8 +98,8 @@ export function AdminSiteContentTab() {
     <div className="space-y-3">
       <div className="rounded-2xl glass p-4 space-y-2">
         <p className="text-sm">
-          <strong>Info-Texte direkt bearbeiten.</strong> Hier wird der lange Fließtext der
-          Seiten gepflegt — z. B. Justins Über-mich-Text oder andere Editorial-Blöcke.
+          <strong>Info-Texte direkt bearbeiten.</strong> Hier wird der lange Fließtext der Seiten
+          gepflegt — z. B. Justins Über-mich-Text oder andere Editorial-Blöcke.
         </p>
         <p className="text-xs text-muted-foreground">
           Speichern wirkt sofort live. Leer lassen = es greift der im Code hinterlegte Default.
@@ -136,9 +135,7 @@ export function AdminSiteContentTab() {
       )}
 
       {loading ? (
-        <div className="rounded-2xl glass p-8 text-center text-sm text-muted-foreground">
-          Lade…
-        </div>
+        <div className="rounded-2xl glass p-8 text-center text-sm text-muted-foreground">Lade…</div>
       ) : (
         <ul className="space-y-2">
           {merged.map((row) => (
@@ -154,7 +151,14 @@ function ContentRow({
   row,
   reload,
 }: {
-  row: { key: string; content: string; updated_at: string; hint?: string; label?: string; placeholder?: string };
+  row: {
+    key: string;
+    content: string;
+    updated_at: string;
+    hint?: string;
+    label?: string;
+    placeholder?: string;
+  };
   reload: () => Promise<void>;
 }) {
   const [editing, setEditing] = useState(false);
@@ -210,9 +214,7 @@ function ContentRow({
               </span>
             )}
           </div>
-          {row.hint && (
-            <p className="text-xs text-muted-foreground mt-1">{row.hint}</p>
-          )}
+          {row.hint && <p className="text-xs text-muted-foreground mt-1">{row.hint}</p>}
         </div>
         <div className="flex items-center gap-1 shrink-0">
           {!editing && (

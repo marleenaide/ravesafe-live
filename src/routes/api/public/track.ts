@@ -55,10 +55,7 @@ export const Route = createFileRoute("/api/public/track")({
           } else {
             return Response.json({ ok: false }, { status: 400 });
           }
-          return Response.json(
-            { ok: true },
-            { headers: { "Access-Control-Allow-Origin": "*" } },
-          );
+          return Response.json({ ok: true }, { headers: { "Access-Control-Allow-Origin": "*" } });
         } catch (e) {
           console.error("track error", e);
           return Response.json(

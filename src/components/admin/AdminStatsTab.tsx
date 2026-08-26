@@ -96,7 +96,10 @@ export function AdminStatsTab() {
     () => Math.max(1, ...(stats?.eventsByDay ?? []).map((d) => d.count)),
     [stats],
   );
-  const maxByHour = useMemo(() => Math.max(1, ...(stats?.byHour ?? []).map((d) => d.count)), [stats]);
+  const maxByHour = useMemo(
+    () => Math.max(1, ...(stats?.byHour ?? []).map((d) => d.count)),
+    [stats],
+  );
   const maxByWeekday = useMemo(
     () => Math.max(1, ...(stats?.byWeekday ?? []).map((d) => d.count)),
     [stats],
@@ -325,7 +328,12 @@ export function AdminStatsTab() {
             ) : (
               <ul className="space-y-1.5">
                 {stats.topReferrers.map((r) => (
-                  <Bar key={r.key} label={r.key} value={r.count} max={stats.topReferrers[0].count} />
+                  <Bar
+                    key={r.key}
+                    label={r.key}
+                    value={r.count}
+                    max={stats.topReferrers[0].count}
+                  />
                 ))}
               </ul>
             )}

@@ -21,12 +21,7 @@ import { toast } from "sonner";
 
 const PROJECT_ID = "91fcc3dc-3809-4b8b-b992-beef8f90afa1";
 const LOVABLE_PROJECT_URL = `https://lovable.dev/projects/${PROJECT_ID}`;
-const SUGGESTED_REPO_NAMES = [
-  "ravesafe-life",
-  "ravesafe-app",
-  "ravesafe-web",
-  "ravesafe-fun",
-];
+const SUGGESTED_REPO_NAMES = ["ravesafe-life", "ravesafe-app", "ravesafe-web", "ravesafe-fun"];
 
 export function AdminDevTab() {
   const [installs, setInstalls] = useState<{
@@ -44,8 +39,7 @@ export function AdminDevTab() {
     void (async () => {
       try {
         const res = await adminGetStats({ data: { days: 90 } });
-        const find = (k: string) =>
-          res.topEvents?.find((e) => e.key === k)?.count ?? 0;
+        const find = (k: string) => res.topEvents?.find((e) => e.key === k)?.count ?? 0;
         setInstalls({
           installed: find("pwa_installed"),
           promptShown: find("pwa_install_prompt_shown"),
@@ -129,7 +123,6 @@ export function AdminDevTab() {
     }
   }
 
-
   return (
     <div className="space-y-5">
       {/* Quick-Access: Aktuellster Code für GitHub */}
@@ -139,8 +132,8 @@ export function AdminDevTab() {
           <h2 className="text-lg font-semibold">Aktuellsten Quellcode holen</h2>
         </div>
         <p className="text-sm text-muted-foreground">
-          Immer die neueste Version — vollständiger TypeScript-Quellcode,
-          direkt für GitHub nutzbar. Zwei Ein-Klick-Wege:
+          Immer die neueste Version — vollständiger TypeScript-Quellcode, direkt für GitHub nutzbar.
+          Zwei Ein-Klick-Wege:
         </p>
         <div className="grid gap-2 sm:grid-cols-2">
           <a
@@ -154,8 +147,8 @@ export function AdminDevTab() {
               Code als ZIP herunterladen
             </span>
             <span className="text-[11px] opacity-90">
-              Öffnet Lovable → Code-Ansicht → „Download codebase". Enthält den
-              kompletten Quellcode, fertig zum Hochladen auf GitHub.
+              Öffnet Lovable → Code-Ansicht → „Download codebase". Enthält den kompletten Quellcode,
+              fertig zum Hochladen auf GitHub.
             </span>
           </a>
           <a
@@ -169,15 +162,15 @@ export function AdminDevTab() {
               GitHub-Repo verbinden / öffnen
             </span>
             <span className="text-[11px] text-muted-foreground">
-              Einmal verbinden (+ Menü → GitHub) — danach pusht jede Änderung
-              automatisch live in dein Repository.
+              Einmal verbinden (+ Menü → GitHub) — danach pusht jede Änderung automatisch live in
+              dein Repository.
             </span>
           </a>
         </div>
         <p className="text-[11px] text-muted-foreground">
-          Hinweis: Aus Sicherheitsgründen kann die laufende Web-App den
-          Quellcode nicht selbst ausliefern — sie kennt nur ihren kompilierten
-          Build. Beide Buttons führen direkt zum echten, immer aktuellen Code.
+          Hinweis: Aus Sicherheitsgründen kann die laufende Web-App den Quellcode nicht selbst
+          ausliefern — sie kennt nur ihren kompilierten Build. Beide Buttons führen direkt zum
+          echten, immer aktuellen Code.
         </p>
       </section>
 
@@ -185,14 +178,11 @@ export function AdminDevTab() {
       <section className="rounded-2xl glass p-5 space-y-3 border border-secondary/30">
         <div className="flex items-center gap-2">
           <Github className="h-5 w-5 text-secondary" />
-          <h2 className="text-lg font-semibold">
-            Neues GitHub-Repo erstellen & verbinden
-          </h2>
+          <h2 className="text-lg font-semibold">Neues GitHub-Repo erstellen & verbinden</h2>
         </div>
         <p className="text-sm text-muted-foreground">
-          Geführter 3-Schritt-Assistent. Aus Sicherheitsgründen kann die
-          laufende App das Repo nicht eigenständig erstellen — sie führt dich
-          aber per Ein-Klick durch jeden Schritt.
+          Geführter 3-Schritt-Assistent. Aus Sicherheitsgründen kann die laufende App das Repo nicht
+          eigenständig erstellen — sie führt dich aber per Ein-Klick durch jeden Schritt.
         </p>
 
         {/* Schritt 1 — Repo-Name */}
@@ -249,8 +239,7 @@ export function AdminDevTab() {
           </div>
           <p className="text-xs text-foreground/90">
             Klick auf den Button → im Editor unten links auf{" "}
-            <strong>+ Menü → GitHub → Connect project</strong> →
-            GitHub-Authorisierung erlauben.
+            <strong>+ Menü → GitHub → Connect project</strong> → GitHub-Authorisierung erlauben.
           </p>
           <a
             href={LOVABLE_PROJECT_URL}
@@ -273,9 +262,8 @@ export function AdminDevTab() {
             <code className="rounded bg-background/60 px-1 py-0.5 font-mono text-[11px]">
               {repoName || "mein-repo"}
             </code>{" "}
-            ein und klicke <strong>„Create Repository"</strong>. Lovable
-            überträgt den kompletten Code und aktiviert die Live-Sync — ab
-            jetzt landet jede Änderung automatisch auf GitHub.
+            ein und klicke <strong>„Create Repository"</strong>. Lovable überträgt den kompletten
+            Code und aktiviert die Live-Sync — ab jetzt landet jede Änderung automatisch auf GitHub.
           </p>
           <div className="flex flex-wrap gap-2">
             <a
@@ -289,8 +277,8 @@ export function AdminDevTab() {
             </a>
           </div>
           <p className="text-[10px] text-muted-foreground">
-            Optional: Reserviert den Namen schon auf github.com — Lovable
-            verbindet sich danach im Schritt 2 mit genau diesem Repo.
+            Optional: Reserviert den Namen schon auf github.com — Lovable verbindet sich danach im
+            Schritt 2 mit genau diesem Repo.
           </p>
         </div>
       </section>
@@ -302,10 +290,9 @@ export function AdminDevTab() {
           <h2 className="text-lg font-semibold">Inhalts-Snapshot (Backup)</h2>
         </div>
         <p className="text-sm text-muted-foreground">
-          Lädt alle Admin-Inhalte (Feature-Flags, UI-Texte, Info-Texte,
-          Substanz-Overrides, Beiträge) als eine JSON-Datei runter — perfekt
-          als Backup oder zum manuellen Hinzufügen ins Git-Repo. Wiederherstellung
-          per Upload.
+          Lädt alle Admin-Inhalte (Feature-Flags, UI-Texte, Info-Texte, Substanz-Overrides,
+          Beiträge) als eine JSON-Datei runter — perfekt als Backup oder zum manuellen Hinzufügen
+          ins Git-Repo. Wiederherstellung per Upload.
         </p>
 
         <div className="grid gap-2 sm:grid-cols-2">
@@ -378,16 +365,14 @@ export function AdminDevTab() {
 
       {/* PWA-Installationen */}
 
-
-
       <section className="rounded-2xl glass p-5 space-y-3">
         <div className="flex items-center gap-2">
           <Smartphone className="h-5 w-5 text-secondary" />
           <h2 className="text-lg font-semibold">App-Installationen (Home-Bildschirm)</h2>
         </div>
         <p className="text-xs text-muted-foreground">
-          Zählt, wie oft die App tatsächlich als PWA installiert oder im
-          Standalone-Modus geöffnet wurde (letzte 90 Tage).
+          Zählt, wie oft die App tatsächlich als PWA installiert oder im Standalone-Modus geöffnet
+          wurde (letzte 90 Tage).
         </p>
         {loading ? (
           <p className="text-sm text-muted-foreground">Lade…</p>
@@ -399,8 +384,8 @@ export function AdminDevTab() {
           </div>
         )}
         <p className="text-[11px] text-muted-foreground">
-          Hinweis: iOS Safari liefert kein „appinstalled"-Event. Dort wird
-          jeder erste Start im Home-Bildschirm-Modus als „App-Start" gezählt.
+          Hinweis: iOS Safari liefert kein „appinstalled"-Event. Dort wird jeder erste Start im
+          Home-Bildschirm-Modus als „App-Start" gezählt.
         </p>
       </section>
 
@@ -411,8 +396,8 @@ export function AdminDevTab() {
           <h2 className="text-lg font-semibold">Code auf GitHub übertragen</h2>
         </div>
         <p className="text-sm text-muted-foreground">
-          So bekommst du deinen Code in ein eigenes GitHub-Repository — komplett
-          automatisch, ohne Programmier-Kenntnisse:
+          So bekommst du deinen Code in ein eigenes GitHub-Repository — komplett automatisch, ohne
+          Programmier-Kenntnisse:
         </p>
         <ol className="space-y-2 text-sm list-decimal list-inside text-foreground/90">
           <li>
@@ -421,12 +406,12 @@ export function AdminDevTab() {
           </li>
           <li>Autorisiere die Lovable GitHub-App und wähle dein GitHub-Konto.</li>
           <li>
-            Klicke <strong>„Create Repository"</strong> — Lovable legt das Repo
-            an und überträgt den gesamten Code.
+            Klicke <strong>„Create Repository"</strong> — Lovable legt das Repo an und überträgt den
+            gesamten Code.
           </li>
           <li>
-            Ab jetzt sind beide Seiten verbunden: Änderungen hier werden
-            automatisch zu GitHub gepusht — und umgekehrt.
+            Ab jetzt sind beide Seiten verbunden: Änderungen hier werden automatisch zu GitHub
+            gepusht — und umgekehrt.
           </li>
         </ol>
         <div className="flex flex-wrap gap-2 pt-1">
@@ -461,11 +446,15 @@ export function AdminDevTab() {
           Du willst den Code nur einmalig sichern oder lokal weiterarbeiten?
         </p>
         <ol className="space-y-2 text-sm list-decimal list-inside text-foreground/90">
-          <li>Öffne das Projekt im <strong>Lovable-Editor</strong> (Button oben).</li>
-          <li>Wechsle oben links zur <strong>Code-Ansicht</strong> („&lt;/&gt;"-Symbol).</li>
           <li>
-            Klicke unten in der Datei-Seitenleiste auf{" "}
-            <strong>„Download codebase"</strong> — fertig.
+            Öffne das Projekt im <strong>Lovable-Editor</strong> (Button oben).
+          </li>
+          <li>
+            Wechsle oben links zur <strong>Code-Ansicht</strong> („&lt;/&gt;"-Symbol).
+          </li>
+          <li>
+            Klicke unten in der Datei-Seitenleiste auf <strong>„Download codebase"</strong> —
+            fertig.
           </li>
         </ol>
       </section>
@@ -477,11 +466,11 @@ export function AdminDevTab() {
           <h2 className="text-lg font-semibold">Code direkt im Browser bearbeiten</h2>
         </div>
         <p className="text-sm text-muted-foreground">
-          Sobald dein Repo bei GitHub liegt, kannst du jede Datei direkt online
-          editieren — kein Editor-Setup nötig. Drücke einfach <kbd className="px-1.5 py-0.5 rounded bg-muted text-[11px]">.</kbd>{" "}
-          (Punkt-Taste) auf der GitHub-Seite deines Repos und du landest in
-          einem vollwertigen VS-Code im Browser. Änderungen committen → Lovable
-          übernimmt sie automatisch.
+          Sobald dein Repo bei GitHub liegt, kannst du jede Datei direkt online editieren — kein
+          Editor-Setup nötig. Drücke einfach{" "}
+          <kbd className="px-1.5 py-0.5 rounded bg-muted text-[11px]">.</kbd> (Punkt-Taste) auf der
+          GitHub-Seite deines Repos und du landest in einem vollwertigen VS-Code im Browser.
+          Änderungen committen → Lovable übernimmt sie automatisch.
         </p>
       </section>
 
@@ -516,15 +505,7 @@ export function AdminDevTab() {
   );
 }
 
-function Stat({
-  label,
-  value,
-  highlight,
-}: {
-  label: string;
-  value: number;
-  highlight?: boolean;
-}) {
+function Stat({ label, value, highlight }: { label: string; value: number; highlight?: boolean }) {
   return (
     <div
       className={`rounded-xl p-3 ${
@@ -559,9 +540,7 @@ function CopyRow({
   return (
     <li className="flex items-center justify-between gap-2 rounded-lg bg-muted/20 px-3 py-2">
       <div className="min-w-0 flex-1">
-        <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-          {label}
-        </div>
+        <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
         <div className="font-mono truncate">{value}</div>
       </div>
       <button

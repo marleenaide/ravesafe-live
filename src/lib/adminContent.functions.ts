@@ -151,7 +151,10 @@ export const adminGetStats = createServerFn({ method: "POST" })
       const ts = new Date(createdAt).getTime();
       const day = createdAt.slice(0, 10);
       byDay.set(day, (byDay.get(day) ?? 0) + 1);
-      byHour.set(new Date(createdAt).getUTCHours(), (byHour.get(new Date(createdAt).getUTCHours()) ?? 0) + 1);
+      byHour.set(
+        new Date(createdAt).getUTCHours(),
+        (byHour.get(new Date(createdAt).getUTCHours()) ?? 0) + 1,
+      );
       const wd = new Date(createdAt).getUTCDay();
       byWeekday.set(wd, (byWeekday.get(wd) ?? 0) + 1);
 
@@ -208,9 +211,8 @@ export const adminGetStats = createServerFn({ method: "POST" })
     const newSessions = Math.max(0, totalSessions - returningSessions);
     const totalViews = views.length;
 
-    const prevSessions = new Set(
-      prevViews.map((v) => v.session_id).filter(Boolean) as string[],
-    ).size;
+    const prevSessions = new Set(prevViews.map((v) => v.session_id).filter(Boolean) as string[])
+      .size;
     const pct = (now: number, before: number) =>
       before > 0 ? (now - before) / before : now > 0 ? 1 : 0;
 
@@ -275,8 +277,6 @@ export const adminGetStats = createServerFn({ method: "POST" })
       })),
     };
   });
-
-
 
 // ─────────────────────────────────────────────────────────────────────────
 // UI TEXTS
@@ -458,7 +458,14 @@ export const adminGetActiveSessions = createServerFn({ method: "GET" }).handler(
 
   const liveMap = new Map<
     string,
-    { sid: string; path: string; country: string | null; lastSeen: string; views: number; referrer: string | null }
+    {
+      sid: string;
+      path: string;
+      country: string | null;
+      lastSeen: string;
+      views: number;
+      referrer: string | null;
+    }
   >();
   for (const v of views ?? []) {
     const sid = v.session_id || "anon";
@@ -476,9 +483,7 @@ export const adminGetActiveSessions = createServerFn({ method: "GET" }).handler(
       });
     }
   }
-  const liveVisitors = [...liveMap.values()].sort((a, b) =>
-    a.lastSeen < b.lastSeen ? 1 : -1,
-  );
+  const liveVisitors = [...liveMap.values()].sort((a, b) => (a.lastSeen < b.lastSeen ? 1 : -1));
 
   // 2) Eingeloggte Auth-User (letzte Aktivität < 30 Min)
   let authUsers: { id: string; email: string | null; lastSignIn: string | null }[] = [];
@@ -501,10 +506,7 @@ export const adminGetActiveSessions = createServerFn({ method: "GET" }).handler(
     .order("created_at", { ascending: false })
     .limit(1000);
 
-  const subMap = new Map<
-    string,
-    { sid: string; substance: string; lastSeen: string }
-  >();
+  const subMap = new Map<string, { sid: string; substance: string; lastSeen: string }>();
   for (const e of subEvents ?? []) {
     const sid = e.session_id || "anon";
     const key = `${sid}::${e.detail}`;
@@ -516,9 +518,7 @@ export const adminGetActiveSessions = createServerFn({ method: "GET" }).handler(
       });
     }
   }
-  const substanceSessions = [...subMap.values()].sort((a, b) =>
-    a.lastSeen < b.lastSeen ? 1 : -1,
-  );
+  const substanceSessions = [...subMap.values()].sort((a, b) => (a.lastSeen < b.lastSeen ? 1 : -1));
 
   return {
     authRequired: false as const,
@@ -585,13 +585,7 @@ const SNAPSHOT_TABLES = [
   "posts",
 ] as const;
 
-type JsonValue =
-  | string
-  | number
-  | boolean
-  | null
-  | { [k: string]: JsonValue }
-  | JsonValue[];
+type JsonValue = string | number | boolean | null | { [k: string]: JsonValue } | JsonValue[];
 type JsonRow = { [k: string]: JsonValue };
 type SnapshotPayload = {
   ok: true;
@@ -636,11 +630,7 @@ const SnapshotInput = z.object({
 export const adminImportSnapshot = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => SnapshotInput.parse(d))
   .handler(
-    async ({
-      data,
-    }): Promise<
-      { ok: true; counts: Record<string, number> } | SnapshotAuthFail
-    > => {
+    async ({ data }): Promise<{ ok: true; counts: Record<string, number> } | SnapshotAuthFail> => {
       if (!(await useAdminSessionGate())) {
         return { ok: false, authRequired: true };
       }
@@ -661,8 +651,7 @@ export const adminImportSnapshot = createServerFn({ method: "POST" })
           const { error: delErr } = await supabaseAdmin.from(t).delete().or(guard);
           if (delErr) throw new Error(`${t} clear: ${delErr.message}`);
         }
-        const conflictKey =
-          t === "posts" ? "id" : t === "substance_overrides" ? "slug" : "key";
+        const conflictKey = t === "posts" ? "id" : t === "substance_overrides" ? "slug" : "key";
         // Snapshot rows are validated by Zod; cast to bypass generated row type
         // since we round-trip the exact shape that came from the same table.
         const { error } = await supabaseAdmin
@@ -701,9 +690,7 @@ export const adminListAuthUsers = createServerFn({ method: "POST" })
     const q = data.search?.toLowerCase().trim();
     const filtered = q
       ? (list?.users ?? []).filter(
-          (u) =>
-            (u.email ?? "").toLowerCase().includes(q) ||
-            u.id.toLowerCase().includes(q),
+          (u) => (u.email ?? "").toLowerCase().includes(q) || u.id.toLowerCase().includes(q),
         )
       : (list?.users ?? []);
     const { data: roles } = await supabaseAdmin
@@ -728,9 +715,7 @@ export const adminListAuthUsers = createServerFn({ method: "POST" })
   });
 
 export const adminDeleteAuthUser = createServerFn({ method: "POST" })
-  .inputValidator((d: { userId: string }) =>
-    z.object({ userId: z.string().uuid() }).parse(d),
-  )
+  .inputValidator((d: { userId: string }) => z.object({ userId: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
     if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
     const { error } = await supabaseAdmin.auth.admin.deleteUser(data.userId);
@@ -754,9 +739,7 @@ export const adminSendPasswordReset = createServerFn({ method: "POST" })
 
 export const adminSetUserBan = createServerFn({ method: "POST" })
   .inputValidator((d: { userId: string; banned: boolean }) =>
-    z
-      .object({ userId: z.string().uuid(), banned: z.boolean() })
-      .parse(d),
+    z.object({ userId: z.string().uuid(), banned: z.boolean() }).parse(d),
   )
   .handler(async ({ data }) => {
     if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
@@ -769,19 +752,14 @@ export const adminSetUserBan = createServerFn({ method: "POST" })
 
 export const adminSetAdminRole = createServerFn({ method: "POST" })
   .inputValidator((d: { userId: string; isAdmin: boolean }) =>
-    z
-      .object({ userId: z.string().uuid(), isAdmin: z.boolean() })
-      .parse(d),
+    z.object({ userId: z.string().uuid(), isAdmin: z.boolean() }).parse(d),
   )
   .handler(async ({ data }) => {
     if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
     if (data.isAdmin) {
       const { error } = await supabaseAdmin
         .from("user_roles")
-        .upsert(
-          { user_id: data.userId, role: "admin" },
-          { onConflict: "user_id,role" },
-        );
+        .upsert({ user_id: data.userId, role: "admin" }, { onConflict: "user_id,role" });
       if (error) throw new Error(error.message);
     } else {
       const { error } = await supabaseAdmin
@@ -799,18 +777,17 @@ export const adminSetAdminRole = createServerFn({ method: "POST" })
 // ─────────────────────────────────────────────────────────────────────────
 
 export const adminPurgeAnalytics = createServerFn({ method: "POST" })
-  .inputValidator(
-    (d: { olderThanDays?: number; sessionId?: string; all?: boolean }) =>
-      z
-        .object({
-          olderThanDays: z.number().int().min(1).max(3650).optional(),
-          sessionId: z.string().min(1).max(200).optional(),
-          all: z.boolean().optional(),
-        })
-        .refine((v) => v.olderThanDays || v.sessionId || v.all, {
-          message: "Mindestens ein Filter erforderlich",
-        })
-        .parse(d),
+  .inputValidator((d: { olderThanDays?: number; sessionId?: string; all?: boolean }) =>
+    z
+      .object({
+        olderThanDays: z.number().int().min(1).max(3650).optional(),
+        sessionId: z.string().min(1).max(200).optional(),
+        all: z.boolean().optional(),
+      })
+      .refine((v) => v.olderThanDays || v.sessionId || v.all, {
+        message: "Mindestens ein Filter erforderlich",
+      })
+      .parse(d),
   )
   .handler(async ({ data }) => {
     if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
@@ -823,9 +800,7 @@ export const adminPurgeAnalytics = createServerFn({ method: "POST" })
         q = q.neq("id", "00000000-0000-0000-0000-000000000000");
       } else {
         if (data.olderThanDays) {
-          const cutoff = new Date(
-            Date.now() - data.olderThanDays * 86400_000,
-          ).toISOString();
+          const cutoff = new Date(Date.now() - data.olderThanDays * 86400_000).toISOString();
           q = q.lt("created_at", cutoff);
         }
         if (data.sessionId) {
@@ -840,32 +815,26 @@ export const adminPurgeAnalytics = createServerFn({ method: "POST" })
     return { ok: true, deletedViews, deletedEvents };
   });
 
-export const adminAnalyticsSummary = createServerFn({ method: "GET" }).handler(
-  async () => {
-    if (!(await useAdminSessionGate()))
-      return { authRequired: true as const, views: 0, events: 0, oldestView: null };
-    const [{ count: views }, { count: events }, { data: oldest }] = await Promise.all([
-      supabaseAdmin.from("page_views").select("id", { count: "exact", head: true }),
-      supabaseAdmin.from("usage_events").select("id", { count: "exact", head: true }),
-      supabaseAdmin
-        .from("page_views")
-        .select("created_at")
-        .order("created_at", { ascending: true })
-        .limit(1)
-        .maybeSingle(),
-    ]);
-    return {
-      authRequired: false as const,
-      views: views ?? 0,
-      events: events ?? 0,
-      oldestView: oldest?.created_at ?? null,
-    };
-  },
-);
-
-
-
-
+export const adminAnalyticsSummary = createServerFn({ method: "GET" }).handler(async () => {
+  if (!(await useAdminSessionGate()))
+    return { authRequired: true as const, views: 0, events: 0, oldestView: null };
+  const [{ count: views }, { count: events }, { data: oldest }] = await Promise.all([
+    supabaseAdmin.from("page_views").select("id", { count: "exact", head: true }),
+    supabaseAdmin.from("usage_events").select("id", { count: "exact", head: true }),
+    supabaseAdmin
+      .from("page_views")
+      .select("created_at")
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .maybeSingle(),
+  ]);
+  return {
+    authRequired: false as const,
+    views: views ?? 0,
+    events: events ?? 0,
+    oldestView: oldest?.created_at ?? null,
+  };
+});
 
 // ─────────────────────────────────────────────────────────────────────────
 // FEATURE FLAG: löschen (Admin kann Seiten/Funktionen selbst entfernen)

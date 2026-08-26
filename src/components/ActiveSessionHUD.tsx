@@ -56,11 +56,16 @@ export function ActiveSessionHUD() {
                 <div key={entry.id} className="space-y-1.5">
                   <div className="flex items-center gap-2">
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm font-medium truncate">{sub?.name ?? entry.substanceId}</div>
+                      <div className="text-sm font-medium truncate">
+                        {sub?.name ?? entry.substanceId}
+                      </div>
                       <div className="text-[10px] text-muted-foreground">
                         {info.label} · seit {formatMin(info.elapsedMin)}
                         {info.nextEvent && info.nextEvent.inMin > 0 && (
-                          <> · {info.nextEvent.label} in {formatMin(info.nextEvent.inMin)}</>
+                          <>
+                            {" "}
+                            · {info.nextEvent.label} in {formatMin(info.nextEvent.inMin)}
+                          </>
                         )}
                       </div>
                     </div>
@@ -83,11 +88,18 @@ export function ActiveSessionHUD() {
               );
             })}
             <div className="grid grid-cols-3 gap-1.5 pt-2 border-t border-border/40">
-              <Link to="/session/active" className="text-[10px] rounded-lg bg-muted/30 hover:bg-muted/50 px-2 py-1.5 text-center transition">
+              <Link
+                to="/session/active"
+                className="text-[10px] rounded-lg bg-muted/30 hover:bg-muted/50 px-2 py-1.5 text-center transition"
+              >
                 Vollansicht
               </Link>
               <button
-                onClick={() => alert("💧 Trink ein Glas Wasser. Über die Stunden verteilt — keine Liter auf einmal.")}
+                onClick={() =>
+                  alert(
+                    "💧 Trink ein Glas Wasser. Über die Stunden verteilt — keine Liter auf einmal.",
+                  )
+                }
                 className="text-[10px] rounded-lg bg-muted/30 hover:bg-muted/50 px-2 py-1.5 inline-flex items-center justify-center gap-1 transition"
               >
                 <Droplets className="h-3 w-3" /> Wasser
