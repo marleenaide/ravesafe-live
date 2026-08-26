@@ -448,18 +448,12 @@
   body {
     background: #fff !important;
   }
-  body * {
-    visibility: hidden !important;
-  }
-  .print-report,
-  .print-report * {
-    visibility: visible !important;
+  body > *:not(.print-report) {
+    display: none !important;
   }
   .print-report {
     display: block;
-    position: absolute;
-    left: 0;
-    top: 0;
+    position: static;
     width: 100%;
     padding: 0;
     color: #111;
