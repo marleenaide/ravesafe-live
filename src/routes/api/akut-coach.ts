@@ -86,8 +86,17 @@ export const Route = createFileRoute("/api/akut-coach")({
         });
         if (blocked) return blocked;
 
+        let body: Body;
         try {
-          const body = (await request.json()) as Body;
+          body = (await request.json()) as Body;
+        } catch {
+          return new Response(JSON.stringify({ error: "invalid_json_body" }), {
+            status: 400,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+
+        try {
           const groqKey = process.env.GROQ_API_KEY;
           const lovableKey = process.env.LOVABLE_API_KEY;
           if (!groqKey && !lovableKey) {
