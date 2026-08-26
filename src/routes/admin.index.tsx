@@ -9,6 +9,7 @@ import {
   Eye,
   EyeOff,
   Lock,
+  Fingerprint,
   Delete,
   ArrowLeft,
 } from "lucide-react";
@@ -44,6 +45,11 @@ import { AdminDesignStudioTab } from "@/components/admin/AdminDesignStudioTab";
 import { AdminKeysTab } from "@/components/admin/AdminKeysTab";
 import { supabase } from "@/integrations/supabase/client";
 import { adminMagicExchange } from "@/lib/adminMagic.functions";
+import {
+  adminPasskeyStatus,
+  adminPasskeyAuthOptions,
+  adminPasskeyAuthVerify,
+} from "@/lib/adminPasskey.functions";
 
 
 
@@ -326,6 +332,47 @@ function LoginCard({ onSuccess }: { onSuccess: () => void }) {
     return () => window.removeEventListener("keydown", onKey);
   });
 
+  // Face ID / Touch ID
+  const [bioAvailable, setBioAvailable] = useState(false);
+  const [bioBusy, setBioBusy] = useState(false);
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const [{ platformAuthenticatorIsAvailable }, status] = await Promise.all([
+          import("@simplewebauthn/browser"),
+          adminPasskeyStatus(),
+        ]);
+        setBioAvailable(status.available && (await platformAuthenticatorIsAvailable()));
+      } catch {
+        setBioAvailable(false);
+      }
+    })();
+  }, []);
+
+  async function biometricLogin() {
+    if (bioBusy || isLocked) return;
+    setBioBusy(true);
+    setErr(null);
+    try {
+      const { startAuthentication } = await import("@simplewebauthn/browser");
+      const options = await adminPasskeyAuthOptions();
+      const response = await startAuthentication({ optionsJSON: options as never });
+      await adminPasskeyAuthVerify({ data: { response } });
+      logAdminAudit("login_success", "Face ID / Touch ID");
+      onSuccess();
+    } catch {
+      setErr("Biometrie fehlgeschlagen");
+    } finally {
+      setBioBusy(false);
+    }
+  }
+
+  useEffect(() => {
+    if (bioAvailable && !isLocked) void biometricLogin();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bioAvailable]);
+
   const dots = Math.max(PASSCODE_LENGTH, code.length);
 
   return (
@@ -406,8 +453,20 @@ function LoginCard({ onSuccess }: { onSuccess: () => void }) {
         )}
       </div>
 
+      {bioAvailable && (
+        <button
+          type="button"
+          onClick={() => void biometricLogin()}
+          disabled={bioBusy || isLocked}
+          className="mt-7 inline-flex items-center gap-2 text-sm font-medium text-primary disabled:opacity-40"
+        >
+          <Fingerprint className="h-5 w-5" />
+          {bioBusy ? "Warte auf Face ID / Touch ID…" : "Mit Face ID / Touch ID entsperren"}
+        </button>
+      )}
+
       <p className="mt-8 text-center text-[0.7rem] text-muted-foreground">
-        Zugriff wird protokolliert · Codes bleiben ausschließlich serverseitig.
+        Zugriff wird protokolliert · Code und Biometrie werden ausschließlich serverseitig geprüft.
       </p>
     </div>
   );
