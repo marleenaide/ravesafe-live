@@ -19,6 +19,7 @@ import {
   type RiskAxis,
 } from "@/lib/mixRisk";
 import { DetailGate } from "@/components/DetailGate";
+import { MixRiskReport } from "@/components/MixRiskReport";
 
 const AXIS_ICON: Record<RiskAxis, typeof Wind> = {
   respiratory: Wind,
@@ -173,6 +174,8 @@ export function MixRiskParameters({ selected }: { selected: string[] }) {
           </p>
         </div>
       )}
+
+      <MixRiskReport selected={selected} />
 
       <p className="mt-3 text-[11px] text-muted-foreground">
         Orientierungswerte aus TripSit, PsychonautWiki, EMCDDA und Fachliteratur — keine
