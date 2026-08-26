@@ -38,10 +38,16 @@
   --color-aurora-2: var(--aurora-2);
   --color-aurora-3: var(--aurora-3);
   --color-aurora-4: var(--aurora-4);
+  --color-cat-violet: var(--cat-violet);
+  --color-cat-magenta: var(--cat-magenta);
+  --color-cat-cyan: var(--cat-cyan);
+  --color-cat-amber: var(--cat-amber);
+  --color-cat-lime: var(--cat-lime);
   --font-display: "Archivo", system-ui, sans-serif;
   --font-body: "Manrope", system-ui, sans-serif;
   --font-sans: "Manrope", system-ui, sans-serif;
 }
+
 
 :root {
   --radius: 0.5rem;
