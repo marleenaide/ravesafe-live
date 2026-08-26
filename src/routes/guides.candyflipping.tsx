@@ -175,7 +175,7 @@ function CandyflippingGuide() {
         </h2>
         <ul className="space-y-2 text-muted-foreground leading-relaxed">
           <li className="flex gap-2">
-            <AlertTriangle className="h-4 w-4 mt-1 shrink-0 text-amber-500" />
+            <AlertTriangle className="h-4 w-4 mt-1 shrink-0 text-risk-caution" />
             <span>
               <strong className="text-foreground">Überhitzung &amp; Dehydrierung:</strong> Beide
               Substanzen stören die Thermoregulation. Tanzen auf vollem Floor + zu wenig Trinken =
@@ -184,7 +184,7 @@ function CandyflippingGuide() {
             </span>
           </li>
           <li className="flex gap-2">
-            <AlertTriangle className="h-4 w-4 mt-1 shrink-0 text-amber-500" />
+            <AlertTriangle className="h-4 w-4 mt-1 shrink-0 text-risk-caution" />
             <span>
               <strong className="text-foreground">Serotonerge Überlastung:</strong> Beide wirken auf
               das Serotonin-System. Vorerkrankungen, SSRI/SNRI/MAOI-Medikamente oder weitere
@@ -192,7 +192,7 @@ function CandyflippingGuide() {
             </span>
           </li>
           <li className="flex gap-2">
-            <AlertTriangle className="h-4 w-4 mt-1 shrink-0 text-amber-500" />
+            <AlertTriangle className="h-4 w-4 mt-1 shrink-0 text-risk-caution" />
             <span>
               <strong className="text-foreground">Psychische Intensität:</strong> Die Kombination
               ist schwerer „steuerbar" als LSD allein. Bei Vorgeschichte von Psychose, Angststörung
@@ -200,7 +200,7 @@ function CandyflippingGuide() {
             </span>
           </li>
           <li className="flex gap-2">
-            <AlertTriangle className="h-4 w-4 mt-1 shrink-0 text-amber-500" />
+            <AlertTriangle className="h-4 w-4 mt-1 shrink-0 text-risk-caution" />
             <span>
               <strong className="text-foreground">Verunreinigungen:</strong> „LSD" ist manchmal
               NBOMe (gefährlich, bitter schmeckend), „MDMA" manchmal gestreckt oder falsch
