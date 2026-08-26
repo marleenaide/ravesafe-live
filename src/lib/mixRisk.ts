@@ -351,7 +351,7 @@ export function mixRiskProfile(ids: string[]): MixRiskProfile {
     let score = base;
     let interaction: string | undefined;
 
-    if (axis === "organ" && subs.length >= 2 && second >= 2) {
+    if (axis === "organ" && subs.length >= 2 && second >= 1) {
       // Organbelastung ist eher kumulativ als akut supra-additiv.
       score = base + 0.4; // bleibt unter der nächsten Stufe, wenn die Basis nicht selbst kritisch ist
     } else if (subs.length >= 2 && second >= 1) {
