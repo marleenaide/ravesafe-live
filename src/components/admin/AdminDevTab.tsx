@@ -500,9 +500,9 @@ export function AdminDevTab() {
           />
           <CopyRow
             label="Live-URL"
-            value="https://ravesave.de"
+            value="https://ravesave.fun"
             copied={copied === "live"}
-            onCopy={() => copy("https://ravesave.de", "live")}
+            onCopy={() => copy("https://ravesave.fun", "live")}
           />
           <CopyRow
             label="Feedback-Mail"

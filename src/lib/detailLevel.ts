@@ -7,7 +7,7 @@ import { setAiMode } from "@/lib/aiContext";
 
 export type DetailLevel = "basic" | "extended" | "expert";
 
-const KEY = "ravesave.detailLevel.v1";
+const KEY = "ravesave.funtailLevel.v1";
 const LEGACY_AI_KEY = "ravesave_ai_mode"; // einfach|normal|experte
 
 let snapshot: DetailLevel = "basic";
