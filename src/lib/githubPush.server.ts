@@ -17,7 +17,7 @@ export class GithubPushError extends Error {
 
 async function token(): Promise<string> {
   const value = await resolveSecret("GITHUB_TOKEN");
-  if (!value) throw new GithubPushError("GITHUB_TOKEN fehlt. Bitte im Admin unter „Keys & Zugänge" hinterlegen.", 500);
+  if (!value) throw new GithubPushError("GITHUB_TOKEN fehlt. Bitte im Admin unter 'Keys & Zugänge' hinterlegen.", 500);
   return value;
 }
 
