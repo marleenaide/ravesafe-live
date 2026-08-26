@@ -29,6 +29,8 @@ import { useRegisterAiContext } from "@/lib/aiContext";
 import { useDetailLevel } from "@/lib/detailLevel";
 import { DetailGate } from "@/components/DetailGate";
 import { DetailLevelSwitch } from "@/components/DetailLevelSwitch";
+import { MixRiskParameters } from "@/components/MixRiskParameters";
+
 
 export const Route = createFileRoute("/mix")({
   component: MixPage,
