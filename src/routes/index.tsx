@@ -1,3 +1,4 @@
+// RaveSafe — Harm-Reduction-Companion (build: production refresh)
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   Activity,
