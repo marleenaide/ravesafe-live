@@ -212,6 +212,17 @@ function Home() {
           Safer-Use-Wissen, akute Hilfe und Substanzprofile an einem Ort — evidenzbasiert, lokal
           gespeichert und ohne Belehrung.
         </p>
+        <p className="mt-4 border-l-2 border-secondary/60 bg-secondary/8 px-4 py-3 text-sm leading-relaxed">
+          <strong className="text-foreground">
+            Eine nüchterne Vertrauensperson ist die wirksamste Sicherheitsmaßnahme.
+          </strong>{" "}
+          <span className="text-muted-foreground">Im Notfall: </span>
+          <a href="tel:112" className="font-bold text-destructive underline underline-offset-2">
+            112
+          </a>
+          .
+        </p>
+
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
           <span className="inline-flex items-center gap-1.5 text-xs text-secondary">
             <Shield className="h-3.5 w-3.5" /> 100 % lokal
