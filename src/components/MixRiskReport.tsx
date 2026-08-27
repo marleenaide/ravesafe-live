@@ -48,6 +48,13 @@ export function MixRiskReport({ selected }: { selected: string[] }) {
   const [copied, setCopied] = useState(false);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+  // Nur wenn ein Druckbericht existiert, darf die App-Shell im Druck ausgeblendet
+  // werden — sonst wären alle anderen Seiten beim Drucken leer.
+  useEffect(() => {
+    if (!mounted || selected.length < 2) return;
+    document.body.classList.add("printing-report");
+    return () => document.body.classList.remove("printing-report");
+  }, [mounted, selected.length]);
   if (selected.length < 2) return null;
 
   const subs = subsOf(selected);
