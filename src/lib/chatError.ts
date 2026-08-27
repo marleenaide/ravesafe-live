@@ -20,7 +20,7 @@ export function describeChatError(error: unknown): ChatErrorInfo {
     error instanceof Error ? error.message : typeof error === "string" ? error : "Unbekannt";
   const msg = raw.trim().replace(/^(?:Error:\s*)?\d{3}:\s*/, "").trim() || raw.trim();
   const lower = msg.toLowerCase();
-  const status = statusFrom(msg);
+  const status = statusFrom(raw);
 
   if (
     lower.includes("failed to fetch") ||
