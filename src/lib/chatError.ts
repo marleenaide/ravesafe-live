@@ -15,9 +15,18 @@ function statusFrom(message: string): number | null {
   return m ? Number(m[1]) : null;
 }
 
-export function describeChatError(error: unknown): ChatErrorInfo {
-  const raw =
-    error instanceof Error ? error.message : typeof error === "string" ? error : "Unbekannt";
+export function describeChatError(
+  error: unknown,
+  http?: { status: number; body: string } | null,
+): ChatErrorInfo {
+  const fromHttp = http ? `${http.status}: ${http.body}` : "";
+  const fromError =
+    error instanceof Error && error.message
+      ? error.message
+      : typeof error === "string"
+        ? error
+        : "";
+  const raw = fromHttp || fromError || "Unbekannt";
   const msg = raw.trim().replace(/^(?:Error:\s*)?\d{3}:\s*/, "").trim() || raw.trim();
   const lower = msg.toLowerCase();
   const status = statusFrom(raw);

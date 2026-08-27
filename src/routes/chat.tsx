@@ -148,6 +148,10 @@ function ChatPage() {
     setProfileSummary(p ? summarizeProfile(p) : "");
   }, []);
 
+  // Letzter HTTP-Fehler des Chat-Endpunkts (Status + Servertext) — das AI-SDK
+  // reicht die Meldung nicht immer durch.
+  const httpErrRef = useRef<{ status: number; body: string } | null>(null);
+
   const transport = useMemo(
     () =>
       new DefaultChatTransport({
@@ -159,8 +163,10 @@ function ChatPage() {
           const res = await fetch(input, init);
           if (!res.ok) {
             const body = await res.text().catch(() => "");
+            httpErrRef.current = { status: res.status, body: body.slice(0, 300) };
             throw new Error(`${res.status}: ${body.slice(0, 300)}`);
           }
+          httpErrRef.current = null;
           return res;
         },
       }),
@@ -182,8 +188,7 @@ function ChatPage() {
   // ----- Fehler-Handling: klare Meldung + Wiederholen (einmal automatisch) -----
   const errorInfo = useMemo(() => {
     if (!error) return null;
-    if (import.meta.env.DEV) console.warn("[chat] error message:", error.message);
-    return describeChatError(error);
+    return describeChatError(error, httpErrRef.current);
   }, [error]);
   const [autoRetryIn, setAutoRetryIn] = useState<number | null>(null);
   const autoRetriedRef = useRef<string | null>(null);
@@ -759,7 +764,6 @@ function ChatPage() {
         {errorInfo && (
           <div
             role="alert"
-            data-raw={JSON.stringify({ m: error?.message, k: error ? Object.keys(error) : null, s: String(error) })}
             aria-live="assertive"
             className={`rounded-xl border p-3 text-sm ${
               errorInfo.providerDown
