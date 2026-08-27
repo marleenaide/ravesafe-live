@@ -759,7 +759,7 @@ function ChatPage() {
         {errorInfo && (
           <div
             role="alert"
-            data-raw={error?.message}
+            data-raw={JSON.stringify({ m: error?.message, k: error ? Object.keys(error) : null, s: String(error) })}
             aria-live="assertive"
             className={`rounded-xl border p-3 text-sm ${
               errorInfo.providerDown
