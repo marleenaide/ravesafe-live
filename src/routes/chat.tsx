@@ -151,8 +151,48 @@ function ChatPage() {
       }),
     [profileSummary],
   );
-  const { messages, sendMessage, status, stop, error, setMessages } = useChat({ transport });
+  const { messages, sendMessage, status, stop, error, setMessages, regenerate } = useChat({
+    transport,
+  });
   const isLoading = status === "submitted" || status === "streaming";
+  const isThinking = status === "submitted";
+  const isStreaming = status === "streaming";
+
+  // ----- Fehler-Handling: klare Meldung + Wiederholen (einmal automatisch) -----
+  const errorInfo = useMemo(() => (error ? describeChatError(error) : null), [error]);
+  const [autoRetryIn, setAutoRetryIn] = useState<number | null>(null);
+  const autoRetriedRef = useRef<string | null>(null);
+
+  const retry = useCallback(() => {
+    setAutoRetryIn(null);
+    void regenerate();
+  }, [regenerate]);
+
+  // Genau ein automatischer Wiederholungsversuch pro Fehler (mit Countdown),
+  // damit kurze Stream-Abbrüche für die Nutzer:in unsichtbar bleiben.
+  useEffect(() => {
+    if (!error || !errorInfo?.retryable) {
+      setAutoRetryIn(null);
+      return;
+    }
+    const key = error.message;
+    if (autoRetriedRef.current === key) return;
+    autoRetriedRef.current = key;
+    let left = 3;
+    setAutoRetryIn(left);
+    const iv = setInterval(() => {
+      left -= 1;
+      if (left <= 0) {
+        clearInterval(iv);
+        setAutoRetryIn(null);
+        void regenerate();
+      } else {
+        setAutoRetryIn(left);
+      }
+    }, 1000);
+    return () => clearInterval(iv);
+  }, [error, errorInfo, regenerate]);
+
 
   const [input, setInput] = useState("");
   const [attachments, setAttachments] = useState<Attachment[]>([]);
