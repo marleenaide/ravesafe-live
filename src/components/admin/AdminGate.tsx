@@ -31,6 +31,7 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
   if (state === "out") {
     return (
       <div className="mx-auto max-w-md space-y-3 px-4 py-16 text-center">
+        <h1 className="sr-only">Admin-Bereich</h1>
         <p className="text-sm text-muted-foreground">
           Dieser Bereich ist nur für angemeldete Admins.
         </p>
