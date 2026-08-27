@@ -40,7 +40,9 @@ export const designStudioStatus = createServerFn({ method: "GET" }).handler(asyn
   await requireAdmin();
   return {
     githubReady: await githubReady(),
-    aiReady: (process.env.GROQ_API_KEY?.trim().length ?? 0) > 0,
+    aiReady:
+      (process.env.GROQ_API_KEY?.trim().length ?? 0) > 0 ||
+      (process.env.LOVABLE_API_KEY?.trim().length ?? 0) > 0,
   };
 });
 
@@ -69,27 +71,52 @@ export const designStudioPropose = createServerFn({ method: "POST" })
     if (!isAllowedPath(data.path)) throw new Error("Datei nicht erlaubt.");
     const file = await getRepoFile(data.path);
     const settings = await loadAiSettings();
-    const apiKey = process.env.GROQ_API_KEY?.trim() || "";
-    if (!apiKey) throw new Error("Kein Groq-API-Key hinterlegt.");
-    if (!(await isGroqHealthy(apiKey))) throw new Error("Groq ist gerade nicht erreichbar.");
+    const groqKey = process.env.GROQ_API_KEY?.trim() || "";
+    const lovableKey = process.env.LOVABLE_API_KEY?.trim() || "";
+    const useGroq =
+      settings.provider !== "lovable" && !!groqKey && (await isGroqHealthy(groqKey));
 
-    const res = await fetch(`${GROQ_BASE_URL}/chat/completions`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: settings.model || GROQ_DEFAULT_MODEL,
-        temperature: 0.2,
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          {
-            role: "user",
-            content: `Datei: ${file.path}\nAuftrag: ${data.prompt}\n\nAktueller Inhalt:\n${file.content}`,
-          },
-        ],
-      }),
-    });
-    if (!res.ok) throw new Error(`Groq-Fehler ${res.status}`);
+    const userPrompt = `Datei: ${file.path}\nAuftrag: ${data.prompt}\n\nAktueller Inhalt:\n${file.content}`;
+    let res: Response;
+    if (useGroq) {
+      res = await fetch(`${GROQ_BASE_URL}/chat/completions`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${groqKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: settings.model || GROQ_DEFAULT_MODEL,
+          temperature: 0.2,
+          messages: [
+            { role: "system", content: SYSTEM_PROMPT },
+            { role: "user", content: userPrompt },
+          ],
+        }),
+      });
+    } else if (lovableKey) {
+      res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${lovableKey}`,
+          "Lovable-API-Key": lovableKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: settings.fallback_model || "google/gemini-2.5-flash",
+          temperature: 0.2,
+          messages: [
+            { role: "system", content: SYSTEM_PROMPT },
+            { role: "user", content: userPrompt },
+          ],
+        }),
+      });
+    } else {
+      throw new Error("Kein KI-Anbieter verfügbar — bitte GROQ_API_KEY hinterlegen.");
+    }
+    if (!res.ok) {
+      console.error("[DesignStudio] provider error", res.status);
+      throw new Error(`KI-Anbieter antwortet mit Status ${res.status}.`);
+    }
     const json = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
+
     const parsed = parseJsonObject(json.choices?.[0]?.message?.content ?? "");
     if (!parsed.content || parsed.path !== file.path) {
       throw new Error("AI-Vorschlag ist ungültig oder betrifft die falsche Datei.");
