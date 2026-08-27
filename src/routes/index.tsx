@@ -195,14 +195,16 @@ function Home() {
             aria-hidden="true"
           />
           <div className="absolute inset-0 flex flex-col justify-end p-5 sm:p-8">
-            <span className="tag-label">Rave Safe / Harm Reduction</span>
+            <span className="tag-label">Harm-Reduction-Companion</span>
             <h1 className="mt-2.5 text-[2rem] sm:text-5xl font-extrabold leading-[0.95] tracking-tight">
-              Deine Nacht.
+              Rave Safe,
               <br />
-              <span className="font-medium text-muted-foreground">Deine Entscheidung.</span>
-              <br />
-              <span className="text-primary">Deine Sicherheit.</span>
+              <span className="text-primary">have Fun</span>
             </h1>
+            <p className="mt-2 text-sm sm:text-base font-medium text-muted-foreground">
+              Deine Nacht. Deine Entscheidung. Deine Sicherheit.
+            </p>
+
           </div>
         </div>
 
@@ -210,6 +212,17 @@ function Home() {
           Safer-Use-Wissen, akute Hilfe und Substanzprofile an einem Ort — evidenzbasiert, lokal
           gespeichert und ohne Belehrung.
         </p>
+        <p className="mt-4 border-l-2 border-secondary/60 bg-secondary/8 px-4 py-3 text-sm leading-relaxed">
+          <strong className="text-foreground">
+            Eine nüchterne Vertrauensperson ist die wirksamste Sicherheitsmaßnahme.
+          </strong>{" "}
+          <span className="text-muted-foreground">Im Notfall: </span>
+          <a href="tel:112" className="font-bold text-destructive underline underline-offset-2">
+            112
+          </a>
+          .
+        </p>
+
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
           <span className="inline-flex items-center gap-1.5 text-xs text-secondary">
             <Shield className="h-3.5 w-3.5" /> 100 % lokal
