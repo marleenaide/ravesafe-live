@@ -7,6 +7,10 @@ import {
 import { z } from "zod";
 import { createHash, timingSafeEqual } from "crypto";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import {
+  ADMIN_SESSION_MAX_AGE,
+  getAdminSession as getSharedAdminSession,
+} from "./adminSession.server";
 
 // Server-side brute-force protection (best-effort, per-isolate in-memory).
 // Acts in addition to any client-side UX lockout — cannot be bypassed by
@@ -60,30 +64,10 @@ function recordSuccess(key: string) {
   attempts.delete(key);
 }
 
-type AdminSession = { admin?: boolean; loginAt?: number };
-
-const SESSION_MAX_AGE = 60 * 60 * 24; // 24h
-
-function sessionConfig() {
-  const password = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!password || password.length < 32) {
-    throw new Error("Server session secret missing");
-  }
-  return {
-    password,
-    name: "rs_admin",
-    maxAge: SESSION_MAX_AGE,
-    cookie: {
-      httpOnly: true,
-      sameSite: "lax" as const,
-      secure: true,
-      path: "/",
-    },
-  };
-}
+const SESSION_MAX_AGE = ADMIN_SESSION_MAX_AGE;
 
 async function getAdminSession() {
-  return getTanstackSession<AdminSession>(sessionConfig());
+  return getSharedAdminSession();
 }
 
 async function useAdminSessionGate() {
