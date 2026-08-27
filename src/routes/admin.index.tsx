@@ -179,7 +179,12 @@ function AdminPage() {
 
   if (authState === "checking") {
     return (
-      <div className="mx-auto max-w-md px-4 py-16 text-center text-sm text-muted-foreground">
+      <div
+        role="status"
+        aria-live="polite"
+        className="mx-auto max-w-md px-4 py-16 text-center text-sm text-muted-foreground"
+      >
+        <h1 className="sr-only">Admin-Bereich</h1>
         Prüfe Admin-Sitzung…
       </div>
     );
