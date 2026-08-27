@@ -271,7 +271,7 @@ export function Nav() {
       {/* Primär-Nav */}
       <div
         ref={rowRef}
-        className="mx-auto max-w-6xl overflow-x-auto overscroll-x-contain scrollbar-hide edge-fade-x touch-pan-x px-3 sm:px-4 border-t border-border/50"
+        className="hidden md:block mx-auto max-w-6xl overflow-x-auto overscroll-x-contain scrollbar-hide edge-fade-x touch-pan-x px-3 sm:px-4 border-t border-border/50"
         aria-label="Hauptnavigation"
       >
         <ul className="flex items-center gap-1 w-max">
@@ -318,7 +318,7 @@ export function Nav() {
 
       {/* Sekundär-Nav */}
       {active && (
-        <div className={`border-t border-border/50 ${toneClasses[active.tone].activeBg}`}>
+        <div className={`hidden md:block border-t border-border/50 ${toneClasses[active.tone].activeBg}`}>
           <div className="mx-auto max-w-6xl overflow-x-auto scrollbar-hide edge-fade-x touch-pan-x px-3 sm:px-4 py-1.5">
             <ul
               className="flex items-center gap-1 w-max"
