@@ -24,6 +24,9 @@ import {
   Check,
   Pencil,
   Sparkles,
+  RotateCw,
+  CloudOff,
+  AlertTriangle,
 } from "lucide-react";
 import { loadProfile, summarizeProfile } from "@/lib/profile";
 import { describeChatError } from "@/lib/chatError";
@@ -159,6 +162,11 @@ function ChatPage() {
   const isLoading = status === "submitted" || status === "streaming";
   const isThinking = status === "submitted";
   const isStreaming = status === "streaming";
+  const streamHasText = useMemo(() => {
+    const last = messages[messages.length - 1];
+    if (!last || last.role !== "assistant") return false;
+    return last.parts.some((p: any) => p.type === "text" && p.text.trim().length > 0);
+  }, [messages]);
 
   // ----- Fehler-Handling: klare Meldung + Wiederholen (einmal automatisch) -----
   const errorInfo = useMemo(() => (error ? describeChatError(error) : null), [error]);
