@@ -36,6 +36,7 @@ import { AdminTextsTab } from "@/components/admin/AdminTextsTab";
 import { AdminSubstancesTab } from "@/components/admin/AdminSubstancesTab";
 import { AdminPagesTab } from "@/components/admin/AdminPagesTab";
 import { AdminSessionsTab } from "@/components/admin/AdminSessionsTab";
+import { AdminErrorsTab } from "@/components/admin/AdminErrorsTab";
 import { AdminSiteContentTab } from "@/components/admin/AdminSiteContentTab";
 import { AdminDevTab } from "@/components/admin/AdminDevTab";
 import { AdminUsersTab } from "@/components/admin/AdminUsersTab";
@@ -94,6 +95,7 @@ type Tab =
   | "design"
   | "info"
   | "sessions"
+  | "errors"
   | "stats"
   | "texts"
   | "substances"
@@ -131,6 +133,7 @@ const TAB_GROUPS: { group: string; items: { id: Tab; label: string }[] }[] = [
     items: [
       { id: "stats", label: "Statistik" },
       { id: "sessions", label: "Live-Sessions" },
+      { id: "errors", label: "Fehler-Monitor" },
       { id: "users", label: "Nutzer & Daten" },
       { id: "keys", label: "Keys & Zugänge" },
       { id: "dev", label: "Entwickler & App" },
@@ -254,6 +257,7 @@ function AdminPage() {
       {tab === "ai" && <AdminAiTab />}
       {tab === "keys" && <AdminKeysTab />}
       {tab === "sessions" && <AdminSessionsTab />}
+      {tab === "errors" && <AdminErrorsTab />}
       {tab === "stats" && <AdminStatsTab />}
       {tab === "texts" && <AdminTextsTab />}
       {tab === "substances" && <AdminSubstancesTab />}

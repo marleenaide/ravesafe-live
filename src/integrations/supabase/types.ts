@@ -197,6 +197,66 @@ export type Database = {
         }
         Relationships: []
       }
+      error_events: {
+        Row: {
+          context: Json | null
+          created_at: string
+          environment: string
+          fingerprint: string
+          id: string
+          kind: string
+          level: string
+          message: string
+          path: string | null
+          release: string | null
+          request_url: string | null
+          resolved: boolean
+          session_id: string | null
+          source: string
+          stack: string | null
+          status_code: number | null
+          user_agent: string | null
+        }
+        Insert: {
+          context?: Json | null
+          created_at?: string
+          environment?: string
+          fingerprint: string
+          id?: string
+          kind?: string
+          level?: string
+          message: string
+          path?: string | null
+          release?: string | null
+          request_url?: string | null
+          resolved?: boolean
+          session_id?: string | null
+          source?: string
+          stack?: string | null
+          status_code?: number | null
+          user_agent?: string | null
+        }
+        Update: {
+          context?: Json | null
+          created_at?: string
+          environment?: string
+          fingerprint?: string
+          id?: string
+          kind?: string
+          level?: string
+          message?: string
+          path?: string | null
+          release?: string | null
+          request_url?: string | null
+          resolved?: boolean
+          session_id?: string | null
+          source?: string
+          stack?: string | null
+          status_code?: number | null
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       feature_flags: {
         Row: {
           description: string | null
