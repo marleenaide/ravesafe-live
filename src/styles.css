@@ -450,7 +450,7 @@
     background: #fff !important;
     color: #111 !important;
   }
-  body > *:not(.print-report) {
+  body.printing-report > *:not(.print-report) {
     display: none !important;
   }
   body::before,
