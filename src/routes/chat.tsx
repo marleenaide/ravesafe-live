@@ -759,6 +759,7 @@ function ChatPage() {
         {errorInfo && (
           <div
             role="alert"
+            data-raw={error?.message}
             aria-live="assertive"
             className={`rounded-xl border p-3 text-sm ${
               errorInfo.providerDown
