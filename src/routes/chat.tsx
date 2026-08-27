@@ -180,7 +180,11 @@ function ChatPage() {
   }, [messages]);
 
   // ----- Fehler-Handling: klare Meldung + Wiederholen (einmal automatisch) -----
-  const errorInfo = useMemo(() => (error ? describeChatError(error) : null), [error]);
+  const errorInfo = useMemo(() => {
+    if (!error) return null;
+    if (import.meta.env.DEV) console.warn("[chat] error message:", error.message);
+    return describeChatError(error);
+  }, [error]);
   const [autoRetryIn, setAutoRetryIn] = useState<number | null>(null);
   const autoRetriedRef = useRef<string | null>(null);
 
