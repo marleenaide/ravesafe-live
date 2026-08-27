@@ -153,9 +153,20 @@ function ChatPage() {
       new DefaultChatTransport({
         api: "/api/chat",
         body: () => ({ profile: profileSummary || undefined }),
+        // Fehlerantworten mit Status + Servertext weiterreichen, damit die UI
+        // eine verständliche Statusmeldung statt "Fehler: 500" zeigen kann.
+        fetch: async (input: any, init: any) => {
+          const res = await fetch(input, init);
+          if (!res.ok) {
+            const body = await res.text().catch(() => "");
+            throw new Error(`${res.status}: ${body.slice(0, 300)}`);
+          }
+          return res;
+        },
       }),
     [profileSummary],
   );
+
   const { messages, sendMessage, status, stop, error, setMessages, regenerate } = useChat({
     transport,
   });
