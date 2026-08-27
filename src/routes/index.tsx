@@ -195,14 +195,16 @@ function Home() {
             aria-hidden="true"
           />
           <div className="absolute inset-0 flex flex-col justify-end p-5 sm:p-8">
-            <span className="tag-label">Rave Safe / Harm Reduction</span>
+            <span className="tag-label">Harm-Reduction-Companion</span>
             <h1 className="mt-2.5 text-[2rem] sm:text-5xl font-extrabold leading-[0.95] tracking-tight">
-              Deine Nacht.
+              Rave Safe,
               <br />
-              <span className="font-medium text-muted-foreground">Deine Entscheidung.</span>
-              <br />
-              <span className="text-primary">Deine Sicherheit.</span>
+              <span className="text-primary">have Fun</span>
             </h1>
+            <p className="mt-2 text-sm sm:text-base font-medium text-muted-foreground">
+              Deine Nacht. Deine Entscheidung. Deine Sicherheit.
+            </p>
+
           </div>
         </div>
 
