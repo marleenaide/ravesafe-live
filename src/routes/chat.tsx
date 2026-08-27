@@ -24,8 +24,13 @@ import {
   Check,
   Pencil,
   Sparkles,
+  RotateCw,
+  CloudOff,
+  AlertTriangle,
 } from "lucide-react";
 import { loadProfile, summarizeProfile } from "@/lib/profile";
+import { describeChatError } from "@/lib/chatError";
+
 import {
   isPersistEnabled,
   setPersistEnabled,
@@ -143,16 +148,81 @@ function ChatPage() {
     setProfileSummary(p ? summarizeProfile(p) : "");
   }, []);
 
+  // Letzter HTTP-Fehler des Chat-Endpunkts (Status + Servertext) — das AI-SDK
+  // reicht die Meldung nicht immer durch.
+  const httpErrRef = useRef<{ status: number; body: string } | null>(null);
+
   const transport = useMemo(
     () =>
       new DefaultChatTransport({
         api: "/api/chat",
         body: () => ({ profile: profileSummary || undefined }),
+        // Fehlerantworten mit Status + Servertext weiterreichen, damit die UI
+        // eine verständliche Statusmeldung statt "Fehler: 500" zeigen kann.
+        fetch: async (input: any, init: any) => {
+          const res = await fetch(input, init);
+          if (!res.ok) {
+            const body = await res.text().catch(() => "");
+            httpErrRef.current = { status: res.status, body: body.slice(0, 300) };
+            throw new Error(`${res.status}: ${body.slice(0, 300)}`);
+          }
+          httpErrRef.current = null;
+          return res;
+        },
       }),
     [profileSummary],
   );
-  const { messages, sendMessage, status, stop, error, setMessages } = useChat({ transport });
+
+  const { messages, sendMessage, status, stop, error, setMessages, regenerate } = useChat({
+    transport,
+  });
   const isLoading = status === "submitted" || status === "streaming";
+  const isThinking = status === "submitted";
+  const isStreaming = status === "streaming";
+  const streamHasText = useMemo(() => {
+    const last = messages[messages.length - 1];
+    if (!last || last.role !== "assistant") return false;
+    return last.parts.some((p: any) => p.type === "text" && p.text.trim().length > 0);
+  }, [messages]);
+
+  // ----- Fehler-Handling: klare Meldung + Wiederholen (einmal automatisch) -----
+  const errorInfo = useMemo(() => {
+    if (!error) return null;
+    return describeChatError(error, httpErrRef.current);
+  }, [error]);
+  const [autoRetryIn, setAutoRetryIn] = useState<number | null>(null);
+  const autoRetriedRef = useRef<string | null>(null);
+
+  const retry = useCallback(() => {
+    setAutoRetryIn(null);
+    void regenerate();
+  }, [regenerate]);
+
+  // Genau ein automatischer Wiederholungsversuch pro Fehler (mit Countdown),
+  // damit kurze Stream-Abbrüche für die Nutzer:in unsichtbar bleiben.
+  useEffect(() => {
+    if (!error || !errorInfo?.retryable) {
+      setAutoRetryIn(null);
+      return;
+    }
+    const key = error.message;
+    if (autoRetriedRef.current === key) return;
+    autoRetriedRef.current = key;
+    let left = 3;
+    setAutoRetryIn(left);
+    const iv = setInterval(() => {
+      left -= 1;
+      if (left <= 0) {
+        clearInterval(iv);
+        setAutoRetryIn(null);
+        void regenerate();
+      } else {
+        setAutoRetryIn(left);
+      }
+    }, 1000);
+    return () => clearInterval(iv);
+  }, [error, errorInfo, regenerate]);
+
 
   const [input, setInput] = useState("");
   const [attachments, setAttachments] = useState<Attachment[]>([]);
@@ -663,20 +733,80 @@ function ChatPage() {
           );
         })}
 
-        {isLoading && (
-          <div className="flex justify-start">
+        {(isThinking || (isStreaming && !streamHasText)) && (
+          <div className="flex justify-start" aria-live="polite">
             <div className="glass rounded-2xl px-4 py-2.5 text-sm text-muted-foreground inline-flex items-center gap-2">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              denkt…
+              <span className="flex gap-1" aria-hidden="true">
+                <span className="h-1.5 w-1.5 rounded-full bg-secondary animate-bounce [animation-delay:-0.3s]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-secondary animate-bounce [animation-delay:-0.15s]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-secondary animate-bounce" />
+              </span>
+              <span>{isThinking ? "Marleen denkt nach…" : "Marleen antwortet…"}</span>
             </div>
           </div>
         )}
 
-        {error && (
-          <div className="rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm">
-            Fehler: {error.message}
+        {isStreaming && streamHasText && (
+          <div className="flex justify-start">
+            <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+              <Loader2 className="h-3 w-3 animate-spin" /> schreibt…
+              <button
+                type="button"
+                onClick={stop}
+                className="underline underline-offset-2 hover:text-foreground"
+              >
+                stoppen
+              </button>
+            </span>
           </div>
         )}
+
+        {errorInfo && (
+          <div
+            role="alert"
+            aria-live="assertive"
+            className={`rounded-xl border p-3 text-sm ${
+              errorInfo.providerDown
+                ? "border-secondary/40 bg-secondary/10"
+                : "border-destructive/40 bg-destructive/10"
+            }`}
+          >
+            <div className="flex items-start gap-2">
+              {errorInfo.providerDown ? (
+                <CloudOff className="h-4 w-4 mt-0.5 shrink-0 text-secondary" />
+              ) : (
+                <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0 text-destructive" />
+              )}
+              <div className="min-w-0">
+                <div className="font-semibold">{errorInfo.title}</div>
+                <p className="text-muted-foreground mt-0.5">{errorInfo.hint}</p>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  {errorInfo.retryable && (
+                    <button
+                      type="button"
+                      onClick={retry}
+                      disabled={isLoading}
+                      className="inline-flex items-center gap-1.5 rounded-full glass px-3 py-1 text-xs hover:bg-muted/30 disabled:opacity-50"
+                    >
+                      <RotateCw className="h-3 w-3" />
+                      {autoRetryIn !== null
+                        ? `Neuer Versuch in ${autoRetryIn}s — jetzt wiederholen`
+                        : "Erneut versuchen"}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={newChat}
+                    className="inline-flex items-center gap-1.5 rounded-full glass px-3 py-1 text-xs hover:bg-muted/30"
+                  >
+                    <Plus className="h-3 w-3" /> Neuer Chat
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
       </div>
 
       {/* Attachments preview */}
