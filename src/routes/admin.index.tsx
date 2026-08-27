@@ -547,12 +547,20 @@ function LoginCard({ onSuccess }: { onSuccess: () => void }) {
         </button>
       )}
 
+      <Link
+        to="/admin-fallback"
+        className="mt-3 text-[0.7rem] text-muted-foreground underline-offset-4 hover:underline"
+      >
+        Notfallzugang (ohne Backend)
+      </Link>
+
       <p className="mt-8 text-center text-[0.7rem] text-muted-foreground">
         Zugriff wird protokolliert · Code und Biometrie werden ausschließlich serverseitig geprüft.
       </p>
     </div>
   );
 }
+
 
 const PASSCODE_LENGTH = 6;
 
