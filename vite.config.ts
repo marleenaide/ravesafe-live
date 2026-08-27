@@ -28,7 +28,18 @@ const publicBackendKey =
   env.SUPABASE_PUBLISHABLE_KEY ??
   "";
 
-const defineEntries: Record<string, string> = {};
+// Release-Tag fuer das zentrale Fehler-Reporting: Commit-SHA falls verfuegbar,
+// sonst ein Build-Zeitstempel. Erlaubt es, Fehler einem Deployment zuzuordnen.
+const appRelease =
+  process.env.VITE_APP_RELEASE ||
+  process.env.CF_PAGES_COMMIT_SHA ||
+  process.env.GITHUB_SHA ||
+  env.VITE_APP_RELEASE ||
+  `build-${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "")}`;
+
+const defineEntries: Record<string, string> = {
+  "import.meta.env.VITE_APP_RELEASE": JSON.stringify(appRelease.slice(0, 40)),
+};
 if (publicBackendUrl) {
   defineEntries["import.meta.env.VITE_SUPABASE_URL"] = JSON.stringify(publicBackendUrl);
 }

@@ -51,6 +51,7 @@ import { Route as GuidesCandyflippingRouteImport } from './routes/guides.candyfl
 import { Route as SessionActiveRouteImport } from './routes/session.active'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
+import { Route as ApiPublicReportErrorRouteImport } from './routes/api/public/report-error'
 import { Route as ApiPublicTrackRouteImport } from './routes/api/public/track'
 
 const IndexRoute = IndexRouteImport.update({
@@ -266,6 +267,11 @@ const Char91DotmcpChar93InvokeToolToolRoute =
     path: '/.mcp/invoke-tool/$tool',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicReportErrorRoute = ApiPublicReportErrorRouteImport.update({
+  id: '/api/public/report-error',
+  path: '/api/public/report-error',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicTrackRoute = ApiPublicTrackRouteImport.update({
   id: '/api/public/track',
   path: '/api/public/track',
@@ -315,6 +321,7 @@ export interface FileRoutesByFullPath {
   '/erfahrungen/': typeof ErfahrungenIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/api/public/report-error': typeof ApiPublicReportErrorRoute
   '/api/public/track': typeof ApiPublicTrackRoute
 }
 export interface FileRoutesByTo {
@@ -359,6 +366,7 @@ export interface FileRoutesByTo {
   '/erfahrungen': typeof ErfahrungenIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/api/public/report-error': typeof ApiPublicReportErrorRoute
   '/api/public/track': typeof ApiPublicTrackRoute
 }
 export interface FileRoutesById {
@@ -405,6 +413,7 @@ export interface FileRoutesById {
   '/erfahrungen/': typeof ErfahrungenIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/api/public/report-error': typeof ApiPublicReportErrorRoute
   '/api/public/track': typeof ApiPublicTrackRoute
 }
 export interface FileRouteTypes {
@@ -452,6 +461,7 @@ export interface FileRouteTypes {
     | '/erfahrungen/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/api/public/report-error'
     | '/api/public/track'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -496,6 +506,7 @@ export interface FileRouteTypes {
     | '/erfahrungen'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/api/public/report-error'
     | '/api/public/track'
   id:
     | '__root__'
@@ -541,6 +552,7 @@ export interface FileRouteTypes {
     | '/erfahrungen/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/api/public/report-error'
     | '/api/public/track'
   fileRoutesById: FileRoutesById
 }
@@ -585,6 +597,7 @@ export interface RootRouteChildren {
   ErfahrungenIndexRoute: typeof ErfahrungenIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
+  ApiPublicReportErrorRoute: typeof ApiPublicReportErrorRoute
   ApiPublicTrackRoute: typeof ApiPublicTrackRoute
 }
 
@@ -884,6 +897,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/report-error': {
+      id: '/api/public/report-error'
+      path: '/api/public/report-error'
+      fullPath: '/api/public/report-error'
+      preLoaderRoute: typeof ApiPublicReportErrorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/track': {
       id: '/api/public/track'
       path: '/api/public/track'
@@ -948,6 +968,7 @@ const rootRouteChildren: RootRouteChildren = {
   ErfahrungenIndexRoute: ErfahrungenIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
+  ApiPublicReportErrorRoute: ApiPublicReportErrorRoute,
   ApiPublicTrackRoute: ApiPublicTrackRoute,
 }
 export const routeTree = rootRouteImport

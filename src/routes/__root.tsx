@@ -20,6 +20,7 @@ import { WelcomeOnboarding } from "../components/WelcomeOnboarding";
 import { SplashGreeting } from "../components/SplashGreeting";
 import { BottomNav } from "../components/BottomNav";
 import { trackPageView, trackEvent } from "@/lib/analytics";
+import { initErrorReporting, captureError } from "@/lib/errorReporting";
 import { initI18n, refreshI18n } from "@/lib/i18n";
 import { initSubstanceOverrides, refreshSubstanceOverrides } from "@/lib/substancesRuntime";
 import { initFeatureFlags, refreshFeatureFlags } from "@/lib/featureFlags";
@@ -51,6 +52,10 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
+
+  useEffect(() => {
+    captureError(error, { kind: "react" });
+  }, [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -199,6 +204,7 @@ function RootComponent() {
 
   // Boot: hydrate i18n + flag caches and refresh from server.
   useEffect(() => {
+    initErrorReporting();
     initI18n();
     initSubstanceOverrides();
     initFeatureFlags();
