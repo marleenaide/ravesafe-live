@@ -40,7 +40,9 @@ export const designStudioStatus = createServerFn({ method: "GET" }).handler(asyn
   await requireAdmin();
   return {
     githubReady: await githubReady(),
-    aiReady: (process.env.GROQ_API_KEY?.trim().length ?? 0) > 0,
+    aiReady:
+      (process.env.GROQ_API_KEY?.trim().length ?? 0) > 0 ||
+      (process.env.LOVABLE_API_KEY?.trim().length ?? 0) > 0,
   };
 });
 
