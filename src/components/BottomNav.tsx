@@ -195,7 +195,7 @@ export function BottomNav() {
                   >
                     <span
                       className={`${iconWrap} ${
-                        active ? `${t.toneBg} ${t.tone} border-current/30` : "bg-muted/30"
+                        active ? `${t.toneBg} ${t.tone}` : "bg-muted/30"
                       }`}
                     >
                       <Icon
