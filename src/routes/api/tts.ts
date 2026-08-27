@@ -19,7 +19,13 @@ export const Route = createFileRoute("/api/tts")({
         const apiKey = process.env.ELEVENLABS_API_KEY;
         if (!apiKey) return new Response("Missing ELEVENLABS_API_KEY", { status: 500 });
 
-        const { text } = (await request.json()) as Body;
+        let body: Body;
+        try {
+          body = (await request.json()) as Body;
+        } catch {
+          return new Response("Invalid JSON body", { status: 400 });
+        }
+        const { text } = body;
         if (typeof text !== "string" || !text.trim()) {
           return new Response("text required", { status: 400 });
         }
