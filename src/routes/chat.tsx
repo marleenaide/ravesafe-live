@@ -26,6 +26,8 @@ import {
   Sparkles,
 } from "lucide-react";
 import { loadProfile, summarizeProfile } from "@/lib/profile";
+import { describeChatError } from "@/lib/chatError";
+
 import {
   isPersistEnabled,
   setPersistEnabled,
