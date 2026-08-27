@@ -271,7 +271,7 @@ export function Nav() {
       {/* Primär-Nav */}
       <div
         ref={rowRef}
-        className="mx-auto max-w-6xl overflow-x-auto overscroll-x-contain scrollbar-hide edge-fade-x touch-pan-x px-3 sm:px-4 border-t border-border/50"
+        className="hidden md:block mx-auto max-w-6xl overflow-x-auto overscroll-x-contain scrollbar-hide edge-fade-x touch-pan-x px-3 sm:px-4 border-t border-border/50"
         aria-label="Hauptnavigation"
       >
         <ul className="flex items-center gap-1 w-max">
