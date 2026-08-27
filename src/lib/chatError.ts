@@ -18,7 +18,7 @@ function statusFrom(message: string): number | null {
 export function describeChatError(error: unknown): ChatErrorInfo {
   const raw =
     error instanceof Error ? error.message : typeof error === "string" ? error : "Unbekannt";
-  const msg = raw.trim();
+  const msg = raw.trim().replace(/^(?:Error:\s*)?\d{3}:\s*/, "").trim() || raw.trim();
   const lower = msg.toLowerCase();
   const status = statusFrom(msg);
 
