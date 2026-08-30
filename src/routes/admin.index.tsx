@@ -37,6 +37,7 @@ import { AdminTextsTab } from "@/components/admin/AdminTextsTab";
 import { AdminSubstancesTab } from "@/components/admin/AdminSubstancesTab";
 import { AdminPagesTab } from "@/components/admin/AdminPagesTab";
 import { AdminSessionsTab } from "@/components/admin/AdminSessionsTab";
+import { AdminLiveBadge } from "@/components/admin/AdminLiveBadge";
 import { AdminSiteContentTab } from "@/components/admin/AdminSiteContentTab";
 import { AdminDevTab } from "@/components/admin/AdminDevTab";
 import { AdminUsersTab } from "@/components/admin/AdminUsersTab";
@@ -207,7 +208,7 @@ function AdminPage() {
             Seiten an-/abschalten · Texte bearbeiten · Statistiken
           </p>
         </div>
-        <AdminLiveBadge />
+        <AdminLiveBadge onShowSessions={() => selectTab("sessions")} />
         <button
           onClick={async () => {
             try {
