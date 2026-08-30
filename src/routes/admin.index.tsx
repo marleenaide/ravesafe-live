@@ -52,6 +52,7 @@ import {
   adminPasskeyAuthVerify,
 } from "@/lib/adminPasskey.functions";
 import { adminLoginWithRecoveryCode } from "@/lib/adminRecovery.functions";
+import { RecoveryRenewal } from "@/components/admin/RecoveryRenewal";
 
 const ADMIN_FAILED_KEY = "ravesave_admin_failed_count";
 const ADMIN_LOCKOUT_KEY = "ravesave_admin_lockout_until";
@@ -139,7 +140,7 @@ const TAB_GROUPS: { group: string; items: { id: Tab; label: string }[] }[] = [
 ];
 
 function AdminPage() {
-  const [authState, setAuthState] = useState<"checking" | "in" | "out">("checking");
+  const [authState, setAuthState] = useState<"checking" | "in" | "out" | "renew">("checking");
   const [tab, setTab] = useState<Tab>(() => (readLs(TAB_KEY) as Tab | null) ?? "pages");
 
   function selectTab(next: Tab) {
@@ -184,9 +185,17 @@ function AdminPage() {
       </div>
     );
   }
-  if (authState === "out") {
-    return <LoginCard onSuccess={() => setAuthState("in")} />;
+  if (authState === "renew") {
+    return <RecoveryRenewal onDone={() => setAuthState("in")} />;
   }
+  if (authState === "out") {
+    return (
+      <LoginCard
+        onSuccess={(via) => setAuthState(via === "recovery" ? "renew" : "in")}
+      />
+    );
+  }
+
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 space-y-5">
@@ -260,7 +269,7 @@ function AdminPage() {
   );
 }
 
-function LoginCard({ onSuccess }: { onSuccess: () => void }) {
+function LoginCard({ onSuccess }: { onSuccess: (via?: "recovery") => void }) {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -402,7 +411,7 @@ function LoginCard({ onSuccess }: { onSuccess: () => void }) {
     try {
       await adminLoginWithRecoveryCode({ data: { code: recoveryCode.trim() } });
       logAdminAudit("login_success", "Recovery-Code");
-      onSuccess();
+      onSuccess("recovery");
     } catch (e2) {
       setErr(e2 instanceof Error ? e2.message : "Recovery-Code ungültig");
     } finally {
