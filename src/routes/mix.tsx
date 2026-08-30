@@ -359,7 +359,7 @@ function MixPage() {
 
       {/* Legend */}
       <div className="border border-border/60 bg-card/50 p-5">
-        <h3 className="font-semibold mb-3">Legende</h3>
+        <h2 className="font-semibold mb-3">Legende</h2>
         <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
           {(Object.keys(RISK_META) as Array<keyof typeof RISK_META>).map((k) => (
             <li key={k} className={`rounded-lg border px-3 py-2 ${RISK_META[k].bg}`}>
