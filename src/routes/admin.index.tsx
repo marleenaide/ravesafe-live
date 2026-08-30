@@ -207,6 +207,7 @@ function AdminPage() {
             Seiten an-/abschalten · Texte bearbeiten · Statistiken
           </p>
         </div>
+        <AdminLiveBadge />
         <button
           onClick={async () => {
             try {
