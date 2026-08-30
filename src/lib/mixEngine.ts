@@ -163,8 +163,8 @@ const CATEGORY_CLASSES: Partial<Record<SubstanceCategory, MechanismClass[]>> = {
   empathogen: ["monoamine_releaser", "serotonin_agonist", "cardio_stimulant"],
   psychedelic: ["serotonin_agonist"],
   cannabinoid: ["cannabinoid"],
-  deliriant: ["anticholinergic"],
-  research: [],
+  cathinone: ["monoamine_releaser", "monoamine_reuptake", "cardio_stimulant"],
+  neuroleptic: [],
   other: [],
 };
 
