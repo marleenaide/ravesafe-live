@@ -33,7 +33,6 @@ import {
 } from "@/lib/mixEngine";
 import { loadRecents, pushRecent, clearRecents } from "@/lib/mixRecents";
 import { useRegisterAiContext } from "@/lib/aiContext";
-import { useDetailLevel } from "@/lib/detailLevel";
 import { DetailGate } from "@/components/DetailGate";
 import { DetailLevelSwitch } from "@/components/DetailLevelSwitch";
 
@@ -58,17 +57,9 @@ export const Route = createFileRoute("/mix")({
   }),
 });
 
-const DETAIL_TO_PROFILE = {
-  basic: "lay",
-  extended: "intermediate",
-  expert: "expert",
-} as const;
-
 function MixPage() {
   const [selected, setSelected] = useState<string[]>([]);
   const [query, setQuery] = useState("");
-  const detailLevel = useDetailLevel();
-  const detail = DETAIL_TO_PROFILE[detailLevel];
   const searchRef = useRef<HTMLInputElement>(null);
   const [recents, setRecents] = useState<string[]>([]);
   useEffect(() => {

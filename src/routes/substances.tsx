@@ -33,6 +33,8 @@ import { DetailLevelSwitch } from "@/components/DetailLevelSwitch";
 
 export const Route = createFileRoute("/substances")({
   component: SubstancesPage,
+  validateSearch: (search: Record<string, unknown>): { s?: string } =>
+    typeof search.s === "string" && search.s ? { s: search.s } : {},
   head: () => ({
     meta: [
       { title: "Substanz-Wiki — RaveSafe" },
@@ -83,9 +85,10 @@ const TAB_LABELS: Record<
 };
 
 function SubstancesPage() {
+  const { s: deepLinkId } = Route.useSearch();
   const [query, setQuery] = useState("");
   const [filterSuper, setFilterSuper] = useState<SuperCategory | "all">("all");
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(deepLinkId ?? null);
   const [openSuper, setOpenSuper] = useState<Record<string, boolean>>({});
   const [openCat, setOpenCat] = useState<Record<string, boolean>>({});
 
