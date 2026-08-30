@@ -6,6 +6,7 @@ export interface Post {
   title: string;
   excerpt: string | null;
   content: string;
+  image: string | null;
   category: string | null;
   published: boolean;
   published_at: string | null;
