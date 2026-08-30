@@ -1,13 +1,83 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { guardRequest } from "@/lib/apiGuard";
 
-// ElevenLabs TTS — realistische, weibliche deutsche Stimme für Marlene.
-// Voice "Sarah" (EXAVITQu4vr4xnSDxMaL) klingt warm, weiblich, multilingual.
-// Modell eleven_multilingual_v2 → sehr gutes Deutsch.
-const VOICE_ID = "EXAVITQu4vr4xnSDxMaL";
-const MODEL_ID = "eleven_multilingual_v2";
+// TTS-Kette für Marlene:
+// 1. Lovable AI Gateway (openai/gpt-4o-mini-tts, Stimme "shimmer" – warm, weiblich)
+// 2. ElevenLabs (Sarah, eleven_multilingual_v2) als hochwertiger Fallback
+// 3. Client-seitig fällt speak() notfalls auf die kostenlose Browser-Stimme zurück.
+const GATEWAY_MODEL = "openai/gpt-4o-mini-tts";
+const GATEWAY_VOICE = "shimmer";
+const EL_VOICE_ID = "EXAVITQu4vr4xnSDxMaL";
+const EL_MODEL_ID = "eleven_multilingual_v2";
 
 type Body = { text?: unknown };
+
+function audioResponse(buf: ArrayBuffer): Response {
+  return new Response(buf, {
+    status: 200,
+    headers: { "Content-Type": "audio/mpeg", "Cache-Control": "no-store" },
+  });
+}
+
+async function tryGateway(clean: string): Promise<Response | null> {
+  const key = process.env.LOVABLE_API_KEY;
+  if (!key) return null;
+  try {
+    const r = await fetch("https://ai.gateway.lovable.dev/v1/audio/speech", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: GATEWAY_MODEL,
+        input: clean,
+        voice: GATEWAY_VOICE,
+        response_format: "mp3",
+        instructions:
+          "Sprich Deutsch. Weibliche, warme, freundliche Stimme; offen, aber sachlich und ruhig. Normales Tempo.",
+      }),
+    });
+    if (!r.ok) {
+      console.warn("[TTS] Gateway", r.status, await r.text().catch(() => ""));
+      return null;
+    }
+    return audioResponse(await r.arrayBuffer());
+  } catch (e) {
+    console.warn("[TTS] Gateway fetch failed", e);
+    return null;
+  }
+}
+
+async function tryElevenLabs(clean: string): Promise<Response | null> {
+  const apiKey = process.env.ELEVENLABS_API_KEY;
+  if (!apiKey) return null;
+  try {
+    const r = await fetch(
+      `https://api.elevenlabs.io/v1/text-to-speech/${EL_VOICE_ID}?output_format=mp3_44100_128`,
+      {
+        method: "POST",
+        headers: { "xi-api-key": apiKey, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: clean,
+          model_id: EL_MODEL_ID,
+          voice_settings: {
+            stability: 0.45,
+            similarity_boost: 0.8,
+            style: 0.35,
+            use_speaker_boost: true,
+            speed: 1.0,
+          },
+        }),
+      },
+    );
+    if (!r.ok) {
+      console.warn("[TTS] ElevenLabs", r.status, await r.text().catch(() => ""));
+      return null;
+    }
+    return audioResponse(await r.arrayBuffer());
+  } catch (e) {
+    console.warn("[TTS] ElevenLabs fetch failed", e);
+    return null;
+  }
+}
 
 export const Route = createFileRoute("/api/tts")({
   server: {
@@ -16,9 +86,6 @@ export const Route = createFileRoute("/api/tts")({
         const blocked = guardRequest(request, { name: "tts", limit: 10, windowMs: 60_000 });
         if (blocked) return blocked;
 
-        const apiKey = process.env.ELEVENLABS_API_KEY;
-        if (!apiKey) return new Response("Missing ELEVENLABS_API_KEY", { status: 500 });
-
         const { text } = (await request.json()) as Body;
         if (typeof text !== "string" || !text.trim()) {
           return new Response("text required", { status: 400 });
@@ -26,41 +93,14 @@ export const Route = createFileRoute("/api/tts")({
         // Hard cap, damit eine einzelne Antwort nicht ewig synthetisiert
         const clean = text.replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, "").slice(0, 2500);
 
-        const r = await fetch(
-          `https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}?output_format=mp3_44100_128`,
-          {
-            method: "POST",
-            headers: {
-              "xi-api-key": apiKey,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              text: clean,
-              model_id: MODEL_ID,
-              voice_settings: {
-                stability: 0.45,
-                similarity_boost: 0.8,
-                style: 0.35,
-                use_speaker_boost: true,
-                speed: 1.0,
-              },
-            }),
-          },
-        );
+        const viaGateway = await tryGateway(clean);
+        if (viaGateway) return viaGateway;
 
-        if (!r.ok) {
-          const err = await r.text().catch(() => "");
-          console.error("[TTS] ElevenLabs error", r.status, err);
-          return new Response("TTS unavailable", { status: 502 });
-        }
-        const buf = await r.arrayBuffer();
-        return new Response(buf, {
-          status: 200,
-          headers: {
-            "Content-Type": "audio/mpeg",
-            "Cache-Control": "no-store",
-          },
-        });
+        const viaElevenLabs = await tryElevenLabs(clean);
+        if (viaElevenLabs) return viaElevenLabs;
+
+        // 503 → Client fällt auf die kostenlose Browser-Stimme zurück
+        return new Response("TTS unavailable", { status: 503 });
       },
     },
   },
