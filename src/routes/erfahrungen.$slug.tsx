@@ -8,12 +8,9 @@ import { getPostBySlug, formatDate, type Post } from "@/lib/posts";
 export const Route = createFileRoute("/erfahrungen/$slug")({
   component: PostDetailPage,
   loader: async ({ params }) => {
-    try {
-      const post = await getPostBySlug(params.slug);
-      return { post: post && post.published ? post : null };
-    } catch {
-      return { post: null };
-    }
+    const post = await getPostBySlug(params.slug);
+    if (!post || !post.published) throw notFound();
+    return { post };
   },
   notFoundComponent: () => (
     <div className="mx-auto max-w-2xl px-4 py-16 text-center space-y-4">
