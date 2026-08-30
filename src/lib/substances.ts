@@ -4978,21 +4978,43 @@ const SPECIFIC_OVERRIDES: Record<string, RiskInfo> = {
   },
 };
 
-export function assessPair(idA: string, idB: string): RiskInfo {
-  if (idA === idB) return { level: "caution", reason: "Re-Dose erhöht Toleranz und Belastung." };
+export type AssessBasis = "pair" | "category" | "none" | "same";
+
+/**
+ * Wie `assessPair`, gibt aber zusätzlich zurück, worauf die Bewertung beruht.
+ * Wird von der Mix-Engine für die Prioritätsstruktur benötigt.
+ */
+export function assessPairBasis(
+  idA: string,
+  idB: string,
+): { info: RiskInfo; basis: AssessBasis } {
+  if (idA === idB)
+    return {
+      info: { level: "caution", reason: "Re-Dose kann Belastung und Toleranzentwicklung erhöhen." },
+      basis: "same",
+    };
   const k = pairKey(idA, idB);
-  if (SPECIFIC_OVERRIDES[k]) return SPECIFIC_OVERRIDES[k];
+  if (SPECIFIC_OVERRIDES[k]) return { info: SPECIFIC_OVERRIDES[k], basis: "pair" };
 
   const a = CAT(idA);
   const b = CAT(idB);
-  const ck1 = `${a}|${b}`;
-  const ck2 = `${b}|${a}`;
-  const sorted = [a, b].sort().join("|");
-  return (
-    CATEGORY_MATRIX[ck1] ||
-    CATEGORY_MATRIX[ck2] ||
-    CATEGORY_MATRIX[sorted] || { level: "unknown", reason: "Keine etablierten Daten – Vorsicht." }
-  );
+  const cat =
+    CATEGORY_MATRIX[`${a}|${b}`] ||
+    CATEGORY_MATRIX[`${b}|${a}`] ||
+    CATEGORY_MATRIX[[a, b].sort().join("|")];
+  if (cat) return { info: cat, basis: "category" };
+  return {
+    info: {
+      level: "unknown",
+      reason:
+        "Für diese Kombination liegen keine ausreichenden belastbaren Daten vor. Fehlende Evidenz bedeutet nicht, dass keine Wechselwirkung besteht.",
+    },
+    basis: "none",
+  };
+}
+
+export function assessPair(idA: string, idB: string): RiskInfo {
+  return assessPairBasis(idA, idB).info;
 }
 
 export function overallRisk(ids: string[]): RiskInfo {
