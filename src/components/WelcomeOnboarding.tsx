@@ -27,8 +27,14 @@ export function WelcomeOnboarding() {
     if (typeof window === "undefined") return;
     try {
       if (window.localStorage.getItem(SEEN_KEY) !== "1") {
-        // small delay so it doesn't fight with route hydration
-        const t = setTimeout(() => setOpen(true), 600);
+        // Warten, bis die Splash-Animation durch ist — sonst überlagern sich beide
+        let delay = 600;
+        try {
+          if (sessionStorage.getItem("rs_splash_shown_v1") !== "1") delay = 2300;
+        } catch {
+          /* ignore */
+        }
+        const t = setTimeout(() => setOpen(true), delay);
         return () => clearTimeout(t);
       }
     } catch {
@@ -36,16 +42,27 @@ export function WelcomeOnboarding() {
     }
   }, [hidden]);
 
-  function dismiss() {
+  const dismiss = useCallback(() => {
     try {
       window.localStorage.setItem(SEEN_KEY, "1");
     } catch {
       /* ignore */
     }
     setOpen(false);
-  }
+  }, []);
+
+  // Escape schließt den Dialog
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") dismiss();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, dismiss]);
 
   if (hidden || !open) return null;
+
 
   return (
     <div
