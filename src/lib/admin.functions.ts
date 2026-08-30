@@ -99,17 +99,35 @@ async function useAdminSessionGate() {
   return s;
 }
 
+const ACCESS_KEY_SECRET = "ADMIN_ACCESS_KEY_HASH";
+
+async function readAccessKeyHash(): Promise<string> {
+  try {
+    const { data } = await supabaseAdmin
+      .from("admin_secrets")
+      .select("value")
+      .eq("name", ACCESS_KEY_SECRET)
+      .maybeSingle();
+    return (data?.value ?? "").trim();
+  } catch {
+    return "";
+  }
+}
+
 export const adminLogin = createServerFn({ method: "POST" })
   .inputValidator((d: { key: string }) => z.object({ key: z.string().min(1).max(256) }).parse(d))
   .handler(async ({ data }) => {
+    const storedHash = await readAccessKeyHash();
     const expected = process.env.ADMIN_ACCESS_KEY?.trim();
-    if (!expected) throw new Error("Admin key not configured");
+    if (!storedHash && !expected) throw new Error("Admin key not configured");
     const ckey = clientKey();
     checkLockout(ckey);
     // Hash both sides to equal-length buffers, then timing-safe compare.
     const a = createHash("sha256").update(data.key.trim()).digest();
-    const b = createHash("sha256").update(expected).digest();
-    const ok = timingSafeEqual(a, b);
+    const b = storedHash
+      ? Buffer.from(storedHash, "hex")
+      : createHash("sha256").update(expected!).digest();
+    const ok = b.length === a.length && timingSafeEqual(a, b);
     // small delay to slow brute force
     await new Promise((r) => setTimeout(r, 250));
     if (!ok) {
@@ -121,6 +139,39 @@ export const adminLogin = createServerFn({ method: "POST" })
     await s.update({ admin: true, loginAt: Date.now() });
     return { ok: true };
   });
+
+/** Neuen 6-stelligen Admin-Code setzen (nur mit aktiver Admin-Session). */
+export const adminSetAccessKey = createServerFn({ method: "POST" })
+  .inputValidator((d: { key: string }) =>
+    z.object({ key: z.string().regex(/^\d{6}$/, "Bitte genau 6 Ziffern") }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const s = await useAdminSessionGate();
+    if (!s) throw new Error("Nicht angemeldet");
+    const hash = createHash("sha256").update(data.key).digest("hex");
+    await supabaseAdmin.from("admin_secrets").upsert(
+      { name: ACCESS_KEY_SECRET, value: hash, updated_at: new Date().toISOString() },
+      { onConflict: "name" },
+    );
+    return { ok: true };
+  });
+
+/** Zurück auf den in der Umgebung hinterlegten Code. */
+export const adminResetAccessKey = createServerFn({ method: "POST" }).handler(async () => {
+  const s = await useAdminSessionGate();
+  if (!s) throw new Error("Nicht angemeldet");
+  await supabaseAdmin.from("admin_secrets").delete().eq("name", ACCESS_KEY_SECRET);
+  return { ok: true, hasEnvKey: !!process.env.ADMIN_ACCESS_KEY?.trim() };
+});
+
+export const adminAccessKeyStatus = createServerFn({ method: "GET" }).handler(async () => {
+  const s = await useAdminSessionGate();
+  if (!s) throw new Error("Nicht angemeldet");
+  return {
+    custom: !!(await readAccessKeyHash()),
+    envKey: !!process.env.ADMIN_ACCESS_KEY?.trim(),
+  };
+});
 
 export const adminLogout = createServerFn({ method: "POST" }).handler(async () => {
   const s = await getAdminSession();
