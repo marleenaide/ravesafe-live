@@ -295,13 +295,16 @@ function Home() {
                 </button>
                 <div className="collapsible" data-open={isOpen ? "true" : "false"}>
                   <div>
-                    <div className="pb-4 grid gap-px bg-border grid-cols-2 lg:grid-cols-4 border-t border-border">
-                      {p.items.map((i) => (
-                        <QuickTile key={`${p.id}-${i.to}`} {...i} tone={p.tone} />
-                      ))}
+                    <div className="pb-4">
+                      <div className="grid gap-px bg-border grid-cols-2 lg:grid-cols-4 border-t border-border">
+                        {p.items.map((i) => (
+                          <QuickTile key={`${p.id}-${i.to}`} {...i} tone={p.tone} />
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </div>
+
 
               </div>
             );
