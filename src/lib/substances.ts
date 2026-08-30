@@ -773,7 +773,7 @@ export const SUBSTANCES: Substance[] = [
         url: "https://pubmed.ncbi.nlm.nih.gov/27859803/",
       },
     ],
-    warnings: ["Mit Alkohol/Benzos: Atemstillstand", "Mindestabstand 2–3 h zwischen Dosen"],
+    warnings: ["Mit Alkohol/Benzos: Atemstillstand", "Übliche Empfehlung in Harm-Reduction-Quellen: mehrere Stunden Abstand zwischen Dosen (Datenlage begrenzt)"],
     expert: {
       halfLife: "t½ ≈ 30–60 min (nicht-lineare/sättigbare Kinetik!)",
       bioavailability: "oral ~25 % (hoher First-Pass via GHB-Dehydrogenase)",
@@ -1285,7 +1285,7 @@ export const SUBSTANCES: Substance[] = [
       { route: "oral", threshold: "0.5 mg", light: "1–2 mg", common: "2–4 mg", strong: "4–7 mg" },
     ],
     evidence: [{ label: "PsychonautWiki DOC", url: "https://psychonautwiki.org/wiki/DOC" }],
-    warnings: ["Sehr lange Wirkdauer – Schlafmangel garantiert", "Vasokonstriktion"],
+    warnings: ["Sehr lange Wirkdauer – ausgeprägter Schlafmangel wahrscheinlich", "Vasokonstriktion"],
   },
   {
     id: "2c-e",
@@ -5035,9 +5035,13 @@ export function overallRisk(ids: string[]): RiskInfo {
 }
 
 export const RISK_META: Record<RiskLevel, { label: string; color: string; bg: string }> = {
-  safe: { label: "Sicher", color: "text-risk-safe", bg: "bg-risk-safe/15 border-risk-safe/40" },
+  safe: {
+    label: "Keine bekannte kritische Interaktion",
+    color: "text-risk-safe",
+    bg: "bg-risk-safe/15 border-risk-safe/40",
+  },
   synergy: {
-    label: "Synergie",
+    label: "Verstärkung (kein Freibrief)",
     color: "text-secondary",
     bg: "bg-secondary/15 border-secondary/40",
   },
@@ -5130,7 +5134,7 @@ export const HARM_REDUCTION: Record<RiskLevel, HarmReductionChecklist> = {
     waiting: [
       "Mindestens 2 h zwischen Substanzen, Effekt der ersten muss voll bewertet sein.",
       "Re-Dose frühestens nach 2× Peak-Zeit der ersten Substanz und nur ≤ 50 % der Initialdosis.",
-      "Bei MDMA / Stimulanzien: 6+ Wochen Mindestabstand zur letzten Session bleibt davon unberührt.",
+      "Bei MDMA / Stimulanzien empfehlen Harm-Reduction-Quellen weiterhin mehrere Wochen Abstand zur letzten Session (Datenlage begrenzt).",
     ],
     abort: [
       "Wenn nach 30 min unerwartet starke Effekte → keine weitere Substanz.",
@@ -5202,7 +5206,7 @@ export const HARM_REDUCTION: Record<RiskLevel, HarmReductionChecklist> = {
       "Bei körperlicher Vorerkrankung (Herz, Leber, Epilepsie) eigenständige Risiko-Abwägung.",
     ],
     warningSigns: [
-      "Untypische Symptome ernst nehmen — 'safe' heißt statistisch, nicht garantiert.",
+      "Untypische Symptome ernst nehmen — 'keine bekannte kritische Interaktion' heißt nicht 'sicher'.",
     ],
     actions: [
       "Hydration, Schlaf, Ernährung wie immer mitdenken.",
