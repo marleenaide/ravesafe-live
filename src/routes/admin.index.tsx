@@ -55,6 +55,10 @@ import {
 } from "@/lib/adminPasskey.functions";
 import { adminLoginWithRecoveryCode } from "@/lib/adminRecovery.functions";
 import { RecoveryRenewal } from "@/components/admin/RecoveryRenewal";
+import { adminDeviceLogin } from "@/lib/adminDevice.functions";
+
+const DEVICE_TOKEN_KEY = "ravesafe_admin_device_token";
+
 
 const ADMIN_FAILED_KEY = "ravesave_admin_failed_count";
 const ADMIN_LOCKOUT_KEY = "ravesave_admin_lockout_until";
