@@ -100,11 +100,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: "RaveSafe — Harm-Reduction-Companion" },
+      { title: "RaveSafe — Safer Use, Substanz-Wiki & Mix-Check" },
       {
         name: "description",
         content:
-          "Modernes Safer Use / Harmreduction Tool \nFaktenbasiert / Substanz-Wiki \nKi unterstützt von psychonauten-für psychonauten",
+          "RaveSafe bündelt Substanz-Wiki, Mix-Check, Notfallhilfe und Aftercare — faktenbasierte Harm Reduction für Nächte, die sicher enden.",
       },
       { name: "author", content: "RaveSafe" },
       { name: "google-site-verification", content: "s7xCNCyztBpZyVKRphfJZl4WL4Tl7WvFre6GDYLCbZw" },
@@ -127,17 +127,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/0246fab4-81cc-4ef2-b1c0-491d79e5bc4e",
       },
-      { property: "og:title", content: "RaveSafe — Harm-Reduction-Companion" },
-      { name: "twitter:title", content: "RaveSafe — Harm-Reduction-Companion" },
+      { property: "og:title", content: "RaveSafe — Safer Use, Substanz-Wiki & Mix-Check" },
+      { name: "twitter:title", content: "RaveSafe — Safer Use, Substanz-Wiki & Mix-Check" },
       {
         property: "og:description",
         content:
-          "Modernes Safer Use / Harmreduction Tool \nFaktenbasiert / Substanz-Wiki \nKi unterstützt von psychonauten-für psychonauten",
+          "RaveSafe bündelt Substanz-Wiki, Mix-Check, Notfallhilfe und Aftercare — faktenbasierte Harm Reduction für Nächte, die sicher enden.",
       },
       {
         name: "twitter:description",
         content:
-          "Modernes Safer Use / Harmreduction Tool \nFaktenbasiert / Substanz-Wiki \nKi unterstützt von psychonauten-für psychonauten",
+          "RaveSafe bündelt Substanz-Wiki, Mix-Check, Notfallhilfe und Aftercare — faktenbasierte Harm Reduction für Nächte, die sicher enden.",
       },
     ],
     links: [
