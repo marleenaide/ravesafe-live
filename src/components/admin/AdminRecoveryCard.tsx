@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { KeyRound, Trash2, Copy, Check } from "lucide-react";
+import { KeyRound, Trash2, Copy, Check, Download } from "lucide-react";
 import {
   adminCreateRecoveryCodes,
   adminListRecoveryCodes,
@@ -66,6 +66,24 @@ export function AdminRecoveryCard() {
     setTimeout(() => setCopied(false), 1500);
   }
 
+  function downloadAll() {
+    if (!fresh) return;
+    const body = [
+      "RaveSafe Admin Recovery-Codes",
+      `Erzeugt: ${new Date().toLocaleString("de-DE")}`,
+      "",
+      "Jeder Code ist genau einmal gültig. Sicher aufbewahren!",
+      "",
+      ...fresh.map((c, i) => `${String(i + 1).padStart(2, "0")}. ${c}`),
+    ].join("\n");
+    const url = URL.createObjectURL(new Blob([body], { type: "text/plain" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `ravesafe-recovery-codes-${new Date().toISOString().slice(0, 10)}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   const unused = rows.filter((r) => !r.used_at).length;
 
   return (
@@ -102,14 +120,24 @@ export function AdminRecoveryCard() {
               <li key={c}>{c}</li>
             ))}
           </ul>
-          <button
-            type="button"
-            onClick={copyAll}
-            className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-primary"
-          >
-            {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-            {copied ? "Kopiert" : "Alle kopieren"}
-          </button>
+          <div className="mt-3 flex items-center gap-4">
+            <button
+              type="button"
+              onClick={copyAll}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-primary"
+            >
+              {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? "Kopiert" : "Alle kopieren"}
+            </button>
+            <button
+              type="button"
+              onClick={downloadAll}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-primary"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Als .txt exportieren
+            </button>
+          </div>
         </div>
       )}
 
