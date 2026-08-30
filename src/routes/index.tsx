@@ -263,7 +263,6 @@ function Home() {
         </Link>
       </section>
 
-
       {/* Phasen — Accordion, immer nur eine Ebene offen */}
       <section className="mt-12 border-t border-border pt-5" aria-label="Bereiche nach Situation">
         <h2 className="section-label">Wo stehst du gerade?</h2>
@@ -304,8 +303,6 @@ function Home() {
                     </div>
                   </div>
                 </div>
-
-
               </div>
             );
           })}
@@ -422,6 +419,5 @@ function QuickTile({
         <div className="mt-0.5 text-xs text-muted-foreground leading-snug">{desc}</div>
       </div>
     </Link>
-
   );
 }

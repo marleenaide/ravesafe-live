@@ -63,7 +63,6 @@ export function WelcomeOnboarding() {
 
   if (hidden || !open) return null;
 
-
   return (
     <div
       role="dialog"
@@ -179,7 +178,10 @@ function Tour({ idx, onNext, onDone }: { idx: number; onNext: () => void; onDone
   if (!step) return null;
   return (
     <div className="space-y-4">
-      <div key={idx} className="border-l-2 border-primary/60 bg-muted/20 px-4 py-3 text-sm animate-fade-in">
+      <div
+        key={idx}
+        className="border-l-2 border-primary/60 bg-muted/20 px-4 py-3 text-sm animate-fade-in"
+      >
         <span className="num-marker">{String(idx + 1).padStart(2, "0")}</span>
         <p className="font-semibold mb-1 mt-1">{step.title}</p>
         <p className="text-muted-foreground leading-relaxed">{step.body}</p>
@@ -205,5 +207,4 @@ function Tour({ idx, onNext, onDone }: { idx: number; onNext: () => void; onDone
       </div>
     </div>
   );
-
 }
