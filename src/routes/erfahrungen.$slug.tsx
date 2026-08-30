@@ -1,9 +1,8 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { ArrowLeft, ShieldAlert } from "lucide-react";
-import { getPostBySlug, formatDate, type Post } from "@/lib/posts";
+import { getPostBySlug, formatDate } from "@/lib/posts";
 
 export const Route = createFileRoute("/erfahrungen/$slug")({
   component: PostDetailPage,
