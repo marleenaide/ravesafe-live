@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { guardRequest } from "@/lib/apiGuard";
 import { loadAiSettings, isGroqHealthy } from "@/lib/aiSettings.server";
 
 const SYSTEM_PROMPT = `Du bist Marleen, eine ruhige, evidenzbasierte Harm-Reduction-Begleiterin in der App "RaveSafe".
