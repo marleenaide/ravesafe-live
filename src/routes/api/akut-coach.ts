@@ -78,6 +78,12 @@ export const Route = createFileRoute("/api/akut-coach")({
   server: {
     handlers: {
       POST: async ({ request }: { request: Request }) => {
+        const blocked = guardRequest(request, {
+          name: "akut-coach",
+          limit: 10,
+          windowMs: 60_000,
+        });
+        if (blocked) return blocked;
         try {
           const body = (await request.json()) as Body;
           const groqKey = process.env.GROQ_API_KEY;
