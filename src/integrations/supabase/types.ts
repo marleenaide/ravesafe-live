@@ -50,6 +50,36 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_device_tokens: {
+        Row: {
+          created_at: string
+          expires_at: string | null
+          id: string
+          label: string
+          last_used_at: string | null
+          revoked: boolean
+          token_hash: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          label?: string
+          last_used_at?: string | null
+          revoked?: boolean
+          token_hash: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          label?: string
+          last_used_at?: string | null
+          revoked?: boolean
+          token_hash?: string
+        }
+        Relationships: []
+      }
       admin_passkey_challenges: {
         Row: {
           challenge: string
