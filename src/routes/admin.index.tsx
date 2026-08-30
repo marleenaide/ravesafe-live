@@ -139,7 +139,7 @@ const TAB_GROUPS: { group: string; items: { id: Tab; label: string }[] }[] = [
 ];
 
 function AdminPage() {
-  const [authState, setAuthState] = useState<"checking" | "in" | "out">("checking");
+  const [authState, setAuthState] = useState<"checking" | "in" | "out" | "renew">("checking");
   const [tab, setTab] = useState<Tab>(() => (readLs(TAB_KEY) as Tab | null) ?? "pages");
 
   function selectTab(next: Tab) {
