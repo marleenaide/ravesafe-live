@@ -1,19 +1,15 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { ArrowLeft, ShieldAlert } from "lucide-react";
-import { getPostBySlug, formatDate, type Post } from "@/lib/posts";
+import { getPostBySlug, formatDate } from "@/lib/posts";
 
 export const Route = createFileRoute("/erfahrungen/$slug")({
   component: PostDetailPage,
   loader: async ({ params }) => {
-    try {
-      const post = await getPostBySlug(params.slug);
-      return { post: post && post.published ? post : null };
-    } catch {
-      return { post: null };
-    }
+    const post = await getPostBySlug(params.slug);
+    if (!post || !post.published) throw notFound();
+    return { post };
   },
   notFoundComponent: () => (
     <div className="mx-auto max-w-2xl px-4 py-16 text-center space-y-4">
@@ -72,6 +68,7 @@ export const Route = createFileRoute("/erfahrungen/$slug")({
       { property: "og:url", content: url },
       { property: "og:image", content: imageUrl },
       { name: "twitter:image", content: imageUrl },
+      ...(post ? [] : [{ name: "robots", content: "noindex" }]),
     ];
     const links = [{ rel: "canonical", href: url }];
     const scripts = post
@@ -97,26 +94,7 @@ export const Route = createFileRoute("/erfahrungen/$slug")({
 });
 
 function PostDetailPage() {
-  const { slug } = Route.useParams();
-  const [post, setPost] = useState<Post | null | undefined>(undefined);
-
-  useEffect(() => {
-    getPostBySlug(slug).then((p) => {
-      // RLS hides drafts → null for non-admin readers
-      setPost(p && p.published ? p : null);
-    });
-  }, [slug]);
-
-  if (post === undefined) {
-    return (
-      <div className="mx-auto max-w-2xl px-4 py-16 text-center text-muted-foreground text-sm">
-        Lade Beitrag…
-      </div>
-    );
-  }
-  if (post === null) {
-    throw notFound();
-  }
+  const { post } = Route.useLoaderData();
 
   return (
     <article className="mx-auto max-w-2xl px-4 py-10 space-y-6">
