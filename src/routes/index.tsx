@@ -276,10 +276,10 @@ function Home() {
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => setOpen(isOpen ? null : p.id)}
-                  className="w-full min-h-14 py-3.5 flex items-center gap-3.5 text-left hover:bg-muted/20 transition-colors"
+                  className="press w-full min-h-14 py-3.5 flex items-center gap-3.5 text-left hover:bg-muted/20 transition-colors"
                 >
                   <span
-                    className={`h-9 w-9 shrink-0 grid place-items-center border ${TILE_TONES[p.tone].chip}`}
+                    className={`h-9 w-9 shrink-0 grid place-items-center border transition-colors ${TILE_TONES[p.tone].chip}`}
                   >
                     <p.icon className="h-4.5 w-4.5" />
                   </span>
@@ -293,13 +293,16 @@ function Home() {
                     }`}
                   />
                 </button>
-                {isOpen && (
-                  <div className="pb-4 grid gap-px bg-border grid-cols-2 lg:grid-cols-4 border-t border-border">
-                    {p.items.map((i) => (
-                      <QuickTile key={`${p.id}-${i.to}`} {...i} tone={p.tone} />
-                    ))}
+                <div className="collapsible" data-open={isOpen ? "true" : "false"}>
+                  <div>
+                    <div className="pb-4 grid gap-px bg-border grid-cols-2 lg:grid-cols-4 border-t border-border">
+                      {p.items.map((i) => (
+                        <QuickTile key={`${p.id}-${i.to}`} {...i} tone={p.tone} />
+                      ))}
+                    </div>
                   </div>
-                )}
+                </div>
+
               </div>
             );
           })}
