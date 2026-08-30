@@ -13,6 +13,7 @@ import {
   KeyRound,
   Delete,
   ArrowLeft,
+  Mail,
 } from "lucide-react";
 import { slugify, type Post } from "@/lib/posts";
 import {
@@ -45,7 +46,7 @@ import { AdminCopilotTab } from "@/components/admin/AdminCopilotTab";
 import { AdminDesignStudioTab } from "@/components/admin/AdminDesignStudioTab";
 import { AdminKeysTab } from "@/components/admin/AdminKeysTab";
 import { supabase } from "@/integrations/supabase/client";
-import { adminMagicExchange } from "@/lib/adminMagic.functions";
+import { adminMagicExchange, ADMIN_MAGIC_EMAIL } from "@/lib/adminMagic.functions";
 import {
   adminPasskeyStatus,
   adminPasskeyAuthOptions,
@@ -398,10 +399,35 @@ function LoginCard({ onSuccess }: { onSuccess: (via?: "recovery") => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bioAvailable]);
 
+  // Magic-Link
+  const [magicBusy, setMagicBusy] = useState(false);
+  const [magicSent, setMagicSent] = useState(false);
+
+  async function sendMagicLink() {
+    if (magicBusy) return;
+    setMagicBusy(true);
+    setErr(null);
+    try {
+      const redirect =
+        typeof window !== "undefined" ? `${window.location.origin}/admin` : undefined;
+      const { error } = await supabase.auth.signInWithOtp({
+        email: ADMIN_MAGIC_EMAIL,
+        options: { emailRedirectTo: redirect },
+      });
+      if (error) throw new Error(error.message);
+      setMagicSent(true);
+    } catch (e2) {
+      setErr(e2 instanceof Error ? e2.message : "Magic-Link konnte nicht gesendet werden");
+    } finally {
+      setMagicBusy(false);
+    }
+  }
+
   // Recovery-Code
   const [recoveryOpen, setRecoveryOpen] = useState(false);
   const [recoveryCode, setRecoveryCode] = useState("");
   const [recoveryBusy, setRecoveryBusy] = useState(false);
+
 
   async function submitRecovery(e: React.FormEvent) {
     e.preventDefault();
@@ -556,9 +582,28 @@ function LoginCard({ onSuccess }: { onSuccess: (via?: "recovery") => void }) {
         </button>
       )}
 
+      <div className="mt-5 w-full text-center">
+        {magicSent ? (
+          <p className="text-xs text-primary" role="status">
+            Magic-Link an {ADMIN_MAGIC_EMAIL} gesendet — bitte Postfach prüfen (auch Spam).
+          </p>
+        ) : (
+          <button
+            type="button"
+            onClick={() => void sendMagicLink()}
+            disabled={magicBusy}
+            className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground underline-offset-4 hover:underline disabled:opacity-40"
+          >
+            <Mail className="h-4 w-4" />
+            {magicBusy ? "Sende…" : "Magic-Link an Admin-E-Mail senden"}
+          </button>
+        )}
+      </div>
+
       <p className="mt-8 text-center text-[0.7rem] text-muted-foreground">
         Zugriff wird protokolliert · Code und Biometrie werden ausschließlich serverseitig geprüft.
       </p>
+
     </div>
   );
 }
