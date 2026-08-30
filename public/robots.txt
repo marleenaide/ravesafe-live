@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /api/
 
-Sitemap: https://ravesave.lovable.app/sitemap.xml
+Sitemap: https://ravesafe-live.lovable.app/sitemap.xml
