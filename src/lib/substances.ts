@@ -4237,7 +4237,8 @@ export function explainRisk(
   return { headline: info.reason, detail: info.mechanism, expert: info.expert ?? info.mechanism };
 }
 
-const CAT = (id: string) => SUBSTANCES.find((s) => s.id === id)!.category;
+const CAT = (id: string): SubstanceCategory =>
+  SUBSTANCES.find((s) => s.id === id)?.category ?? "other";
 
 function pairKey(a: string, b: string) {
   return [a, b].sort().join("|");
