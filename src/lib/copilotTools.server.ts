@@ -7,6 +7,7 @@
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { THEME_KEYS } from "@/lib/theme";
+import { THEME_PRESETS, THEME_PRESET_IDS } from "@/lib/copilotChecks";
 
 export type Proposal = {
   tool: string;
@@ -49,6 +50,13 @@ export const TOOL_SCHEMAS = {
     extra_rules: z.string().max(4000).optional(),
     blocked_topics: z.string().max(2000).optional(),
     answer_style: z.enum(["einfach", "normal", "experte"]).optional(),
+  }),
+  apply_theme_preset: z.object({
+    preset: z.enum(THEME_PRESET_IDS as [string, ...string[]]),
+  }),
+  set_ai_setting: z.object({
+    field: z.enum(["enabled", "model", "temperature", "max_messages", "rate_limit_per_min"]),
+    value: z.string().trim().min(1).max(120),
   }),
 } as const;
 
@@ -144,7 +152,44 @@ export const OPENAI_TOOLS = [
       },
     },
   },
+  {
+    type: "function",
+    function: {
+      name: "apply_theme_preset",
+      description:
+        "Wendet ein komplettes Farbschema an (mehrere Design-Werte auf einmal). Nutze das bei Wünschen wie 'komplett wärmer', 'mehr Kontrast' oder 'zurück zum Standard'.",
+      parameters: {
+        type: "object",
+        properties: { preset: { type: "string", enum: THEME_PRESET_IDS } },
+        required: ["preset"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "set_ai_setting",
+      description:
+        "Ändert eine Betriebseinstellung von Marleen: enabled (true/false), model, temperature (0-1.2), max_messages, rate_limit_per_min. Wert immer als Text.",
+      parameters: {
+        type: "object",
+        properties: {
+          field: {
+            type: "string",
+            enum: ["enabled", "model", "temperature", "max_messages", "rate_limit_per_min"],
+          },
+          value: { type: "string" },
+        },
+        required: ["field", "value"],
+      },
+    },
+  },
 ] as const;
+
+/** Preset -> einzelne Theme-Werte (wird beim Planen aufgelöst). */
+export function expandPreset(presetId: string): Record<string, string> {
+  return THEME_PRESETS.find((p) => p.id === presetId)?.values ?? {};
+}
 
 /** Aktuellen Wert lesen, damit die UI ein Vorher/Nachher zeigen kann. */
 export async function readCurrent(
@@ -201,6 +246,16 @@ export async function readCurrent(
         .eq("id", "default")
         .maybeSingle();
       return data ? JSON.stringify(data) : null;
+    }
+    if (tool === "set_ai_setting") {
+      const field = String(args.field);
+      const { data } = await supabaseAdmin
+        .from("ai_settings")
+        .select("enabled, model, temperature, max_messages, rate_limit_per_min")
+        .eq("id", "default")
+        .maybeSingle();
+      const v = (data as Record<string, unknown> | null)?.[field];
+      return v === undefined || v === null ? null : String(v);
     }
   } catch {
     return null;
@@ -277,6 +332,23 @@ export async function executeTool(
     if (error) throw new Error("Substanz-Override konnte nicht gespeichert werden");
     return { target: `substanz.${slug}.${field}`, new_value: value };
   }
+  if (tool === "set_ai_setting") {
+    const { field, value } = args as unknown as { field: string; value: string };
+    const parsedValue: string | number | boolean =
+      field === "enabled" ? value === "true" : field === "model" ? value : Number(value);
+    if (typeof parsedValue === "number" && !Number.isFinite(parsedValue)) {
+      throw new Error(`Ungültiger Wert für ${field}`);
+    }
+    const row = { id: "default", [field]: parsedValue, updated_at: now } as unknown as never;
+    const { error } = await supabaseAdmin.from("ai_settings").upsert(row, { onConflict: "id" });
+
+    if (error) throw new Error("KI-Einstellung konnte nicht gespeichert werden");
+    return { target: `kiopt.${field}`, new_value: String(value) };
+  }
+
+  if (tool === "apply_theme_preset") {
+    throw new Error("Preset wird beim Planen in einzelne Design-Werte aufgelöst.");
+  }
 
   const patch = args as unknown as Record<string, string>;
   const update: Record<string, string> = { updated_at: now };
@@ -324,6 +396,14 @@ export async function revertChange(row: {
     await supabaseAdmin
       .from("site_content")
       .upsert({ key: id, content: old, updated_at: now }, { onConflict: "key" });
+    return;
+  }
+  if (kind === "kiopt") {
+    const parsed: string | number | boolean =
+      id === "enabled" ? old === "true" : id === "model" ? old : Number(old);
+    if (id !== "model" && id !== "enabled" && !Number.isFinite(parsed as number)) return;
+    const row = { id: "default", [id]: parsed, updated_at: now } as unknown as never;
+    await supabaseAdmin.from("ai_settings").upsert(row, { onConflict: "id" });
     return;
   }
   if (kind === "substanz") {

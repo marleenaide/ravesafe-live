@@ -10,9 +10,17 @@ import {
   executeTool,
   readCurrent,
   revertChange,
+  expandPreset,
   type Proposal,
   type ToolName,
 } from "@/lib/copilotTools.server";
+import {
+  checkProposal,
+  hasBlocker,
+  riskFor,
+  type CheckIssue,
+  type RiskLevel,
+} from "@/lib/copilotChecks";
 import { THEME_KEYS } from "@/lib/theme";
 
 type AdminSession = { admin?: boolean; loginAt?: number };
@@ -225,7 +233,12 @@ export const copilotPlan = createServerFn({ method: "POST" })
       { role: "user", content: data.prompt },
     ]);
 
-    const proposals: Proposal[] = [];
+    const proposals: (Proposal & { risk: RiskLevel; issues: CheckIssue[] })[] = [];
+    const push = async (base: Proposal) => {
+      const issues = checkProposal(base);
+      proposals.push({ ...base, risk: riskFor(base.target), issues });
+    };
+
     for (const call of toolCalls) {
       const name = call.function?.name as ToolName | undefined;
       if (!name || !(name in TOOL_SCHEMAS)) continue;
@@ -238,6 +251,22 @@ export const copilotPlan = createServerFn({ method: "POST" })
       const parsed = TOOL_SCHEMAS[name].safeParse(args);
       if (!parsed.success) continue;
       const a = parsed.data as Record<string, unknown>;
+
+      // Preset -> mehrere einzelne Theme-Vorschläge
+      if (name === "apply_theme_preset") {
+        const values = expandPreset(String(a.preset));
+        for (const [key, value] of Object.entries(values)) {
+          await push({
+            tool: "set_theme_token",
+            target: `theme.${key}`,
+            old_value: await readCurrent("set_theme_token", { key }),
+            new_value: String(value),
+            summary: `Preset „${String(a.preset)}“ — ${key}`,
+          });
+        }
+        continue;
+      }
+
       const target =
         name === "set_theme_token"
           ? `theme.${a.key}`
@@ -249,7 +278,9 @@ export const copilotPlan = createServerFn({ method: "POST" })
                 ? `content.${a.key}`
                 : name === "set_substance_override"
                   ? `substanz.${a.slug}.${a.field}`
-                  : "ki.regeln";
+                  : name === "set_ai_setting"
+                    ? `kiopt.${a.field}`
+                    : "ki.regeln";
       const newValue =
         name === "set_feature_flag"
           ? String(a.enabled)
@@ -258,7 +289,7 @@ export const copilotPlan = createServerFn({ method: "POST" })
             : name === "update_ai_rules"
               ? JSON.stringify(a)
               : String(a.value);
-      proposals.push({
+      await push({
         tool: name,
         target,
         old_value: await readCurrent(name, a),
@@ -271,6 +302,7 @@ export const copilotPlan = createServerFn({ method: "POST" })
       reply:
         content || (proposals.length ? "Vorschlag erstellt." : "Keine passende Änderung gefunden."),
       proposals,
+      blocked: proposals.filter((p) => hasBlocker(p.issues)).length,
     };
   });
 
@@ -302,6 +334,16 @@ export const copilotApply = createServerFn({ method: "POST" })
         results.push({ target: p.target, ok: false, error: "Unbekanntes Tool" });
         continue;
       }
+      // Sicherheits-Check erneut serverseitig — Blocker werden nie ausgeführt.
+      const issues = checkProposal(p);
+      if (hasBlocker(issues)) {
+        results.push({
+          target: p.target,
+          ok: false,
+          error: issues.find((i) => i.level === "block")?.message ?? "Blockiert",
+        });
+        continue;
+      }
       // Argumente aus target + new_value rekonstruieren
       const [kind, ...rest] = p.target.split(".");
       const id = rest.join(".");
@@ -310,6 +352,7 @@ export const copilotApply = createServerFn({ method: "POST" })
       else if (kind === "flag") args = { key: id, enabled: p.new_value === "true" };
       else if (kind === "text") args = { key: id, value: p.new_value };
       else if (kind === "content") args = { key: id, content: p.new_value };
+      else if (kind === "kiopt") args = { field: id, value: p.new_value };
       else if (kind === "substanz") {
         const [slug, field] = id.split(".");
         args = { slug, field, value: p.new_value };
@@ -343,3 +386,104 @@ export const copilotApply = createServerFn({ method: "POST" })
     invalidateAiSettingsCache();
     return { results };
   });
+
+/* ------------------------------------------------------------ Systemcheck */
+
+export type CheckResult = {
+  id: string;
+  label: string;
+  status: "ok" | "warn" | "fail";
+  detail: string;
+};
+
+/** Prüft Konfiguration und Datenstand — reine Lesevorgänge. */
+export const copilotSelfCheck = createServerFn({ method: "GET" }).handler(
+  async (): Promise<CheckResult[] | null> => {
+    if (!(await isAdmin())) return null;
+    const out: CheckResult[] = [];
+
+    const groq = !!process.env.GROQ_API_KEY?.trim();
+    const lovable = !!process.env.LOVABLE_API_KEY?.trim();
+    out.push({
+      id: "provider",
+      label: "KI-Anbieter",
+      status: groq || lovable ? "ok" : "fail",
+      detail:
+        [groq ? "Groq" : null, lovable ? "Fallback" : null].filter(Boolean).join(" + ") ||
+        "Kein Anbieter hinterlegt — manuelle Regler funktionieren weiterhin.",
+    });
+
+    try {
+      const settings = await loadAiSettings();
+      out.push({
+        id: "marleen",
+        label: "Marleen aktiv",
+        status: settings.enabled ? "ok" : "warn",
+        detail: settings.enabled
+          ? `Modell ${settings.model}, Temperatur ${settings.temperature}`
+          : "Chat ist derzeit deaktiviert.",
+      });
+    } catch {
+      out.push({
+        id: "marleen",
+        label: "Marleen aktiv",
+        status: "warn",
+        detail: "Einstellungen konnten nicht gelesen werden.",
+      });
+    }
+
+    const { data: themeRows } = await supabaseAdmin.from("site_theme").select("key, value");
+    const bad = (themeRows ?? []).filter((r) => {
+      const value = String(r.value ?? "").trim();
+      if (!value || !THEME_KEYS.includes(r.key)) return false;
+      return hasBlocker(
+        checkProposal({ target: `theme.${r.key}`, old_value: null, new_value: value }),
+      );
+    });
+    out.push({
+      id: "theme",
+      label: "Design-Werte",
+      status: bad.length ? "warn" : "ok",
+      detail: bad.length
+        ? `Ungültig: ${bad.map((b) => b.key).join(", ")}`
+        : `${(themeRows ?? []).filter((r) => String(r.value ?? "").trim()).length} eigene Werte gesetzt.`,
+    });
+
+    const { data: flags } = await supabaseAdmin.from("feature_flags").select("key, label, enabled");
+    const off = (flags ?? []).filter((f) => !f.enabled);
+    out.push({
+      id: "flags",
+      label: "Gesperrte Seiten",
+      status: off.length ? "warn" : "ok",
+      detail: off.length ? off.map((f) => f.label ?? f.key).join(", ") : "Alle Funktionen frei.",
+    });
+
+    const { data: texts } = await supabaseAdmin.from("ui_texts").select("key, value").limit(300);
+    const empty = (texts ?? []).filter((t) => !String(t.value ?? "").trim());
+    out.push({
+      id: "texts",
+      label: "Oberflächentexte",
+      status: empty.length ? "warn" : "ok",
+      detail: empty.length
+        ? `${empty.length} leer: ${empty
+            .slice(0, 5)
+            .map((t) => t.key)
+            .join(", ")}`
+        : `${(texts ?? []).length} Texte gepflegt.`,
+    });
+
+    const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+    const { data: recent } = await supabaseAdmin
+      .from("admin_change_log")
+      .select("id, reverted, created_at")
+      .gte("created_at", since);
+    out.push({
+      id: "log",
+      label: "Änderungen (24 h)",
+      status: "ok",
+      detail: `${(recent ?? []).length} Änderungen, davon ${(recent ?? []).filter((r) => r.reverted).length} zurückgesetzt.`,
+    });
+
+    return out;
+  },
+);
