@@ -411,7 +411,7 @@ function LoginCard({ onSuccess }: { onSuccess: (via?: "recovery") => void }) {
     try {
       await adminLoginWithRecoveryCode({ data: { code: recoveryCode.trim() } });
       logAdminAudit("login_success", "Recovery-Code");
-      onSuccess();
+      onSuccess("recovery");
     } catch (e2) {
       setErr(e2 instanceof Error ? e2.message : "Recovery-Code ungültig");
     } finally {
