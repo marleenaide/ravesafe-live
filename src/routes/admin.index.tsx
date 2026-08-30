@@ -184,9 +184,17 @@ function AdminPage() {
       </div>
     );
   }
-  if (authState === "out") {
-    return <LoginCard onSuccess={() => setAuthState("in")} />;
+  if (authState === "renew") {
+    return <RecoveryRenewal onDone={() => setAuthState("in")} />;
   }
+  if (authState === "out") {
+    return (
+      <LoginCard
+        onSuccess={(via) => setAuthState(via === "recovery" ? "renew" : "in")}
+      />
+    );
+  }
+
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 space-y-5">
