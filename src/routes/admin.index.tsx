@@ -55,6 +55,10 @@ import {
 } from "@/lib/adminPasskey.functions";
 import { adminLoginWithRecoveryCode } from "@/lib/adminRecovery.functions";
 import { RecoveryRenewal } from "@/components/admin/RecoveryRenewal";
+import { adminDeviceLogin } from "@/lib/adminDevice.functions";
+
+const DEVICE_TOKEN_KEY = "ravesafe_admin_device_token";
+
 
 const ADMIN_FAILED_KEY = "ravesave_admin_failed_count";
 const ADMIN_LOCKOUT_KEY = "ravesave_admin_lockout_until";
@@ -150,10 +154,38 @@ function AdminPage() {
     writeLs(TAB_KEY, next);
   }
 
+  async function tryDeviceLogin(): Promise<boolean> {
+    if (typeof window === "undefined") return false;
+    const url = new URL(window.location.href);
+    const fromUrl = url.searchParams.get("dt");
+    const token = fromUrl || readLs(DEVICE_TOKEN_KEY);
+    if (!token) return false;
+    try {
+      const r = await adminDeviceLogin({ data: { token } });
+      if (!r.ok) {
+        if (!fromUrl) writeLs(DEVICE_TOKEN_KEY, null);
+        return false;
+      }
+      writeLs(DEVICE_TOKEN_KEY, token);
+      if (fromUrl) {
+        url.searchParams.delete("dt");
+        window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async function check() {
     try {
       const r = await adminWhoami();
       if (r.isAdmin) {
+        setAuthState("in");
+        return;
+      }
+      if (await tryDeviceLogin()) {
+        logAdminAudit("login_success", "Gerätelink");
         setAuthState("in");
         return;
       }
@@ -176,6 +208,7 @@ function AdminPage() {
       setAuthState("out");
     }
   }
+
   useEffect(() => {
     void check();
   }, []);
