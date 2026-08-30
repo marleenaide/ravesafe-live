@@ -13,6 +13,7 @@ import {
   KeyRound,
   Delete,
   ArrowLeft,
+  Mail,
 } from "lucide-react";
 import { slugify, type Post } from "@/lib/posts";
 import {
@@ -45,7 +46,7 @@ import { AdminCopilotTab } from "@/components/admin/AdminCopilotTab";
 import { AdminDesignStudioTab } from "@/components/admin/AdminDesignStudioTab";
 import { AdminKeysTab } from "@/components/admin/AdminKeysTab";
 import { supabase } from "@/integrations/supabase/client";
-import { adminMagicExchange } from "@/lib/adminMagic.functions";
+import { adminMagicExchange, ADMIN_MAGIC_EMAIL } from "@/lib/adminMagic.functions";
 import {
   adminPasskeyStatus,
   adminPasskeyAuthOptions,
