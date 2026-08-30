@@ -170,28 +170,40 @@ const TOUR_STEPS: Array<{ title: string; body: string }> = [
 function Tour({ idx, onNext, onDone }: { idx: number; onNext: () => void; onDone: () => void }) {
   const step = TOUR_STEPS[idx];
   const isLast = idx === TOUR_STEPS.length - 1;
-  if (!step) {
-    onDone();
-    return null;
-  }
+
+  // Kein setState während des Renderns — schließen erst nach dem Commit
+  useEffect(() => {
+    if (!step) onDone();
+  }, [step, onDone]);
+
+  if (!step) return null;
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl rounded-bl-sm bg-muted/40 px-4 py-3 text-sm">
-        <p className="font-semibold mb-1">{step.title}</p>
-        <p className="text-muted-foreground">{step.body}</p>
+      <div key={idx} className="border-l-2 border-primary/60 bg-muted/20 px-4 py-3 text-sm animate-fade-in">
+        <span className="num-marker">{String(idx + 1).padStart(2, "0")}</span>
+        <p className="font-semibold mb-1 mt-1">{step.title}</p>
+        <p className="text-muted-foreground leading-relaxed">{step.body}</p>
       </div>
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] text-muted-foreground">
-          Schritt {idx + 1} / {TOUR_STEPS.length}
+      <div className="flex items-center justify-between gap-3">
+        <span className="flex items-center gap-1.5" aria-hidden="true">
+          {TOUR_STEPS.map((_, i) => (
+            <span
+              key={i}
+              className={`h-0.5 transition-all duration-300 ${
+                i === idx ? "w-6 bg-primary" : "w-3 bg-border"
+              }`}
+            />
+          ))}
         </span>
         <button
           type="button"
           onClick={isLast ? onDone : onNext}
-          className="rounded-full bg-aurora animate-aurora px-4 py-2 text-sm font-semibold text-primary-foreground glow min-h-11"
+          className="press bg-primary px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-primary-foreground hover:bg-primary/85 transition-colors min-h-11"
         >
           {isLast ? "Los geht's" : "Weiter"}
         </button>
       </div>
     </div>
   );
+
 }
