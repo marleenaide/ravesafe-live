@@ -6,7 +6,7 @@ import { adminGetActiveSessions } from "@/lib/adminContent.functions";
  * Kompakter Live-Status im Admin-Header: zeigt, ob gerade Besucher online
  * sind und wie viele Accounts eingeloggt sind. Aktualisiert sich alle 30s.
  */
-export function AdminLiveBadge() {
+export function AdminLiveBadge({ onShowSessions }: { onShowSessions?: () => void }) {
   const [live, setLive] = useState<number | null>(null);
   const [users, setUsers] = useState<number>(0);
 
@@ -33,17 +33,11 @@ export function AdminLiveBadge() {
   const online = (live ?? 0) > 0 || users > 0;
 
   return (
-    <Link
-      to="/admin"
+    <button
+      type="button"
+      onClick={onShowSessions}
       className="inline-flex items-center gap-2 border border-border px-3 py-2 text-xs transition-colors hover:border-primary/50"
       title="Live-Sessions anzeigen"
-      onClick={() => {
-        try {
-          localStorage.setItem("rs.admin.tab", "sessions");
-        } catch {
-          /* ignore */
-        }
-      }}
     >
       <span
         className={`h-2 w-2 rounded-full ${online ? "bg-green-500 animate-pulse" : "bg-muted-foreground/40"}`}
