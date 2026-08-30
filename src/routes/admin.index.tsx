@@ -398,10 +398,35 @@ function LoginCard({ onSuccess }: { onSuccess: (via?: "recovery") => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bioAvailable]);
 
+  // Magic-Link
+  const [magicBusy, setMagicBusy] = useState(false);
+  const [magicSent, setMagicSent] = useState(false);
+
+  async function sendMagicLink() {
+    if (magicBusy) return;
+    setMagicBusy(true);
+    setErr(null);
+    try {
+      const redirect =
+        typeof window !== "undefined" ? `${window.location.origin}/admin` : undefined;
+      const { error } = await supabase.auth.signInWithOtp({
+        email: ADMIN_MAGIC_EMAIL,
+        options: { emailRedirectTo: redirect },
+      });
+      if (error) throw new Error(error.message);
+      setMagicSent(true);
+    } catch (e2) {
+      setErr(e2 instanceof Error ? e2.message : "Magic-Link konnte nicht gesendet werden");
+    } finally {
+      setMagicBusy(false);
+    }
+  }
+
   // Recovery-Code
   const [recoveryOpen, setRecoveryOpen] = useState(false);
   const [recoveryCode, setRecoveryCode] = useState("");
   const [recoveryBusy, setRecoveryBusy] = useState(false);
+
 
   async function submitRecovery(e: React.FormEvent) {
     e.preventDefault();
