@@ -556,9 +556,28 @@ function LoginCard({ onSuccess }: { onSuccess: (via?: "recovery") => void }) {
         </button>
       )}
 
+      <div className="mt-5 w-full text-center">
+        {magicSent ? (
+          <p className="text-xs text-primary" role="status">
+            Magic-Link an {ADMIN_MAGIC_EMAIL} gesendet — bitte Postfach prüfen (auch Spam).
+          </p>
+        ) : (
+          <button
+            type="button"
+            onClick={() => void sendMagicLink()}
+            disabled={magicBusy}
+            className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground underline-offset-4 hover:underline disabled:opacity-40"
+          >
+            <Mail className="h-4 w-4" />
+            {magicBusy ? "Sende…" : "Magic-Link an Admin-E-Mail senden"}
+          </button>
+        )}
+      </div>
+
       <p className="mt-8 text-center text-[0.7rem] text-muted-foreground">
         Zugriff wird protokolliert · Code und Biometrie werden ausschließlich serverseitig geprüft.
       </p>
+
     </div>
   );
 }
