@@ -101,7 +101,11 @@ export type InteractionFlag =
   | "hepatorenal";
 
 export const FLAG_META: Record<InteractionFlag, { label: string; icon: string; hint: string }> = {
-  sedation: { label: "Sedierung", icon: "🌙", hint: "Verstärkte Dämpfung, Bewusstlosigkeitsrisiko" },
+  sedation: {
+    label: "Sedierung",
+    icon: "🌙",
+    hint: "Verstärkte Dämpfung, Bewusstlosigkeitsrisiko",
+  },
   respiratory: { label: "Atmung", icon: "🫁", hint: "Atemdepression möglich" },
   cardiovascular: { label: "Kardiovaskulär", icon: "❤️", hint: "Herzfrequenz und Blutdruck-Last" },
   serotonergic: { label: "Serotonerg", icon: "🧠", hint: "Serotonerge Überlastung möglich" },
@@ -125,7 +129,10 @@ export type EvidenceLevel = "high" | "moderate" | "low" | "very_low" | "unclear"
 
 export const EVIDENCE_META: Record<EvidenceLevel, { label: string; description: string }> = {
   high: { label: "Evidenz: hoch", description: "Mehrere hochwertige Human-Daten bzw. Reviews." },
-  moderate: { label: "Evidenz: moderat", description: "Begrenzte Human-Daten, konsistente Quellen." },
+  moderate: {
+    label: "Evidenz: moderat",
+    description: "Begrenzte Human-Daten, konsistente Quellen.",
+  },
   low: {
     label: "Evidenz: niedrig",
     description: "Fallberichte, kleine Studien oder indirekte Evidenz.",
@@ -199,7 +206,8 @@ const MECHANISM_MATRIX: Array<{ a: MechanismClass; b: MechanismClass } & MechEnt
     a: "maoi",
     b: "monoamine_releaser",
     level: "danger",
-    reason: "MAO-Hemmung plus Monoamin-Freisetzer: hypertensive Krise und Serotonin-Syndrom sind dokumentiert.",
+    reason:
+      "MAO-Hemmung plus Monoamin-Freisetzer: hypertensive Krise und Serotonin-Syndrom sind dokumentiert.",
     mechanism:
       "Der Abbau von Serotonin/Noradrenalin ist blockiert, während gleichzeitig massiv ausgeschüttet wird — die Konzentration kann unkontrolliert steigen.",
     evidence: "moderate",
@@ -238,7 +246,8 @@ const MECHANISM_MATRIX: Array<{ a: MechanismClass; b: MechanismClass } & MechEnt
     a: "gaba_positive",
     b: "nmda_antagonist",
     level: "unsafe",
-    reason: "Starke Sedierung, Ataxie und Erbrechen im Liegen (Aspirationsrisiko) sind beschrieben.",
+    reason:
+      "Starke Sedierung, Ataxie und Erbrechen im Liegen (Aspirationsrisiko) sind beschrieben.",
     evidence: "low",
   },
   {
@@ -273,7 +282,8 @@ const MECHANISM_MATRIX: Array<{ a: MechanismClass; b: MechanismClass } & MechEnt
     a: "serotonin_agonist",
     b: "monoamine_releaser",
     level: "caution",
-    reason: "Deutlich intensivere, teils unvorhersehbare Wirkung; Kreislauf- und Temperaturlast steigt.",
+    reason:
+      "Deutlich intensivere, teils unvorhersehbare Wirkung; Kreislauf- und Temperaturlast steigt.",
     evidence: "low",
   },
   {
@@ -336,7 +346,12 @@ const CLASS_FLAGS: Partial<Record<MechanismClass, InteractionFlag[]>> = {
   dissociative_other: [],
 };
 
-function deriveFlags(idA: string, idB: string, info: RiskInfo, grade: RiskGrade): InteractionFlag[] {
+function deriveFlags(
+  idA: string,
+  idB: string,
+  info: RiskInfo,
+  grade: RiskGrade,
+): InteractionFlag[] {
   const text = [info.reason, info.mechanism ?? "", info.expert ?? ""].join(" ");
   const flags = new Set<InteractionFlag>();
   for (const { re, flag } of TEXT_FLAGS) if (re.test(text)) flags.add(flag);

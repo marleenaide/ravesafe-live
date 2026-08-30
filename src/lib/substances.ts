@@ -60,7 +60,8 @@ export const SUBSTANCES: Substance[] = [
   // ───── Psychedelics ─────
   {
     id: "lsd",
-    afterEffects: "6–24 h Nachhall: Müdigkeit, offene Grundstimmung, teils erhöhte Reizempfindlichkeit",
+    afterEffects:
+      "6–24 h Nachhall: Müdigkeit, offene Grundstimmung, teils erhöhte Reizempfindlichkeit",
     name: "LSD",
     aliases: ["Acid", "Lucy", "Pappe"],
     category: "psychedelic",
@@ -224,7 +225,8 @@ export const SUBSTANCES: Substance[] = [
   // ───── Empathogens ─────
   {
     id: "mdma",
-    afterEffects: "12–48 h Serotonin-Tief: gedrückte Stimmung, Konzentrationsprobleme, Muskelkater, Kieferschmerz",
+    afterEffects:
+      "12–48 h Serotonin-Tief: gedrückte Stimmung, Konzentrationsprobleme, Muskelkater, Kieferschmerz",
     name: "MDMA",
     aliases: ["Ecstasy", "Molly", "Pille"],
     category: "empathogen",
@@ -570,7 +572,8 @@ export const SUBSTANCES: Substance[] = [
   // ───── Cannabis ─────
   {
     id: "cannabis",
-    afterEffects: "4–12 h Müdigkeit, Konzentrationsschwäche, bei hohen Dosen „Hangover“ am Folgetag",
+    afterEffects:
+      "4–12 h Müdigkeit, Konzentrationsschwäche, bei hohen Dosen „Hangover“ am Folgetag",
     name: "Cannabis (THC)",
     aliases: ["Weed", "Gras", "Hash"],
     category: "cannabinoid",
@@ -773,7 +776,10 @@ export const SUBSTANCES: Substance[] = [
         url: "https://pubmed.ncbi.nlm.nih.gov/27859803/",
       },
     ],
-    warnings: ["Mit Alkohol/Benzos: Atemstillstand", "Übliche Empfehlung in Harm-Reduction-Quellen: mehrere Stunden Abstand zwischen Dosen (Datenlage begrenzt)"],
+    warnings: [
+      "Mit Alkohol/Benzos: Atemstillstand",
+      "Übliche Empfehlung in Harm-Reduction-Quellen: mehrere Stunden Abstand zwischen Dosen (Datenlage begrenzt)",
+    ],
     expert: {
       halfLife: "t½ ≈ 30–60 min (nicht-lineare/sättigbare Kinetik!)",
       bioavailability: "oral ~25 % (hoher First-Pass via GHB-Dehydrogenase)",
@@ -1285,7 +1291,10 @@ export const SUBSTANCES: Substance[] = [
       { route: "oral", threshold: "0.5 mg", light: "1–2 mg", common: "2–4 mg", strong: "4–7 mg" },
     ],
     evidence: [{ label: "PsychonautWiki DOC", url: "https://psychonautwiki.org/wiki/DOC" }],
-    warnings: ["Sehr lange Wirkdauer – ausgeprägter Schlafmangel wahrscheinlich", "Vasokonstriktion"],
+    warnings: [
+      "Sehr lange Wirkdauer – ausgeprägter Schlafmangel wahrscheinlich",
+      "Vasokonstriktion",
+    ],
   },
   {
     id: "2c-e",
@@ -4985,10 +4994,7 @@ export type AssessBasis = "pair" | "category" | "none" | "same";
  * Wie `assessPair`, gibt aber zusätzlich zurück, worauf die Bewertung beruht.
  * Wird von der Mix-Engine für die Prioritätsstruktur benötigt.
  */
-export function assessPairBasis(
-  idA: string,
-  idB: string,
-): { info: RiskInfo; basis: AssessBasis } {
+export function assessPairBasis(idA: string, idB: string): { info: RiskInfo; basis: AssessBasis } {
   if (idA === idB)
     return {
       info: { level: "caution", reason: "Re-Dose kann Belastung und Toleranzentwicklung erhöhen." },

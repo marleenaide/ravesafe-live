@@ -435,11 +435,7 @@ function MixPage() {
             </ul>
           </div>
         )}
-        <GroupedPicker
-          items={filtered}
-          onPick={pick}
-          searching={query.trim().length > 0}
-        />
+        <GroupedPicker items={filtered} onPick={pick} searching={query.trim().length > 0} />
       </div>
 
       {/* Legend */}

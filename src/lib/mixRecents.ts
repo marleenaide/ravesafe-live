@@ -10,7 +10,9 @@ export function loadRecents(): string[] {
   try {
     const raw = window.localStorage.getItem(KEY);
     const arr: unknown = raw ? JSON.parse(raw) : [];
-    return Array.isArray(arr) ? arr.filter((x): x is string => typeof x === "string").slice(0, MAX) : [];
+    return Array.isArray(arr)
+      ? arr.filter((x): x is string => typeof x === "string").slice(0, MAX)
+      : [];
   } catch {
     return [];
   }
