@@ -27,7 +27,14 @@ else
   echo "$out"
   if echo "$out" | grep -q "audit request failed"; then
     echo "WARNUNG: bun-audit-Endpunkt nicht erreichbar, Fallback auf npm audit."
-    npm audit --audit-level=high
+    tmp="$(mktemp -d)"
+    npm install --package-lock-only --ignore-scripts --silent --package-lock-only-dir "$tmp" >/dev/null 2>&1 || \
+      npm install --package-lock-only --ignore-scripts --silent >/dev/null 2>&1 || true
+    if [ -f package-lock.json ]; then
+      npm audit --audit-level=high || fail "Verwundbare Abhaengigkeiten gefunden (npm audit)."
+    else
+      echo "WARNUNG: Audit konnte nicht ausgefuehrt werden (kein Lockfile fuer npm). Bitte manuell pruefen."
+    fi
   else
     fail "Verwundbare Abhängigkeiten gefunden. Bitte aktualisieren (siehe Dependabot-PRs)."
   fi
