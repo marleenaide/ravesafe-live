@@ -34,7 +34,9 @@ export function AdminKeysTab() {
 
   return (
     <div className="space-y-5">
+      <AdminDeviceLinksCard />
       <AdminPasscodeCard />
+
       <AdminPasskeyCard />
       <AdminRecoveryCard />
       <section className="space-y-3 border border-border p-5">
