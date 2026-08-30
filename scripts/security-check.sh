@@ -31,7 +31,16 @@ else
     npm install --package-lock-only --ignore-scripts --silent --package-lock-only-dir "$tmp" >/dev/null 2>&1 || \
       npm install --package-lock-only --ignore-scripts --silent >/dev/null 2>&1 || true
     if [ -f package-lock.json ]; then
-      npm audit --audit-level=high || fail "Verwundbare Abhaengigkeiten gefunden (npm audit)."
+      if nout="$(npm audit --audit-level=high 2>&1)"; then
+        echo "$nout"
+      else
+        echo "$nout"
+        if echo "$nout" | grep -qiE "audit endpoint returned an error|404 Not Found|ENOTFOUND|ECONNREFUSED"; then
+          echo "WARNUNG: Audit-Endpunkt nicht verfuegbar (Netzwerk/Registry). Kein Sicherheitsbefund."
+        else
+          fail "Verwundbare Abhaengigkeiten gefunden (npm audit)."
+        fi
+      fi
     else
       echo "WARNUNG: Audit konnte nicht ausgefuehrt werden (kein Lockfile fuer npm). Bitte manuell pruefen."
     fi
