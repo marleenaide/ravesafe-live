@@ -92,6 +92,15 @@ function SubstancesPage() {
   const [openSuper, setOpenSuper] = useState<Record<string, boolean>>({});
   const [openCat, setOpenCat] = useState<Record<string, boolean>>({});
 
+  // Deep-Link aus dem Mix-Check: Substanz suchen + aufklappen
+  useEffect(() => {
+    if (!deepLinkId) return;
+    const sub = SUBSTANCES.find((x) => x.id === deepLinkId);
+    if (!sub) return;
+    setOpenId(sub.id);
+    setQuery(sub.name);
+  }, [deepLinkId]);
+
   // Globale Detailtiefe → lokale Depth-Variante mappen
   const detailLevel = useDetailLevel();
   const depth: Depth =
