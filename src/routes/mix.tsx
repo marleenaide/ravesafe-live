@@ -13,20 +13,26 @@ import {
 } from "lucide-react";
 import {
   SUBSTANCES,
-  assessPair,
   overallRisk,
-  RISK_META,
   CATEGORY_LABEL,
   CATEGORY_TO_SUPER,
   SUPER_CATEGORY_LABEL,
   SUPER_CATEGORY_ORDER,
-  explainRisk,
   type Substance,
   type SubstanceCategory,
   type SuperCategory,
 } from "@/lib/substances";
+import {
+  evaluateMix,
+  evaluatePair,
+  RISK_GRADE_META,
+  FLAG_META,
+  EVIDENCE_META,
+  BASIS_LABEL,
+  type RiskGrade,
+} from "@/lib/mixEngine";
+import { loadRecents, pushRecent, clearRecents } from "@/lib/mixRecents";
 import { useRegisterAiContext } from "@/lib/aiContext";
-import { useDetailLevel } from "@/lib/detailLevel";
 import { DetailGate } from "@/components/DetailGate";
 import { DetailLevelSwitch } from "@/components/DetailLevelSwitch";
 
@@ -51,22 +57,24 @@ export const Route = createFileRoute("/mix")({
   }),
 });
 
-const DETAIL_TO_PROFILE = {
-  basic: "lay",
-  extended: "intermediate",
-  expert: "expert",
-} as const;
-
 function MixPage() {
   const [selected, setSelected] = useState<string[]>([]);
   const [query, setQuery] = useState("");
-  const detailLevel = useDetailLevel();
-  const detail = DETAIL_TO_PROFILE[detailLevel];
   const searchRef = useRef<HTMLInputElement>(null);
+  const [recents, setRecents] = useState<string[]>([]);
   useEffect(() => {
-    // Autofocus the picker so users can start typing immediately
-    searchRef.current?.focus({ preventScroll: true });
+    setRecents(loadRecents());
+    // Autofokus nur auf Desktop — auf Mobile würde sonst sofort die Tastatur aufgehen.
+    const desktop =
+      typeof window !== "undefined" &&
+      window.matchMedia("(min-width: 768px) and (pointer: fine)").matches;
+    if (desktop) searchRef.current?.focus({ preventScroll: true });
   }, []);
+
+  const pick = (id: string) => {
+    setSelected((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    setRecents(pushRecent(id));
+  };
 
   const filtered = useMemo(() => {
     const q = query.toLowerCase().trim();
@@ -79,16 +87,10 @@ function MixPage() {
     );
   }, [query, selected]);
 
-  const pairs = useMemo(() => {
-    const out: { a: string; b: string; risk: ReturnType<typeof assessPair> }[] = [];
-    for (let i = 0; i < selected.length; i++) {
-      for (let j = i + 1; j < selected.length; j++) {
-        out.push({ a: selected[i], b: selected[j], risk: assessPair(selected[i], selected[j]) });
-      }
-    }
-    return out;
-  }, [selected]);
-
+  const mix = useMemo(() => evaluateMix(selected), [selected]);
+  const pairs = mix.pairs;
+  const grade: RiskGrade = selected.length >= 2 ? mix.grade : "low";
+  const gradeMeta = RISK_GRADE_META[grade];
   const overall = overallRisk(selected);
 
   // KI-Kontext: gewählte Substanzen + höchstes Risiko-Level
@@ -170,35 +172,31 @@ function MixPage() {
               .map((id) => SUBSTANCES.find((x) => x.id === id))
               .filter((s): s is Substance => !!s);
             const hasOpioid = selectedSubs.some((s) => s.category === "opioid");
-            const isCritical = overall.level === "danger" || overall.level === "unsafe";
-            const isDeadly = overall.level === "danger";
+            const isCritical = grade === "critical" || grade === "high";
+            const isDeadly = grade === "critical";
             const ringColor =
-              overall.level === "danger"
+              grade === "critical"
                 ? "ring-risk-danger"
-                : overall.level === "unsafe"
+                : grade === "high"
                   ? "ring-risk-unsafe"
-                  : overall.level === "caution"
+                  : grade === "moderate"
                     ? "ring-risk-caution"
-                    : overall.level === "synergy"
-                      ? "ring-secondary"
-                      : overall.level === "safe"
-                        ? "ring-risk-safe"
-                        : "ring-muted-foreground";
+                    : grade === "low"
+                      ? "ring-risk-safe"
+                      : "ring-muted-foreground";
             const dotColor =
-              overall.level === "danger"
+              grade === "critical"
                 ? "bg-risk-danger"
-                : overall.level === "unsafe"
+                : grade === "high"
                   ? "bg-risk-unsafe"
-                  : overall.level === "caution"
+                  : grade === "moderate"
                     ? "bg-risk-caution"
-                    : overall.level === "synergy"
-                      ? "bg-secondary"
-                      : overall.level === "safe"
-                        ? "bg-risk-safe"
-                        : "bg-muted-foreground";
+                    : grade === "low"
+                      ? "bg-risk-safe"
+                      : "bg-muted-foreground";
             const RiskIcon = isDeadly ? Siren : isCritical ? AlertTriangle : ShieldCheck;
             return (
-              <div className={`mt-5 rounded-2xl border p-5 ${RISK_META[overall.level].bg}`}>
+              <div className={`mt-5 rounded-2xl border p-5 ${gradeMeta.bg}`}>
                 {/* Großer visueller Ampel-Kreis */}
                 <div className="flex items-center gap-4">
                   <div
@@ -216,16 +214,50 @@ function MixPage() {
                   </div>
                   <div className="min-w-0">
                     <div className="text-[10px] uppercase tracking-widest text-muted-foreground">
-                      Höchstes Risiko
+                      Höchste Einstufung
                     </div>
                     <div
-                      className={`text-2xl md:text-3xl font-bold leading-tight ${RISK_META[overall.level].color}`}
+                      className={`text-2xl md:text-3xl font-bold leading-tight ${gradeMeta.color}`}
                     >
-                      {RISK_META[overall.level].label}
+                      {gradeMeta.label}
                     </div>
-                    <p className="mt-1 text-sm text-foreground/90">{overall.reason}</p>
+                    <p className="mt-1 text-sm text-foreground/90">{mix.reason}</p>
                   </div>
                 </div>
+
+                {/* Interaktions-Flags — mehrere Risikofaktoren sichtbar machen */}
+                {mix.flags.length > 0 && (
+                  <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Betroffene Systeme">
+                    {mix.flags.map((f) => (
+                      <li
+                        key={f}
+                        title={FLAG_META[f].hint}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/60 px-2.5 py-1 text-[11px] font-medium"
+                      >
+                        <span aria-hidden="true">{FLAG_META[f].icon}</span>
+                        {FLAG_META[f].label}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                <DetailGate min="extended">
+                  <p className="mt-3 text-[11px] text-muted-foreground">
+                    {EVIDENCE_META[mix.evidence].label} · {EVIDENCE_META[mix.evidence].description}
+                    {mix.driver ? ` · Grundlage: ${BASIS_LABEL[mix.driver.basis]}` : ""}
+                  </p>
+                </DetailGate>
+
+                {grade === "unknown" && (
+                  <p className="mt-3 text-xs text-muted-foreground leading-relaxed">
+                    {RISK_GRADE_META.unknown.description}
+                  </p>
+                )}
+                {grade === "low" && (
+                  <p className="mt-3 text-xs text-muted-foreground leading-relaxed">
+                    {RISK_GRADE_META.low.description}
+                  </p>
+                )}
 
                 {/* Naloxon/112-Banner bei lebensgefährlicher Opioid-Kombination */}
                 {isDeadly && hasOpioid && (
@@ -278,7 +310,7 @@ function MixPage() {
                   type="button"
                   onClick={() => {
                     const names = selectedSubs.map((s) => s.name).join(" + ");
-                    const prompt = `Im Mischkonsum-Check habe ich gerade ${names} ausgewählt (Ampel: ${RISK_META[overall.level].label}). Erklär mir kurz, worauf ich hier konkret achten muss — keine Dosis-Empfehlung, sondern Mechanismus, Warnzeichen und Safer-Use-Punkte.`;
+                    const prompt = `Im Mischkonsum-Check habe ich gerade ${names} ausgewählt (Einstufung: ${gradeMeta.label}). Erklär mir kurz, worauf ich hier konkret achten muss — keine Dosis-Empfehlung, sondern Mechanismus, Warnzeichen und Safer-Use-Punkte.`;
                     window.dispatchEvent(
                       new CustomEvent("ravesave:open-marlene", { detail: { prompt } }),
                     );
@@ -299,38 +331,58 @@ function MixPage() {
             <h2 className="font-semibold">Alle Paare</h2>
           </div>
           <ul className="space-y-2">
-            {pairs.map(({ a, b, risk }) => {
+            {pairs.map((p) => {
+              const { a, b } = p;
               const sa = SUBSTANCES.find((s) => s.id === a)!;
               const sb = SUBSTANCES.find((s) => s.id === b)!;
-              const ex = explainRisk(risk, detail);
+              const meta = RISK_GRADE_META[p.grade];
               return (
-                <li key={a + b} className={`rounded-xl border p-3 ${RISK_META[risk.level].bg}`}>
+                <li key={a + b} className={`rounded-xl border p-3 ${meta.bg}`}>
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <div className="font-medium">
-                      <Link to="/substances" className="hover:underline">
+                      <Link to="/substances" search={{ s: a }} className="hover:underline">
                         {sa.name}
                       </Link>
                       <span className="text-muted-foreground"> + </span>
-                      <Link to="/substances" className="hover:underline">
+                      <Link to="/substances" search={{ s: b }} className="hover:underline">
                         {sb.name}
                       </Link>
                     </div>
-                    <span className={`text-xs font-semibold ${RISK_META[risk.level].color}`}>
-                      {RISK_META[risk.level].label}
-                    </span>
+                    <span className={`text-xs font-semibold ${meta.color}`}>{meta.label}</span>
                   </div>
-                  <p className="mt-1 text-sm text-muted-foreground">{ex.headline}</p>
-                  {ex.detail && (
-                    <p className="mt-1.5 text-xs text-muted-foreground/80 leading-relaxed border-l-2 border-border pl-2">
-                      <span className="font-semibold text-foreground/70">Mechanismus:</span>{" "}
-                      {ex.detail}
-                    </p>
+                  <p className="mt-1 text-sm text-muted-foreground">{p.reason}</p>
+                  {p.flags.length > 0 && (
+                    <ul className="mt-2 flex flex-wrap gap-1.5">
+                      {p.flags.map((f) => (
+                        <li
+                          key={f}
+                          title={FLAG_META[f].hint}
+                          className="inline-flex items-center gap-1 rounded-full border border-border/50 bg-background/50 px-2 py-0.5 text-[10px]"
+                        >
+                          <span aria-hidden="true">{FLAG_META[f].icon}</span>
+                          {FLAG_META[f].label}
+                        </li>
+                      ))}
+                    </ul>
                   )}
-                  {ex.expert && ex.expert !== ex.detail && (
-                    <p className="mt-1.5 text-xs text-muted-foreground/80 leading-relaxed border-l-2 border-secondary/60 pl-2">
-                      <span className="font-semibold text-secondary">Fachebene:</span> {ex.expert}
+                  <DetailGate min="extended">
+                    {p.mechanism && (
+                      <p className="mt-1.5 text-xs text-muted-foreground/80 leading-relaxed border-l-2 border-border pl-2">
+                        <span className="font-semibold text-foreground/70">Mechanismus:</span>{" "}
+                        {p.mechanism}
+                      </p>
+                    )}
+                  </DetailGate>
+                  <DetailGate min="expert">
+                    {p.expert && p.expert !== p.mechanism && (
+                      <p className="mt-1.5 text-xs text-muted-foreground/80 leading-relaxed border-l-2 border-secondary/60 pl-2">
+                        <span className="font-semibold text-secondary">Fachebene:</span> {p.expert}
+                      </p>
+                    )}
+                    <p className="mt-1.5 text-[11px] text-muted-foreground">
+                      {EVIDENCE_META[p.evidence].label} · Grundlage: {BASIS_LABEL[p.basis]}
                     </p>
-                  )}
+                  </DetailGate>
                 </li>
               );
             })}
@@ -346,26 +398,60 @@ function MixPage() {
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Substanz suchen..."
           aria-label="Substanz suchen"
-          autoFocus
           className="w-full rounded-lg bg-input px-3 py-2 text-sm mb-4"
         />
-        <GroupedPicker
-          items={filtered}
-          onPick={(id) => setSelected([...selected, id])}
-          searching={query.trim().length > 0}
-        />
+        {recents.filter((id) => !selected.includes(id)).length > 0 && (
+          <div className="mb-4">
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <h2 className="text-[11px] uppercase tracking-widest text-muted-foreground">
+                Zuletzt verwendet
+              </h2>
+              <button
+                type="button"
+                onClick={() => setRecents(clearRecents())}
+                className="text-[11px] text-muted-foreground underline hover:text-foreground"
+              >
+                Liste leeren
+              </button>
+            </div>
+            <ul className="flex flex-wrap gap-1.5">
+              {recents
+                .filter((id) => !selected.includes(id))
+                .map((id) => {
+                  const s = SUBSTANCES.find((x) => x.id === id);
+                  if (!s) return null;
+                  return (
+                    <li key={id}>
+                      <button
+                        type="button"
+                        onClick={() => pick(id)}
+                        className="rounded-full border border-border/60 bg-background/60 px-3 py-1.5 text-xs hover:bg-muted/40"
+                      >
+                        {s.name}
+                      </button>
+                    </li>
+                  );
+                })}
+            </ul>
+          </div>
+        )}
+        <GroupedPicker items={filtered} onPick={pick} searching={query.trim().length > 0} />
       </div>
 
       {/* Legend */}
       <div className="border border-border/60 bg-card/50 p-5">
         <h2 className="font-semibold mb-3">Legende</h2>
         <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
-          {(Object.keys(RISK_META) as Array<keyof typeof RISK_META>).map((k) => (
-            <li key={k} className={`rounded-lg border px-3 py-2 ${RISK_META[k].bg}`}>
+          {(["critical", "high", "moderate", "low", "unknown"] as RiskGrade[]).map((k) => (
+            <li key={k} className={`rounded-lg border px-3 py-2 ${RISK_GRADE_META[k].bg}`}>
               <div className="flex items-center gap-2">
-                <span className={`font-semibold ${RISK_META[k].color}`}>{RISK_META[k].label}</span>
+                <span className={`font-semibold ${RISK_GRADE_META[k].color}`}>
+                  {RISK_GRADE_META[k].label}
+                </span>
               </div>
-              <p className="mt-1 text-xs text-muted-foreground leading-snug">{LEGEND_DESC[k]}</p>
+              <p className="mt-1 text-xs text-muted-foreground leading-snug">
+                {RISK_GRADE_META[k].description}
+              </p>
             </li>
           ))}
         </ul>
@@ -373,18 +459,6 @@ function MixPage() {
     </div>
   );
 }
-
-const LEGEND_DESC: Record<keyof typeof RISK_META, string> = {
-  safe: 'Keine bekannten kritischen Wechselwirkungen in unseren Quellen — heißt nicht "sicher". Restrisiko bleibt immer.',
-  synergy: "Wirkungen verstärken sich gewollt — Dosis runter, Wirkung abwarten, nicht nachlegen.",
-  caution:
-    "Vorsicht — mögliche unangenehme oder riskante Wechselwirkungen. Niedrig dosieren, nicht allein konsumieren.",
-  unsafe:
-    "Riskant — erhöhte körperliche oder psychische Belastung möglich. Besser nicht kombinieren.",
-  danger:
-    "Gefährlich — Atemstillstand, Krampf oder Tod möglich. Kombination vermeiden, bei Symptomen 112.",
-  unknown: "Keine belastbaren Daten — im Zweifel trennen, nicht raten.",
-};
 
 function GroupedPicker({
   items,

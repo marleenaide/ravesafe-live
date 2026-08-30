@@ -311,7 +311,7 @@ function LogPage() {
                     <span
                       className={`rounded-full px-2 py-0.5 text-xs border ${RISK_META[r.risk.level].bg}`}
                     >
-                      {RISK_META[r.risk.level].label}
+                      {RISK_META[r.risk.level].short}
                     </span>
                     <span className="text-muted-foreground">— {r.risk.reason}</span>
                   </li>

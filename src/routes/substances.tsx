@@ -33,6 +33,8 @@ import { DetailLevelSwitch } from "@/components/DetailLevelSwitch";
 
 export const Route = createFileRoute("/substances")({
   component: SubstancesPage,
+  validateSearch: (search: Record<string, unknown>): { s?: string } =>
+    typeof search.s === "string" && search.s ? { s: search.s } : {},
   head: () => ({
     meta: [
       { title: "Substanz-Wiki — RaveSafe" },
@@ -83,11 +85,21 @@ const TAB_LABELS: Record<
 };
 
 function SubstancesPage() {
+  const { s: deepLinkId } = Route.useSearch();
   const [query, setQuery] = useState("");
   const [filterSuper, setFilterSuper] = useState<SuperCategory | "all">("all");
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(deepLinkId ?? null);
   const [openSuper, setOpenSuper] = useState<Record<string, boolean>>({});
   const [openCat, setOpenCat] = useState<Record<string, boolean>>({});
+
+  // Deep-Link aus dem Mix-Check: Substanz suchen + aufklappen
+  useEffect(() => {
+    if (!deepLinkId) return;
+    const sub = SUBSTANCES.find((x) => x.id === deepLinkId);
+    if (!sub) return;
+    setOpenId(sub.id);
+    setQuery(sub.name);
+  }, [deepLinkId]);
 
   // Globale Detailtiefe → lokale Depth-Variante mappen
   const detailLevel = useDetailLevel();

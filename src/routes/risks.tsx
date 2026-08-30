@@ -219,7 +219,7 @@ function RisksPage() {
                       <div
                         className={`text-[10px] uppercase tracking-wider ${RISK_META[lvl].color}`}
                       >
-                        {RISK_META[lvl].label}
+                        {RISK_META[lvl].short}
                       </div>
                     </button>
                   ))}

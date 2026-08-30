@@ -60,7 +60,8 @@ export const SUBSTANCES: Substance[] = [
   // ───── Psychedelics ─────
   {
     id: "lsd",
-    afterEffects: "6–24 h Nachhall: Müdigkeit, offene Grundstimmung, teils erhöhte Reizempfindlichkeit",
+    afterEffects:
+      "6–24 h Nachhall: Müdigkeit, offene Grundstimmung, teils erhöhte Reizempfindlichkeit",
     name: "LSD",
     aliases: ["Acid", "Lucy", "Pappe"],
     category: "psychedelic",
@@ -224,7 +225,8 @@ export const SUBSTANCES: Substance[] = [
   // ───── Empathogens ─────
   {
     id: "mdma",
-    afterEffects: "12–48 h Serotonin-Tief: gedrückte Stimmung, Konzentrationsprobleme, Muskelkater, Kieferschmerz",
+    afterEffects:
+      "12–48 h Serotonin-Tief: gedrückte Stimmung, Konzentrationsprobleme, Muskelkater, Kieferschmerz",
     name: "MDMA",
     aliases: ["Ecstasy", "Molly", "Pille"],
     category: "empathogen",
@@ -570,7 +572,8 @@ export const SUBSTANCES: Substance[] = [
   // ───── Cannabis ─────
   {
     id: "cannabis",
-    afterEffects: "4–12 h Müdigkeit, Konzentrationsschwäche, bei hohen Dosen „Hangover“ am Folgetag",
+    afterEffects:
+      "4–12 h Müdigkeit, Konzentrationsschwäche, bei hohen Dosen „Hangover“ am Folgetag",
     name: "Cannabis (THC)",
     aliases: ["Weed", "Gras", "Hash"],
     category: "cannabinoid",
@@ -773,7 +776,10 @@ export const SUBSTANCES: Substance[] = [
         url: "https://pubmed.ncbi.nlm.nih.gov/27859803/",
       },
     ],
-    warnings: ["Mit Alkohol/Benzos: Atemstillstand", "Mindestabstand 2–3 h zwischen Dosen"],
+    warnings: [
+      "Mit Alkohol/Benzos: Atemstillstand",
+      "Übliche Empfehlung in Harm-Reduction-Quellen: mehrere Stunden Abstand zwischen Dosen (Datenlage begrenzt)",
+    ],
     expert: {
       halfLife: "t½ ≈ 30–60 min (nicht-lineare/sättigbare Kinetik!)",
       bioavailability: "oral ~25 % (hoher First-Pass via GHB-Dehydrogenase)",
@@ -1285,7 +1291,10 @@ export const SUBSTANCES: Substance[] = [
       { route: "oral", threshold: "0.5 mg", light: "1–2 mg", common: "2–4 mg", strong: "4–7 mg" },
     ],
     evidence: [{ label: "PsychonautWiki DOC", url: "https://psychonautwiki.org/wiki/DOC" }],
-    warnings: ["Sehr lange Wirkdauer – Schlafmangel garantiert", "Vasokonstriktion"],
+    warnings: [
+      "Sehr lange Wirkdauer – ausgeprägter Schlafmangel wahrscheinlich",
+      "Vasokonstriktion",
+    ],
   },
   {
     id: "2c-e",
@@ -4237,7 +4246,8 @@ export function explainRisk(
   return { headline: info.reason, detail: info.mechanism, expert: info.expert ?? info.mechanism };
 }
 
-const CAT = (id: string) => SUBSTANCES.find((s) => s.id === id)!.category;
+const CAT = (id: string): SubstanceCategory =>
+  SUBSTANCES.find((s) => s.id === id)?.category ?? "other";
 
 function pairKey(a: string, b: string) {
   return [a, b].sort().join("|");
@@ -4978,21 +4988,40 @@ const SPECIFIC_OVERRIDES: Record<string, RiskInfo> = {
   },
 };
 
-export function assessPair(idA: string, idB: string): RiskInfo {
-  if (idA === idB) return { level: "caution", reason: "Re-Dose erhöht Toleranz und Belastung." };
+export type AssessBasis = "pair" | "category" | "none" | "same";
+
+/**
+ * Wie `assessPair`, gibt aber zusätzlich zurück, worauf die Bewertung beruht.
+ * Wird von der Mix-Engine für die Prioritätsstruktur benötigt.
+ */
+export function assessPairBasis(idA: string, idB: string): { info: RiskInfo; basis: AssessBasis } {
+  if (idA === idB)
+    return {
+      info: { level: "caution", reason: "Re-Dose kann Belastung und Toleranzentwicklung erhöhen." },
+      basis: "same",
+    };
   const k = pairKey(idA, idB);
-  if (SPECIFIC_OVERRIDES[k]) return SPECIFIC_OVERRIDES[k];
+  if (SPECIFIC_OVERRIDES[k]) return { info: SPECIFIC_OVERRIDES[k], basis: "pair" };
 
   const a = CAT(idA);
   const b = CAT(idB);
-  const ck1 = `${a}|${b}`;
-  const ck2 = `${b}|${a}`;
-  const sorted = [a, b].sort().join("|");
-  return (
-    CATEGORY_MATRIX[ck1] ||
-    CATEGORY_MATRIX[ck2] ||
-    CATEGORY_MATRIX[sorted] || { level: "unknown", reason: "Keine etablierten Daten – Vorsicht." }
-  );
+  const cat =
+    CATEGORY_MATRIX[`${a}|${b}`] ||
+    CATEGORY_MATRIX[`${b}|${a}`] ||
+    CATEGORY_MATRIX[[a, b].sort().join("|")];
+  if (cat) return { info: cat, basis: "category" };
+  return {
+    info: {
+      level: "unknown",
+      reason:
+        "Für diese Kombination liegen keine ausreichenden belastbaren Daten vor. Fehlende Evidenz bedeutet nicht, dass keine Wechselwirkung besteht.",
+    },
+    basis: "none",
+  };
+}
+
+export function assessPair(idA: string, idB: string): RiskInfo {
+  return assessPairBasis(idA, idB).info;
 }
 
 export function overallRisk(ids: string[]): RiskInfo {
@@ -5011,29 +5040,46 @@ export function overallRisk(ids: string[]): RiskInfo {
   return { level: "safe", reason: "Keine bekannten Risiken." };
 }
 
-export const RISK_META: Record<RiskLevel, { label: string; color: string; bg: string }> = {
-  safe: { label: "Sicher", color: "text-risk-safe", bg: "bg-risk-safe/15 border-risk-safe/40" },
+export const RISK_META: Record<
+  RiskLevel,
+  { label: string; short: string; color: string; bg: string }
+> = {
+  safe: {
+    label: "Keine bekannte kritische Interaktion",
+    short: "Kein bekanntes kritisches Risiko",
+    color: "text-risk-safe",
+    bg: "bg-risk-safe/15 border-risk-safe/40",
+  },
   synergy: {
-    label: "Synergie",
+    label: "Verstärkung (kein Freibrief)",
+    short: "Verstärkung",
     color: "text-secondary",
     bg: "bg-secondary/15 border-secondary/40",
   },
   caution: {
     label: "Vorsicht",
+    short: "Vorsicht",
     color: "text-risk-caution",
     bg: "bg-risk-caution/15 border-risk-caution/40",
   },
   unsafe: {
-    label: "Unsicher",
+    label: "Hohes Interaktionsrisiko",
+    short: "Hohes Risiko",
     color: "text-risk-unsafe",
     bg: "bg-risk-unsafe/15 border-risk-unsafe/40",
   },
   danger: {
-    label: "Lebensgefährlich",
+    label: "Kritisch — potenziell lebensgefährlich",
+    short: "Kritisch",
     color: "text-risk-danger",
     bg: "bg-risk-danger/15 border-risk-danger/40",
   },
-  unknown: { label: "Unbekannt", color: "text-muted-foreground", bg: "bg-muted/40 border-border" },
+  unknown: {
+    label: "Datenlage unzureichend",
+    short: "Datenlage unklar",
+    color: "text-muted-foreground",
+    bg: "bg-muted/40 border-border",
+  },
 };
 
 export interface HarmReductionChecklist {
@@ -5107,7 +5153,7 @@ export const HARM_REDUCTION: Record<RiskLevel, HarmReductionChecklist> = {
     waiting: [
       "Mindestens 2 h zwischen Substanzen, Effekt der ersten muss voll bewertet sein.",
       "Re-Dose frühestens nach 2× Peak-Zeit der ersten Substanz und nur ≤ 50 % der Initialdosis.",
-      "Bei MDMA / Stimulanzien: 6+ Wochen Mindestabstand zur letzten Session bleibt davon unberührt.",
+      "Bei MDMA / Stimulanzien empfehlen Harm-Reduction-Quellen weiterhin mehrere Wochen Abstand zur letzten Session (Datenlage begrenzt).",
     ],
     abort: [
       "Wenn nach 30 min unerwartet starke Effekte → keine weitere Substanz.",
@@ -5179,7 +5225,7 @@ export const HARM_REDUCTION: Record<RiskLevel, HarmReductionChecklist> = {
       "Bei körperlicher Vorerkrankung (Herz, Leber, Epilepsie) eigenständige Risiko-Abwägung.",
     ],
     warningSigns: [
-      "Untypische Symptome ernst nehmen — 'safe' heißt statistisch, nicht garantiert.",
+      "Untypische Symptome ernst nehmen — 'keine bekannte kritische Interaktion' heißt nicht 'sicher'.",
     ],
     actions: [
       "Hydration, Schlaf, Ernährung wie immer mitdenken.",
