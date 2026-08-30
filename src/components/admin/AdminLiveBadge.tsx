@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Link } from "@tanstack/react-router";
 import { adminGetActiveSessions } from "@/lib/adminContent.functions";
 
 /**
@@ -50,6 +49,6 @@ export function AdminLiveBadge({ onShowSessions }: { onShowSessions?: () => void
           {live} online · {users} eingeloggt
         </span>
       )}
-    </Link>
+    </button>
   );
 }
