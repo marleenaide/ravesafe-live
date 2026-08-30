@@ -263,7 +263,6 @@ function Home() {
         </Link>
       </section>
 
-
       {/* Phasen — Accordion, immer nur eine Ebene offen */}
       <section className="mt-12 border-t border-border pt-5" aria-label="Bereiche nach Situation">
         <h2 className="section-label">Wo stehst du gerade?</h2>
@@ -276,10 +275,10 @@ function Home() {
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => setOpen(isOpen ? null : p.id)}
-                  className="w-full min-h-14 py-3.5 flex items-center gap-3.5 text-left hover:bg-muted/20 transition-colors"
+                  className="press w-full min-h-14 py-3.5 flex items-center gap-3.5 text-left hover:bg-muted/20 transition-colors"
                 >
                   <span
-                    className={`h-9 w-9 shrink-0 grid place-items-center border ${TILE_TONES[p.tone].chip}`}
+                    className={`h-9 w-9 shrink-0 grid place-items-center border transition-colors ${TILE_TONES[p.tone].chip}`}
                   >
                     <p.icon className="h-4.5 w-4.5" />
                   </span>
@@ -293,13 +292,17 @@ function Home() {
                     }`}
                   />
                 </button>
-                {isOpen && (
-                  <div className="pb-4 grid gap-px bg-border grid-cols-2 lg:grid-cols-4 border-t border-border">
-                    {p.items.map((i) => (
-                      <QuickTile key={`${p.id}-${i.to}`} {...i} tone={p.tone} />
-                    ))}
+                <div className="collapsible" data-open={isOpen ? "true" : "false"}>
+                  <div>
+                    <div className="pb-4">
+                      <div className="grid gap-px bg-border grid-cols-2 lg:grid-cols-4 border-t border-border">
+                        {p.items.map((i) => (
+                          <QuickTile key={`${p.id}-${i.to}`} {...i} tone={p.tone} />
+                        ))}
+                      </div>
+                    </div>
                   </div>
-                )}
+                </div>
               </div>
             );
           })}
@@ -404,9 +407,12 @@ function QuickTile({
   return (
     <Link
       to={to}
-      className={`bg-background p-4 transition-colors flex flex-col gap-3 min-h-[108px] ${t.ring}`}
+      className={`press group bg-background p-4 transition-colors flex flex-col gap-3 min-h-[108px] ${t.ring}`}
     >
-      <Icon className={`h-5 w-5 shrink-0 ${t.text}`} strokeWidth={1.5} />
+      <Icon
+        className={`h-5 w-5 shrink-0 transition-transform duration-200 group-hover:scale-110 ${t.text}`}
+        strokeWidth={1.5}
+      />
 
       <div className="min-w-0">
         <div className="font-semibold text-sm leading-tight">{title}</div>

@@ -305,6 +305,42 @@
     transition-duration: 0.05s;
   }
 
+  /* Taktiles Feedback beim Antippen (Touch) */
+  .press {
+    transition:
+      transform 0.12s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+  }
+  .press:active {
+    transform: scale(0.985);
+  }
+
+  /* Modal / Sheet Einblendungen */
+  .anim-overlay-in {
+    animation: overlay-in 0.22s ease-out both;
+  }
+  .anim-modal-in {
+    animation: modal-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .anim-sheet-in {
+    animation: sheet-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Höhen-Animation ohne Layout-Sprung (Accordion) */
+  .collapsible {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .collapsible[data-open="true"] {
+    grid-template-rows: 1fr;
+  }
+  .collapsible > * {
+    overflow: hidden;
+    min-height: 0;
+  }
+
   /* Mobile Bottom-Nav-Abstand: bottom-safe Klasse für Floating-Elemente */
   .pb-bottomnav {
     padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5rem);
@@ -315,6 +351,52 @@
     }
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-overlay-in,
+  .anim-modal-in,
+  .anim-sheet-in {
+    animation: none;
+  }
+  .collapsible {
+    transition: none;
+  }
+  .press:active {
+    transform: none;
+  }
+}
+
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 
 @keyframes aurora-shift {
   0%,
