@@ -102,12 +102,12 @@ async function useAdminSessionGate() {
 export const adminLogin = createServerFn({ method: "POST" })
   .inputValidator((d: { key: string }) => z.object({ key: z.string().min(1).max(256) }).parse(d))
   .handler(async ({ data }) => {
-    const expected = process.env.ADMIN_ACCESS_KEY;
+    const expected = process.env.ADMIN_ACCESS_KEY?.trim();
     if (!expected) throw new Error("Admin key not configured");
     const ckey = clientKey();
     checkLockout(ckey);
     // Hash both sides to equal-length buffers, then timing-safe compare.
-    const a = createHash("sha256").update(data.key).digest();
+    const a = createHash("sha256").update(data.key.trim()).digest();
     const b = createHash("sha256").update(expected).digest();
     const ok = timingSafeEqual(a, b);
     // small delay to slow brute force
