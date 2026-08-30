@@ -47,7 +47,7 @@ export function BottomNav() {
             const Icon = t.icon;
             const active =
               t.kind === "link" && (t.to === "/" ? path === "/" : path.startsWith(t.to!));
-            const cls = `flex flex-col items-center justify-center gap-1 py-2 min-h-14 text-[10px] font-bold uppercase tracking-[0.12em] transition-colors ${
+            const cls = `press flex flex-col items-center justify-center gap-1 py-2 min-h-14 text-[10px] font-bold uppercase tracking-[0.12em] transition-colors ${
               active
                 ? "text-foreground bg-primary/8"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted/25"
@@ -55,7 +55,7 @@ export function BottomNav() {
             const indicator = active ? (
               <span
                 aria-hidden="true"
-                className="absolute top-0 left-1/2 h-0.5 w-10 -translate-x-1/2 bg-primary"
+                className="absolute top-0 left-1/2 h-0.5 w-10 -translate-x-1/2 bg-primary animate-scale-in"
               />
             ) : null;
 

@@ -407,14 +407,18 @@ function QuickTile({
   return (
     <Link
       to={to}
-      className={`bg-background p-4 transition-colors flex flex-col gap-3 min-h-[108px] ${t.ring}`}
+      className={`press group bg-background p-4 transition-colors flex flex-col gap-3 min-h-[108px] ${t.ring}`}
     >
-      <Icon className={`h-5 w-5 shrink-0 ${t.text}`} strokeWidth={1.5} />
+      <Icon
+        className={`h-5 w-5 shrink-0 transition-transform duration-200 group-hover:scale-110 ${t.text}`}
+        strokeWidth={1.5}
+      />
 
       <div className="min-w-0">
         <div className="font-semibold text-sm leading-tight">{title}</div>
         <div className="mt-0.5 text-xs text-muted-foreground leading-snug">{desc}</div>
       </div>
     </Link>
+
   );
 }
