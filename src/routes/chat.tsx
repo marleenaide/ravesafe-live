@@ -52,20 +52,20 @@ export const Route = createFileRoute("/chat")({
   component: ChatPage,
   head: () => ({
     meta: [
-      { title: "Marleen — KI-Begleiterin · RaveSave" },
+      { title: "Marleen — KI-Begleiterin · RaveSafe" },
       {
         name: "description",
         content:
-          "Marleen ist die KI-Begleiterin von RaveSave. Stelle Fragen zu Substanzen, Mischkonsum und Harm Reduction — ruhig, evidenzbasiert, lokal.",
+          "Marleen ist die KI-Begleiterin von RaveSafe. Stelle Fragen zu Substanzen, Mischkonsum und Harm Reduction — ruhig, evidenzbasiert, lokal.",
       },
-      { property: "og:title", content: "Marleen — KI-Begleiterin · RaveSave" },
+      { property: "og:title", content: "Marleen — KI-Begleiterin · RaveSafe" },
       {
         property: "og:description",
         content: "KI-gestützter Chat zu Pharmakologie, Studien und Harm Reduction.",
       },
-      { property: "og:url", content: "https://ravesave.fun/chat" },
+      { property: "og:url", content: "https://ravesafe-live.lovable.app/chat" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave.fun/chat" }],
+    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/chat" }],
   }),
 });
 
@@ -673,8 +673,21 @@ function ChatPage() {
         )}
 
         {error && (
-          <div className="rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm">
-            Fehler: {error.message}
+          <div
+            role="alert"
+            className="rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm space-y-1"
+          >
+            <p className="font-semibold">
+              {/429|rate/i.test(error.message)
+                ? "Zu viele Anfragen — bitte kurz warten."
+                : /503|deaktiv|nicht verfügbar|unavailable/i.test(error.message)
+                  ? "Marleen ist gerade nicht verfügbar."
+                  : "Verbindung zu Marleen fehlgeschlagen."}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Im Notfall zählt nur eines: 112 anrufen. Alle Inhalte im Wiki und unter „Notfall“
+              funktionieren auch ohne KI.
+            </p>
           </div>
         )}
       </div>

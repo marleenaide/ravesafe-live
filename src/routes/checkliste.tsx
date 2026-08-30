@@ -8,20 +8,20 @@ export const Route = createFileRoute("/checkliste")({
   component: ChecklistePage,
   head: () => ({
     meta: [
-      { title: "Pre-Rave-Checkliste — Rave Safe, have Fun" },
+      { title: "Pre-Rave-Checkliste — RaveSafe" },
       {
         name: "description",
         content:
           "Kurze Checkliste vor dem Rave: gegessen, Wasser, Buddy, Heimweg, Notfall — alles in 2 Minuten.",
       },
-      { property: "og:title", content: "Pre-Rave-Checkliste · RaveSave" },
+      { property: "og:title", content: "Pre-Rave-Checkliste · RaveSafe" },
       {
         property: "og:description",
         content: "Vor dem Rave kurz durchgehen — sicherer und entspannter starten.",
       },
-      { property: "og:url", content: "https://ravesave.fun/checkliste" },
+      { property: "og:url", content: "https://ravesafe-live.lovable.app/checkliste" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave.fun/checkliste" }],
+    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/checkliste" }],
   }),
 });
 

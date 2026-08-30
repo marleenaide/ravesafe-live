@@ -7,7 +7,8 @@ import { setAiMode } from "@/lib/aiContext";
 
 export type DetailLevel = "basic" | "extended" | "expert";
 
-const KEY = "ravesave.funtailLevel.v1";
+const KEY = "ravesafe.detailLevel.v1";
+const LEGACY_KEY = "ravesave.funtailLevel.v1"; // verstümmelter Alt-Key (Domain-Rename)
 const LEGACY_AI_KEY = "ravesave_ai_mode"; // einfach|normal|experte
 
 let snapshot: DetailLevel = "basic";
@@ -17,7 +18,7 @@ const listeners = new Set<() => void>();
 function readFromStorage(): DetailLevel {
   if (typeof window === "undefined") return "basic";
   try {
-    const v = window.localStorage.getItem(KEY);
+    const v = window.localStorage.getItem(KEY) ?? window.localStorage.getItem(LEGACY_KEY);
     if (v === "basic" || v === "extended" || v === "expert") return v;
     const legacy = window.localStorage.getItem(LEGACY_AI_KEY);
     if (legacy === "einfach") return "basic";

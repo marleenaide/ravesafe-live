@@ -40,8 +40,8 @@ export const Route = createFileRoute("/erfahrungen/$slug")({
   ),
   head: ({ params, loaderData }) => {
     const post = loaderData?.post;
-    const url = `https://ravesave.fun/erfahrungen/${params.slug}`;
-    const title = post ? `${post.title} — RaveSave` : `Erfahrungsbericht — RaveSave`;
+    const url = `https://ravesafe-live.lovable.app/erfahrungen/${params.slug}`;
+    const title = post ? `${post.title} — RaveSafe` : `Erfahrungsbericht — RaveSafe`;
     const rawDesc =
       post?.excerpt ||
       (post?.content

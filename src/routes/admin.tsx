@@ -4,7 +4,7 @@ export const Route = createFileRoute("/admin")({
   component: () => <Outlet />,
   head: () => ({
     meta: [
-      { title: "Admin — Rave Safe, have Fun" },
+      { title: "Admin — RaveSafe" },
       { name: "robots", content: "noindex,nofollow" },
     ],
   }),

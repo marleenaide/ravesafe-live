@@ -31,16 +31,16 @@ export const Route = createFileRoute("/settings")({
   component: SettingsPage,
   head: () => ({
     meta: [
-      { title: "Einstellungen — Rave Safe, have Fun" },
+      { title: "Einstellungen — RaveSafe" },
       {
         name: "description",
         content: "Profil, Erfahrung und Notfallpass verwalten — alles lokal in deinem Browser.",
       },
-      { property: "og:title", content: "Einstellungen — Rave Safe, have Fun" },
+      { property: "og:title", content: "Einstellungen — RaveSafe" },
       { property: "og:description", content: "Profil und Notfallpass lokal verwalten." },
-      { property: "og:url", content: "https://ravesave.fun/settings" },
+      { property: "og:url", content: "https://ravesafe-live.lovable.app/settings" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave.fun/settings" }],
+    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/settings" }],
   }),
 });
 

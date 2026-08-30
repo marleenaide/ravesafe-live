@@ -33,13 +33,13 @@ export const Route = createFileRoute("/")({
   component: Home,
   head: () => ({
     meta: [
-      { title: "Rave Safe, have Fun — Harm-Reduction-Companion" },
+      { title: "RaveSafe — Harm-Reduction-Companion" },
       {
         name: "description",
         content:
           "Dein Harm-Reduction-Companion: Substanz-Wissen, Mix-Check, akute Hilfe und KI-Coach. Start low, go slow. Teste, was du nimmst. Sei nicht allein.",
       },
-      { property: "og:title", content: "Rave Safe, have Fun — Harm-Reduction-Companion" },
+      { property: "og:title", content: "RaveSafe — Harm-Reduction-Companion" },
       {
         property: "og:description",
         content:
@@ -47,9 +47,9 @@ export const Route = createFileRoute("/")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:url", content: "https://ravesave.fun/" },
+      { property: "og:url", content: "https://ravesafe-live.lovable.app/" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave.fun/" }],
+    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/" }],
   }),
 });
 

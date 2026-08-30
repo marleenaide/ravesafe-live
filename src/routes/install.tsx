@@ -16,7 +16,7 @@ export const Route = createFileRoute("/install")({
   component: InstallPage,
   head: () => ({
     meta: [
-      { title: "App installieren — Rave Safe, have Fun" },
+      { title: "App installieren — RaveSafe" },
       {
         name: "description",
         content: "So installierst du Rave Safe auf dein Handy und nutzt sie offline.",

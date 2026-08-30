@@ -27,20 +27,20 @@ export const Route = createFileRoute("/risks")({
   component: RisksPage,
   head: () => ({
     meta: [
-      { title: "Risiko-Übersicht — Rave Safe, have Fun" },
+      { title: "Risiko-Übersicht — RaveSafe" },
       {
         name: "description",
         content:
           "Alle Mischkonsum-Risiken pro Substanz auf einen Blick — gefiltert nach Kategorie und Risikostufe.",
       },
-      { property: "og:title", content: "Risiko-Übersicht — Rave Safe, have Fun" },
+      { property: "og:title", content: "Risiko-Übersicht — RaveSafe" },
       {
         property: "og:description",
         content: "Wechselwirkungen pro Substanz, sortiert nach Risikostufe.",
       },
-      { property: "og:url", content: "https://ravesave.fun/risks" },
+      { property: "og:url", content: "https://ravesafe-live.lovable.app/risks" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave.fun/risks" }],
+    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/risks" }],
   }),
 });
 

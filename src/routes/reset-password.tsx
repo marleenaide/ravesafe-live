@@ -7,7 +7,7 @@ export const Route = createFileRoute("/reset-password")({
   component: ResetPasswordPage,
   head: () => ({
     meta: [
-      { title: "Passwort zurücksetzen — RaveSave" },
+      { title: "Passwort zurücksetzen — RaveSafe" },
       { name: "robots", content: "noindex,nofollow" },
     ],
   }),

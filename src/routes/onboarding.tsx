@@ -49,19 +49,19 @@ export const Route = createFileRoute("/onboarding")({
   component: Onboarding,
   head: () => ({
     meta: [
-      { title: "Dein Profil — Rave Safe, have Fun" },
+      { title: "Dein Profil — RaveSafe" },
       {
         name: "description",
         content: "Richte dein lokales Profil ein: Erfahrung, Beruf und Notfallplan in 2 Minuten.",
       },
-      { property: "og:title", content: "Profil einrichten — Rave Safe, have Fun" },
+      { property: "og:title", content: "Profil einrichten — RaveSafe" },
       {
         property: "og:description",
         content: "Lokales Profil für persönlichere Dosis- und Risikohinweise.",
       },
-      { property: "og:url", content: "https://ravesave.fun/onboarding" },
+      { property: "og:url", content: "https://ravesafe-live.lovable.app/onboarding" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave.fun/onboarding" }],
+    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/onboarding" }],
   }),
 });
 
@@ -191,7 +191,7 @@ function Onboarding() {
               kurz von dir.
             </h1>
             <p className="text-muted-foreground leading-relaxed">
-              Damit Rave Safe, have Fun dir relevantere Hinweise geben kann — bessere
+              Damit RaveSafe dir relevantere Hinweise geben kann — bessere
               Dosis-Bereiche, präzisere Wechselwirkungs-Checks, eine KI, die weiß, wovon du
               sprichst. Es geht nicht um Bewertung. Du entscheidest, was du teilst, alles bleibt auf
               deinem Gerät.

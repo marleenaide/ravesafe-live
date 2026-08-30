@@ -22,7 +22,7 @@ export const Route = createFileRoute("/notfall")({
   component: NotfallPage,
   head: () => ({
     meta: [
-      { title: "Notfall — Erste Hilfe bei Drogen-Notfällen | RaveSave" },
+      { title: "Notfall — Erste Hilfe bei Drogen-Notfällen | RaveSafe" },
       {
         name: "description",
         content:
@@ -33,9 +33,9 @@ export const Route = createFileRoute("/notfall")({
         property: "og:description",
         content: "112, stabile Seitenlage, Naloxon, Talkdown — schnell und ruhig erklärt.",
       },
-      { property: "og:url", content: "https://ravesave.fun/notfall" },
+      { property: "og:url", content: "https://ravesafe-live.lovable.app/notfall" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave.fun/notfall" }],
+    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/notfall" }],
   }),
 });
 
@@ -133,7 +133,7 @@ function NotfallPage() {
           {calling ? "Anruf wird gestartet…" : "112 anrufen"}
         </a>
         <p className="text-[11px] text-muted-foreground text-center">
-          Tippt nur den Anruf an — RaveSave speichert dabei keine Daten und sendet keine
+          Tippt nur den Anruf an — RaveSafe speichert dabei keine Daten und sendet keine
           Standortinfos.
         </p>
       </div>
@@ -304,7 +304,7 @@ function NotfallPage() {
           </li>
         </ul>
         <p className="text-[11px] text-muted-foreground italic">
-          Hinweis: externe Anbieter, RaveSave hat keinen Einfluss auf Verfügbarkeit, Öffnungszeiten
+          Hinweis: externe Anbieter, RaveSafe hat keinen Einfluss auf Verfügbarkeit, Öffnungszeiten
           oder Datenschutz.
         </p>
       </section>

@@ -11,7 +11,7 @@ export const Route = createFileRoute("/admin-notfall")({
       { title: "Notfall-Zugang — Admin" },
       {
         name: "description",
-        content: "Geschützter Notfall-Zugang zum RaveSave Admin-Bereich per Einmal-Link.",
+        content: "Geschützter Notfall-Zugang zum RaveSafe Admin-Bereich per Einmal-Link.",
       },
       { name: "robots", content: "noindex,nofollow" },
     ],

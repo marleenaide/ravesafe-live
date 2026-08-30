@@ -35,21 +35,21 @@ export const Route = createFileRoute("/substances")({
   component: SubstancesPage,
   head: () => ({
     meta: [
-      { title: "Substanz-Wiki — Rave Safe, have Fun" },
+      { title: "Substanz-Wiki — RaveSafe" },
       {
         name: "description",
         content:
           "Kompakte, scanbare Substanzinfos: Dosis, Wirkdauer und Risiken pro Applikationsweg. Expertenmodus für Pharmakologie.",
       },
-      { property: "og:title", content: "Substanz-Wiki — Rave Safe, have Fun" },
+      { property: "og:title", content: "Substanz-Wiki — RaveSafe" },
       {
         property: "og:description",
         content:
           "Kompakte, scanbare Substanzinfos: Dosis, Wirkdauer und Risiken pro Applikationsweg.",
       },
-      { property: "og:url", content: "https://ravesave.fun/substances" },
+      { property: "og:url", content: "https://ravesafe-live.lovable.app/substances" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave.fun/substances" }],
+    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/substances" }],
   }),
 });
 

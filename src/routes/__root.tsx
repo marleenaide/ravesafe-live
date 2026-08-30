@@ -27,21 +27,33 @@ import { initTheme, refreshTheme } from "@/lib/theme";
 import { PathFeatureGate } from "@/components/FeatureGate";
 
 function NotFoundComponent() {
+  const links = [
+    { to: "/", label: "Startseite" },
+    { to: "/notfall", label: "Notfall" },
+    { to: "/substances", label: "Substanz-Wiki" },
+    { to: "/mix", label: "Mix-Check" },
+  ] as const;
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
+        <span className="tag-label">Fehler 404</span>
+        <h1 className="mt-3 text-5xl font-extrabold tracking-tight text-foreground">
+          Seite nicht gefunden
+        </h1>
+        <p className="mt-3 text-sm text-muted-foreground">
+          Diese Seite existiert nicht (mehr) oder wurde verschoben. Im Notfall gilt immer:{" "}
+          <strong className="text-foreground">112 anrufen</strong>.
         </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Go home
-          </Link>
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
+          {links.map((l) => (
+            <Link
+              key={l.to}
+              to={l.to}
+              className="inline-flex min-h-11 items-center justify-center border border-border px-4 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
+            >
+              {l.label}
+            </Link>
+          ))}
         </div>
       </div>
     </div>
@@ -88,20 +100,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: "Rave Safe, have Fun — Der Copilot für Psychonauten" },
+      { title: "RaveSafe — Harm-Reduction-Companion" },
       {
         name: "description",
         content:
           "Modernes Safer Use / Harmreduction Tool \nFaktenbasiert / Substanz-Wiki \nKi unterstützt von psychonauten-für psychonauten",
       },
-      { name: "author", content: "Rave Safe, have Fun" },
+      { name: "author", content: "RaveSafe" },
       { name: "google-site-verification", content: "8zd5q1onAZPjcC8x2xqBOhDizbBdr-GlepN4l-qzmG0" },
       { name: "theme-color", content: "#0c0a1c" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
-      { name: "apple-mobile-web-app-title", content: "Rave Safe" },
+      { name: "apple-mobile-web-app-title", content: "RaveSafe" },
       { name: "mobile-web-app-capable", content: "yes" },
-      { property: "og:site_name", content: "Rave Safe, have Fun" },
+      { property: "og:site_name", content: "RaveSafe" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@Lovable" },
@@ -115,8 +127,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/0246fab4-81cc-4ef2-b1c0-491d79e5bc4e",
       },
-      { property: "og:title", content: "Rave Safe, have Fun — Der Copilot für Psychonauten" },
-      { name: "twitter:title", content: "Rave Safe, have Fun — Der Copilot für Psychonauten" },
+      { property: "og:title", content: "RaveSafe — Harm-Reduction-Companion" },
+      { name: "twitter:title", content: "RaveSafe — Harm-Reduction-Companion" },
       {
         property: "og:description",
         content:
@@ -153,16 +165,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "@graph": [
             {
               "@type": "WebSite",
-              name: "Rave Safe, have Fun",
-              url: "https://ravesave.fun",
+              name: "RaveSafe",
+              url: "https://ravesafe-live.lovable.app",
               inLanguage: "de",
               description:
                 "Harm-Reduction-Begleiter: Konsum protokollieren, Mischkonsum prüfen, Substanzen verstehen — alles lokal im Browser.",
             },
             {
               "@type": "Organization",
-              name: "Rave Safe, have Fun",
-              url: "https://ravesave.fun",
+              name: "RaveSafe",
+              url: "https://ravesafe-live.lovable.app",
             },
           ],
         }),

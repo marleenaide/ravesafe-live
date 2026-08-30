@@ -18,14 +18,14 @@ export const Route = createFileRoute("/drugchecking")({
         content:
           "Kuratierte Liste echter Drug-Checking-Stellen in Deutschland, Österreich und der Schweiz.",
       },
-      { property: "og:title", content: "Drug-Checking-Anlaufstellen — Rave Safe, have Fun" },
+      { property: "og:title", content: "Drug-Checking-Anlaufstellen — RaveSafe" },
       {
         property: "og:description",
         content: "checkit!, Saferparty, drugchecking.berlin & Co. — Stellen mit Adresse und Link.",
       },
-      { property: "og:url", content: "https://ravesave.fun/drugchecking" },
+      { property: "og:url", content: "https://ravesafe-live.lovable.app/drugchecking" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave.fun/drugchecking" }],
+    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/drugchecking" }],
   }),
 });
 
@@ -72,7 +72,7 @@ function DrugCheckingPage() {
             href={s.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-2xl glass p-4 hover:ring-1 hover:ring-primary/40 transition group"
+            className="min-w-0 break-words rounded-2xl glass p-4 hover:ring-1 hover:ring-primary/40 transition group"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">

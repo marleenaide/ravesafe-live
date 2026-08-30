@@ -13,7 +13,7 @@ import { useText } from "@/lib/i18n";
 const SESSION_KEY = "rs_splash_shown_v1";
 
 export function SplashGreeting() {
-  const title = useText("splash.title", "Willkommen bei RaveSave");
+  const title = useText("splash.title", "Willkommen bei RaveSafe");
   const subtitle = useText("splash.subtitle", "Rave safe, have fun.");
   const [phase, setPhase] = useState<"hidden" | "in" | "out">("hidden");
 
@@ -71,8 +71,8 @@ export function SplashGreeting() {
       }`}
     >
       <div className="pointer-events-none relative w-full max-w-md px-8 animate-fade-in">
-        <span className="tag-label">Rave Safe / Harm Reduction</span>
-        <h1 className="mt-4 text-4xl font-extrabold leading-[0.95] tracking-tight">{title}</h1>
+        <span className="tag-label">RaveSafe / Harm Reduction</span>
+        <div className="mt-4 text-4xl font-extrabold leading-[0.95] tracking-tight">{title}</div>
         <p className="mt-3 text-sm text-muted-foreground">{subtitle}</p>
         <div className="mt-6 h-px w-full bg-border">
           <div className="h-px bg-primary animate-[splash-line_1.4s_linear_forwards]" />

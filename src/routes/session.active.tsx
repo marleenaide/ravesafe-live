@@ -8,7 +8,7 @@ export const Route = createFileRoute("/session/active")({
   component: ActiveSessionPage,
   head: () => ({
     meta: [
-      { title: "Aktive Session — Rave Safe, have Fun" },
+      { title: "Aktive Session — RaveSafe" },
       {
         name: "description",
         content: "Phasen-Anzeige, Quick-Reminder und Notfall-Zugang während einer aktiven Session.",

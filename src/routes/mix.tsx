@@ -34,20 +34,20 @@ export const Route = createFileRoute("/mix")({
   component: MixPage,
   head: () => ({
     meta: [
-      { title: "Mischkonsum-Check — Rave Safe, have Fun" },
+      { title: "Mischkonsum-Check — RaveSafe" },
       {
         name: "description",
         content:
           "Prüfe Kombinationen aus 2+ Substanzen mit einer Ampel-Bewertung und detaillierten Hinweisen zu Wechselwirkungen.",
       },
-      { property: "og:title", content: "Mischkonsum-Check — Rave Safe, have Fun" },
+      { property: "og:title", content: "Mischkonsum-Check — RaveSafe" },
       {
         property: "og:description",
         content: "Ampel-Risikobewertung für Substanzkombinationen mit Quellen und Erklärungen.",
       },
-      { property: "og:url", content: "https://ravesave.fun/mix" },
+      { property: "og:url", content: "https://ravesafe-live.lovable.app/mix" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave.fun/mix" }],
+    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/mix" }],
   }),
 });
 
@@ -297,7 +297,6 @@ function MixPage() {
         <div className="border border-border/60 bg-card/50 p-5">
           <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
             <h2 className="font-semibold">Alle Paare</h2>
-            <DetailLevelSwitch size="sm" />
           </div>
           <ul className="space-y-2">
             {pairs.map(({ a, b, risk }) => {
