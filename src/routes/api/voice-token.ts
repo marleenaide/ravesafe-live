@@ -1,9 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { guardRequest } from "@/lib/apiGuard";
 
 export const Route = createFileRoute("/api/voice-token")({
   server: {
     handlers: {
-      POST: async () => {
+      POST: async ({ request }: { request: Request }) => {
+        const blocked = guardRequest(request, {
+          name: "voice-token",
+          limit: 5,
+          windowMs: 60_000,
+        });
+        if (blocked) return blocked;
         const apiKey = process.env.ELEVENLABS_API_KEY;
         const agentId = process.env.ELEVENLABS_AGENT_ID;
         if (!apiKey || !agentId) {
