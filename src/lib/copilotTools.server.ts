@@ -9,7 +9,6 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { THEME_KEYS } from "@/lib/theme";
 import { THEME_PRESETS, THEME_PRESET_IDS } from "@/lib/copilotChecks";
 
-
 export type Proposal = {
   tool: string;
   target: string;
@@ -60,7 +59,6 @@ export const TOOL_SCHEMAS = {
     value: z.string().trim().min(1).max(120),
   }),
 } as const;
-
 
 export type ToolName = keyof typeof TOOL_SCHEMAS;
 
@@ -192,7 +190,6 @@ export const OPENAI_TOOLS = [
 export function expandPreset(presetId: string): Record<string, string> {
   return THEME_PRESETS.find((p) => p.id === presetId)?.values ?? {};
 }
-
 
 /** Aktuellen Wert lesen, damit die UI ein Vorher/Nachher zeigen kann. */
 export async function readCurrent(
@@ -338,11 +335,7 @@ export async function executeTool(
   if (tool === "set_ai_setting") {
     const { field, value } = args as unknown as { field: string; value: string };
     const parsedValue: string | number | boolean =
-      field === "enabled"
-        ? value === "true"
-        : field === "model"
-          ? value
-          : Number(value);
+      field === "enabled" ? value === "true" : field === "model" ? value : Number(value);
     if (typeof parsedValue === "number" && !Number.isFinite(parsedValue)) {
       throw new Error(`Ungültiger Wert für ${field}`);
     }
@@ -356,7 +349,6 @@ export async function executeTool(
   if (tool === "apply_theme_preset") {
     throw new Error("Preset wird beim Planen in einzelne Design-Werte aufgelöst.");
   }
-
 
   const patch = args as unknown as Record<string, string>;
   const update: Record<string, string> = { updated_at: now };

@@ -99,7 +99,10 @@ export function checkProposal(p: {
     if (id === "font-scale") {
       const n = Number(value);
       if (!Number.isFinite(n) || n < 0.8 || n > 1.4) {
-        issues.push({ level: "block", message: "Schrift-Skalierung muss zwischen 0.8 und 1.4 liegen." });
+        issues.push({
+          level: "block",
+          message: "Schrift-Skalierung muss zwischen 0.8 und 1.4 liegen.",
+        });
       }
     }
     if (id === "glass-opacity") {
@@ -118,7 +121,10 @@ export function checkProposal(p: {
         message: "Notfall-/Akuthilfe-Funktionen dürfen nicht abgeschaltet werden.",
       });
     } else if (value === "false") {
-      issues.push({ level: "warn", message: "Diese Seite ist danach öffentlich nicht mehr erreichbar." });
+      issues.push({
+        level: "warn",
+        message: "Diese Seite ist danach öffentlich nicht mehr erreichbar.",
+      });
     }
   }
 
@@ -130,7 +136,10 @@ export function checkProposal(p: {
       issues.push({ level: "block", message: "Text enthält ausführbaren Code." });
     }
     if (kind === "text" && value.length > 240) {
-      issues.push({ level: "warn", message: "Sehr langer Oberflächentext — kann das Layout brechen." });
+      issues.push({
+        level: "warn",
+        message: "Sehr langer Oberflächentext — kann das Layout brechen.",
+      });
     }
   }
 

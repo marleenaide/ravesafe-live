@@ -23,7 +23,6 @@ import {
 } from "@/lib/copilotChecks";
 import { THEME_KEYS } from "@/lib/theme";
 
-
 type AdminSession = { admin?: boolean; loginAt?: number };
 const SESSION_MAX_AGE = 60 * 60 * 24;
 
@@ -307,7 +306,6 @@ export const copilotPlan = createServerFn({ method: "POST" })
     };
   });
 
-
 const ApplyInput = z.object({
   proposals: z
     .array(
@@ -366,7 +364,6 @@ export const copilotApply = createServerFn({ method: "POST" })
         }
       }
 
-
       try {
         const res = await executeTool(name, args);
         await supabaseAdmin.from("admin_change_log").insert({
@@ -411,7 +408,8 @@ export const copilotSelfCheck = createServerFn({ method: "GET" }).handler(
       id: "provider",
       label: "KI-Anbieter",
       status: groq || lovable ? "ok" : "fail",
-      detail: [groq ? "Groq" : null, lovable ? "Fallback" : null].filter(Boolean).join(" + ") ||
+      detail:
+        [groq ? "Groq" : null, lovable ? "Fallback" : null].filter(Boolean).join(" + ") ||
         "Kein Anbieter hinterlegt — manuelle Regler funktionieren weiterhin.",
     });
 
@@ -438,7 +436,9 @@ export const copilotSelfCheck = createServerFn({ method: "GET" }).handler(
     const bad = (themeRows ?? []).filter((r) => {
       const value = String(r.value ?? "").trim();
       if (!value || !THEME_KEYS.includes(r.key)) return false;
-      return hasBlocker(checkProposal({ target: `theme.${r.key}`, old_value: null, new_value: value }));
+      return hasBlocker(
+        checkProposal({ target: `theme.${r.key}`, old_value: null, new_value: value }),
+      );
     });
     out.push({
       id: "theme",
@@ -465,7 +465,10 @@ export const copilotSelfCheck = createServerFn({ method: "GET" }).handler(
       label: "Oberflächentexte",
       status: empty.length ? "warn" : "ok",
       detail: empty.length
-        ? `${empty.length} leer: ${empty.slice(0, 5).map((t) => t.key).join(", ")}`
+        ? `${empty.length} leer: ${empty
+            .slice(0, 5)
+            .map((t) => t.key)
+            .join(", ")}`
         : `${(texts ?? []).length} Texte gepflegt.`,
     });
 

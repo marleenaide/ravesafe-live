@@ -236,8 +236,8 @@ export function AdminCopilotTab() {
         </h2>
         <p className="text-xs text-muted-foreground">
           Beschreibe, was sich ändern soll. Du siehst erst Vorschläge mit Risikostufe und
-          Sicherheits-Checks (Vorher → Nachher) und bestätigst einzeln. Kritische Änderungen —
-          z. B. Notfall-Funktionen abschalten — werden blockiert.
+          Sicherheits-Checks (Vorher → Nachher) und bestätigst einzeln. Kritische Änderungen — z. B.
+          Notfall-Funktionen abschalten — werden blockiert.
         </p>
       </div>
 
@@ -263,7 +263,9 @@ export function AdminCopilotTab() {
               <li key={c.id} className="rounded-xl bg-background/50 p-3 text-xs">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-medium">{c.label}</span>
-                  <span className={`rounded-full px-2 py-0.5 text-[10px] ${STATUS_CLASS[c.status]}`}>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] ${STATUS_CLASS[c.status]}`}
+                  >
                     {c.status === "ok" ? "OK" : c.status === "warn" ? "Hinweis" : "Fehlt"}
                   </span>
                 </div>
@@ -301,7 +303,9 @@ export function AdminCopilotTab() {
               key={g.id}
               onClick={() => setGroup(g.id)}
               className={`rounded-full px-3 py-1 text-[11px] ${
-                g.id === group ? "bg-primary text-primary-foreground" : "glass text-muted-foreground"
+                g.id === group
+                  ? "bg-primary text-primary-foreground"
+                  : "glass text-muted-foreground"
               }`}
             >
               {g.label}
@@ -351,16 +355,16 @@ export function AdminCopilotTab() {
                       type="checkbox"
                       checked={!!selected[i] && !blocked}
                       disabled={blocked}
-                      onChange={(e) =>
-                        setSelected((prev) => ({ ...prev, [i]: e.target.checked }))
-                      }
+                      onChange={(e) => setSelected((prev) => ({ ...prev, [i]: e.target.checked }))}
                       aria-label={`${p.target} übernehmen`}
                       className="mt-0.5 h-4 w-4"
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="font-medium">{p.target}</p>
-                        <span className={`rounded-full px-2 py-0.5 text-[10px] ${RISK_CLASS[p.risk]}`}>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] ${RISK_CLASS[p.risk]}`}
+                        >
                           Risiko: {RISK_LABEL[p.risk]}
                         </span>
                       </div>
