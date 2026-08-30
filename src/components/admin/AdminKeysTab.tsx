@@ -5,6 +5,7 @@ import { AdminAiKeyCard } from "@/components/admin/AdminAiKeyCard";
 import { AdminGithubTokenCard } from "@/components/admin/AdminGithubTokenCard";
 import { AdminPasskeyCard } from "@/components/admin/AdminPasskeyCard";
 import { AdminRecoveryCard } from "@/components/admin/AdminRecoveryCard";
+import { AdminPasscodeCard } from "@/components/admin/AdminPasscodeCard";
 
 type Row = {
   name: string;
@@ -31,6 +32,7 @@ export function AdminKeysTab() {
 
   return (
     <div className="space-y-5">
+      <AdminPasscodeCard />
       <AdminPasskeyCard />
       <AdminRecoveryCard />
       <section className="space-y-3 border border-border p-5">
