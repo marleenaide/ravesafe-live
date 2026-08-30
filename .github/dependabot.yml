@@ -1,0 +1,50 @@
+# Dependabot-Konfiguration für RaveSafe
+# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+#
+# Was Dependabot automatisch macht, sobald diese Datei auf GitHub liegt:
+# 1. SECURITY UPDATES: PRs für npm-Pakete mit bekannten CVEs (Sicherheitslücken)
+#    — enthält CVE-ID, Schweregrad und Fix-Version im PR-Titel/-Text.
+# 2. VERSION UPDATES: Wöchentliche PRs für normale Updates (siehe unten).
+
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Berlin"
+    # Versions-Updates bündeln, damit der PR-Lärm gering bleibt
+    groups:
+      tanstack:
+        patterns: ["@tanstack/*"]
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+      cloudflare:
+        patterns: ["@cloudflare/*", "wrangler", "workerd"]
+      radix:
+        patterns: ["@radix-ui/*"]
+    # Max. 5 offene Versions-PRs gleichzeitig (Security-PRs zählen separat)
+    open-pull-requests-limit: 5
+    versioning-strategy: increase
+    labels:
+      - "dependencies"
+      - "automated"
+    commit-message:
+      prefix: "chore(deps)"
+      include: "scope"
+
+  # GitHub-Actions-Versionen (ci.yml) ebenfalls aktuell halten
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Berlin"
+    labels:
+      - "dependencies"
+      - "ci"
+    commit-message:
+      prefix: "ci(deps)"
