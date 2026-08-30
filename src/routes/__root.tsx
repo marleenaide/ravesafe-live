@@ -175,6 +175,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
               "@type": "Organization",
               name: "RaveSafe",
               url: "https://ravesafe-live.lovable.app",
+              logo: "https://ravesafe-live.lovable.app/icon-512.png",
             },
           ],
         }),
