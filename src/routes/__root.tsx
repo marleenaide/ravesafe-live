@@ -107,7 +107,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Modernes Safer Use / Harmreduction Tool \nFaktenbasiert / Substanz-Wiki \nKi unterstützt von psychonauten-für psychonauten",
       },
       { name: "author", content: "RaveSafe" },
-      { name: "google-site-verification", content: "8zd5q1onAZPjcC8x2xqBOhDizbBdr-GlepN4l-qzmG0" },
+      { name: "google-site-verification", content: "s7xCNCyztBpZyVKRphfJZl4WL4Tl7WvFre6GDYLCbZw" },
       { name: "theme-color", content: "#0c0a1c" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
