@@ -52,6 +52,7 @@ import {
   adminPasskeyAuthVerify,
 } from "@/lib/adminPasskey.functions";
 import { adminLoginWithRecoveryCode } from "@/lib/adminRecovery.functions";
+import { RecoveryRenewal } from "@/components/admin/RecoveryRenewal";
 
 const ADMIN_FAILED_KEY = "ravesave_admin_failed_count";
 const ADMIN_LOCKOUT_KEY = "ravesave_admin_lockout_until";
@@ -268,7 +269,7 @@ function AdminPage() {
   );
 }
 
-function LoginCard({ onSuccess }: { onSuccess: () => void }) {
+function LoginCard({ onSuccess }: { onSuccess: (via?: "recovery") => void }) {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
