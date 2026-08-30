@@ -69,6 +69,7 @@ export const Route = createFileRoute("/erfahrungen/$slug")({
       { property: "og:url", content: url },
       { property: "og:image", content: imageUrl },
       { name: "twitter:image", content: imageUrl },
+      ...(post ? [] : [{ name: "robots", content: "noindex" }]),
     ];
     const links = [{ rel: "canonical", href: url }];
     const scripts = post
