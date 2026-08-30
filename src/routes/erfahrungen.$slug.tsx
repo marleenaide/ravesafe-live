@@ -40,7 +40,10 @@ export const Route = createFileRoute("/erfahrungen/$slug")({
   ),
   head: ({ params, loaderData }) => {
     const post = loaderData?.post;
-    const url = `https://ravesafe-live.lovable.app/erfahrungen/${params.slug}`;
+    const origin = "https://ravesafe-live.lovable.app";
+    const url = `${origin}/erfahrungen/${params.slug}`;
+    const defaultImage =
+      "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/0246fab4-81cc-4ef2-b1c0-491d79e5bc4e";
     const title = post ? `${post.title} — RaveSafe` : `Erfahrungsbericht — RaveSafe`;
     const rawDesc =
       post?.excerpt ||
@@ -55,9 +58,10 @@ export const Route = createFileRoute("/erfahrungen/$slug")({
       ? rawDesc.length > 160
         ? rawDesc.slice(0, 157).trimEnd() + "…"
         : rawDesc.length < 50
-          ? `${rawDesc} — Persönlicher Erfahrungsbericht zu Rave, Konsum und Harm Reduction auf Ravesave.`
+          ? `${rawDesc} — Persönlicher Erfahrungsbericht zu Rave, Konsum und Harm Reduction auf Ravesafe.`
           : rawDesc
-      : "Persönlicher Erfahrungsbericht zu Rave, Konsum und Harm Reduction — geteilt auf Ravesave.";
+      : "Persönlicher Erfahrungsbericht zu Rave, Konsum und Harm Reduction — geteilt auf Ravesafe.";
+    const imageUrl = post?.image ? `${origin}${post.image.startsWith("/") ? "" : "/"}${post.image}` : defaultImage;
 
     const meta = [
       { title },
@@ -66,6 +70,8 @@ export const Route = createFileRoute("/erfahrungen/$slug")({
       { property: "og:description", content: description },
       { property: "og:type", content: "article" },
       { property: "og:url", content: url },
+      { property: "og:image", content: imageUrl },
+      { name: "twitter:image", content: imageUrl },
     ];
     const links = [{ rel: "canonical", href: url }];
     const scripts = post
@@ -77,6 +83,7 @@ export const Route = createFileRoute("/erfahrungen/$slug")({
               "@type": "Article",
               headline: post.title,
               description,
+              image: imageUrl,
               datePublished: post.published_at ?? post.created_at,
               dateModified: post.updated_at ?? post.published_at ?? post.created_at,
               author: { "@type": "Person", name: "Justin" },
