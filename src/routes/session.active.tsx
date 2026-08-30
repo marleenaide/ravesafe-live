@@ -13,7 +13,16 @@ export const Route = createFileRoute("/session/active")({
         name: "description",
         content: "Phasen-Anzeige, Quick-Reminder und Notfall-Zugang während einer aktiven Session.",
       },
+      { property: "og:title", content: "Aktive Session begleiten — RaveSafe" },
+      {
+        property: "og:description",
+        content:
+          "Behalte Wirkphasen, Trinkpausen und Notfallschritte im Blick, solange eine Session läuft.",
+      },
+      { property: "og:type", content: "article" },
+      { property: "og:url", content: "https://ravesafe-live.lovable.app/session/active" },
     ],
+    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/session/active" }],
   }),
 });
 

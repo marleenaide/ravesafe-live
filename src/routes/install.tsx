@@ -19,9 +19,19 @@ export const Route = createFileRoute("/install")({
       { title: "App installieren — RaveSafe" },
       {
         name: "description",
-        content: "So installierst du Rave Safe auf dein Handy und nutzt sie offline.",
+        content:
+          "RaveSafe in wenigen Schritten auf iPhone oder Android zum Homebildschirm hinzufügen und Inhalte offline verfügbar machen.",
       },
+      { property: "og:title", content: "RaveSafe auf dem Handy installieren" },
+      {
+        property: "og:description",
+        content:
+          "Schritt-für-Schritt: RaveSafe als App installieren und Substanz-Wiki, Mix-Check und Notfallhilfe offline nutzen.",
+      },
+      { property: "og:type", content: "article" },
+      { property: "og:url", content: "https://ravesafe-live.lovable.app/install" },
     ],
+    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/install" }],
   }),
 });
 
