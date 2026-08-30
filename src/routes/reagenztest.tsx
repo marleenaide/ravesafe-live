@@ -8,20 +8,20 @@ export const Route = createFileRoute("/reagenztest")({
   component: ReagentPage,
   head: () => ({
     meta: [
-      { title: "Reagent-Test-Guide — Rave Safe, have Fun" },
+      { title: "Reagent-Test-Guide — RaveSafe" },
       {
         name: "description",
         content:
           "Marquis, Mecke, Mandelin & Co. — erwartete Farbreaktionen pro Substanz mit Hex-Vorschau.",
       },
-      { property: "og:title", content: "Reagent-Test-Guide — Rave Safe, have Fun" },
+      { property: "og:title", content: "Reagent-Test-Guide — RaveSafe" },
       {
         property: "og:description",
         content: "Farbreaktionen für Marquis/Mecke/Mandelin pro Substanz.",
       },
-      { property: "og:url", content: "https://ravesave.fun/reagenztest" },
+      { property: "og:url", content: "https://ravesafe-live.lovable.app/reagenztest" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave.fun/reagenztest" }],
+    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/reagenztest" }],
   }),
 });
 

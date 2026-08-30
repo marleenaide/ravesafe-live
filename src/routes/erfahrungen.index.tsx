@@ -7,21 +7,21 @@ export const Route = createFileRoute("/erfahrungen/")({
   component: ExperiencesPage,
   head: () => ({
     meta: [
-      { title: "Meine Erfahrungen — Rave Safe, have Fun" },
+      { title: "Meine Erfahrungen — RaveSafe" },
       {
         name: "description",
         content:
           "Persönliche Erfahrungsberichte, Reflexionen und Safer-Use-Notizen von Justin — Lessons Learned aus dem echten Leben.",
       },
-      { property: "og:title", content: "Meine Erfahrungen — Rave Safe, have Fun" },
+      { property: "og:title", content: "Meine Erfahrungen — RaveSafe" },
       {
         property: "og:description",
         content: "Persönliche Erfahrungsberichte und Safer-Use-Notizen.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://ravesave.fun/erfahrungen" },
+      { property: "og:url", content: "https://ravesafe-live.lovable.app/erfahrungen" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave.fun/erfahrungen" }],
+    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/erfahrungen" }],
     scripts: [
       {
         type: "application/ld+json",
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/erfahrungen/")({
           name: "Meine Erfahrungen — Ravesave",
           description:
             "Persönliche Erfahrungsberichte, Reflexionen und Safer-Use-Notizen von Justin.",
-          url: "https://ravesave.fun/erfahrungen",
+          url: "https://ravesafe-live.lovable.app/erfahrungen",
           inLanguage: "de-DE",
         }),
       },

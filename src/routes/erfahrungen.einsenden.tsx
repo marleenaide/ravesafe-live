@@ -7,21 +7,21 @@ export const Route = createFileRoute("/erfahrungen/einsenden")({
   component: SubmitPage,
   head: () => ({
     meta: [
-      { title: "Beitrag einsenden — Rave Safe, have Fun" },
+      { title: "Beitrag einsenden — RaveSafe" },
       {
         name: "description",
         content:
           "Sende deinen eigenen Erfahrungsbericht anonym an die Redaktion. Nur der Admin sieht deine Einsendung.",
       },
-      { property: "og:title", content: "Beitrag einsenden — Rave Safe, have Fun" },
+      { property: "og:title", content: "Beitrag einsenden — RaveSafe" },
       {
         property: "og:description",
         content: "Teile deine Erfahrung anonym — nur der Admin sieht die Einsendung.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://ravesave.fun/erfahrungen/einsenden" },
+      { property: "og:url", content: "https://ravesafe-live.lovable.app/erfahrungen/einsenden" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave.fun/erfahrungen/einsenden" }],
+    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/erfahrungen/einsenden" }],
   }),
 });
 

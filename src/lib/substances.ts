@@ -60,6 +60,7 @@ export const SUBSTANCES: Substance[] = [
   // ───── Psychedelics ─────
   {
     id: "lsd",
+    afterEffects: "6–24 h Nachhall: Müdigkeit, offene Grundstimmung, teils erhöhte Reizempfindlichkeit",
     name: "LSD",
     aliases: ["Acid", "Lucy", "Pappe"],
     category: "psychedelic",
@@ -109,6 +110,7 @@ export const SUBSTANCES: Substance[] = [
   },
   {
     id: "psilocybin",
+    afterEffects: "4–12 h Nachhall: Erschöpfung, emotionale Offenheit, oft ruhiger Schlaf",
     name: "Psilocybin (Pilze)",
     aliases: ["Shrooms", "Magic Mushrooms"],
     category: "psychedelic",
@@ -198,6 +200,7 @@ export const SUBSTANCES: Substance[] = [
   },
   {
     id: "2cb",
+    afterEffects: "4–10 h Nachhall: leichte Unruhe, Müdigkeit, Appetit kehrt langsam zurück",
     name: "2C-B",
     aliases: ["Nexus"],
     category: "psychedelic",
@@ -221,6 +224,7 @@ export const SUBSTANCES: Substance[] = [
   // ───── Empathogens ─────
   {
     id: "mdma",
+    afterEffects: "12–48 h Serotonin-Tief: gedrückte Stimmung, Konzentrationsprobleme, Muskelkater, Kieferschmerz",
     name: "MDMA",
     aliases: ["Ecstasy", "Molly", "Pille"],
     category: "empathogen",
@@ -273,6 +277,7 @@ export const SUBSTANCES: Substance[] = [
   // ───── Stimulants ─────
   {
     id: "cocaine",
+    afterEffects: "6–24 h Craving, Reizbarkeit, Schlafstörungen, gedrückte Stimmung",
     name: "Kokain",
     aliases: ["Coke", "Koks"],
     category: "stimulant",
@@ -311,6 +316,7 @@ export const SUBSTANCES: Substance[] = [
   },
   {
     id: "amphetamine",
+    afterEffects: "12–36 h Erschöpfung, Reizbarkeit, Heißhunger, Schlafnachholbedarf",
     name: "Amphetamin",
     aliases: ["Speed", "Pep"],
     category: "stimulant",
@@ -500,6 +506,7 @@ export const SUBSTANCES: Substance[] = [
   // ───── Dissociatives ─────
   {
     id: "ketamine",
+    afterEffects: "6–24 h Trägheit, Benommenheit, verminderte Blasenkontrolle möglich",
     name: "Ketamin",
     aliases: ["K", "Keta", "Special K", "Ket"],
     category: "dissociative",
@@ -563,6 +570,7 @@ export const SUBSTANCES: Substance[] = [
   // ───── Cannabis ─────
   {
     id: "cannabis",
+    afterEffects: "4–12 h Müdigkeit, Konzentrationsschwäche, bei hohen Dosen „Hangover“ am Folgetag",
     name: "Cannabis (THC)",
     aliases: ["Weed", "Gras", "Hash"],
     category: "cannabinoid",
@@ -613,6 +621,7 @@ export const SUBSTANCES: Substance[] = [
   // ───── Opioids ─────
   {
     id: "heroin",
+    afterEffects: "6–24 h Sedierung, Verstopfung, Craving; bei Abhängigkeit Entzugsbeginn",
     name: "Heroin",
     aliases: ["Diacetylmorphin", "H"],
     category: "opioid",
@@ -657,6 +666,7 @@ export const SUBSTANCES: Substance[] = [
   },
   {
     id: "fentanyl",
+    afterEffects: "6–24 h Sedierung und Atemdepressions-Restrisiko, ausgeprägtes Craving",
     name: "Fentanyl",
     aliases: ["Fenta"],
     category: "opioid",
@@ -714,6 +724,7 @@ export const SUBSTANCES: Substance[] = [
   // ───── Depressants ─────
   {
     id: "alcohol",
+    afterEffects: "6–24 h Kater: Dehydrierung, Kopfschmerz, Übelkeit, Angst („Hangxiety“)",
     name: "Alkohol",
     aliases: ["Ethanol"],
     category: "alcohol",
@@ -739,6 +750,7 @@ export const SUBSTANCES: Substance[] = [
   },
   {
     id: "ghb",
+    afterEffects: "3–8 h Müdigkeit, Benommenheit, Übelkeit; Rebound-Schlaflosigkeit möglich",
     name: "GHB / GBL",
     aliases: ["G", "Liquid Ecstasy"],
     category: "depressant",

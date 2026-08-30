@@ -207,7 +207,7 @@ export function Nav() {
         <Link
           to="/"
           className="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/60"
-          aria-label="Rave Safe, have Fun — zur Startseite"
+          aria-label="RaveSafe — zur Startseite"
         >
           <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" />
           <span
@@ -367,7 +367,7 @@ export function Footer() {
           Alles bleibt lokal auf deinem Gerät
         </p>
         <p className="leading-relaxed">
-          <strong className="text-foreground">Rave Safe, have Fun</strong> ist ein
+          <strong className="text-foreground">RaveSafe</strong> ist ein
           Harm-Reduction-Companion — aktuell in der{" "}
           <strong className="text-secondary">Open Beta</strong>. Dosis-Angaben sind grobe
           Orientierungswerte aus PsychonautWiki, TripSit, EMCDDA und Fachliteratur — keine

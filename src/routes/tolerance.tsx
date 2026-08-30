@@ -7,16 +7,16 @@ export const Route = createFileRoute("/tolerance")({
   component: TolerancePage,
   head: () => ({
     meta: [
-      { title: "Toleranz & Cooldowns — Rave Safe, have Fun" },
+      { title: "Toleranz & Cooldowns — RaveSafe" },
       {
         name: "description",
         content: "Empfohlene Mindestabstände pro Substanz, automatisch aus deinem lokalen Log.",
       },
-      { property: "og:title", content: "Toleranz & Cooldowns — Rave Safe, have Fun" },
+      { property: "og:title", content: "Toleranz & Cooldowns — RaveSafe" },
       { property: "og:description", content: "Cooldowns und Pausen — basierend auf deinem Log." },
-      { property: "og:url", content: "https://ravesave.fun/tolerance" },
+      { property: "og:url", content: "https://ravesafe-live.lovable.app/tolerance" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave.fun/tolerance" }],
+    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/tolerance" }],
   }),
 });
 

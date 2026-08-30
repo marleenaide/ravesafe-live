@@ -1,6 +1,6 @@
 {
-  "name": "Rave Safe, have Fun",
-  "short_name": "Rave Safe",
+  "name": "RaveSafe — Harm-Reduction-Companion",
+  "short_name": "RaveSafe",
   "description": "Harm-Reduction-Companion: Konsum protokollieren, Mischkonsum prüfen, Substanzen verstehen — alles lokal im Browser.",
   "start_url": "/",
   "scope": "/",

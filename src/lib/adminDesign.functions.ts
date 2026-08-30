@@ -15,7 +15,7 @@ import {
 
 const requireAdmin = requireAdminSession;
 
-const SYSTEM_PROMPT = `Du bist der Design-Copilot von RaveSave. Antworte NUR als JSON:
+const SYSTEM_PROMPT = `Du bist der Design-Copilot von RaveSafe. Antworte NUR als JSON:
 {"path":"src/routes/....tsx","message":"kurze commit message","reason":"kurze Begründung","content":"vollständiger neuer Dateiinhalt"}
 Regeln:
 - Ändere nur die angegebene Datei.

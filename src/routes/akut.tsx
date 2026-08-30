@@ -23,20 +23,20 @@ export const Route = createFileRoute("/akut")({
   component: AkutPage,
   head: () => ({
     meta: [
-      { title: "Akute Hilfe — wenn's gerade nicht gut ist · RaveSave" },
+      { title: "Akute Hilfe — wenn's gerade nicht gut ist · RaveSafe" },
       {
         name: "description",
         content:
           "Ruhige Soforthilfe bei Überforderung, schlechtem Trip oder Comedown — bevor es ein Notfall ist. Mit Marleen-Coach für deine Situation.",
       },
-      { property: "og:title", content: "Akute Hilfe · RaveSave" },
+      { property: "og:title", content: "Akute Hilfe · RaveSafe" },
       {
         property: "og:description",
         content: "Ruhige Soforthilfe zwischen Alltag und 112 — personalisiert von Marleen.",
       },
-      { property: "og:url", content: "https://ravesave.fun/akut" },
+      { property: "og:url", content: "https://ravesafe-live.lovable.app/akut" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave.fun/akut" }],
+    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/akut" }],
   }),
 });
 

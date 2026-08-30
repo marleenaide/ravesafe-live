@@ -28,20 +28,20 @@ export const Route = createFileRoute("/safety-plan")({
   component: SafetyPlanPage,
   head: () => ({
     meta: [
-      { title: "Safety-Plan — Rave Safe, have Fun" },
+      { title: "Safety-Plan — RaveSafe" },
       {
         name: "description",
         content:
           "Persönlicher Party-Safety-Plan: Vorsätze, Heimweg, Begleitung. Lokal gespeichert, Marleen kennt ihn.",
       },
-      { property: "og:title", content: "Safety-Plan — Rave Safe, have Fun" },
+      { property: "og:title", content: "Safety-Plan — RaveSafe" },
       {
         property: "og:description",
         content: "In wenigen Schritten einen Plan für die Nacht erstellen.",
       },
-      { property: "og:url", content: "https://ravesave.fun/safety-plan" },
+      { property: "og:url", content: "https://ravesafe-live.lovable.app/safety-plan" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave.fun/safety-plan" }],
+    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/safety-plan" }],
   }),
 });
 

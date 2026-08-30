@@ -80,7 +80,7 @@ export const Route = createFileRoute("/admin/")({
   component: AdminPage,
   head: () => ({
     meta: [
-      { title: "Admin — Rave Safe, have Fun" },
+      { title: "Admin — RaveSafe" },
       { name: "robots", content: "noindex,nofollow" },
     ],
   }),

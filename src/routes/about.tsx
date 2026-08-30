@@ -7,20 +7,20 @@ export const Route = createFileRoute("/about")({
   component: AboutPage,
   head: () => ({
     meta: [
-      { title: "Über den Entwickler — Rave Safe, have Fun" },
+      { title: "Über den Entwickler — RaveSafe" },
       {
         name: "description",
         content:
-          "Warum es Rave Safe, have Fun gibt — eine persönliche Notiz von Justin, dem Entwickler, über Erfahrung, Verantwortung und Harm Reduction.",
+          "Warum es RaveSafe gibt — eine persönliche Notiz von Justin, dem Entwickler, über Erfahrung, Verantwortung und Harm Reduction.",
       },
-      { property: "og:title", content: "Über den Entwickler — Rave Safe, have Fun" },
+      { property: "og:title", content: "Über den Entwickler — RaveSafe" },
       {
         property: "og:description",
         content: "Eine persönliche Notiz von Justin: Motivation, Erfahrung und Harm Reduction.",
       },
-      { property: "og:url", content: "https://ravesave.fun/about" },
+      { property: "og:url", content: "https://ravesafe-live.lovable.app/about" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave.fun/about" }],
+    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/about" }],
   }),
 });
 
@@ -103,7 +103,7 @@ function AboutPage() {
         </div>
         <h1 className="text-4xl font-bold tracking-tight">Hi, ich bin Justin.</h1>
         <p className="text-lg text-muted-foreground">
-          Rave Safe, have Fun ist aus persönlicher Erfahrung entstanden — und aus dem Wunsch, dass
+          RaveSafe ist aus persönlicher Erfahrung entstanden — und aus dem Wunsch, dass
           andere möglichst sicher durch ihre eigene reisen.
         </p>
       </header>

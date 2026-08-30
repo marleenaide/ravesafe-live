@@ -93,7 +93,7 @@ export async function buildRegistrationOptions() {
     rpName: RP_NAME,
     rpID,
     userID: new TextEncoder().encode(ADMIN_HANDLE),
-    userName: "RaveSave Admin",
+    userName: "RaveSafe Admin",
     attestationType: "none",
     excludeCredentials: (existing ?? []).map((c) => ({ id: c.credential_id })),
     authenticatorSelection: {

@@ -9,16 +9,16 @@ export const Route = createFileRoute("/aftercare")({
   component: AftercarePage,
   head: () => ({
     meta: [
-      { title: "Aftercare & Comedown — Rave Safe, have Fun" },
+      { title: "Aftercare & Comedown — RaveSafe" },
       {
         name: "description",
         content: "Tag danach: Schlaf, Elektrolyte, Stimmungstief. Allgemein und pro Substanz.",
       },
-      { property: "og:title", content: "Aftercare & Comedown — Rave Safe, have Fun" },
+      { property: "og:title", content: "Aftercare & Comedown — RaveSafe" },
       { property: "og:description", content: "Erholung nach dem Konsum — evidenznahe Tipps." },
-      { property: "og:url", content: "https://ravesave.fun/aftercare" },
+      { property: "og:url", content: "https://ravesafe-live.lovable.app/aftercare" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave.fun/aftercare" }],
+    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/aftercare" }],
   }),
 });
 

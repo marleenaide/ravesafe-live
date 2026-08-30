@@ -181,7 +181,7 @@ async function callModel(messages: { role: string; content: string }[]) {
   throw new Error(lastError);
 }
 
-const SYSTEM = `Du bist der Admin-Copilot von "Rave Safe, have Fun".
+const SYSTEM = `Du bist der Admin-Copilot von "RaveSafe".
 Der Nutzer ist der Admin der Website und beschreibt in einfacher Sprache, was er ändern will.
 Setze Wünsche in Tool-Aufrufe um. Rufe nur Tools auf, die zur Anfrage passen; sonst antworte kurz mit Rückfrage.
 Regeln:
