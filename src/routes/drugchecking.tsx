@@ -23,9 +23,9 @@ export const Route = createFileRoute("/drugchecking")({
         property: "og:description",
         content: "checkit!, Saferparty, drugchecking.berlin & Co. — Stellen mit Adresse und Link.",
       },
-      { property: "og:url", content: "https://ravesave-havefun.lovable.app/drugchecking" },
+      { property: "og:url", content: "https://ravesave.fun/drugchecking" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave-havefun.lovable.app/drugchecking" }],
+    links: [{ rel: "canonical", href: "https://ravesave.fun/drugchecking" }],
   }),
 });
 
@@ -58,21 +58,21 @@ function DrugCheckingPage() {
           <button
             key={c}
             onClick={() => setCountry(c)}
-            className={`inline-flex min-h-9 items-center rounded-full px-4 py-1.5 text-xs ${country === c ? "bg-aurora animate-aurora text-primary-foreground" : "bg-muted/40 hover:bg-muted/60"}`}
+            className={`rounded-full px-3 py-1.5 text-xs ${country === c ? "bg-aurora animate-aurora text-primary-foreground" : "bg-muted/40 hover:bg-muted/60"}`}
           >
             {c === "all" ? "Alle" : COUNTRY_LABEL[c]}
           </button>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <div className="grid gap-3 md:grid-cols-2">
         {sites.map((s) => (
           <a
             key={s.id}
             href={s.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="min-w-0 break-words rounded-2xl glass p-4 hover:ring-1 hover:ring-primary/40 transition group"
+            className="rounded-2xl glass p-4 hover:ring-1 hover:ring-primary/40 transition group"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
@@ -88,7 +88,7 @@ function DrugCheckingPage() {
                 {SITE_TYPE_LABEL[s.type]}
               </span>
               {s.free && (
-                <span className="text-[10px] rounded-full px-2 py-0.5 bg-risk-safe/15 text-risk-safe ring-1 ring-risk-safe/30">
+                <span className="text-[10px] rounded-full px-2 py-0.5 bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30">
                   Kostenlos
                 </span>
               )}

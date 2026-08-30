@@ -17,12 +17,7 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
 
   if (state === "checking") {
     return (
-      <div
-        role="status"
-        aria-live="polite"
-        className="mx-auto max-w-md px-4 py-16 text-center text-sm text-muted-foreground"
-      >
-        <h1 className="sr-only">Admin-Bereich</h1>
+      <div className="mx-auto max-w-md px-4 py-16 text-center text-sm text-muted-foreground">
         Prüfe Admin-Sitzung…
       </div>
     );
@@ -31,7 +26,6 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
   if (state === "out") {
     return (
       <div className="mx-auto max-w-md space-y-3 px-4 py-16 text-center">
-        <h1 className="sr-only">Admin-Bereich</h1>
         <p className="text-sm text-muted-foreground">
           Dieser Bereich ist nur für angemeldete Admins.
         </p>

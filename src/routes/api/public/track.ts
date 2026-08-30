@@ -20,24 +20,15 @@ export const Route = createFileRoute("/api/public/track")({
           },
         }),
       POST: async ({ request }) => {
-        type TrackBody = {
-          type?: string;
-          path?: string;
-          event?: string;
-          detail?: string;
-          sid?: string;
-          ref?: string;
-        };
-        let body: TrackBody;
         try {
-          body = (await request.json()) as TrackBody;
-        } catch {
-          return Response.json(
-            { ok: false, error: "invalid_json" },
-            { status: 400, headers: { "Access-Control-Allow-Origin": "*" } },
-          );
-        }
-        try {
+          const body = (await request.json()) as {
+            type?: string;
+            path?: string;
+            event?: string;
+            detail?: string;
+            sid?: string;
+            ref?: string;
+          };
           const country =
             request.headers.get("cf-ipcountry") ||
             request.headers.get("x-vercel-ip-country") ||

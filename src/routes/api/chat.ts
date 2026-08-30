@@ -78,13 +78,7 @@ export const Route = createFileRoute("/api/chat")({
           return new Response(settings.disabled_message, { status: 503 });
         }
 
-        let body: ChatBody;
-        try {
-          body = (await request.json()) as ChatBody;
-        } catch {
-          return new Response("invalid JSON body", { status: 400 });
-        }
-        const { messages, profile, appContext, mode } = body;
+        const { messages, profile, appContext, mode } = (await request.json()) as ChatBody;
         if (!Array.isArray(messages)) return new Response("messages required", { status: 400 });
         if (messages.length > Math.min(MAX_MESSAGES, settings.max_messages)) {
           return new Response("too many messages", { status: 413 });
@@ -93,14 +87,8 @@ export const Route = createFileRoute("/api/chat")({
           return new Response("payload too large", { status: 413 });
         }
 
-        // Nur UI-Messages im erwarteten Format (role + parts[]) durchlassen –
-        // sonst wirft convertToModelMessages und der Client sieht ein irreführendes 500.
-        const safeMessages = (messages as Array<{ role?: unknown; parts?: unknown }>).filter(
-          (m) =>
-            m &&
-            (m.role === "user" || m.role === "assistant") &&
-            Array.isArray(m.parts) &&
-            m.parts.length > 0,
+        const safeMessages = (messages as Array<{ role?: unknown }>).filter(
+          (m) => m && (m.role === "user" || m.role === "assistant"),
         );
         if (safeMessages.length === 0) {
           return new Response("no valid messages", { status: 400 });

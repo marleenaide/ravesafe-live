@@ -20,7 +20,6 @@ import { WelcomeOnboarding } from "../components/WelcomeOnboarding";
 import { SplashGreeting } from "../components/SplashGreeting";
 import { BottomNav } from "../components/BottomNav";
 import { trackPageView, trackEvent } from "@/lib/analytics";
-import { initErrorReporting, captureError } from "@/lib/errorReporting";
 import { initI18n, refreshI18n } from "@/lib/i18n";
 import { initSubstanceOverrides, refreshSubstanceOverrides } from "@/lib/substancesRuntime";
 import { initFeatureFlags, refreshFeatureFlags } from "@/lib/featureFlags";
@@ -52,10 +51,6 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
-
-  useEffect(() => {
-    captureError(error, { kind: "react" });
-  }, [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -101,7 +96,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { name: "author", content: "Rave Safe, have Fun" },
       { name: "google-site-verification", content: "8zd5q1onAZPjcC8x2xqBOhDizbBdr-GlepN4l-qzmG0" },
-      { name: "google-site-verification", content: "s7xCNCyztBpZyVKRphfJZl4WL4Tl7WvFre6GDYLCbZw" },
       { name: "theme-color", content: "#0c0a1c" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
@@ -147,9 +141,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
 
       { rel: "manifest", href: "/manifest.webmanifest" },
-      { rel: "icon", type: "image/png", href: "/favicon.png" },
       { rel: "icon", type: "image/png", sizes: "192x192", href: "/icon-192.png" },
-      { rel: "icon", type: "image/png", sizes: "512x512", href: "/icon-512.png" },
+      { rel: "icon", type: "image/png", sizes: "512x512", href: "/icon-192.png" },
       { rel: "apple-touch-icon", href: "/icon-192.png" },
     ],
     scripts: [
@@ -161,7 +154,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
             {
               "@type": "WebSite",
               name: "Rave Safe, have Fun",
-              url: "https://ravesave-havefun.lovable.app",
+              url: "https://ravesave.fun",
               inLanguage: "de",
               description:
                 "Harm-Reduction-Begleiter: Konsum protokollieren, Mischkonsum prüfen, Substanzen verstehen — alles lokal im Browser.",
@@ -169,7 +162,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
             {
               "@type": "Organization",
               name: "Rave Safe, have Fun",
-              url: "https://ravesave-havefun.lovable.app",
+              url: "https://ravesave.fun",
             },
           ],
         }),
@@ -204,7 +197,6 @@ function RootComponent() {
 
   // Boot: hydrate i18n + flag caches and refresh from server.
   useEffect(() => {
-    initErrorReporting();
     initI18n();
     initSubstanceOverrides();
     initFeatureFlags();

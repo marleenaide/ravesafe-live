@@ -13,7 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdminDesignRouteImport } from './routes/admin-design'
-import { Route as AdminFallbackRouteImport } from './routes/admin-fallback'
 import { Route as AdminNotfallRouteImport } from './routes/admin-notfall'
 import { Route as AftercareRouteImport } from './routes/aftercare'
 import { Route as AkutRouteImport } from './routes/akut'
@@ -47,11 +46,9 @@ import { Route as ApiVoiceTokenRouteImport } from './routes/api/voice-token'
 import { Route as ErfahrungenIndexRouteImport } from './routes/erfahrungen.index'
 import { Route as ErfahrungenSlugRouteImport } from './routes/erfahrungen.$slug'
 import { Route as ErfahrungenEinsendenRouteImport } from './routes/erfahrungen.einsenden'
-import { Route as GuidesCandyflippingRouteImport } from './routes/guides.candyflipping'
 import { Route as SessionActiveRouteImport } from './routes/session.active'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
-import { Route as ApiPublicReportErrorRouteImport } from './routes/api/public/report-error'
 import { Route as ApiPublicTrackRouteImport } from './routes/api/public/track'
 
 const IndexRoute = IndexRouteImport.update({
@@ -72,11 +69,6 @@ const AdminRoute = AdminRouteImport.update({
 const AdminDesignRoute = AdminDesignRouteImport.update({
   id: '/admin-design',
   path: '/admin-design',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminFallbackRoute = AdminFallbackRouteImport.update({
-  id: '/admin-fallback',
-  path: '/admin-fallback',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminNotfallRoute = AdminNotfallRouteImport.update({
@@ -246,11 +238,6 @@ const ErfahrungenEinsendenRoute = ErfahrungenEinsendenRouteImport.update({
   path: '/erfahrungen/einsenden',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GuidesCandyflippingRoute = GuidesCandyflippingRouteImport.update({
-  id: '/guides/candyflipping',
-  path: '/guides/candyflipping',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SessionActiveRoute = SessionActiveRouteImport.update({
   id: '/session/active',
   path: '/session/active',
@@ -267,11 +254,6 @@ const Char91DotmcpChar93InvokeToolToolRoute =
     path: '/.mcp/invoke-tool/$tool',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicReportErrorRoute = ApiPublicReportErrorRouteImport.update({
-  id: '/api/public/report-error',
-  path: '/api/public/report-error',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiPublicTrackRoute = ApiPublicTrackRouteImport.update({
   id: '/api/public/track',
   path: '/api/public/track',
@@ -283,7 +265,6 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
   '/admin-design': typeof AdminDesignRoute
-  '/admin-fallback': typeof AdminFallbackRoute
   '/admin-notfall': typeof AdminNotfallRoute
   '/aftercare': typeof AftercareRoute
   '/akut': typeof AkutRoute
@@ -315,20 +296,17 @@ export interface FileRoutesByFullPath {
   '/api/voice-token': typeof ApiVoiceTokenRoute
   '/erfahrungen/$slug': typeof ErfahrungenSlugRoute
   '/erfahrungen/einsenden': typeof ErfahrungenEinsendenRoute
-  '/guides/candyflipping': typeof GuidesCandyflippingRoute
   '/session/active': typeof SessionActiveRoute
   '/admin/': typeof AdminIndexRoute
   '/erfahrungen/': typeof ErfahrungenIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
-  '/api/public/report-error': typeof ApiPublicReportErrorRoute
   '/api/public/track': typeof ApiPublicTrackRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/admin-design': typeof AdminDesignRoute
-  '/admin-fallback': typeof AdminFallbackRoute
   '/admin-notfall': typeof AdminNotfallRoute
   '/aftercare': typeof AftercareRoute
   '/akut': typeof AkutRoute
@@ -360,13 +338,11 @@ export interface FileRoutesByTo {
   '/api/voice-token': typeof ApiVoiceTokenRoute
   '/erfahrungen/$slug': typeof ErfahrungenSlugRoute
   '/erfahrungen/einsenden': typeof ErfahrungenEinsendenRoute
-  '/guides/candyflipping': typeof GuidesCandyflippingRoute
   '/session/active': typeof SessionActiveRoute
   '/admin': typeof AdminIndexRoute
   '/erfahrungen': typeof ErfahrungenIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
-  '/api/public/report-error': typeof ApiPublicReportErrorRoute
   '/api/public/track': typeof ApiPublicTrackRoute
 }
 export interface FileRoutesById {
@@ -375,7 +351,6 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
   '/admin-design': typeof AdminDesignRoute
-  '/admin-fallback': typeof AdminFallbackRoute
   '/admin-notfall': typeof AdminNotfallRoute
   '/aftercare': typeof AftercareRoute
   '/akut': typeof AkutRoute
@@ -407,13 +382,11 @@ export interface FileRoutesById {
   '/api/voice-token': typeof ApiVoiceTokenRoute
   '/erfahrungen/$slug': typeof ErfahrungenSlugRoute
   '/erfahrungen/einsenden': typeof ErfahrungenEinsendenRoute
-  '/guides/candyflipping': typeof GuidesCandyflippingRoute
   '/session/active': typeof SessionActiveRoute
   '/admin/': typeof AdminIndexRoute
   '/erfahrungen/': typeof ErfahrungenIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
-  '/api/public/report-error': typeof ApiPublicReportErrorRoute
   '/api/public/track': typeof ApiPublicTrackRoute
 }
 export interface FileRouteTypes {
@@ -423,7 +396,6 @@ export interface FileRouteTypes {
     | '/about'
     | '/admin'
     | '/admin-design'
-    | '/admin-fallback'
     | '/admin-notfall'
     | '/aftercare'
     | '/akut'
@@ -455,20 +427,17 @@ export interface FileRouteTypes {
     | '/api/voice-token'
     | '/erfahrungen/$slug'
     | '/erfahrungen/einsenden'
-    | '/guides/candyflipping'
     | '/session/active'
     | '/admin/'
     | '/erfahrungen/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
-    | '/api/public/report-error'
     | '/api/public/track'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
     | '/admin-design'
-    | '/admin-fallback'
     | '/admin-notfall'
     | '/aftercare'
     | '/akut'
@@ -500,13 +469,11 @@ export interface FileRouteTypes {
     | '/api/voice-token'
     | '/erfahrungen/$slug'
     | '/erfahrungen/einsenden'
-    | '/guides/candyflipping'
     | '/session/active'
     | '/admin'
     | '/erfahrungen'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
-    | '/api/public/report-error'
     | '/api/public/track'
   id:
     | '__root__'
@@ -514,7 +481,6 @@ export interface FileRouteTypes {
     | '/about'
     | '/admin'
     | '/admin-design'
-    | '/admin-fallback'
     | '/admin-notfall'
     | '/aftercare'
     | '/akut'
@@ -546,13 +512,11 @@ export interface FileRouteTypes {
     | '/api/voice-token'
     | '/erfahrungen/$slug'
     | '/erfahrungen/einsenden'
-    | '/guides/candyflipping'
     | '/session/active'
     | '/admin/'
     | '/erfahrungen/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
-    | '/api/public/report-error'
     | '/api/public/track'
   fileRoutesById: FileRoutesById
 }
@@ -561,7 +525,6 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRouteWithChildren
   AdminDesignRoute: typeof AdminDesignRoute
-  AdminFallbackRoute: typeof AdminFallbackRoute
   AdminNotfallRoute: typeof AdminNotfallRoute
   AftercareRoute: typeof AftercareRoute
   AkutRoute: typeof AkutRoute
@@ -592,12 +555,10 @@ export interface RootRouteChildren {
   ApiVoiceTokenRoute: typeof ApiVoiceTokenRoute
   ErfahrungenSlugRoute: typeof ErfahrungenSlugRoute
   ErfahrungenEinsendenRoute: typeof ErfahrungenEinsendenRoute
-  GuidesCandyflippingRoute: typeof GuidesCandyflippingRoute
   SessionActiveRoute: typeof SessionActiveRoute
   ErfahrungenIndexRoute: typeof ErfahrungenIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
-  ApiPublicReportErrorRoute: typeof ApiPublicReportErrorRoute
   ApiPublicTrackRoute: typeof ApiPublicTrackRoute
 }
 
@@ -629,13 +590,6 @@ declare module '@tanstack/react-router' {
       path: '/admin-design'
       fullPath: '/admin-design'
       preLoaderRoute: typeof AdminDesignRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-fallback': {
-      id: '/admin-fallback'
-      path: '/admin-fallback'
-      fullPath: '/admin-fallback'
-      preLoaderRoute: typeof AdminFallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin-notfall': {
@@ -869,13 +823,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ErfahrungenEinsendenRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/guides/candyflipping': {
-      id: '/guides/candyflipping'
-      path: '/guides/candyflipping'
-      fullPath: '/guides/candyflipping'
-      preLoaderRoute: typeof GuidesCandyflippingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/session/active': {
       id: '/session/active'
       path: '/session/active'
@@ -895,13 +842,6 @@ declare module '@tanstack/react-router' {
       path: '/.mcp/invoke-tool/$tool'
       fullPath: '/.mcp/invoke-tool/$tool'
       preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/report-error': {
-      id: '/api/public/report-error'
-      path: '/api/public/report-error'
-      fullPath: '/api/public/report-error'
-      preLoaderRoute: typeof ApiPublicReportErrorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/track': {
@@ -931,7 +871,6 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AdminRoute: AdminRouteWithChildren,
   AdminDesignRoute: AdminDesignRoute,
-  AdminFallbackRoute: AdminFallbackRoute,
   AdminNotfallRoute: AdminNotfallRoute,
   AftercareRoute: AftercareRoute,
   AkutRoute: AkutRoute,
@@ -963,12 +902,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiVoiceTokenRoute: ApiVoiceTokenRoute,
   ErfahrungenSlugRoute: ErfahrungenSlugRoute,
   ErfahrungenEinsendenRoute: ErfahrungenEinsendenRoute,
-  GuidesCandyflippingRoute: GuidesCandyflippingRoute,
   SessionActiveRoute: SessionActiveRoute,
   ErfahrungenIndexRoute: ErfahrungenIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
-  ApiPublicReportErrorRoute: ApiPublicReportErrorRoute,
   ApiPublicTrackRoute: ApiPublicTrackRoute,
 }
 export const routeTree = rootRouteImport

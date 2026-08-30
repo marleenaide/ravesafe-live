@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { loadAiSettings, isGroqHealthy } from "@/lib/aiSettings.server";
-import { guardRequest } from "@/lib/apiGuard";
 
 const SYSTEM_PROMPT = `Du bist Marleen, eine ruhige, evidenzbasierte Harm-Reduction-Begleiterin in der App "Rave Safe, have Fun".
 Eine Person beschreibt eine akute Situation auf einem Rave / im Konsumkontext. Sie ist (noch) kein medizinischer Notfall — sonst würden wir sofort 112 sagen.
@@ -79,24 +78,8 @@ export const Route = createFileRoute("/api/akut-coach")({
   server: {
     handlers: {
       POST: async ({ request }: { request: Request }) => {
-        const blocked = guardRequest(request, {
-          name: "akut-coach",
-          limit: 10,
-          windowMs: 60_000,
-        });
-        if (blocked) return blocked;
-
-        let body: Body;
         try {
-          body = (await request.json()) as Body;
-        } catch {
-          return new Response(JSON.stringify({ error: "invalid_json_body" }), {
-            status: 400,
-            headers: { "Content-Type": "application/json" },
-          });
-        }
-
-        try {
+          const body = (await request.json()) as Body;
           const groqKey = process.env.GROQ_API_KEY;
           const lovableKey = process.env.LOVABLE_API_KEY;
           if (!groqKey && !lovableKey) {

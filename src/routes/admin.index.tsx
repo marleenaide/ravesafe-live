@@ -36,7 +36,6 @@ import { AdminTextsTab } from "@/components/admin/AdminTextsTab";
 import { AdminSubstancesTab } from "@/components/admin/AdminSubstancesTab";
 import { AdminPagesTab } from "@/components/admin/AdminPagesTab";
 import { AdminSessionsTab } from "@/components/admin/AdminSessionsTab";
-import { AdminErrorsTab } from "@/components/admin/AdminErrorsTab";
 import { AdminSiteContentTab } from "@/components/admin/AdminSiteContentTab";
 import { AdminDevTab } from "@/components/admin/AdminDevTab";
 import { AdminUsersTab } from "@/components/admin/AdminUsersTab";
@@ -95,7 +94,6 @@ type Tab =
   | "design"
   | "info"
   | "sessions"
-  | "errors"
   | "stats"
   | "texts"
   | "substances"
@@ -133,7 +131,6 @@ const TAB_GROUPS: { group: string; items: { id: Tab; label: string }[] }[] = [
     items: [
       { id: "stats", label: "Statistik" },
       { id: "sessions", label: "Live-Sessions" },
-      { id: "errors", label: "Fehler-Monitor" },
       { id: "users", label: "Nutzer & Daten" },
       { id: "keys", label: "Keys & Zugänge" },
       { id: "dev", label: "Entwickler & App" },
@@ -182,12 +179,7 @@ function AdminPage() {
 
   if (authState === "checking") {
     return (
-      <div
-        role="status"
-        aria-live="polite"
-        className="mx-auto max-w-md px-4 py-16 text-center text-sm text-muted-foreground"
-      >
-        <h1 className="sr-only">Admin-Bereich</h1>
+      <div className="mx-auto max-w-md px-4 py-16 text-center text-sm text-muted-foreground">
         Prüfe Admin-Sitzung…
       </div>
     );
@@ -257,7 +249,6 @@ function AdminPage() {
       {tab === "ai" && <AdminAiTab />}
       {tab === "keys" && <AdminKeysTab />}
       {tab === "sessions" && <AdminSessionsTab />}
-      {tab === "errors" && <AdminErrorsTab />}
       {tab === "stats" && <AdminStatsTab />}
       {tab === "texts" && <AdminTextsTab />}
       {tab === "substances" && <AdminSubstancesTab />}
@@ -556,20 +547,12 @@ function LoginCard({ onSuccess }: { onSuccess: () => void }) {
         </button>
       )}
 
-      <Link
-        to="/admin-fallback"
-        className="mt-3 text-[0.7rem] text-muted-foreground underline-offset-4 hover:underline"
-      >
-        Notfallzugang (ohne Backend)
-      </Link>
-
       <p className="mt-8 text-center text-[0.7rem] text-muted-foreground">
         Zugriff wird protokolliert · Code und Biometrie werden ausschließlich serverseitig geprüft.
       </p>
     </div>
   );
 }
-
 
 const PASSCODE_LENGTH = 6;
 

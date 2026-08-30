@@ -8,10 +8,7 @@ const LEVELS: DetailLevel[] = ["basic", "extended", "expert"];
  */
 export function DetailLevelSwitch({ size = "md" }: { size?: "sm" | "md" }) {
   const current = useDetailLevel();
-  const padding =
-    size === "sm"
-      ? "min-h-8 px-3 text-[11px]"
-      : "min-h-9 px-3.5 text-xs";
+  const padding = size === "sm" ? "px-2.5 py-1 text-[11px]" : "px-3 py-1.5 text-xs";
   return (
     <div
       role="radiogroup"
@@ -27,7 +24,7 @@ export function DetailLevelSwitch({ size = "md" }: { size?: "sm" | "md" }) {
             role="radio"
             aria-checked={active}
             onClick={() => setDetailLevel(lvl)}
-            className={`inline-flex items-center justify-center rounded-full font-semibold transition ${padding} ${
+            className={`rounded-full font-semibold transition ${padding} ${
               active
                 ? "bg-aurora animate-aurora text-primary-foreground glow"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted/40"

@@ -38,9 +38,9 @@ export const Route = createFileRoute("/settings")({
       },
       { property: "og:title", content: "Einstellungen — Rave Safe, have Fun" },
       { property: "og:description", content: "Profil und Notfallpass lokal verwalten." },
-      { property: "og:url", content: "https://ravesave-havefun.lovable.app/settings" },
+      { property: "og:url", content: "https://ravesave.fun/settings" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave-havefun.lovable.app/settings" }],
+    links: [{ rel: "canonical", href: "https://ravesave.fun/settings" }],
   }),
 });
 
@@ -125,7 +125,7 @@ function SettingsPage() {
           <h2 className="text-lg font-semibold">Dein Profil</h2>
           <Link
             to="/onboarding"
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-full glass px-4 py-1.5 text-xs"
+            className="inline-flex items-center gap-1.5 rounded-full glass px-3 py-1.5 text-xs"
           >
             <Edit3 className="h-3.5 w-3.5" /> Bearbeiten
           </Link>

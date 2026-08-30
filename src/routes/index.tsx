@@ -47,9 +47,9 @@ export const Route = createFileRoute("/")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:url", content: "https://ravesave-havefun.lovable.app/" },
+      { property: "og:url", content: "https://ravesave.fun/" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave-havefun.lovable.app/" }],
+    links: [{ rel: "canonical", href: "https://ravesave.fun/" }],
   }),
 });
 
@@ -190,21 +190,19 @@ function Home() {
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(to top, var(--background) 6%, color-mix(in oklab, var(--background) 72%, transparent) 55%, color-mix(in oklab, var(--cat-violet) 22%, transparent))",
+                "linear-gradient(to top, var(--background) 8%, oklch(0.15 0.006 285 / 0.75) 55%, oklch(0.15 0.006 285 / 0.35))",
             }}
             aria-hidden="true"
           />
           <div className="absolute inset-0 flex flex-col justify-end p-5 sm:p-8">
-            <span className="tag-label">Harm-Reduction-Companion</span>
+            <span className="tag-label">Rave Safe / Harm Reduction</span>
             <h1 className="mt-2.5 text-[2rem] sm:text-5xl font-extrabold leading-[0.95] tracking-tight">
-              Rave Safe,
+              Deine Nacht.
               <br />
-              <span className="text-primary">have Fun</span>
+              <span className="font-medium text-muted-foreground">Deine Entscheidung.</span>
+              <br />
+              <span className="text-primary">Deine Sicherheit.</span>
             </h1>
-            <p className="mt-2 text-sm sm:text-base font-medium text-muted-foreground">
-              Deine Nacht. Deine Entscheidung. Deine Sicherheit.
-            </p>
-
           </div>
         </div>
 
@@ -212,17 +210,6 @@ function Home() {
           Safer-Use-Wissen, akute Hilfe und Substanzprofile an einem Ort — evidenzbasiert, lokal
           gespeichert und ohne Belehrung.
         </p>
-        <p className="mt-4 border-l-2 border-secondary/60 bg-secondary/8 px-4 py-3 text-sm leading-relaxed">
-          <strong className="text-foreground">
-            Eine nüchterne Vertrauensperson ist die wirksamste Sicherheitsmaßnahme.
-          </strong>{" "}
-          <span className="text-muted-foreground">Im Notfall: </span>
-          <a href="tel:112" className="font-bold text-destructive underline underline-offset-2">
-            112
-          </a>
-          .
-        </p>
-
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
           <span className="inline-flex items-center gap-1.5 text-xs text-secondary">
             <Shield className="h-3.5 w-3.5" /> 100 % lokal
@@ -238,7 +225,7 @@ function Home() {
       <section className="mt-10 grid gap-px bg-border sm:grid-cols-2" aria-label="Sofort-Hilfe">
         <Link
           to="/akut"
-          className="group bg-secondary/10 p-5 sm:p-6 hover:bg-secondary/20 transition-colors"
+          className="group bg-background p-5 sm:p-6 hover:bg-secondary/10 transition-colors"
         >
           <HeartPulse className="h-6 w-6 text-secondary" strokeWidth={1.5} />
           <h2 className="mt-3 flex items-center gap-2 text-lg sm:text-xl font-bold leading-snug">
@@ -257,7 +244,7 @@ function Home() {
         </Link>
         <Link
           to="/notfall"
-          className="group bg-destructive/10 p-5 sm:p-6 hover:bg-destructive/20 transition-colors"
+          className="group bg-background p-5 sm:p-6 hover:bg-destructive/10 transition-colors"
         >
           <ShieldAlert className="h-6 w-6 text-destructive" strokeWidth={1.5} />
           <h2 className="mt-3 flex items-center gap-2 text-lg sm:text-xl font-bold leading-snug text-destructive">
@@ -275,6 +262,7 @@ function Home() {
           </p>
         </Link>
       </section>
+
 
       {/* Phasen — Accordion, immer nur eine Ebene offen */}
       <section className="mt-12 border-t border-border pt-5" aria-label="Bereiche nach Situation">
@@ -331,7 +319,7 @@ function Home() {
             ["Mischkonsum ist der größte Risikofaktor.", "Vor allem alles, was die Atmung dämpft."],
             ["Sei nicht allein.", "Eine nüchterne Vertrauensperson in der Nähe. Im Notfall: 112."],
           ].map(([title, body], idx) => (
-            <div key={title} className="bg-card px-5 py-4">
+            <div key={title} className="bg-background px-5 py-4">
               <span className="num-marker">{String(idx + 1).padStart(2, "0")}</span>
               <p className="mt-1.5 text-base font-bold leading-snug">{title}</p>
               <p className="mt-1 text-sm text-muted-foreground leading-relaxed">{body}</p>
@@ -378,23 +366,23 @@ function Home() {
 
 const TILE_TONES: Record<Tone, { chip: string; ring: string; text: string }> = {
   emergency: {
-    chip: "border-destructive/45 bg-destructive/15 text-destructive",
-    ring: "bg-destructive/[0.07] hover:bg-destructive/15",
+    chip: "border-destructive/45 text-destructive",
+    ring: "hover:bg-destructive/10",
     text: "text-destructive",
   },
   primary: {
-    chip: "border-primary/45 bg-primary/15 text-primary",
-    ring: "bg-primary/[0.07] hover:bg-primary/15",
+    chip: "border-primary/45 text-primary",
+    ring: "hover:bg-primary/10",
     text: "text-primary",
   },
   secondary: {
-    chip: "border-secondary/45 bg-secondary/15 text-secondary",
-    ring: "bg-secondary/[0.07] hover:bg-secondary/15",
+    chip: "border-secondary/45 text-secondary",
+    ring: "hover:bg-secondary/10",
     text: "text-secondary",
   },
   accent: {
-    chip: "border-accent/45 bg-accent/15 text-accent",
-    ring: "bg-accent/[0.07] hover:bg-accent/15",
+    chip: "border-accent/45 text-accent",
+    ring: "hover:bg-accent/10",
     text: "text-accent",
   },
 };
@@ -414,7 +402,10 @@ function QuickTile({
 }) {
   const t = TILE_TONES[tone];
   return (
-    <Link to={to} className={`p-4 transition-colors flex flex-col gap-3 min-h-[108px] ${t.ring}`}>
+    <Link
+      to={to}
+      className={`bg-background p-4 transition-colors flex flex-col gap-3 min-h-[108px] ${t.ring}`}
+    >
       <Icon className={`h-5 w-5 shrink-0 ${t.text}`} strokeWidth={1.5} />
 
       <div className="min-w-0">

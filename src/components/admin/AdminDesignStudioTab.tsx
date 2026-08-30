@@ -149,7 +149,7 @@ export function AdminDesignStudioTab() {
         <span
           className={`text-xs rounded-full px-3 py-1 ${aiReady ? "bg-emerald-500/15 text-emerald-300" : "bg-amber-500/15 text-amber-300"}`}
         >
-          {aiReady ? "KI verbunden" : "Kein KI-Anbieter"}
+          {aiReady ? "KI verbunden" : "GROQ_API_KEY fehlt"}
         </span>
       </header>
 

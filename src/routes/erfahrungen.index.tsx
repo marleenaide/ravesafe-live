@@ -19,9 +19,9 @@ export const Route = createFileRoute("/erfahrungen/")({
         content: "Persönliche Erfahrungsberichte und Safer-Use-Notizen.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://ravesave-havefun.lovable.app/erfahrungen" },
+      { property: "og:url", content: "https://ravesave.fun/erfahrungen" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave-havefun.lovable.app/erfahrungen" }],
+    links: [{ rel: "canonical", href: "https://ravesave.fun/erfahrungen" }],
     scripts: [
       {
         type: "application/ld+json",
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/erfahrungen/")({
           name: "Meine Erfahrungen — Ravesave",
           description:
             "Persönliche Erfahrungsberichte, Reflexionen und Safer-Use-Notizen von Justin.",
-          url: "https://ravesave-havefun.lovable.app/erfahrungen",
+          url: "https://ravesave.fun/erfahrungen",
           inLanguage: "de-DE",
         }),
       },

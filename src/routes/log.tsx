@@ -22,9 +22,9 @@ export const Route = createFileRoute("/log")({
         content:
           "Dokumentiere Substanz, Dosis und Stimmung lokal — mit Live-Warnung bei kritischen Kombinationen.",
       },
-      { property: "og:url", content: "https://ravesave-havefun.lovable.app/log" },
+      { property: "og:url", content: "https://ravesave.fun/log" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave-havefun.lovable.app/log" }],
+    links: [{ rel: "canonical", href: "https://ravesave.fun/log" }],
   }),
 });
 
@@ -159,7 +159,7 @@ function LogPage() {
         <form onSubmit={submit} className="rounded-2xl glass p-6 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-bold flex items-center gap-2">
-              <Plus className="h-5 w-5 text-primary" />
+              <Plus className="h-5 w-5" style={{ color: "oklch(0.78 0.22 320)" }} />
               Neuer Eintrag
             </h2>
             <button

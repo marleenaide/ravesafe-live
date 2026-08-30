@@ -1,8 +1,6 @@
 import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
-import { reportServerError } from "./lib/adminErrors.server";
-import { APP_RELEASE } from "./lib/release";
 import { renderErrorPage } from "./lib/error-page";
 
 type ServerEntry = {
@@ -64,21 +62,8 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
     return response;
   }
 
-  const captured = consumeLastCapturedError() ?? new Error(`h3 swallowed SSR error: ${body}`);
-  console.error(captured);
-  await logServerError(captured, response.status);
+  console.error(consumeLastCapturedError() ?? new Error(`h3 swallowed SSR error: ${body}`));
   return brandedErrorResponse();
-}
-
-async function logServerError(error: unknown, statusCode: number, path?: string): Promise<void> {
-  const err = error instanceof Error ? error : new Error(String(error));
-  await reportServerError({
-    message: err.message || "SSR error",
-    stack: err.stack ?? null,
-    path: path ?? null,
-    release: APP_RELEASE,
-    statusCode,
-  });
 }
 
 export default {
@@ -89,7 +74,6 @@ export default {
       return await normalizeCatastrophicSsrResponse(response);
     } catch (error) {
       console.error(error);
-      await logServerError(error, 500, new URL(request.url).pathname);
       return brandedErrorResponse();
     }
   },

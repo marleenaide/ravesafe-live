@@ -39,9 +39,9 @@ export const Route = createFileRoute("/safety-plan")({
         property: "og:description",
         content: "In wenigen Schritten einen Plan für die Nacht erstellen.",
       },
-      { property: "og:url", content: "https://ravesave-havefun.lovable.app/safety-plan" },
+      { property: "og:url", content: "https://ravesave.fun/safety-plan" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave-havefun.lovable.app/safety-plan" }],
+    links: [{ rel: "canonical", href: "https://ravesave.fun/safety-plan" }],
   }),
 });
 
@@ -185,7 +185,7 @@ function SafetyPlanPage() {
                   <button
                     type="button"
                     onClick={() => handleReactivate(e.id)}
-                    className="inline-flex min-h-8 items-center rounded-full px-3 text-[11px] ring-1 ring-border hover:ring-foreground/40"
+                    className="rounded-full px-2 py-1 text-[11px] ring-1 ring-border hover:ring-foreground/40"
                   >
                     Reaktivieren
                   </button>
@@ -439,7 +439,7 @@ function PlanForm({
         <button
           type="button"
           onClick={onCancel}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 py-1.5 text-xs text-muted-foreground hover:text-foreground"
+          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground"
         >
           Abbrechen
         </button>

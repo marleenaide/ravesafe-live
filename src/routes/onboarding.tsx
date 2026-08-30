@@ -59,9 +59,9 @@ export const Route = createFileRoute("/onboarding")({
         property: "og:description",
         content: "Lokales Profil für persönlichere Dosis- und Risikohinweise.",
       },
-      { property: "og:url", content: "https://ravesave-havefun.lovable.app/onboarding" },
+      { property: "og:url", content: "https://ravesave.fun/onboarding" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave-havefun.lovable.app/onboarding" }],
+    links: [{ rel: "canonical", href: "https://ravesave.fun/onboarding" }],
   }),
 });
 
@@ -167,10 +167,6 @@ function Onboarding() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
-      <h1 className="mb-4 text-sm font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-        Profil einrichten
-      </h1>
-
       {/* progress */}
       <div className="mb-6 flex items-center gap-2">
         {STEPS.map((_, i) => (
@@ -189,11 +185,11 @@ function Onboarding() {
             <div className="inline-flex items-center gap-2 rounded-full glass px-3 py-1 text-xs">
               <Sparkles className="h-3.5 w-3.5 text-secondary" /> ~2 Minuten · komplett lokal
             </div>
-            <h2 className="text-3xl md:text-4xl font-bold tracking-tight">
+            <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
               Hey.{" "}
               <span className="text-aurora bg-aurora animate-aurora bg-clip-text">Erzähl uns</span>{" "}
               kurz von dir.
-            </h2>
+            </h1>
             <p className="text-muted-foreground leading-relaxed">
               Damit Rave Safe, have Fun dir relevantere Hinweise geben kann — bessere
               Dosis-Bereiche, präzisere Wechselwirkungs-Checks, eine KI, die weiß, wovon du

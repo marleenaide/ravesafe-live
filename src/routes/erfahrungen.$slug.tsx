@@ -1,16 +1,19 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { ArrowLeft, ShieldAlert } from "lucide-react";
-import { getPostBySlug, formatDate } from "@/lib/posts";
+import { getPostBySlug, formatDate, type Post } from "@/lib/posts";
 
 export const Route = createFileRoute("/erfahrungen/$slug")({
   component: PostDetailPage,
   loader: async ({ params }) => {
-    const post = await getPostBySlug(params.slug);
-    // Nicht vorhanden oder Entwurf → echter 404 statt Soft-404 (SEO + korrekter Status).
-    if (!post || !post.published) throw notFound();
-    return { post };
+    try {
+      const post = await getPostBySlug(params.slug);
+      return { post: post && post.published ? post : null };
+    } catch {
+      return { post: null };
+    }
   },
   notFoundComponent: () => (
     <div className="mx-auto max-w-2xl px-4 py-16 text-center space-y-4">
@@ -37,7 +40,7 @@ export const Route = createFileRoute("/erfahrungen/$slug")({
   ),
   head: ({ params, loaderData }) => {
     const post = loaderData?.post;
-    const url = `https://ravesave-havefun.lovable.app/erfahrungen/${params.slug}`;
+    const url = `https://ravesave.fun/erfahrungen/${params.slug}`;
     const title = post ? `${post.title} — RaveSave` : `Erfahrungsbericht — RaveSave`;
     const rawDesc =
       post?.excerpt ||
@@ -63,7 +66,6 @@ export const Route = createFileRoute("/erfahrungen/$slug")({
       { property: "og:description", content: description },
       { property: "og:type", content: "article" },
       { property: "og:url", content: url },
-      ...(post ? [] : [{ name: "robots", content: "noindex" }]),
     ];
     const links = [{ rel: "canonical", href: url }];
     const scripts = post
@@ -88,7 +90,26 @@ export const Route = createFileRoute("/erfahrungen/$slug")({
 });
 
 function PostDetailPage() {
-  const { post } = Route.useLoaderData();
+  const { slug } = Route.useParams();
+  const [post, setPost] = useState<Post | null | undefined>(undefined);
+
+  useEffect(() => {
+    getPostBySlug(slug).then((p) => {
+      // RLS hides drafts → null for non-admin readers
+      setPost(p && p.published ? p : null);
+    });
+  }, [slug]);
+
+  if (post === undefined) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-16 text-center text-muted-foreground text-sm">
+        Lade Beitrag…
+      </div>
+    );
+  }
+  if (post === null) {
+    throw notFound();
+  }
 
   return (
     <article className="mx-auto max-w-2xl px-4 py-10 space-y-6">

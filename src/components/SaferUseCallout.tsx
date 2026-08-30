@@ -131,7 +131,7 @@ export function SaferUseCallout({
                 type="button"
                 onClick={handleCopy}
                 aria-label="Hinweis in Zwischenablage kopieren"
-                className={`shrink-0 inline-flex min-h-8 items-center gap-1 rounded-full px-3 text-[11px] font-medium ring-1 transition ${
+                className={`shrink-0 inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium ring-1 transition ${
                   copied
                     ? "bg-secondary/25 text-secondary ring-secondary/40"
                     : "bg-background/60 text-foreground/80 ring-border/60 hover:bg-background/80"

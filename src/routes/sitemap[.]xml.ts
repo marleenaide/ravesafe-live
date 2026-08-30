@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { listPublishedPosts } from "@/lib/posts";
 
-const BASE_URL = "https://ravesave-havefun.lovable.app";
+const BASE_URL = "https://ravesave.fun";
 
 interface SitemapEntry {
   path: string;
@@ -21,7 +21,6 @@ const STATIC_ENTRIES: SitemapEntry[] = [
   { path: "/drugchecking", changefreq: "monthly", priority: "0.7" },
   { path: "/erfahrungen", changefreq: "weekly", priority: "0.6" },
   { path: "/erfahrungen/einsenden", changefreq: "yearly", priority: "0.4" },
-  { path: "/guides/candyflipping", changefreq: "monthly", priority: "0.7" },
 
   { path: "/install", changefreq: "yearly", priority: "0.4" },
   { path: "/knigge", changefreq: "monthly", priority: "0.7" },
@@ -30,8 +29,11 @@ const STATIC_ENTRIES: SitemapEntry[] = [
   { path: "/notfall", changefreq: "yearly", priority: "0.7" },
   { path: "/onboarding", changefreq: "yearly", priority: "0.4" },
   { path: "/reagenztest", changefreq: "monthly", priority: "0.7" },
+  { path: "/reset-password", changefreq: "yearly", priority: "0.3" },
   { path: "/risks", changefreq: "monthly", priority: "0.8" },
   { path: "/safety-plan", changefreq: "monthly", priority: "0.6" },
+  { path: "/session/active", changefreq: "monthly", priority: "0.5" },
+  { path: "/settings", changefreq: "yearly", priority: "0.3" },
   { path: "/stats", changefreq: "monthly", priority: "0.5" },
   { path: "/substances", changefreq: "weekly", priority: "0.9" },
   { path: "/tolerance", changefreq: "monthly", priority: "0.6" },

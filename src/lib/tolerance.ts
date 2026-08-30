@@ -115,22 +115,22 @@ export function STATUS_META(s: Status) {
   if (s === "go")
     return {
       label: "OK",
-      color: "text-risk-safe",
-      bg: "bg-risk-safe/15",
-      ring: "ring-risk-safe/30",
+      color: "text-emerald-300",
+      bg: "bg-emerald-500/15",
+      ring: "ring-emerald-500/30",
     };
   if (s === "watch")
     return {
       label: "Achtsam",
-      color: "text-risk-caution",
-      bg: "bg-risk-caution/15",
-      ring: "ring-risk-caution/30",
+      color: "text-amber-300",
+      bg: "bg-amber-500/15",
+      ring: "ring-amber-500/30",
     };
   return {
     label: "Lieber warten",
-    color: "text-risk-danger",
-    bg: "bg-risk-danger/15",
-    ring: "ring-risk-danger/30",
+    color: "text-rose-300",
+    bg: "bg-rose-500/15",
+    ring: "ring-rose-500/30",
   };
 }
 

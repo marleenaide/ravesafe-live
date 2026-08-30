@@ -28,9 +28,9 @@ export const Route = createFileRoute("/knigge")({
         property: "og:description",
         content: "Konsens, Aufklärung, Verantwortung: 9 Regeln für bewussten Konsum.",
       },
-      { property: "og:url", content: "https://ravesave-havefun.lovable.app/knigge" },
+      { property: "og:url", content: "https://ravesave.fun/knigge" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave-havefun.lovable.app/knigge" }],
+    links: [{ rel: "canonical", href: "https://ravesave.fun/knigge" }],
     scripts: [
       {
         type: "application/ld+json",

@@ -1,1 +1,0 @@
-DROP POLICY IF EXISTS "error_events_no_public_access" ON public.error_events;

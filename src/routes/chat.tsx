@@ -24,13 +24,8 @@ import {
   Check,
   Pencil,
   Sparkles,
-  RotateCw,
-  CloudOff,
-  AlertTriangle,
 } from "lucide-react";
 import { loadProfile, summarizeProfile } from "@/lib/profile";
-import { describeChatError } from "@/lib/chatError";
-
 import {
   isPersistEnabled,
   setPersistEnabled,
@@ -68,9 +63,9 @@ export const Route = createFileRoute("/chat")({
         property: "og:description",
         content: "KI-gestützter Chat zu Pharmakologie, Studien und Harm Reduction.",
       },
-      { property: "og:url", content: "https://ravesave-havefun.lovable.app/chat" },
+      { property: "og:url", content: "https://ravesave.fun/chat" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave-havefun.lovable.app/chat" }],
+    links: [{ rel: "canonical", href: "https://ravesave.fun/chat" }],
   }),
 });
 
@@ -148,81 +143,16 @@ function ChatPage() {
     setProfileSummary(p ? summarizeProfile(p) : "");
   }, []);
 
-  // Letzter HTTP-Fehler des Chat-Endpunkts (Status + Servertext) — das AI-SDK
-  // reicht die Meldung nicht immer durch.
-  const httpErrRef = useRef<{ status: number; body: string } | null>(null);
-
   const transport = useMemo(
     () =>
       new DefaultChatTransport({
         api: "/api/chat",
         body: () => ({ profile: profileSummary || undefined }),
-        // Fehlerantworten mit Status + Servertext weiterreichen, damit die UI
-        // eine verständliche Statusmeldung statt "Fehler: 500" zeigen kann.
-        fetch: async (input: any, init: any) => {
-          const res = await fetch(input, init);
-          if (!res.ok) {
-            const body = await res.text().catch(() => "");
-            httpErrRef.current = { status: res.status, body: body.slice(0, 300) };
-            throw new Error(`${res.status}: ${body.slice(0, 300)}`);
-          }
-          httpErrRef.current = null;
-          return res;
-        },
       }),
     [profileSummary],
   );
-
-  const { messages, sendMessage, status, stop, error, setMessages, regenerate } = useChat({
-    transport,
-  });
+  const { messages, sendMessage, status, stop, error, setMessages } = useChat({ transport });
   const isLoading = status === "submitted" || status === "streaming";
-  const isThinking = status === "submitted";
-  const isStreaming = status === "streaming";
-  const streamHasText = useMemo(() => {
-    const last = messages[messages.length - 1];
-    if (!last || last.role !== "assistant") return false;
-    return last.parts.some((p: any) => p.type === "text" && p.text.trim().length > 0);
-  }, [messages]);
-
-  // ----- Fehler-Handling: klare Meldung + Wiederholen (einmal automatisch) -----
-  const errorInfo = useMemo(() => {
-    if (!error) return null;
-    return describeChatError(error, httpErrRef.current);
-  }, [error]);
-  const [autoRetryIn, setAutoRetryIn] = useState<number | null>(null);
-  const autoRetriedRef = useRef<string | null>(null);
-
-  const retry = useCallback(() => {
-    setAutoRetryIn(null);
-    void regenerate();
-  }, [regenerate]);
-
-  // Genau ein automatischer Wiederholungsversuch pro Fehler (mit Countdown),
-  // damit kurze Stream-Abbrüche für die Nutzer:in unsichtbar bleiben.
-  useEffect(() => {
-    if (!error || !errorInfo?.retryable) {
-      setAutoRetryIn(null);
-      return;
-    }
-    const key = error.message;
-    if (autoRetriedRef.current === key) return;
-    autoRetriedRef.current = key;
-    let left = 3;
-    setAutoRetryIn(left);
-    const iv = setInterval(() => {
-      left -= 1;
-      if (left <= 0) {
-        clearInterval(iv);
-        setAutoRetryIn(null);
-        void regenerate();
-      } else {
-        setAutoRetryIn(left);
-      }
-    }, 1000);
-    return () => clearInterval(iv);
-  }, [error, errorInfo, regenerate]);
-
 
   const [input, setInput] = useState("");
   const [attachments, setAttachments] = useState<Attachment[]>([]);
@@ -470,7 +400,7 @@ function ChatPage() {
               onClick={newChat}
               title="Neuer Chat"
               aria-label="Neuen Chat starten"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full glass hover:bg-muted/30"
+              className="rounded-full glass p-2 hover:bg-muted/30"
             >
               <Plus className="h-4 w-4" />
             </button>
@@ -481,7 +411,7 @@ function ChatPage() {
               }}
               title="Verlauf"
               aria-label="Chat-Verlauf öffnen"
-              className="relative inline-flex h-11 w-11 items-center justify-center rounded-full glass hover:bg-muted/30"
+              className="rounded-full glass p-2 hover:bg-muted/30 relative"
             >
               <History className="h-4 w-4" />
               {sessions.length > 0 && (
@@ -733,80 +663,20 @@ function ChatPage() {
           );
         })}
 
-        {(isThinking || (isStreaming && !streamHasText)) && (
-          <div className="flex justify-start" aria-live="polite">
-            <div className="glass rounded-2xl px-4 py-2.5 text-sm text-muted-foreground inline-flex items-center gap-2">
-              <span className="flex gap-1" aria-hidden="true">
-                <span className="h-1.5 w-1.5 rounded-full bg-secondary animate-bounce [animation-delay:-0.3s]" />
-                <span className="h-1.5 w-1.5 rounded-full bg-secondary animate-bounce [animation-delay:-0.15s]" />
-                <span className="h-1.5 w-1.5 rounded-full bg-secondary animate-bounce" />
-              </span>
-              <span>{isThinking ? "Marleen denkt nach…" : "Marleen antwortet…"}</span>
-            </div>
-          </div>
-        )}
-
-        {isStreaming && streamHasText && (
+        {isLoading && (
           <div className="flex justify-start">
-            <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
-              <Loader2 className="h-3 w-3 animate-spin" /> schreibt…
-              <button
-                type="button"
-                onClick={stop}
-                className="underline underline-offset-2 hover:text-foreground"
-              >
-                stoppen
-              </button>
-            </span>
-          </div>
-        )}
-
-        {errorInfo && (
-          <div
-            role="alert"
-            aria-live="assertive"
-            className={`rounded-xl border p-3 text-sm ${
-              errorInfo.providerDown
-                ? "border-secondary/40 bg-secondary/10"
-                : "border-destructive/40 bg-destructive/10"
-            }`}
-          >
-            <div className="flex items-start gap-2">
-              {errorInfo.providerDown ? (
-                <CloudOff className="h-4 w-4 mt-0.5 shrink-0 text-secondary" />
-              ) : (
-                <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0 text-destructive" />
-              )}
-              <div className="min-w-0">
-                <div className="font-semibold">{errorInfo.title}</div>
-                <p className="text-muted-foreground mt-0.5">{errorInfo.hint}</p>
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  {errorInfo.retryable && (
-                    <button
-                      type="button"
-                      onClick={retry}
-                      disabled={isLoading}
-                      className="inline-flex items-center gap-1.5 rounded-full glass px-3 py-1 text-xs hover:bg-muted/30 disabled:opacity-50"
-                    >
-                      <RotateCw className="h-3 w-3" />
-                      {autoRetryIn !== null
-                        ? `Neuer Versuch in ${autoRetryIn}s — jetzt wiederholen`
-                        : "Erneut versuchen"}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={newChat}
-                    className="inline-flex items-center gap-1.5 rounded-full glass px-3 py-1 text-xs hover:bg-muted/30"
-                  >
-                    <Plus className="h-3 w-3" /> Neuer Chat
-                  </button>
-                </div>
-              </div>
+            <div className="glass rounded-2xl px-4 py-2.5 text-sm text-muted-foreground inline-flex items-center gap-2">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              denkt…
             </div>
           </div>
         )}
 
+        {error && (
+          <div className="rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm">
+            Fehler: {error.message}
+          </div>
+        )}
       </div>
 
       {/* Attachments preview */}
@@ -860,7 +730,7 @@ function ChatPage() {
         <div className="flex items-center justify-between gap-2 px-1 pt-1">
           <div className="flex items-center gap-1">
             <label
-              className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full hover:bg-muted/40"
+              className="cursor-pointer rounded-full p-2 hover:bg-muted/40"
               title="Datei anhängen"
               aria-label="Datei anhängen"
             >
@@ -879,7 +749,7 @@ function ChatPage() {
             <button
               type="button"
               onClick={toggleVoice}
-              className={`inline-flex h-11 w-11 items-center justify-center rounded-full transition ${listening ? "bg-risk-danger/30 text-risk-danger" : "hover:bg-muted/40"}`}
+              className={`rounded-full p-2 transition ${listening ? "bg-risk-danger/30 text-risk-danger" : "hover:bg-muted/40"}`}
               title={listening ? "Aufnahme stoppen" : "Sprache → Text"}
               aria-label={listening ? "Sprachaufnahme stoppen" : "Sprache in Text aufnehmen"}
               aria-pressed={listening}
@@ -892,7 +762,7 @@ function ChatPage() {
                 setSpeak(!speak);
                 if (speak) cancelSpeech();
               }}
-              className={`inline-flex h-11 w-11 items-center justify-center rounded-full transition ${speak ? "bg-secondary/30 text-secondary" : "hover:bg-muted/40"}`}
+              className={`rounded-full p-2 transition ${speak ? "bg-secondary/30 text-secondary" : "hover:bg-muted/40"}`}
               title={
                 speak
                   ? `Auto-Vorlesen an · ${TTS_PROVIDER_LABEL[ttsProvider]}`
@@ -919,7 +789,7 @@ function ChatPage() {
             <button
               type="button"
               onClick={() => stop()}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-destructive/80 text-destructive-foreground"
+              className="rounded-full bg-destructive/80 p-2 text-destructive-foreground"
               title="Stoppen"
               aria-label="Antwort stoppen"
             >
@@ -929,7 +799,7 @@ function ChatPage() {
             <button
               type="submit"
               disabled={!input.trim() && attachments.length === 0}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-aurora animate-aurora text-primary-foreground glow disabled:opacity-40 disabled:bg-none"
+              className="rounded-full bg-aurora animate-aurora p-2 text-primary-foreground glow disabled:opacity-40 disabled:bg-none"
               title="Senden"
               aria-label="Nachricht senden"
             >

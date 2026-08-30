@@ -29,7 +29,6 @@ import { useRegisterAiContext } from "@/lib/aiContext";
 import { useDetailLevel } from "@/lib/detailLevel";
 import { DetailGate } from "@/components/DetailGate";
 import { DetailLevelSwitch } from "@/components/DetailLevelSwitch";
-import { MixRiskParameters } from "@/components/MixRiskParameters";
 
 export const Route = createFileRoute("/mix")({
   component: MixPage,
@@ -46,9 +45,9 @@ export const Route = createFileRoute("/mix")({
         property: "og:description",
         content: "Ampel-Risikobewertung für Substanzkombinationen mit Quellen und Erklärungen.",
       },
-      { property: "og:url", content: "https://ravesave-havefun.lovable.app/mix" },
+      { property: "og:url", content: "https://ravesave.fun/mix" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesave-havefun.lovable.app/mix" }],
+    links: [{ rel: "canonical", href: "https://ravesave.fun/mix" }],
   }),
 });
 
@@ -112,14 +111,7 @@ function MixPage() {
           <h1 className="text-3xl font-bold tracking-tight">Mischkonsum-Check</h1>
           <p className="text-muted-foreground mt-1">
             Wähle 2 oder mehr Substanzen — wir zeigen das paarweise Risiko, basierend auf TripSit,
-            EMCDDA und Fachliteratur. Beliebte Kombi im Detail:{" "}
-            <Link
-              to="/guides/candyflipping"
-              className="text-foreground underline underline-offset-4 hover:text-primary"
-            >
-              Candyflipping (LSD + MDMA) — Guide
-            </Link>
-            .
+            EMCDDA und Fachliteratur.
           </p>
         </div>
         <DetailLevelSwitch size="sm" />
@@ -299,9 +291,6 @@ function MixPage() {
             );
           })()}
       </div>
-
-      {/* Risiko-Parameter der Gesamtauswahl */}
-      <MixRiskParameters selected={selected} />
 
       {/* Pair breakdown */}
       {pairs.length > 0 && (
