@@ -5040,33 +5040,46 @@ export function overallRisk(ids: string[]): RiskInfo {
   return { level: "safe", reason: "Keine bekannten Risiken." };
 }
 
-export const RISK_META: Record<RiskLevel, { label: string; color: string; bg: string }> = {
+export const RISK_META: Record<
+  RiskLevel,
+  { label: string; short: string; color: string; bg: string }
+> = {
   safe: {
     label: "Keine bekannte kritische Interaktion",
+    short: "Kein bekanntes kritisches Risiko",
     color: "text-risk-safe",
     bg: "bg-risk-safe/15 border-risk-safe/40",
   },
   synergy: {
     label: "Verstärkung (kein Freibrief)",
+    short: "Verstärkung",
     color: "text-secondary",
     bg: "bg-secondary/15 border-secondary/40",
   },
   caution: {
     label: "Vorsicht",
+    short: "Vorsicht",
     color: "text-risk-caution",
     bg: "bg-risk-caution/15 border-risk-caution/40",
   },
   unsafe: {
-    label: "Unsicher",
+    label: "Hohes Interaktionsrisiko",
+    short: "Hohes Risiko",
     color: "text-risk-unsafe",
     bg: "bg-risk-unsafe/15 border-risk-unsafe/40",
   },
   danger: {
-    label: "Lebensgefährlich",
+    label: "Kritisch — potenziell lebensgefährlich",
+    short: "Kritisch",
     color: "text-risk-danger",
     bg: "bg-risk-danger/15 border-risk-danger/40",
   },
-  unknown: { label: "Unbekannt", color: "text-muted-foreground", bg: "bg-muted/40 border-border" },
+  unknown: {
+    label: "Datenlage unzureichend",
+    short: "Datenlage unklar",
+    color: "text-muted-foreground",
+    bg: "bg-muted/40 border-border",
+  },
 };
 
 export interface HarmReductionChecklist {
