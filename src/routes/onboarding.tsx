@@ -232,6 +232,7 @@ function Onboarding() {
             <h2 className="text-2xl font-bold">Über dich</h2>
             <Field label="Wie sollen wir dich nennen? (optional)">
               <input
+                aria-label="Wie sollen wir dich nennen? (optional)"
                 value={p.nickname ?? ""}
                 onChange={(e) => update("nickname", e.target.value)}
                 placeholder="z.B. Nova"
@@ -254,6 +255,7 @@ function Onboarding() {
             <Field label="Körpergewicht (kg) — hilft bei Dosis-Schätzungen">
               <input
                 type="number"
+                aria-label="Körpergewicht in Kilogramm"
                 value={p.bodyWeightKg ?? ""}
                 onChange={(e) =>
                   update("bodyWeightKg", e.target.value ? Number(e.target.value) : undefined)
@@ -390,6 +392,7 @@ function Onboarding() {
             </div>
             <Field label="Eigene Safer-Use-Ziele (optional)">
               <textarea
+                aria-label="Eigene Safer-Use-Ziele (optional)"
                 value={p.saferUseGoals}
                 onChange={(e) => update("saferUseGoals", e.target.value)}
                 rows={3}
@@ -411,6 +414,7 @@ function Onboarding() {
             </div>
             <Field label="Medikamente (regelmäßig oder bedarfsweise)">
               <textarea
+                aria-label="Medikamente (regelmäßig oder bedarfsweise)"
                 value={p.medications}
                 onChange={(e) => update("medications", e.target.value)}
                 rows={3}
@@ -420,6 +424,7 @@ function Onboarding() {
             </Field>
             <Field label="Vorerkrankungen (körperlich / psychisch)">
               <textarea
+                aria-label="Vorerkrankungen (körperlich oder psychisch)"
                 value={p.preexistingConditions}
                 onChange={(e) => update("preexistingConditions", e.target.value)}
                 rows={3}
