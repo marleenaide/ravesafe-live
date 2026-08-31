@@ -165,8 +165,8 @@ export function assessRisk(
     reasons.push("Umfangreicher Änderungssatz.");
   }
 
-  const risk: RiskLevel =
-    score >= 3 ? "high" : score >= 2 ? "medium" : score >= 1 ? "medium" : "low";
+  const baseHigh = riskFor(p.target) === "high";
+  const risk: RiskLevel = baseHigh || score >= 3 ? "high" : score >= 1 ? "medium" : "low";
   return { risk, reasons };
 }
 

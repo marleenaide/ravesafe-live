@@ -241,6 +241,11 @@ export const OPENAI_TOOLS = [
   },
 ] as const;
 
+/** Nur die konkreten Änderungs-Tools (ohne Meta-Tools wie propose_plan). */
+export const CHANGE_TOOLS = OPENAI_TOOLS.filter(
+  (t) => !["propose_plan", "ask_admin", "navigate_admin"].includes(t.function.name),
+);
+
 /** Meta-Tools: erzeugen keine Änderung, sondern steuern die Copilot-UI. */
 export const META_TOOL_SCHEMAS = {
   propose_plan: z.object({
