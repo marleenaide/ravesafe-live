@@ -315,9 +315,9 @@ export const copilotPlan = createServerFn({ method: "POST" })
           {
             role: "user",
             content:
-              "Der Plan ist bestätigt. Rufe jetzt ausschließlich die konkreten Änderungs-Tools auf (kein propose_plan mehr), mit exakten Keys aus dem Kontext. Wenn wirklich keine Änderung möglich ist, rufe ask_admin auf.",
+              "Der Plan ist bestätigt. Rufe jetzt die passenden konkreten Änderungs-Tools auf, mit exakten Keys aus dem Kontext.",
           },
-        ]);
+        ], { toolMode: "change" });
         console.error('[cp2]', second.provider, second.model, JSON.stringify(second.content).slice(0,300));
         await collect(second.toolCalls);
       } catch (e) {

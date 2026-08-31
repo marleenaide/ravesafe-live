@@ -6,7 +6,7 @@
  */
 import { loadAiSettings, isGroqHealthy } from "@/lib/aiSettings.server";
 import { GROQ_BASE_URL, GROQ_DEFAULT_MODEL } from "@/lib/groq-provider";
-import { OPENAI_TOOLS } from "@/lib/copilotTools.server";
+import { CHANGE_TOOLS, OPENAI_TOOLS } from "@/lib/copilotTools.server";
 
 export type ToolCall = { id?: string; function?: { name?: string; arguments?: string } };
 
@@ -64,7 +64,12 @@ export type ModelResult = {
 /** Ein Modell-Aufruf mit Provider-Kaskade. `withTools=false` für reine Analysen. */
 export async function callModel(
   messages: { role: string; content: string }[],
-  opts: { withTools?: boolean; temperature?: number } = {},
+  opts: {
+    withTools?: boolean;
+    temperature?: number;
+    /** "change" = nur konkrete Änderungs-Tools, erzwungen. */
+    toolMode?: "auto" | "change";
+  } = {},
 ): Promise<ModelResult> {
   const attempts = await buildAttempts();
   if (attempts.length === 0) {
@@ -87,7 +92,11 @@ export async function callModel(
         body: JSON.stringify({
           model: a.model,
           messages,
-          ...(opts.withTools === false ? {} : { tools: OPENAI_TOOLS, tool_choice: "auto" }),
+          ...(opts.withTools === false
+            ? {}
+            : opts.toolMode === "change"
+              ? { tools: CHANGE_TOOLS, tool_choice: "required" }
+              : { tools: OPENAI_TOOLS, tool_choice: "auto" }),
           temperature: opts.temperature ?? 0.2,
           ...(a.extra ?? {}),
         }),
