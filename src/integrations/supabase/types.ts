@@ -16,33 +16,45 @@ export type Database = {
     Tables: {
       admin_change_log: {
         Row: {
+          category: string | null
           created_at: string
           id: string
           new_value: string | null
           old_value: string | null
+          prompt: string | null
+          reason: string | null
           reverted: boolean
+          risk: string | null
           summary: string | null
           target: string
           tool: string
           updated_at: string
         }
         Insert: {
+          category?: string | null
           created_at?: string
           id?: string
           new_value?: string | null
           old_value?: string | null
+          prompt?: string | null
+          reason?: string | null
           reverted?: boolean
+          risk?: string | null
           summary?: string | null
           target: string
           tool: string
           updated_at?: string
         }
         Update: {
+          category?: string | null
           created_at?: string
           id?: string
           new_value?: string | null
           old_value?: string | null
+          prompt?: string | null
+          reason?: string | null
           reverted?: boolean
+          risk?: string | null
           summary?: string | null
           target?: string
           tool?: string
