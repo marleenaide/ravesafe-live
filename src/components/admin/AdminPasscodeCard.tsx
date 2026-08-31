@@ -77,7 +77,10 @@ export function AdminPasscodeCard() {
         <h3 className="text-lg font-medium">Admin-Code ändern</h3>
       </div>
       <p className="text-sm text-muted-foreground">
-        Sechsstelliger Code für den Login. {custom ? "Aktuell ist ein eigener Code gesetzt." : "Aktuell gilt der hinterlegte Umgebungs-Code."}
+        Sechsstelliger Code für den Login.{" "}
+        {custom
+          ? "Aktuell ist ein eigener Code gesetzt."
+          : "Aktuell gilt der hinterlegte Umgebungs-Code."}
       </p>
 
       <form onSubmit={save} className="space-y-3">
