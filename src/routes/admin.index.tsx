@@ -47,7 +47,8 @@ import { AdminCopilotTab } from "@/components/admin/AdminCopilotTab";
 import { AdminDesignStudioTab } from "@/components/admin/AdminDesignStudioTab";
 import { AdminKeysTab } from "@/components/admin/AdminKeysTab";
 import { supabase } from "@/integrations/supabase/client";
-import { adminMagicExchange, ADMIN_MAGIC_EMAIL } from "@/lib/adminMagic.functions";
+import { adminMagicExchange } from "@/lib/adminMagic.functions";
+import { ADMIN_MAGIC_EMAIL } from "@/lib/adminMagic.constants";
 import {
   adminPasskeyStatus,
   adminPasskeyAuthOptions,
@@ -58,7 +59,6 @@ import { RecoveryRenewal } from "@/components/admin/RecoveryRenewal";
 import { adminDeviceLogin } from "@/lib/adminDevice.functions";
 
 const DEVICE_TOKEN_KEY = "ravesafe_admin_device_token";
-
 
 const ADMIN_FAILED_KEY = "ravesave_admin_failed_count";
 const ADMIN_LOCKOUT_KEY = "ravesave_admin_lockout_until";
@@ -86,10 +86,7 @@ function writeLs(key: string, value: string | null) {
 export const Route = createFileRoute("/admin/")({
   component: AdminPage,
   head: () => ({
-    meta: [
-      { title: "Admin — RaveSafe" },
-      { name: "robots", content: "noindex,nofollow" },
-    ],
+    meta: [{ title: "Admin — RaveSafe" }, { name: "robots", content: "noindex,nofollow" }],
   }),
 });
 
@@ -211,6 +208,25 @@ function AdminPage() {
 
   useEffect(() => {
     void check();
+
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event !== "SIGNED_IN" || !session) return;
+      window.setTimeout(() => {
+        void adminMagicExchange()
+          .then((result) => {
+            if (!result.ok) return;
+            logAdminAudit("login_success", "Magic-Link");
+            setAuthState("in");
+          })
+          .catch(() => {
+            setAuthState("out");
+          });
+      }, 0);
+    });
+
+    return () => data.subscription.unsubscribe();
+    // Der Login-Check läuft bewusst nur beim Öffnen der Admin-Seite.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (authState === "checking") {
@@ -224,13 +240,8 @@ function AdminPage() {
     return <RecoveryRenewal onDone={() => setAuthState("in")} />;
   }
   if (authState === "out") {
-    return (
-      <LoginCard
-        onSuccess={(via) => setAuthState(via === "recovery" ? "renew" : "in")}
-      />
-    );
+    return <LoginCard onSuccess={(via) => setAuthState(via === "recovery" ? "renew" : "in")} />;
   }
-
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 space-y-5">
@@ -463,7 +474,6 @@ function LoginCard({ onSuccess }: { onSuccess: (via?: "recovery") => void }) {
   const [recoveryCode, setRecoveryCode] = useState("");
   const [recoveryBusy, setRecoveryBusy] = useState(false);
 
-
   async function submitRecovery(e: React.FormEvent) {
     e.preventDefault();
     if (recoveryBusy || !recoveryCode.trim()) return;
@@ -638,7 +648,6 @@ function LoginCard({ onSuccess }: { onSuccess: (via?: "recovery") => void }) {
       <p className="mt-8 text-center text-[0.7rem] text-muted-foreground">
         Zugriff wird protokolliert · Code und Biometrie werden ausschließlich serverseitig geprüft.
       </p>
-
     </div>
   );
 }

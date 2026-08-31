@@ -207,6 +207,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isAdminRoute = pathname.startsWith("/admin");
 
   // Boot: hydrate i18n + flag caches and refresh from server.
   useEffect(() => {
@@ -265,8 +266,8 @@ function RootComponent() {
         <EmergencyButton />
         <AiAskButton />
         <BottomNav />
-        <WelcomeOnboarding />
-        <SplashGreeting />
+        {!isAdminRoute && <WelcomeOnboarding />}
+        {!isAdminRoute && <SplashGreeting />}
       </div>
     </QueryClientProvider>
   );

@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { KeyRound, Mail, ShieldAlert } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { ADMIN_MAGIC_EMAIL } from "@/lib/adminMagic.functions";
+import { ADMIN_MAGIC_EMAIL } from "@/lib/adminMagic.constants";
 
 export const Route = createFileRoute("/admin-notfall")({
   component: AdminEmergencyPage,

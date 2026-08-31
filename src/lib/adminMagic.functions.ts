@@ -1,9 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { getAdminSession } from "./adminSession.server";
-
-/** Einzige E-Mail-Adresse, die per Magic-Link Admin-Rechte erhält. */
-export const ADMIN_MAGIC_EMAIL = "justin.spoden2912@gmail.com";
+import { ADMIN_MAGIC_EMAIL } from "./adminMagic.constants";
 
 /**
  * Tauscht eine gültige Supabase-Session (per Magic-Link erhalten) gegen die
@@ -18,6 +15,7 @@ export const adminMagicExchange = createServerFn({ method: "POST" })
     if (email !== ADMIN_MAGIC_EMAIL) {
       return { ok: false as const, reason: "not_admin" as const };
     }
+    const { getAdminSession } = await import("./adminSession.server");
     const s = await getAdminSession();
     await s.update({ admin: true, loginAt: Date.now() });
     return { ok: true as const, email };
