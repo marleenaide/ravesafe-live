@@ -168,7 +168,6 @@ export function assessRisk(
   const baseHigh = riskFor(p.target) === "high";
   const risk: RiskLevel = baseHigh || score >= 3 ? "high" : score >= 1 ? "medium" : "low";
   return { risk, reasons };
-
 }
 
 /** Sicht-/Plausibilitätsprüfungen für einen einzelnen Vorschlag (Level 1–4). */

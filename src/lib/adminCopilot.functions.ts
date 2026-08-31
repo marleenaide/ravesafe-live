@@ -222,74 +222,74 @@ export const copilotPlan = createServerFn({ method: "POST" })
     const raw: Proposal[] = [];
 
     const collect = async (calls: typeof result.toolCalls) => {
-    for (const call of calls) {
-      const name = call.function?.name ?? "";
-      let args: unknown;
-      try {
-        args = JSON.parse(call.function?.arguments ?? "{}");
-      } catch {
-        continue;
-      }
-
-      if (name in META_TOOL_SCHEMAS) {
-        const parsed = META_TOOL_SCHEMAS[name as keyof typeof META_TOOL_SCHEMAS].safeParse(args);
-        if (!parsed.success) continue;
-        if (name === "propose_plan") plan = parsed.data as CopilotPlan;
-        if (name === "ask_admin") question = parsed.data as CopilotQuestion;
-        if (name === "navigate_admin") navigation = parsed.data as CopilotNavigation;
-        continue;
-      }
-
-      if (!(name in TOOL_SCHEMAS)) continue;
-      const toolName = name as ToolName;
-      const parsed = TOOL_SCHEMAS[toolName].safeParse(args);
-      if (!parsed.success) continue;
-      const a = parsed.data as Record<string, unknown>;
-
-      if (toolName === "apply_theme_preset") {
-        const values = expandPreset(String(a.preset));
-        for (const [key, value] of Object.entries(values)) {
-          raw.push({
-            tool: "set_theme_token",
-            target: `theme.${key}`,
-            old_value: await readCurrent("set_theme_token", { key }),
-            new_value: String(value),
-            summary: `Preset „${String(a.preset)}“ — ${key}`,
-          });
+      for (const call of calls) {
+        const name = call.function?.name ?? "";
+        let args: unknown;
+        try {
+          args = JSON.parse(call.function?.arguments ?? "{}");
+        } catch {
+          continue;
         }
-        continue;
-      }
 
-      const target =
-        toolName === "set_theme_token"
-          ? `theme.${a.key}`
-          : toolName === "set_feature_flag"
-            ? `flag.${a.key}`
-            : toolName === "set_ui_text"
-              ? `text.${a.key}`
-              : toolName === "set_site_content"
-                ? `content.${a.key}`
-                : toolName === "set_substance_override"
-                  ? `substanz.${a.slug}.${a.field}`
-                  : toolName === "set_ai_setting"
-                    ? `kiopt.${a.field}`
-                    : "ki.regeln";
-      const newValue =
-        toolName === "set_feature_flag"
-          ? String(a.enabled)
-          : toolName === "set_site_content"
-            ? String(a.content)
-            : toolName === "update_ai_rules"
-              ? JSON.stringify(a)
-              : String(a.value);
-      raw.push({
-        tool: toolName,
-        target,
-        old_value: await readCurrent(toolName, a),
-        new_value: newValue,
-        summary: `${target} ändern`,
-      });
-    }
+        if (name in META_TOOL_SCHEMAS) {
+          const parsed = META_TOOL_SCHEMAS[name as keyof typeof META_TOOL_SCHEMAS].safeParse(args);
+          if (!parsed.success) continue;
+          if (name === "propose_plan") plan = parsed.data as CopilotPlan;
+          if (name === "ask_admin") question = parsed.data as CopilotQuestion;
+          if (name === "navigate_admin") navigation = parsed.data as CopilotNavigation;
+          continue;
+        }
+
+        if (!(name in TOOL_SCHEMAS)) continue;
+        const toolName = name as ToolName;
+        const parsed = TOOL_SCHEMAS[toolName].safeParse(args);
+        if (!parsed.success) continue;
+        const a = parsed.data as Record<string, unknown>;
+
+        if (toolName === "apply_theme_preset") {
+          const values = expandPreset(String(a.preset));
+          for (const [key, value] of Object.entries(values)) {
+            raw.push({
+              tool: "set_theme_token",
+              target: `theme.${key}`,
+              old_value: await readCurrent("set_theme_token", { key }),
+              new_value: String(value),
+              summary: `Preset „${String(a.preset)}“ — ${key}`,
+            });
+          }
+          continue;
+        }
+
+        const target =
+          toolName === "set_theme_token"
+            ? `theme.${a.key}`
+            : toolName === "set_feature_flag"
+              ? `flag.${a.key}`
+              : toolName === "set_ui_text"
+                ? `text.${a.key}`
+                : toolName === "set_site_content"
+                  ? `content.${a.key}`
+                  : toolName === "set_substance_override"
+                    ? `substanz.${a.slug}.${a.field}`
+                    : toolName === "set_ai_setting"
+                      ? `kiopt.${a.field}`
+                      : "ki.regeln";
+        const newValue =
+          toolName === "set_feature_flag"
+            ? String(a.enabled)
+            : toolName === "set_site_content"
+              ? String(a.content)
+              : toolName === "update_ai_rules"
+                ? JSON.stringify(a)
+                : String(a.value);
+        raw.push({
+          tool: toolName,
+          target,
+          old_value: await readCurrent(toolName, a),
+          new_value: newValue,
+          summary: `${target} ändern`,
+        });
+      }
     };
 
     await collect(result.toolCalls);
@@ -298,32 +298,33 @@ export const copilotPlan = createServerFn({ method: "POST" })
     // konkrete Änderung vorgeschlagen. Jetzt gezielt die Änderungs-Tools anfordern.
     if (raw.length === 0 && !question && !navigation) {
       try {
-        const second = await callModel([
-          { role: "system", content: COPILOT_SYSTEM },
-          {
-            role: "system",
-            content: `Aktueller Stand (Ausschnitt „${scope}“):\n${snapshotToPrompt(snapshot)}`,
-          },
-          { role: "user", content: userPrompt },
-          {
-            role: "assistant",
-            content: plan
-              ? `Plan steht: ${(plan as CopilotPlan).goal} — ${(plan as CopilotPlan).steps.join("; ")}`
-              : "Verstanden.",
-          },
-          {
-            role: "user",
-            content:
-              "Der Plan ist bestätigt. Rufe jetzt die passenden konkreten Änderungs-Tools auf, mit exakten Keys aus dem Kontext.",
-          },
-        ], { toolMode: "change" });
+        const second = await callModel(
+          [
+            { role: "system", content: COPILOT_SYSTEM },
+            {
+              role: "system",
+              content: `Aktueller Stand (Ausschnitt „${scope}“):\n${snapshotToPrompt(snapshot)}`,
+            },
+            { role: "user", content: userPrompt },
+            {
+              role: "assistant",
+              content: plan
+                ? `Plan steht: ${(plan as CopilotPlan).goal} — ${(plan as CopilotPlan).steps.join("; ")}`
+                : "Verstanden.",
+            },
+            {
+              role: "user",
+              content:
+                "Der Plan ist bestätigt. Rufe jetzt die passenden konkreten Änderungs-Tools auf, mit exakten Keys aus dem Kontext.",
+            },
+          ],
+          { toolMode: "change" },
+        );
         await collect(second.toolCalls);
       } catch {
         // Plan bleibt bestehen; die UI zeigt dann „keine Änderung gefunden“.
       }
     }
-
-
 
     // Wenn eine Rückfrage nötig ist, keine Änderungen vorschlagen.
     const effective = question ? [] : raw;
