@@ -221,7 +221,8 @@ export const copilotPlan = createServerFn({ method: "POST" })
     let navigation: CopilotNavigation | null = null;
     const raw: Proposal[] = [];
 
-    for (const call of result.toolCalls) {
+    const collect = async (calls: typeof result.toolCalls) => {
+    for (const call of calls) {
       const name = call.function?.name ?? "";
       let args: unknown;
       try {
@@ -289,6 +290,43 @@ export const copilotPlan = createServerFn({ method: "POST" })
         summary: `${target} ändern`,
       });
     }
+    };
+
+    console.error('[cp1]', JSON.stringify(result.toolCalls?.map((t)=>t.function?.name)));
+    await collect(result.toolCalls);
+
+    // Zweite Runde: Das Modell hat nur geplant oder geantwortet, aber noch keine
+    // konkrete Änderung vorgeschlagen. Jetzt gezielt die Änderungs-Tools anfordern.
+    if (raw.length === 0 && !question && !navigation) {
+      try {
+        const second = await callModel([
+          { role: "system", content: COPILOT_SYSTEM },
+          {
+            role: "system",
+            content: `Aktueller Stand (Ausschnitt „${scope}“):\n${snapshotToPrompt(snapshot)}`,
+          },
+          { role: "user", content: userPrompt },
+          {
+            role: "assistant",
+            content: plan
+              ? `Plan steht: ${(plan as CopilotPlan).goal} — ${(plan as CopilotPlan).steps.join("; ")}`
+              : "Verstanden.",
+          },
+          {
+            role: "user",
+            content:
+              "Der Plan ist bestätigt. Rufe jetzt ausschließlich die konkreten Änderungs-Tools auf (kein propose_plan mehr), mit exakten Keys aus dem Kontext. Wenn wirklich keine Änderung möglich ist, rufe ask_admin auf.",
+          },
+        ]);
+        console.error('[cp2]', JSON.stringify(second.toolCalls));
+        await collect(second.toolCalls);
+      } catch (e) {
+        console.error('[cp2err]', e);
+        // Plan bleibt bestehen; die UI zeigt dann „keine Änderung gefunden“.
+      }
+    }
+
+
 
     // Wenn eine Rückfrage nötig ist, keine Änderungen vorschlagen.
     const effective = question ? [] : raw;

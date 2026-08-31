@@ -43,6 +43,7 @@ import { AdminDevTab } from "@/components/admin/AdminDevTab";
 import { AdminUsersTab } from "@/components/admin/AdminUsersTab";
 import { AdminSubmissionsTab } from "@/components/admin/AdminSubmissionsTab";
 import { AdminAiTab } from "@/components/admin/AdminAiTab";
+import AdminQualityTab from "@/components/admin/AdminQualityTab";
 import { AdminCopilotTab } from "@/components/admin/AdminCopilotTab";
 import { AdminDesignStudioTab } from "@/components/admin/AdminDesignStudioTab";
 import { AdminKeysTab } from "@/components/admin/AdminKeysTab";
@@ -104,6 +105,7 @@ type Tab =
   | "posts"
   | "submissions"
   | "ai"
+  | "quality"
   | "keys"
   | "users"
   | "dev";
@@ -127,6 +129,7 @@ const TAB_GROUPS: { group: string; items: { id: Tab; label: string }[] }[] = [
     items: [
       { id: "copilot", label: "Copilot (Live-Änderungen)" },
       { id: "ai", label: "KI (Marleen)" },
+      { id: "quality", label: "Quality Check" },
       { id: "design", label: "Design Studio (Code)" },
     ],
   },
@@ -303,6 +306,7 @@ function AdminPage() {
 
       {tab === "info" && <AdminSiteContentTab />}
       {tab === "ai" && <AdminAiTab />}
+      {tab === "quality" && <AdminQualityTab />}
       {tab === "keys" && <AdminKeysTab />}
       {tab === "sessions" && <AdminSessionsTab />}
       {tab === "stats" && <AdminStatsTab />}
