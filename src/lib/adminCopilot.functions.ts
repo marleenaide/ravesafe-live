@@ -318,7 +318,7 @@ export const copilotPlan = createServerFn({ method: "POST" })
               "Der Plan ist bestätigt. Rufe jetzt die passenden konkreten Änderungs-Tools auf, mit exakten Keys aus dem Kontext.",
           },
         ], { toolMode: "change" });
-        console.error('[cp2]', second.provider, second.model, JSON.stringify(second.content).slice(0,300));
+        console.error('[cp2]', JSON.stringify(second.toolCalls?.map((t)=>t.function?.name)));
         await collect(second.toolCalls);
       } catch (e) {
         console.error('[cp2err]', e);
