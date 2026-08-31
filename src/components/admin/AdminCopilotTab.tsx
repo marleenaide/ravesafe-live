@@ -611,7 +611,10 @@ export function AdminCopilotTab() {
                       const p = proposals[i];
                       const blocked = hasBlocker(p.issues);
                       return (
-                        <li key={`${p.target}-${i}`} className="rounded-xl bg-background/60 p-3 text-xs">
+                        <li
+                          key={`${p.target}-${i}`}
+                          className="rounded-xl bg-background/60 p-3 text-xs"
+                        >
                           <div className="flex items-start gap-2">
                             <input
                               type="checkbox"
@@ -945,9 +948,7 @@ export function AdminCopilotTab() {
             <select
               aria-label="Kategorie"
               value={filter.category ?? ""}
-              onChange={(e) =>
-                setFilter((f) => ({ ...f, category: e.target.value || undefined }))
-              }
+              onChange={(e) => setFilter((f) => ({ ...f, category: e.target.value || undefined }))}
               className="min-h-11 rounded-xl bg-background/60 px-3 text-xs ring-1 ring-border"
             >
               <option value="">Alle Kategorien</option>

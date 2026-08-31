@@ -201,7 +201,10 @@ export const copilotPlan = createServerFn({ method: "POST" })
     try {
       result = await callModel([
         { role: "system", content: COPILOT_SYSTEM },
-        { role: "system", content: `Aktueller Stand (Ausschnitt „${scope}“):\n${snapshotToPrompt(snapshot)}` },
+        {
+          role: "system",
+          content: `Aktueller Stand (Ausschnitt „${scope}“):\n${snapshotToPrompt(snapshot)}`,
+        },
         { role: "user", content: userPrompt },
       ]);
     } catch (e) {

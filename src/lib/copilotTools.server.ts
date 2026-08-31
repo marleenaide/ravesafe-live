@@ -256,7 +256,16 @@ export const META_TOOL_SCHEMAS = {
     options: z.array(z.string().max(120)).min(2).max(5),
   }),
   navigate_admin: z.object({
-    target: z.enum(["ai", "history", "diagnose", "design", "pages", "texts", "substances", "stats"]),
+    target: z.enum([
+      "ai",
+      "history",
+      "diagnose",
+      "design",
+      "pages",
+      "texts",
+      "substances",
+      "stats",
+    ]),
     reason: z.string().max(300).optional(),
   }),
 } as const;
@@ -265,7 +274,6 @@ export type MetaToolName = keyof typeof META_TOOL_SCHEMAS;
 export type CopilotPlan = z.infer<(typeof META_TOOL_SCHEMAS)["propose_plan"]>;
 export type CopilotQuestion = z.infer<(typeof META_TOOL_SCHEMAS)["ask_admin"]>;
 export type CopilotNavigation = z.infer<(typeof META_TOOL_SCHEMAS)["navigate_admin"]>;
-
 
 /** Preset -> einzelne Theme-Werte (wird beim Planen aufgelöst). */
 export function expandPreset(presetId: string): Record<string, string> {

@@ -133,7 +133,9 @@ export function assessRisk(
   ctx?: { totalProposals?: number; affectedCategories?: number },
 ): { risk: RiskLevel; reasons: string[] } {
   let score = { low: 0, medium: 1, high: 2 }[riskFor(p.target)];
-  const reasons: string[] = [`Basis: ${RISK_LABEL[riskFor(p.target)]} (${categoryLabel(p.target)})`];
+  const reasons: string[] = [
+    `Basis: ${RISK_LABEL[riskFor(p.target)]} (${categoryLabel(p.target)})`,
+  ];
 
   const grew = Math.abs(p.new_value.length - (p.old_value?.length ?? 0));
   if (grew > 400) {
@@ -163,7 +165,8 @@ export function assessRisk(
     reasons.push("Umfangreicher Änderungssatz.");
   }
 
-  const risk: RiskLevel = score >= 3 ? "high" : score >= 2 ? "medium" : score >= 1 ? "medium" : "low";
+  const risk: RiskLevel =
+    score >= 3 ? "high" : score >= 2 ? "medium" : score >= 1 ? "medium" : "low";
   return { risk, reasons };
 }
 
@@ -197,7 +200,11 @@ export function checkProposal(p: {
 
   /* ---------------------------------------------------------- Level 1 */
   if (p.old_value !== null && p.old_value.trim() === value) {
-    issues.push({ level: "warn", stage: "logic", message: "Wert ist identisch mit dem aktuellen Stand." });
+    issues.push({
+      level: "warn",
+      stage: "logic",
+      message: "Wert ist identisch mit dem aktuellen Stand.",
+    });
   }
 
   if (kind === "theme") {
@@ -243,7 +250,11 @@ export function checkProposal(p: {
     if (id === "temperature") {
       const n = Number(value);
       if (!Number.isFinite(n) || n < 0 || n > 1.2) {
-        issues.push({ level: "block", stage: "syntax", message: "Temperatur muss zwischen 0 und 1.2 liegen." });
+        issues.push({
+          level: "block",
+          stage: "syntax",
+          message: "Temperatur muss zwischen 0 und 1.2 liegen.",
+        });
       } else if (n > 0.9) {
         issues.push({
           level: "warn",
@@ -255,7 +266,11 @@ export function checkProposal(p: {
     if (id === "max_messages" || id === "rate_limit_per_min") {
       const n = Number(value);
       if (!Number.isFinite(n) || n < 1) {
-        issues.push({ level: "block", stage: "syntax", message: "Wert muss eine positive Zahl sein." });
+        issues.push({
+          level: "block",
+          stage: "syntax",
+          message: "Wert muss eine positive Zahl sein.",
+        });
       }
     }
     if (id === "enabled" && value === "false") {
@@ -284,13 +299,21 @@ export function checkProposal(p: {
       });
     }
     if (value !== "true" && value !== "false") {
-      issues.push({ level: "block", stage: "syntax", message: "Funktionen kennen nur an oder aus." });
+      issues.push({
+        level: "block",
+        stage: "syntax",
+        message: "Funktionen kennen nur an oder aus.",
+      });
     }
   }
 
   if (kind === "text" || kind === "content") {
     if (value.length === 0) {
-      issues.push({ level: "block", stage: "syntax", message: "Leerer Text — bitte Inhalt angeben." });
+      issues.push({
+        level: "block",
+        stage: "syntax",
+        message: "Leerer Text — bitte Inhalt angeben.",
+      });
     }
     if (/<script|javascript:|onerror=/i.test(value)) {
       issues.push({ level: "block", stage: "system", message: "Text enthält ausführbaren Code." });
@@ -324,11 +347,19 @@ export function checkProposal(p: {
     }
   }
   if (kind === "substanz") {
-    issues.push({ level: "info", stage: "content", message: "Gesundheitsinhalt: bitte Quelle gegenprüfen." });
+    issues.push({
+      level: "info",
+      stage: "content",
+      message: "Gesundheitsinhalt: bitte Quelle gegenprüfen.",
+    });
   }
 
   if (kind === "ki") {
-    issues.push({ level: "info", stage: "content", message: "Ändert Marleens Verhalten für alle Nutzer:innen." });
+    issues.push({
+      level: "info",
+      stage: "content",
+      message: "Ändert Marleens Verhalten für alle Nutzer:innen.",
+    });
     if (/\b(dosis|dosierung|mg)\b/i.test(value)) {
       issues.push({
         level: "warn",

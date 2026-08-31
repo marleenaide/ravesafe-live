@@ -101,11 +101,13 @@ export async function buildSnapshot(scope: ContextScope): Promise<SystemSnapshot
       extra_rules: ai.extra_rules.slice(0, 600),
       blocked_topics: ai.blocked_topics.slice(0, 400),
     },
-    recentChanges: ((changeRes.data ?? []) as {
-      target: string;
-      summary: string | null;
-      created_at: string;
-    }[]).map((c) => ({ target: c.target, summary: c.summary, created_at: c.created_at })),
+    recentChanges: (
+      (changeRes.data ?? []) as {
+        target: string;
+        summary: string | null;
+        created_at: string;
+      }[]
+    ).map((c) => ({ target: c.target, summary: c.summary, created_at: c.created_at })),
   };
 }
 
@@ -130,9 +132,7 @@ export function snapshotToPrompt(s: SystemSnapshot): string {
   );
   if (s.ai.extra_rules) parts.push(`KI-Zusatzregeln: ${s.ai.extra_rules}`);
   if (s.ai.blocked_topics) parts.push(`Gesperrte Themen: ${s.ai.blocked_topics}`);
-  parts.push(
-    `Text-Keys (Auszug):\n${s.textKeys.map((t) => `${t.key}: ${t.value}`).join("\n")}`,
-  );
+  parts.push(`Text-Keys (Auszug):\n${s.textKeys.map((t) => `${t.key}: ${t.value}`).join("\n")}`);
   if (s.recentChanges.length)
     parts.push(
       `Letzte Änderungen: ${s.recentChanges.map((c) => `${c.target} (${c.created_at.slice(0, 10)})`).join(", ")}`,
