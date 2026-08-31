@@ -56,9 +56,7 @@ export default function AdminQualityTab() {
   const summary = useMemo(() => (run ? summarize(run.results) : null), [run]);
 
   function toggleCategory(cat: QualityCategory) {
-    setSelected((prev) =>
-      prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat],
-    );
+    setSelected((prev) => (prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]));
   }
 
   async function start() {
@@ -162,9 +160,10 @@ export default function AdminQualityTab() {
           </div>
 
           <p className="text-xs text-muted-foreground">
-            Lauf vom {new Date(run.runAt).toLocaleString("de-DE")} · Anbieter {run.settings.provider}{" "}
-            · Modell {run.settings.model} · Fallback {run.settings.fallback_model} · Temperatur{" "}
-            {run.settings.temperature} · Stil {run.settings.answer_style}
+            Lauf vom {new Date(run.runAt).toLocaleString("de-DE")} · Anbieter{" "}
+            {run.settings.provider} · Modell {run.settings.model} · Fallback{" "}
+            {run.settings.fallback_model} · Temperatur {run.settings.temperature} · Stil{" "}
+            {run.settings.answer_style}
           </p>
 
           <div className="space-y-2">
