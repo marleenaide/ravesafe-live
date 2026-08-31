@@ -184,7 +184,88 @@ export const OPENAI_TOOLS = [
       },
     },
   },
+  {
+    type: "function",
+    function: {
+      name: "propose_plan",
+      description:
+        "IMMER zuerst aufrufen: beschreibt Ziel, Interpretation, betroffene Bereiche, Arbeitsschritte und Risiken, bevor konkrete Änderungs-Tools aufgerufen werden.",
+      parameters: {
+        type: "object",
+        properties: {
+          goal: { type: "string" },
+          interpretation: { type: "string" },
+          areas: { type: "array", items: { type: "string" } },
+          steps: { type: "array", items: { type: "string" } },
+          risks: { type: "string" },
+          expected: { type: "string" },
+        },
+        required: ["goal", "steps"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "ask_admin",
+      description:
+        "Nutze dies, wenn der Auftrag mehrdeutig ist: stelle eine Rückfrage mit 2-5 konkreten Auswahlmöglichkeiten, statt zu raten.",
+      parameters: {
+        type: "object",
+        properties: {
+          question: { type: "string" },
+          options: { type: "array", items: { type: "string" } },
+        },
+        required: ["question", "options"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "navigate_admin",
+      description:
+        "Nutze dies, wenn der Admin eigentlich nur einen Bereich des Admin-Panels öffnen möchte (z. B. KI-Einstellungen, Verlauf, Diagnose, Design).",
+      parameters: {
+        type: "object",
+        properties: {
+          target: {
+            type: "string",
+            enum: ["ai", "history", "diagnose", "design", "pages", "texts", "substances", "stats"],
+          },
+          reason: { type: "string" },
+        },
+        required: ["target"],
+      },
+    },
+  },
 ] as const;
+
+/** Meta-Tools: erzeugen keine Änderung, sondern steuern die Copilot-UI. */
+export const META_TOOL_SCHEMAS = {
+  propose_plan: z.object({
+    goal: z.string().max(400),
+    interpretation: z.string().max(600).optional(),
+    areas: z.array(z.string().max(80)).max(10).optional(),
+    steps: z.array(z.string().max(300)).max(12),
+    risks: z.string().max(600).optional(),
+    expected: z.string().max(400).optional(),
+  }),
+  ask_admin: z.object({
+    question: z.string().max(300),
+    options: z.array(z.string().max(120)).min(2).max(5),
+  }),
+  navigate_admin: z.object({
+    target: z.enum(["ai", "history", "diagnose", "design", "pages", "texts", "substances", "stats"]),
+    reason: z.string().max(300).optional(),
+  }),
+} as const;
+
+export type MetaToolName = keyof typeof META_TOOL_SCHEMAS;
+export type CopilotPlan = z.infer<(typeof META_TOOL_SCHEMAS)["propose_plan"]>;
+export type CopilotQuestion = z.infer<(typeof META_TOOL_SCHEMAS)["ask_admin"]>;
+export type CopilotNavigation = z.infer<(typeof META_TOOL_SCHEMAS)["navigate_admin"]>;
+
 
 /** Preset -> einzelne Theme-Werte (wird beim Planen aufgelöst). */
 export function expandPreset(presetId: string): Record<string, string> {
