@@ -1,64 +1,44 @@
 import { createServerFn } from "@tanstack/react-start";
-import { useSession as getTanstackSession } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { loadAiSettings, isGroqHealthy, invalidateAiSettingsCache } from "@/lib/aiSettings.server";
-import { GROQ_BASE_URL, GROQ_DEFAULT_MODEL } from "@/lib/groq-provider";
+import { loadAiSettings, invalidateAiSettingsCache } from "@/lib/aiSettings.server";
 import {
-  OPENAI_TOOLS,
   TOOL_SCHEMAS,
+  META_TOOL_SCHEMAS,
   executeTool,
   readCurrent,
   revertChange,
   expandPreset,
   type Proposal,
   type ToolName,
+  type CopilotPlan,
+  type CopilotQuestion,
+  type CopilotNavigation,
 } from "@/lib/copilotTools.server";
 import {
   checkProposal,
+  checkProposalSet,
   hasBlocker,
-  riskFor,
+  assessRisk,
+  categoryOf,
   type CheckIssue,
   type RiskLevel,
 } from "@/lib/copilotChecks";
 import { THEME_KEYS } from "@/lib/theme";
-
-type AdminSession = { admin?: boolean; loginAt?: number };
-const SESSION_MAX_AGE = 60 * 60 * 24;
-
-function sessionConfig() {
-  const password = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!password || password.length < 32) throw new Error("Server session secret missing");
-  return {
-    password,
-    name: "rs_admin",
-    maxAge: SESSION_MAX_AGE,
-    cookie: { httpOnly: true, sameSite: "lax" as const, secure: true, path: "/" },
-  };
-}
-
-async function isAdmin(): Promise<boolean> {
-  try {
-    const s = await getTanstackSession<AdminSession>(sessionConfig());
-    if (!s.data.admin) return false;
-    if (s.data.loginAt && Date.now() - s.data.loginAt > SESSION_MAX_AGE * 1000) {
-      await s.clear();
-      return false;
-    }
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-async function requireAdmin() {
-  if (!(await isAdmin())) throw new Error("Nicht angemeldet");
-}
+import { buildSnapshot, snapshotToPrompt, scopeFor } from "@/lib/copilotContext.server";
+import {
+  callModel,
+  buildAttempts,
+  CopilotProviderError,
+  COPILOT_SYSTEM,
+  ANALYSIS_SYSTEM,
+} from "@/lib/copilotModel.server";
+import { isCopilotAdmin, requireCopilotAdmin } from "@/lib/copilotSession.server";
 
 /* ------------------------------------------------------------------ Theme */
 
 export const copilotGetTheme = createServerFn({ method: "GET" }).handler(async () => {
-  if (!(await isAdmin())) return null;
+  if (!(await isCopilotAdmin())) return null;
   const { data } = await supabaseAdmin.from("site_theme").select("key, value, label, category");
   const rows = (data ?? []) as {
     key: string;
@@ -76,7 +56,7 @@ const ThemeInput = z.object({
 export const copilotSaveTheme = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => ThemeInput.parse(d))
   .handler(async ({ data }) => {
-    await requireAdmin();
+    await requireCopilotAdmin();
     const now = new Date().toISOString();
     for (const [key, value] of Object.entries(data.values)) {
       if (!THEME_KEYS.includes(key)) continue;
@@ -89,174 +69,183 @@ export const copilotSaveTheme = createServerFn({ method: "POST" })
 
 /* --------------------------------------------------------------- Historie */
 
-export const copilotHistory = createServerFn({ method: "GET" }).handler(async () => {
-  if (!(await isAdmin())) return null;
-  const { data } = await supabaseAdmin
-    .from("admin_change_log")
-    .select("id, tool, target, old_value, new_value, summary, reverted, created_at")
-    .order("created_at", { ascending: false })
-    .limit(50);
-  return (data ?? []) as {
-    id: string;
-    tool: string;
-    target: string;
-    old_value: string | null;
-    new_value: string | null;
-    summary: string | null;
-    reverted: boolean;
-    created_at: string;
-  }[];
+export type LogRow = {
+  id: string;
+  tool: string;
+  target: string;
+  old_value: string | null;
+  new_value: string | null;
+  summary: string | null;
+  prompt: string | null;
+  category: string | null;
+  risk: string | null;
+  reason: string | null;
+  reverted: boolean;
+  created_at: string;
+};
+
+const HistoryInput = z.object({
+  days: z.number().int().min(1).max(365).optional(),
+  category: z.string().max(40).optional(),
+  risk: z.enum(["low", "medium", "high"]).optional(),
+  status: z.enum(["all", "active", "reverted"]).optional(),
+  search: z.string().max(120).optional(),
+  limit: z.number().int().min(1).max(200).optional(),
 });
+
+export const copilotHistory = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => HistoryInput.parse(d ?? {}))
+  .handler(async ({ data }): Promise<LogRow[] | null> => {
+    if (!(await isCopilotAdmin())) return null;
+    let q = supabaseAdmin
+      .from("admin_change_log")
+      .select(
+        "id, tool, target, old_value, new_value, summary, prompt, category, risk, reason, reverted, created_at",
+      )
+      .order("created_at", { ascending: false })
+      .limit(data.limit ?? 80);
+
+    if (data.days) {
+      q = q.gte("created_at", new Date(Date.now() - data.days * 86400_000).toISOString());
+    }
+    if (data.category) q = q.eq("category", data.category);
+    if (data.risk) q = q.eq("risk", data.risk);
+    if (data.status === "active") q = q.eq("reverted", false);
+    if (data.status === "reverted") q = q.eq("reverted", true);
+
+    const { data: rows } = await q;
+    let out = (rows ?? []) as LogRow[];
+    if (data.search?.trim()) {
+      const needle = data.search.trim().toLowerCase();
+      out = out.filter((r) =>
+        [r.target, r.summary, r.prompt, r.new_value, r.old_value]
+          .filter(Boolean)
+          .some((v) => String(v).toLowerCase().includes(needle)),
+      );
+    }
+    return out;
+  });
 
 export const copilotRevert = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdmin();
+    await requireCopilotAdmin();
     const { data: row } = await supabaseAdmin
       .from("admin_change_log")
-      .select("id, tool, target, old_value, reverted")
+      .select("id, tool, target, old_value, new_value, reverted, created_at")
       .eq("id", data.id)
       .maybeSingle();
     if (!row) throw new Error("Eintrag nicht gefunden");
+    if (row.reverted) throw new Error("Diese Änderung wurde bereits zurückgesetzt.");
+
+    // Reihenfolge: neuere Änderungen am selben Ziel müssen zuerst zurück.
+    const { data: newer } = await supabaseAdmin
+      .from("admin_change_log")
+      .select("id")
+      .eq("target", row.target)
+      .eq("reverted", false)
+      .gt("created_at", row.created_at)
+      .limit(1);
+    if ((newer ?? []).length > 0) {
+      throw new Error(
+        "Für dieses Ziel gibt es eine neuere Änderung — bitte zuerst diese zurücksetzen.",
+      );
+    }
+
     await revertChange(row as { tool: string; target: string; old_value: string | null });
     await supabaseAdmin.from("admin_change_log").update({ reverted: true }).eq("id", data.id);
     invalidateAiSettingsCache();
-    return { ok: true };
+    return { ok: true, target: row.target, restored: row.old_value };
   });
 
 /* ---------------------------------------------------------------- Copilot */
 
-type ToolCall = { id?: string; function?: { name?: string; arguments?: string } };
+export type PlannedProposal = Proposal & {
+  risk: RiskLevel;
+  issues: CheckIssue[];
+  category: string;
+  reason: string;
+  riskReasons: string[];
+};
 
-async function callModel(messages: { role: string; content: string }[]) {
-  const settings = await loadAiSettings();
-  const groqKey = process.env.GROQ_API_KEY;
-  const lovableKey = process.env.LOVABLE_API_KEY;
+export type PlanResult = {
+  reply: string;
+  plan: CopilotPlan | null;
+  question: CopilotQuestion | null;
+  navigation: CopilotNavigation | null;
+  proposals: PlannedProposal[];
+  blocked: number;
+  provider: string;
+  model: string;
+  scope: string;
+};
 
-  const attempts: {
-    url: string;
-    headers: Record<string, string>;
-    model: string;
-    extra?: Record<string, unknown>;
-  }[] = [];
-  if (settings.provider !== "lovable" && groqKey && (await isGroqHealthy(groqKey))) {
-    attempts.push({
-      url: `${GROQ_BASE_URL}/chat/completions`,
-      headers: { Authorization: `Bearer ${groqKey}`, "Content-Type": "application/json" },
-      model: settings.model || GROQ_DEFAULT_MODEL,
-    });
-  }
-  if (settings.provider !== "groq" && lovableKey) {
-    attempts.push({
-      url: "https://ai.gateway.lovable.dev/v1/chat/completions",
-      headers: { "Lovable-API-Key": lovableKey, "Content-Type": "application/json" },
-      model: "openai/gpt-5.6-sol",
-      extra: { reasoning_effort: "none" },
-    });
-  }
-  if (attempts.length === 0)
-    throw new Error("Kein KI-Anbieter verfügbar. Manuelle Regler funktionieren weiterhin.");
+const PlanInput = z.object({
+  prompt: z.string().trim().min(2).max(1000),
+  choice: z.string().trim().max(200).optional(),
+});
 
-  let lastError = "KI nicht erreichbar";
-  for (const a of attempts) {
-    try {
-      const res = await fetch(a.url, {
-        method: "POST",
-        headers: a.headers,
-        body: JSON.stringify({
-          model: a.model,
-          messages,
-          tools: OPENAI_TOOLS,
-          tool_choice: "auto",
-          temperature: 0.2,
-          ...(a.extra ?? {}),
-        }),
-      });
-      if (!res.ok) {
-        lastError =
-          res.status === 429 ? "Zu viele Anfragen — kurz warten." : `KI-Fehler (${res.status})`;
-        continue;
-      }
-      const json = (await res.json()) as {
-        choices?: { message?: { content?: string | null; tool_calls?: ToolCall[] } }[];
-      };
-      const msg = json.choices?.[0]?.message;
-      return { content: msg?.content ?? "", toolCalls: msg?.tool_calls ?? [] };
-    } catch {
-      lastError = "KI nicht erreichbar";
-    }
-  }
-  throw new Error(lastError);
-}
-
-const SYSTEM = `Du bist der Admin-Copilot von "RaveSafe".
-Der Nutzer ist der Admin der Website und beschreibt in einfacher Sprache, was er ändern will.
-Setze Wünsche in Tool-Aufrufe um. Rufe nur Tools auf, die zur Anfrage passen; sonst antworte kurz mit Rückfrage.
-Regeln:
-- Farben als CSS-Wert (Hex oder oklch). "wärmer/orange" -> z. B. #ff8a3d.
-- Nutze exakte Keys aus dem Kontext unten. Erfinde keine Keys.
-- Bei Textänderungen liefere den vollständigen neuen Text, nicht nur eine Beschreibung.
-- Antworte auf Deutsch, maximal 3 Sätze, und beschreibe, was du vorschlägst.
-- Du darfst keine Nutzerdaten, Statistiken oder Einsendungen löschen.`;
-
-async function buildContext(): Promise<string> {
-  const [{ data: flags }, { data: texts }, { data: content }] = await Promise.all([
-    supabaseAdmin.from("feature_flags").select("key, label, enabled").limit(80),
-    supabaseAdmin.from("ui_texts").select("key, value").limit(150),
-    supabaseAdmin.from("site_content").select("key").limit(60),
-  ]);
-  const flagList = (flags ?? [])
-    .map((f) => `${f.key} (${f.label}) = ${f.enabled ? "an" : "aus"}`)
-    .join("; ");
-  const textList = (texts ?? [])
-    .map((t) => `${t.key}: ${String(t.value ?? "").slice(0, 60)}`)
-    .join("\n");
-  const contentList = (content ?? []).map((c) => c.key).join(", ");
-  return `Theme-Keys: ${THEME_KEYS.join(", ")}
-Feature-Flags: ${flagList}
-Inhalt-Keys: ${contentList}
-Text-Keys (Auszug):
-${textList}`;
-}
-
-const PlanInput = z.object({ prompt: z.string().trim().min(2).max(1000) });
-
-/** Erzeugt Änderungsvorschläge — schreibt nichts. */
+/** Erzeugt Plan + Änderungsvorschläge — schreibt nichts. */
 export const copilotPlan = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => PlanInput.parse(d))
-  .handler(async ({ data }) => {
-    await requireAdmin();
-    const context = await buildContext();
-    const { content, toolCalls } = await callModel([
-      { role: "system", content: SYSTEM },
-      { role: "system", content: `Aktueller Stand:\n${context}` },
-      { role: "user", content: data.prompt },
-    ]);
+  .handler(async ({ data }): Promise<PlanResult> => {
+    await requireCopilotAdmin();
+    const scope = scopeFor(data.prompt);
+    const snapshot = await buildSnapshot(scope);
 
-    const proposals: (Proposal & { risk: RiskLevel; issues: CheckIssue[] })[] = [];
-    const push = async (base: Proposal) => {
-      const issues = checkProposal(base);
-      proposals.push({ ...base, risk: riskFor(base.target), issues });
-    };
+    const userPrompt = data.choice
+      ? `${data.prompt}\n\nPräzisierung des Admins: ${data.choice}`
+      : data.prompt;
 
-    for (const call of toolCalls) {
-      const name = call.function?.name as ToolName | undefined;
-      if (!name || !(name in TOOL_SCHEMAS)) continue;
+    let result;
+    try {
+      result = await callModel([
+        { role: "system", content: COPILOT_SYSTEM },
+        { role: "system", content: `Aktueller Stand (Ausschnitt „${scope}“):\n${snapshotToPrompt(snapshot)}` },
+        { role: "user", content: userPrompt },
+      ]);
+    } catch (e) {
+      if (e instanceof CopilotProviderError) {
+        throw new Error(
+          `${e.message} (Anbieter: ${e.detail.provider}${e.detail.fallbackAvailable ? ", Fallback vorhanden" : ", kein Fallback"})`,
+        );
+      }
+      throw e;
+    }
+
+    let plan: CopilotPlan | null = null;
+    let question: CopilotQuestion | null = null;
+    let navigation: CopilotNavigation | null = null;
+    const raw: Proposal[] = [];
+
+    for (const call of result.toolCalls) {
+      const name = call.function?.name ?? "";
       let args: unknown;
       try {
         args = JSON.parse(call.function?.arguments ?? "{}");
       } catch {
         continue;
       }
-      const parsed = TOOL_SCHEMAS[name].safeParse(args);
+
+      if (name in META_TOOL_SCHEMAS) {
+        const parsed = META_TOOL_SCHEMAS[name as keyof typeof META_TOOL_SCHEMAS].safeParse(args);
+        if (!parsed.success) continue;
+        if (name === "propose_plan") plan = parsed.data as CopilotPlan;
+        if (name === "ask_admin") question = parsed.data as CopilotQuestion;
+        if (name === "navigate_admin") navigation = parsed.data as CopilotNavigation;
+        continue;
+      }
+
+      if (!(name in TOOL_SCHEMAS)) continue;
+      const toolName = name as ToolName;
+      const parsed = TOOL_SCHEMAS[toolName].safeParse(args);
       if (!parsed.success) continue;
       const a = parsed.data as Record<string, unknown>;
 
-      // Preset -> mehrere einzelne Theme-Vorschläge
-      if (name === "apply_theme_preset") {
+      if (toolName === "apply_theme_preset") {
         const values = expandPreset(String(a.preset));
         for (const [key, value] of Object.entries(values)) {
-          await push({
+          raw.push({
             tool: "set_theme_token",
             target: `theme.${key}`,
             old_value: await readCurrent("set_theme_token", { key }),
@@ -268,45 +257,129 @@ export const copilotPlan = createServerFn({ method: "POST" })
       }
 
       const target =
-        name === "set_theme_token"
+        toolName === "set_theme_token"
           ? `theme.${a.key}`
-          : name === "set_feature_flag"
+          : toolName === "set_feature_flag"
             ? `flag.${a.key}`
-            : name === "set_ui_text"
+            : toolName === "set_ui_text"
               ? `text.${a.key}`
-              : name === "set_site_content"
+              : toolName === "set_site_content"
                 ? `content.${a.key}`
-                : name === "set_substance_override"
+                : toolName === "set_substance_override"
                   ? `substanz.${a.slug}.${a.field}`
-                  : name === "set_ai_setting"
+                  : toolName === "set_ai_setting"
                     ? `kiopt.${a.field}`
                     : "ki.regeln";
       const newValue =
-        name === "set_feature_flag"
+        toolName === "set_feature_flag"
           ? String(a.enabled)
-          : name === "set_site_content"
+          : toolName === "set_site_content"
             ? String(a.content)
-            : name === "update_ai_rules"
+            : toolName === "update_ai_rules"
               ? JSON.stringify(a)
               : String(a.value);
-      await push({
-        tool: name,
+      raw.push({
+        tool: toolName,
         target,
-        old_value: await readCurrent(name, a),
+        old_value: await readCurrent(toolName, a),
         new_value: newValue,
         summary: `${target} ändern`,
       });
     }
 
+    // Wenn eine Rückfrage nötig ist, keine Änderungen vorschlagen.
+    const effective = question ? [] : raw;
+    const setIssues = checkProposalSet(effective);
+    const categories = new Set(effective.map((p) => categoryOf(p.target)));
+
+    const proposals: PlannedProposal[] = effective.map((p, i) => {
+      const issues = [...checkProposal(p), ...(setIssues[i] ?? [])];
+      const { risk, reasons } = assessRisk(p, issues, {
+        totalProposals: effective.length,
+        affectedCategories: categories.size,
+      });
+      return {
+        ...p,
+        issues,
+        risk,
+        riskReasons: reasons,
+        category: categoryOf(p.target),
+        reason: plan?.goal ? `Teil von: ${plan.goal}` : p.summary,
+      };
+    });
+
     return {
       reply:
-        content || (proposals.length ? "Vorschlag erstellt." : "Keine passende Änderung gefunden."),
+        result.content ||
+        (proposals.length
+          ? "Vorschlag erstellt."
+          : question
+            ? "Ich brauche noch eine Entscheidung von dir."
+            : navigation
+              ? "Ich öffne den passenden Bereich."
+              : "Keine passende Änderung gefunden."),
+      plan,
+      question,
+      navigation,
       proposals,
       blocked: proposals.filter((p) => hasBlocker(p.issues)).length,
+      provider: result.provider,
+      model: result.model,
+      scope,
     };
   });
 
+/* --------------------------------------------------------------- Analyse */
+
+const AnalyzeInput = z.object({ prompt: z.string().trim().min(2).max(1000) });
+
+/** Analysemodus: liest den Systemzustand und erklärt ihn — ändert nichts. */
+export const copilotAnalyze = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => AnalyzeInput.parse(d))
+  .handler(async ({ data }) => {
+    await requireCopilotAdmin();
+    const scope = scopeFor(data.prompt);
+    const snapshot = await buildSnapshot(scope);
+    try {
+      const res = await callModel(
+        [
+          { role: "system", content: ANALYSIS_SYSTEM },
+          { role: "system", content: `Systemzustand („${scope}“):\n${snapshotToPrompt(snapshot)}` },
+          { role: "user", content: data.prompt },
+        ],
+        { withTools: false, temperature: 0.3 },
+      );
+      return {
+        report: res.content || "Keine Analyse möglich.",
+        provider: res.provider,
+        model: res.model,
+        scope,
+        snapshot,
+      };
+    } catch (e) {
+      if (e instanceof CopilotProviderError) {
+        return {
+          report: `**KI nicht verfügbar.** ${e.message}\n\nDer Systemzustand unten stammt direkt aus der Datenbank und ist weiterhin gültig.`,
+          provider: e.detail.provider,
+          model: "—",
+          scope,
+          snapshot,
+        };
+      }
+      throw e;
+    }
+  });
+
+/** Kompakter Systemüberblick ohne KI („RaveSafe verstehen“). */
+export const copilotSystemOverview = createServerFn({ method: "GET" }).handler(async () => {
+  if (!(await isCopilotAdmin())) return null;
+  return buildSnapshot("voll");
+});
+
+/* ----------------------------------------------------------------- Apply */
+
 const ApplyInput = z.object({
+  prompt: z.string().max(1000).optional(),
   proposals: z
     .array(
       z.object({
@@ -315,17 +388,19 @@ const ApplyInput = z.object({
         old_value: z.string().nullable(),
         new_value: z.string(),
         summary: z.string(),
+        reason: z.string().max(500).optional(),
+        risk: z.enum(["low", "medium", "high"]).optional(),
       }),
     )
     .min(1)
-    .max(20),
+    .max(30),
 });
 
 /** Führt die bestätigten Vorschläge aus und protokolliert sie. */
 export const copilotApply = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => ApplyInput.parse(d))
   .handler(async ({ data }) => {
-    await requireAdmin();
+    await requireCopilotAdmin();
     const results: { target: string; ok: boolean; error?: string }[] = [];
 
     for (const p of data.proposals) {
@@ -372,6 +447,10 @@ export const copilotApply = createServerFn({ method: "POST" })
           old_value: p.old_value,
           new_value: res.new_value,
           summary: p.summary,
+          prompt: data.prompt ?? null,
+          category: categoryOf(res.target),
+          risk: p.risk ?? null,
+          reason: p.reason ?? null,
         });
         results.push({ target: p.target, ok: true });
       } catch (e) {
@@ -394,23 +473,67 @@ export type CheckResult = {
   label: string;
   status: "ok" | "warn" | "fail";
   detail: string;
+  fix?: string;
 };
 
-/** Prüft Konfiguration und Datenstand — reine Lesevorgänge. */
+/** Prüft Konfiguration, Anbieter und Datenstand — reine Lesevorgänge. */
 export const copilotSelfCheck = createServerFn({ method: "GET" }).handler(
   async (): Promise<CheckResult[] | null> => {
-    if (!(await isAdmin())) return null;
+    if (!(await isCopilotAdmin())) return null;
     const out: CheckResult[] = [];
 
-    const groq = !!process.env.GROQ_API_KEY?.trim();
-    const lovable = !!process.env.LOVABLE_API_KEY?.trim();
+    out.push({
+      id: "auth",
+      label: "Admin-Auth",
+      status: "ok",
+      detail: "Gültige Admin-Sitzung — serverseitig geprüft.",
+    });
+
+    try {
+      const { error } = await supabaseAdmin.from("feature_flags").select("key").limit(1);
+      out.push({
+        id: "db",
+        label: "Datenbank",
+        status: error ? "fail" : "ok",
+        detail: error ? "Verbindung fehlgeschlagen." : "Erreichbar.",
+        ...(error ? { fix: "Backend-Status prüfen und Seite neu laden." } : {}),
+      });
+    } catch {
+      out.push({
+        id: "db",
+        label: "Datenbank",
+        status: "fail",
+        detail: "Verbindung fehlgeschlagen.",
+        fix: "Backend-Status prüfen.",
+      });
+    }
+
+    const attempts = await buildAttempts();
+    const groqKey = !!process.env.GROQ_API_KEY?.trim();
+    const lovableKey = !!process.env.LOVABLE_API_KEY?.trim();
     out.push({
       id: "provider",
       label: "KI-Anbieter",
-      status: groq || lovable ? "ok" : "fail",
-      detail:
-        [groq ? "Groq" : null, lovable ? "Fallback" : null].filter(Boolean).join(" + ") ||
-        "Kein Anbieter hinterlegt — manuelle Regler funktionieren weiterhin.",
+      status: attempts.length ? "ok" : groqKey || lovableKey ? "warn" : "fail",
+      detail: attempts.length
+        ? `Kaskade: ${attempts.map((a) => a.provider).join(" → ")} → Offline-Nachricht`
+        : "Kein Anbieter erreichbar — manuelle Regler funktionieren weiterhin.",
+      ...(attempts.length
+        ? {}
+        : {
+            fix: groqKey
+              ? "Groq antwortet nicht. Provider im KI-Tab auf „Lovable“ stellen oder Key erneuern."
+              : "Im KI-Tab einen Anbieter hinterlegen.",
+          }),
+    });
+
+    out.push({
+      id: "fallback",
+      label: "Fallback",
+      status: lovableKey ? "ok" : "warn",
+      detail: lovableKey
+        ? "Lovable AI Gateway als Fallback hinterlegt."
+        : "Kein Fallback-Anbieter — bei Groq-Ausfall bleibt nur die Offline-Nachricht.",
     });
 
     try {
@@ -420,8 +543,9 @@ export const copilotSelfCheck = createServerFn({ method: "GET" }).handler(
         label: "Marleen aktiv",
         status: settings.enabled ? "ok" : "warn",
         detail: settings.enabled
-          ? `Modell ${settings.model}, Temperatur ${settings.temperature}`
+          ? `Modell ${settings.model}, Temperatur ${settings.temperature}, Stil ${settings.answer_style}`
           : "Chat ist derzeit deaktiviert.",
+        ...(settings.enabled ? {} : { fix: "Im KI-Tab „Marleen aktiv“ einschalten." }),
       });
     } catch {
       out.push({
@@ -447,6 +571,7 @@ export const copilotSelfCheck = createServerFn({ method: "GET" }).handler(
       detail: bad.length
         ? `Ungültig: ${bad.map((b) => b.key).join(", ")}`
         : `${(themeRows ?? []).filter((r) => String(r.value ?? "").trim()).length} eigene Werte gesetzt.`,
+      ...(bad.length ? { fix: "Werte unter „Design manuell“ korrigieren oder leeren." } : {}),
     });
 
     const { data: flags } = await supabaseAdmin.from("feature_flags").select("key, label, enabled");
@@ -456,6 +581,7 @@ export const copilotSelfCheck = createServerFn({ method: "GET" }).handler(
       label: "Gesperrte Seiten",
       status: off.length ? "warn" : "ok",
       detail: off.length ? off.map((f) => f.label ?? f.key).join(", ") : "Alle Funktionen frei.",
+      ...(off.length ? { fix: "Im Tab „Seiten & Funktionen“ wieder freischalten." } : {}),
     });
 
     const { data: texts } = await supabaseAdmin.from("ui_texts").select("key, value").limit(300);
@@ -470,6 +596,36 @@ export const copilotSelfCheck = createServerFn({ method: "GET" }).handler(
             .map((t) => t.key)
             .join(", ")}`
         : `${(texts ?? []).length} Texte gepflegt.`,
+      ...(empty.length ? { fix: "Leere Texte im Tab „Texte“ befüllen." } : {}),
+    });
+
+    // Content-Qualität: absolute Aussagen in Substanz-Overrides
+    const { data: overrides } = await supabaseAdmin
+      .from("substance_overrides")
+      .select("slug, patch")
+      .limit(200);
+    const flagged: string[] = [];
+    for (const row of (overrides ?? []) as { slug: string; patch: Record<string, unknown> }[]) {
+      for (const [field, value] of Object.entries(row.patch ?? {})) {
+        if (typeof value !== "string") continue;
+        const issues = checkProposal({
+          target: `substanz.${row.slug}.${field}`,
+          old_value: null,
+          new_value: value,
+        });
+        if (issues.some((i) => i.level === "warn")) flagged.push(`${row.slug}.${field}`);
+      }
+    }
+    out.push({
+      id: "content",
+      label: "Content-Qualität",
+      status: flagged.length ? "warn" : "ok",
+      detail: flagged.length
+        ? `${flagged.length} Stellen mit absoluten Aussagen oder Dosisangaben: ${flagged.slice(0, 5).join(", ")}`
+        : "Keine auffälligen Formulierungen gefunden.",
+      ...(flagged.length
+        ? { fix: "Prompt: „Entschärfe absolute Formulierungen im Text zu …“" }
+        : {}),
     });
 
     const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
@@ -482,6 +638,15 @@ export const copilotSelfCheck = createServerFn({ method: "GET" }).handler(
       label: "Änderungen (24 h)",
       status: "ok",
       detail: `${(recent ?? []).length} Änderungen, davon ${(recent ?? []).filter((r) => r.reverted).length} zurückgesetzt.`,
+    });
+
+    out.push({
+      id: "copilot",
+      label: "Copilot",
+      status: attempts.length ? "ok" : "warn",
+      detail: attempts.length
+        ? "Plan-, Analyse- und Diagnosemodus einsatzbereit."
+        : "Nur manuelle Bearbeitung möglich (kein KI-Anbieter).",
     });
 
     return out;
