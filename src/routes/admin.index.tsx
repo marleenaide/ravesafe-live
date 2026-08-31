@@ -206,6 +206,8 @@ function AdminPage() {
     }
   }
 
+  // Der Login-Check läuft bewusst einmal beim Öffnen der Admin-Seite.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     void check();
 
