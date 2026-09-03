@@ -6,7 +6,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireCopilotAdmin } from "@/lib/copilotSession.server";
-import type { TrainingSource, TrainingStatus, TrainingRunResult, KnowledgeHit } from "@/lib/aiTraining.server";
+import type {
+  TrainingSource,
+  TrainingStatus,
+  TrainingRunResult,
+  KnowledgeHit,
+} from "@/lib/aiTraining.server";
 
 export type { TrainingSource, TrainingStatus, TrainingRunResult, KnowledgeHit };
 

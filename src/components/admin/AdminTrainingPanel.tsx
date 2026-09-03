@@ -61,7 +61,9 @@ export function AdminTrainingPanel() {
         );
         if (res.done) break;
       }
-      setMsg(`Training abgeschlossen — ${embedded} Abschnitte aktualisiert. Keine App-Inhalte verändert.`);
+      setMsg(
+        `Training abgeschlossen — ${embedded} Abschnitte aktualisiert. Keine App-Inhalte verändert.`,
+      );
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Training fehlgeschlagen.");
     } finally {
@@ -212,7 +214,9 @@ export function AdminTrainingPanel() {
           </button>
         </div>
         {hits && hits.length === 0 && (
-          <p className="mt-3 text-sm text-muted-foreground">Keine Treffer — evtl. noch nicht trainiert.</p>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Keine Treffer — evtl. noch nicht trainiert.
+          </p>
         )}
         {hits && hits.length > 0 && (
           <ul className="mt-3 space-y-2">
@@ -237,7 +241,9 @@ export function AdminTrainingPanel() {
         </p>
       )}
       {msg && (
-        <p className="rounded-lg border border-border bg-muted/50 p-3 text-sm text-muted-foreground">{msg}</p>
+        <p className="rounded-lg border border-border bg-muted/50 p-3 text-sm text-muted-foreground">
+          {msg}
+        </p>
       )}
     </div>
   );

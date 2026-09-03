@@ -142,7 +142,9 @@ export function AdminCopilotTab() {
       }
       return next;
     });
-    setEditing((prev) => (prev === null ? null : prev === idx ? null : prev > idx ? prev - 1 : prev));
+    setEditing((prev) =>
+      prev === null ? null : prev === idx ? null : prev > idx ? prev - 1 : prev,
+    );
   };
 
   const grouped = useMemo(() => {

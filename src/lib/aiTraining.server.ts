@@ -15,12 +15,7 @@ const BATCH = 20;
 const MAX_CHUNK = 1400;
 
 export type TrainingSource = "substance" | "site_content" | "ui_text" | "post";
-export const TRAINING_SOURCES: TrainingSource[] = [
-  "substance",
-  "site_content",
-  "ui_text",
-  "post",
-];
+export const TRAINING_SOURCES: TrainingSource[] = ["substance", "site_content", "ui_text", "post"];
 export const SOURCE_LABEL: Record<TrainingSource, string> = {
   substance: "Substanzdatenbank",
   site_content: "Infotexte",
@@ -73,7 +68,12 @@ function substanceText(s: (typeof SUBSTANCES)[number]): string {
       ]
         .filter(Boolean)
         .join(", ");
-      const extra = [d.onset && `Onset ${d.onset}`, d.total && `Dauer ${d.total}`, d.notes, d.riskNotes]
+      const extra = [
+        d.onset && `Onset ${d.onset}`,
+        d.total && `Dauer ${d.total}`,
+        d.notes,
+        d.riskNotes,
+      ]
         .filter(Boolean)
         .join(" · ");
       return `  - ${d.route}: ${vals}${extra ? ` (${extra})` : ""}`;
@@ -87,7 +87,9 @@ function substanceText(s: (typeof SUBSTANCES)[number]): string {
         s.expert.pharmacokinetics && `Pharmakokinetik: ${s.expert.pharmacokinetics}`,
         s.expert.receptorAffinities?.length &&
           `Rezeptoren: ${s.expert.receptorAffinities
-            .map((r) => `${r.target}${r.action ? ` (${r.action})` : ""}${r.ki ? ` Ki ${r.ki}` : ""}`)
+            .map(
+              (r) => `${r.target}${r.action ? ` (${r.action})` : ""}${r.ki ? ` Ki ${r.ki}` : ""}`,
+            )
             .join("; ")}`,
         s.expert.notes,
       ]
@@ -120,7 +122,13 @@ export async function buildCorpus(sources: TrainingSource[]): Promise<Doc[]> {
   if (sources.includes("substance")) {
     for (const s of SUBSTANCES) {
       chunk(substanceText(s)).forEach((c, i) =>
-        docs.push({ source: "substance", source_id: s.id, chunk_index: i, title: s.name, content: c }),
+        docs.push({
+          source: "substance",
+          source_id: s.id,
+          chunk_index: i,
+          title: s.name,
+          content: c,
+        }),
       );
     }
   }
@@ -280,7 +288,9 @@ export async function runTrainingBatch(
 
   // Verwaiste Abschnitte entfernen (nur innerhalb der gewählten Quellen).
   let removed = 0;
-  const stale = existing.filter((e) => sources.includes(e.source as TrainingSource) && !corpusKeys.has(keyOf(e)));
+  const stale = existing.filter(
+    (e) => sources.includes(e.source as TrainingSource) && !corpusKeys.has(keyOf(e)),
+  );
   for (const s of stale) {
     await supabaseAdmin
       .from("ai_knowledge")
@@ -316,7 +326,13 @@ export async function runTrainingBatch(
   if (error) throw new Error(error.message);
 
   const remaining = pending.length - batch.length;
-  return { embedded: batch.length, removed, remaining, total: corpus.length, done: remaining === 0 };
+  return {
+    embedded: batch.length,
+    removed,
+    remaining,
+    total: corpus.length,
+    done: remaining === 0,
+  };
 }
 
 export async function clearKnowledge(sources: TrainingSource[]): Promise<number> {
