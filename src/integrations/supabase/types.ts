@@ -191,6 +191,45 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_knowledge: {
+        Row: {
+          checksum: string
+          chunk_index: number
+          content: string
+          embedding: string
+          id: string
+          model_version: string
+          source: string
+          source_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          checksum: string
+          chunk_index?: number
+          content: string
+          embedding: string
+          id?: string
+          model_version?: string
+          source: string
+          source_id: string
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          checksum?: string
+          chunk_index?: number
+          content?: string
+          embedding?: string
+          id?: string
+          model_version?: string
+          source?: string
+          source_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       ai_settings: {
         Row: {
           answer_style: string
@@ -580,6 +619,16 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      match_ai_knowledge: {
+        Args: { match_count?: number; query_embedding: string }
+        Returns: {
+          content: string
+          similarity: number
+          source: string
+          source_id: string
+          title: string
+        }[]
       }
     }
     Enums: {

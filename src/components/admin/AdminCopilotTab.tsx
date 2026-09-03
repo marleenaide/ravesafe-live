@@ -46,8 +46,9 @@ import {
   type RiskLevel,
 } from "@/lib/copilotChecks";
 import { THEME_TOKENS, setThemePreview, refreshTheme, type ThemeMap } from "@/lib/theme";
+import { AdminTrainingPanel } from "@/components/admin/AdminTrainingPanel";
 
-type Mode = "auftrag" | "analyse" | "diagnose" | "design" | "verlauf";
+type Mode = "auftrag" | "analyse" | "diagnose" | "design" | "training" | "verlauf";
 
 type ChatEntry =
   | { role: "admin"; text: string }
@@ -141,7 +142,9 @@ export function AdminCopilotTab() {
       }
       return next;
     });
-    setEditing((prev) => (prev === null ? null : prev === idx ? null : prev > idx ? prev - 1 : prev));
+    setEditing((prev) =>
+      prev === null ? null : prev === idx ? null : prev > idx ? prev - 1 : prev,
+    );
   };
 
   const grouped = useMemo(() => {
@@ -409,6 +412,7 @@ export function AdminCopilotTab() {
               ["analyse", "Analyse"],
               ["diagnose", "Diagnose"],
               ["design", "Design"],
+              ["training", "Training"],
               ["verlauf", "Verlauf"],
             ] as [Mode, string][]
           ).map(([id, label]) => (
@@ -926,6 +930,8 @@ export function AdminCopilotTab() {
       )}
 
       {/* Verlauf */}
+      {mode === "training" && <AdminTrainingPanel />}
+
       {mode === "verlauf" && (
         <div className="glass rounded-2xl p-4 space-y-3">
           <div className="flex items-center justify-between">
@@ -1060,7 +1066,7 @@ export function AdminCopilotTab() {
         </div>
       )}
 
-      {mode !== "auftrag" && mode !== "analyse" && (err || msg) && (
+      {mode !== "auftrag" && mode !== "analyse" && mode !== "training" && (err || msg) && (
         <div className="glass rounded-2xl p-3 text-xs">
           {err && <p className="text-destructive">{err}</p>}
           {msg && <p className="text-primary">{msg}</p>}
