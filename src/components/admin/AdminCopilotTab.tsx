@@ -705,9 +705,7 @@ export function AdminCopilotTab() {
                                   <Pencil className="h-3 w-3" /> Bearbeiten
                                 </button>
                                 <button
-                                  onClick={() =>
-                                    setProposals((prev) => prev.filter((_, j) => j !== i))
-                                  }
+                                  onClick={() => rejectProposal(i)}
                                   className="inline-flex items-center gap-1 rounded-full glass px-3 py-1 text-[11px]"
                                 >
                                   <X className="h-3 w-3" /> Ablehnen
