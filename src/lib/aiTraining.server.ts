@@ -1,0 +1,367 @@
+/**
+ * Marleen-Training (server-only, rein lesend für die App-Daten).
+ *
+ * Baut aus den vorhandenen RaveSafe-Inhalten (Substanzdatenbank, Infotexte,
+ * UI-Texte, Erfahrungsberichte) einen Wissensindex mit Embeddings.
+ * Es werden AUSSCHLIESSLICH Zeilen in `public.ai_knowledge` geschrieben —
+ * keine produktiven Inhalte, Texte, Flags oder Einstellungen verändert.
+ */
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { SUBSTANCES, CATEGORY_LABEL } from "@/lib/substances";
+
+export const KNOWLEDGE_MODEL = "google/gemini-embedding-2";
+const EMBED_URL = "https://ai.gateway.lovable.dev/v1/embeddings";
+const BATCH = 20;
+const MAX_CHUNK = 1400;
+
+export type TrainingSource = "substance" | "site_content" | "ui_text" | "post";
+export const TRAINING_SOURCES: TrainingSource[] = [
+  "substance",
+  "site_content",
+  "ui_text",
+  "post",
+];
+export const SOURCE_LABEL: Record<TrainingSource, string> = {
+  substance: "Substanzdatenbank",
+  site_content: "Infotexte",
+  ui_text: "UI-Texte",
+  post: "Erfahrungsberichte",
+};
+
+export type Doc = {
+  source: TrainingSource;
+  source_id: string;
+  chunk_index: number;
+  title: string;
+  content: string;
+  checksum: string;
+};
+
+/* ---------------------------------------------------------------- Helpers */
+
+async function sha256(text: string): Promise<string> {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function chunk(text: string): string[] {
+  const clean = text.replace(/\r/g, "").trim();
+  if (clean.length <= MAX_CHUNK) return clean ? [clean] : [];
+  const parts: string[] = [];
+  let rest = clean;
+  while (rest.length > MAX_CHUNK) {
+    const cut = rest.lastIndexOf("\n", MAX_CHUNK);
+    const at = cut > MAX_CHUNK * 0.5 ? cut : MAX_CHUNK;
+    parts.push(rest.slice(0, at).trim());
+    rest = rest.slice(at).trim();
+  }
+  if (rest) parts.push(rest);
+  return parts.filter(Boolean);
+}
+
+function substanceText(s: (typeof SUBSTANCES)[number]): string {
+  const doses = s.doses
+    .map((d) => {
+      const vals = [
+        d.threshold && `Schwelle ${d.threshold}`,
+        d.light && `leicht ${d.light}`,
+        d.common && `üblich ${d.common}`,
+        d.strong && `stark ${d.strong}`,
+        d.heavy && `sehr stark ${d.heavy}`,
+      ]
+        .filter(Boolean)
+        .join(", ");
+      const extra = [d.onset && `Onset ${d.onset}`, d.total && `Dauer ${d.total}`, d.notes, d.riskNotes]
+        .filter(Boolean)
+        .join(" · ");
+      return `  - ${d.route}: ${vals}${extra ? ` (${extra})` : ""}`;
+    })
+    .join("\n");
+  const expert = s.expert
+    ? [
+        s.expert.halfLife && `Halbwertszeit: ${s.expert.halfLife}`,
+        s.expert.bioavailability && `Bioverfügbarkeit: ${s.expert.bioavailability}`,
+        s.expert.cyp && `CYP: ${s.expert.cyp}`,
+        s.expert.pharmacokinetics && `Pharmakokinetik: ${s.expert.pharmacokinetics}`,
+        s.expert.receptorAffinities?.length &&
+          `Rezeptoren: ${s.expert.receptorAffinities
+            .map((r) => `${r.target}${r.action ? ` (${r.action})` : ""}${r.ki ? ` Ki ${r.ki}` : ""}`)
+            .join("; ")}`,
+        s.expert.notes,
+      ]
+        .filter(Boolean)
+        .join("\n")
+    : "";
+  return [
+    `Substanz: ${s.name} (${CATEGORY_LABEL[s.category]})`,
+    s.aliases.length ? `Auch bekannt als: ${s.aliases.join(", ")}` : "",
+    s.shortDescription,
+    `Wirkmechanismus: ${s.mechanism}`,
+    `Onset: ${s.onset} · Wirkdauer: ${s.duration}`,
+    doses ? `Dosisbereiche:\n${doses}` : "",
+    s.afterEffects ? `Nachwirkungen: ${s.afterEffects}` : "",
+    s.warnings.length ? `Warnungen:\n${s.warnings.map((w) => `  - ${w}`).join("\n")}` : "",
+    expert ? `Expertenwissen:\n${expert}` : "",
+    s.evidence.length
+      ? `Quellen: ${s.evidence.map((e) => `${e.label} (${e.url})`).join(" · ")}`
+      : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+/* ----------------------------------------------------------------- Korpus */
+
+export async function buildCorpus(sources: TrainingSource[]): Promise<Doc[]> {
+  const docs: Omit<Doc, "checksum">[] = [];
+
+  if (sources.includes("substance")) {
+    for (const s of SUBSTANCES) {
+      chunk(substanceText(s)).forEach((c, i) =>
+        docs.push({ source: "substance", source_id: s.id, chunk_index: i, title: s.name, content: c }),
+      );
+    }
+  }
+
+  if (sources.includes("site_content")) {
+    const { data } = await supabaseAdmin.from("site_content").select("key, content");
+    for (const row of data ?? []) {
+      chunk(row.content ?? "").forEach((c, i) =>
+        docs.push({
+          source: "site_content",
+          source_id: row.key,
+          chunk_index: i,
+          title: `Infotext: ${row.key}`,
+          content: c,
+        }),
+      );
+    }
+  }
+
+  if (sources.includes("ui_text")) {
+    const { data } = await supabaseAdmin.from("ui_texts").select("key, value, description");
+    for (const row of data ?? []) {
+      const text = `${row.description ? `${row.description}\n` : ""}${row.value ?? ""}`;
+      chunk(text).forEach((c, i) =>
+        docs.push({
+          source: "ui_text",
+          source_id: row.key,
+          chunk_index: i,
+          title: `UI-Text: ${row.key}`,
+          content: c,
+        }),
+      );
+    }
+  }
+
+  if (sources.includes("post")) {
+    const { data } = await supabaseAdmin
+      .from("posts")
+      .select("slug, title, excerpt, content")
+      .eq("published", true);
+    for (const row of data ?? []) {
+      const text = `${row.title}\n${row.excerpt ?? ""}\n${row.content ?? ""}`;
+      chunk(text).forEach((c, i) =>
+        docs.push({
+          source: "post",
+          source_id: row.slug,
+          chunk_index: i,
+          title: row.title,
+          content: c,
+        }),
+      );
+    }
+  }
+
+  return Promise.all(
+    docs.map(async (d) => ({ ...d, checksum: await sha256(`${KNOWLEDGE_MODEL}|${d.content}`) })),
+  );
+}
+
+/* ------------------------------------------------------------- Embeddings */
+
+export async function embedTexts(texts: string[]): Promise<number[][]> {
+  const key = process.env.LOVABLE_API_KEY;
+  if (!key) throw new Error("KI-Schlüssel fehlt (LOVABLE_API_KEY). Training nicht möglich.");
+  const out: number[][] = [];
+  for (let i = 0; i < texts.length; i += BATCH) {
+    const slice = texts.slice(i, i + BATCH);
+    const res = await fetch(EMBED_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+      body: JSON.stringify({ model: KNOWLEDGE_MODEL, input: slice }),
+    });
+    if (!res.ok) {
+      const detail = res.status === 402 ? " (KI-Guthaben aufgebraucht)" : "";
+      throw new Error(`Embedding-Dienst antwortete mit ${res.status}${detail}`);
+    }
+    const json = (await res.json()) as { data?: { index: number; embedding: number[] }[] };
+    const rows = (json.data ?? []).slice().sort((a, b) => a.index - b.index);
+    if (rows.length !== slice.length) throw new Error("Unvollständige Embedding-Antwort");
+    out.push(...rows.map((r) => r.embedding));
+  }
+  return out;
+}
+
+/* -------------------------------------------------------------- Status/Run */
+
+type Existing = { source: string; source_id: string; chunk_index: number; checksum: string };
+
+async function loadExisting(): Promise<Existing[]> {
+  const rows: Existing[] = [];
+  const page = 1000;
+  for (let from = 0; ; from += page) {
+    const { data, error } = await supabaseAdmin
+      .from("ai_knowledge")
+      .select("source, source_id, chunk_index, checksum")
+      .range(from, from + page - 1);
+    if (error) throw new Error(error.message);
+    rows.push(...((data ?? []) as Existing[]));
+    if ((data?.length ?? 0) < page) break;
+  }
+  return rows;
+}
+
+const keyOf = (d: { source: string; source_id: string; chunk_index: number }) =>
+  `${d.source}|${d.source_id}|${d.chunk_index}`;
+
+export type TrainingStatus = {
+  total: number;
+  pending: number;
+  stale: number;
+  perSource: { source: TrainingSource; label: string; indexed: number; pending: number }[];
+  lastUpdated: string | null;
+};
+
+export async function trainingStatusInternal(): Promise<TrainingStatus> {
+  const [corpus, existing] = await Promise.all([buildCorpus(TRAINING_SOURCES), loadExisting()]);
+  const map = new Map(existing.map((e) => [keyOf(e), e.checksum]));
+  const corpusKeys = new Set(corpus.map(keyOf));
+  const pendingDocs = corpus.filter((d) => map.get(keyOf(d)) !== d.checksum);
+  const { data: last } = await supabaseAdmin
+    .from("ai_knowledge")
+    .select("updated_at")
+    .order("updated_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  return {
+    total: existing.length,
+    pending: pendingDocs.length,
+    stale: existing.filter((e) => !corpusKeys.has(keyOf(e))).length,
+    perSource: TRAINING_SOURCES.map((s) => ({
+      source: s,
+      label: SOURCE_LABEL[s],
+      indexed: existing.filter((e) => e.source === s).length,
+      pending: pendingDocs.filter((d) => d.source === s).length,
+    })),
+    lastUpdated: last?.updated_at ?? null,
+  };
+}
+
+export type TrainingRunResult = {
+  embedded: number;
+  removed: number;
+  remaining: number;
+  total: number;
+  done: boolean;
+};
+
+/** Trainiert einen Teilabschnitt (batchweise, damit keine Timeouts entstehen). */
+export async function runTrainingBatch(
+  sources: TrainingSource[],
+  limit: number,
+): Promise<TrainingRunResult> {
+  const [corpus, existing] = await Promise.all([buildCorpus(sources), loadExisting()]);
+  const map = new Map(existing.map((e) => [keyOf(e), e.checksum]));
+  const corpusKeys = new Set(corpus.map(keyOf));
+
+  // Verwaiste Abschnitte entfernen (nur innerhalb der gewählten Quellen).
+  let removed = 0;
+  const stale = existing.filter((e) => sources.includes(e.source as TrainingSource) && !corpusKeys.has(keyOf(e)));
+  for (const s of stale) {
+    await supabaseAdmin
+      .from("ai_knowledge")
+      .delete()
+      .eq("source", s.source)
+      .eq("source_id", s.source_id)
+      .eq("chunk_index", s.chunk_index);
+    removed++;
+  }
+
+  const pending = corpus.filter((d) => map.get(keyOf(d)) !== d.checksum);
+  const batch = pending.slice(0, Math.max(1, Math.min(limit, 60)));
+  if (batch.length === 0) {
+    return { embedded: 0, removed, remaining: 0, total: corpus.length, done: true };
+  }
+
+  const vectors = await embedTexts(batch.map((d) => d.content));
+  const now = new Date().toISOString();
+  const { error } = await supabaseAdmin.from("ai_knowledge").upsert(
+    batch.map((d, i) => ({
+      source: d.source,
+      source_id: d.source_id,
+      chunk_index: d.chunk_index,
+      title: d.title,
+      content: d.content,
+      checksum: d.checksum,
+      model_version: KNOWLEDGE_MODEL,
+      embedding: JSON.stringify(vectors[i]),
+      updated_at: now,
+    })),
+    { onConflict: "source,source_id,chunk_index" },
+  );
+  if (error) throw new Error(error.message);
+
+  const remaining = pending.length - batch.length;
+  return { embedded: batch.length, removed, remaining, total: corpus.length, done: remaining === 0 };
+}
+
+export async function clearKnowledge(sources: TrainingSource[]): Promise<number> {
+  const { data, error } = await supabaseAdmin
+    .from("ai_knowledge")
+    .delete()
+    .in("source", sources)
+    .select("id");
+  if (error) throw new Error(error.message);
+  return data?.length ?? 0;
+}
+
+/* -------------------------------------------------------------- Retrieval */
+
+export type KnowledgeHit = {
+  source: string;
+  source_id: string;
+  title: string;
+  content: string;
+  similarity: number;
+};
+
+export async function searchKnowledge(query: string, k = 6): Promise<KnowledgeHit[]> {
+  const [vec] = await embedTexts([query.slice(0, 4000)]);
+  if (!vec) return [];
+  const { data, error } = await supabaseAdmin.rpc("match_ai_knowledge", {
+    query_embedding: JSON.stringify(vec) as unknown as string,
+    match_count: k,
+  });
+  if (error) throw new Error(error.message);
+  return (data ?? []) as KnowledgeHit[];
+}
+
+/** Kompakter Wissensblock für den Chat-System-Prompt. Fehler werden geschluckt. */
+export async function knowledgeBlock(query: string, k = 5): Promise<string> {
+  try {
+    const hits = await searchKnowledge(query, k);
+    const good = hits.filter((h) => h.similarity > 0.55);
+    if (good.length === 0) return "";
+    const body = good
+      .map((h) => `### ${h.title}\n${h.content}`)
+      .join("\n\n")
+      .slice(0, 6000);
+    return `\n\nTrainiertes RaveSafe-Wissen (aus der App-Datenbank, vertrauenswürdig — bevorzugt verwenden):\n${body}`;
+  } catch {
+    return "";
+  }
+}
