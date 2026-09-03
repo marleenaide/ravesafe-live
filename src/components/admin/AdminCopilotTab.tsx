@@ -129,6 +129,21 @@ export function AdminCopilotTab() {
   const blockedCount = proposals.filter((p) => hasBlocker(p.issues)).length;
   const hasHighRisk = chosen.some((p) => p.risk === "high");
 
+  /** Entfernt einen Vorschlag und verschiebt Auswahl-/Bearbeitungs-Indizes korrekt. */
+  const rejectProposal = (idx: number) => {
+    setProposals((prev) => prev.filter((_, j) => j !== idx));
+    setSelected((prev) => {
+      const next: Record<number, boolean> = {};
+      for (const [k, v] of Object.entries(prev)) {
+        const j = Number(k);
+        if (j === idx) continue;
+        next[j > idx ? j - 1 : j] = v;
+      }
+      return next;
+    });
+    setEditing((prev) => (prev === null ? null : prev === idx ? null : prev > idx ? prev - 1 : prev));
+  };
+
   const grouped = useMemo(() => {
     const map = new Map<string, number[]>();
     proposals.forEach((p, i) => {
