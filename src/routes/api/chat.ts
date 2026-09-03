@@ -7,6 +7,7 @@ import { SUBSTANCES, CATEGORY_LABEL } from "@/lib/substances";
 import { AI_MODEL, AI_PERSONA_BLOCK } from "@/lib/ai-config";
 import { guardRequest } from "@/lib/apiGuard";
 import { loadAiSettings, isGroqHealthy } from "@/lib/aiSettings.server";
+import { knowledgeBlock } from "@/lib/aiTraining.server";
 
 // Kompakter Index: nur Name + Kategorie + 1-Zeiler. Evidenz-Links holt sich
 // das Modell bei Bedarf über den Verweis auf /substances — sonst sprengt der
@@ -159,11 +160,24 @@ export const Route = createFileRoute("/api/chat")({
             ? `\n\nGESPERRTE THEMEN: Zu diesen Themen gibst du keine Auskunft, sondern lehnst freundlich ab und lenkst auf Harm Reduction um:\n${blockedTopics.map((t) => `- ${t}`).join("\n")}`
             : "");
 
+        // Trainiertes Wissen (Embeddings-Index) zur letzten Nutzerfrage abrufen.
+        const lastUser = [...safeMessages]
+          .reverse()
+          .find((m) => (m as { role?: string }).role === "user") as
+          | { parts?: { type?: string; text?: string }[] }
+          | undefined;
+        const lastText = (lastUser?.parts ?? [])
+          .filter((p) => p?.type === "text" && typeof p.text === "string")
+          .map((p) => p.text as string)
+          .join(" ")
+          .slice(0, 1000);
+        const learnedBlock = lastText.trim().length > 2 ? await knowledgeBlock(lastText) : "";
+
         try {
           const result = streamText({
             model,
             temperature: settings.temperature,
-            system: SYSTEM_PROMPT + profileBlock + ctxBlock + modeBlock + adminBlock,
+            system: SYSTEM_PROMPT + learnedBlock + profileBlock + ctxBlock + modeBlock + adminBlock,
             messages: await convertToModelMessages(safeMessages as UIMessage[]),
           });
           return result.toUIMessageStreamResponse({
