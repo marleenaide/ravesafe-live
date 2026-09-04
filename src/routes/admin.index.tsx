@@ -131,38 +131,136 @@ type Tab =
 
 const TAB_KEY = "ravesave_admin_tab";
 
-const TAB_GROUPS: { group: string; items: { id: Tab; label: string }[] }[] = [
+type TabItem = { id: Tab; label: string; desc: string; icon: LucideIcon; keywords?: string };
+
+const TAB_GROUPS: { group: string; hint: string; items: TabItem[] }[] = [
   {
     group: "Inhalt & Seiten",
+    hint: "Was Besucher sehen",
     items: [
-      { id: "pages", label: "Seiten" },
-      { id: "info", label: "Info-Texte" },
-      { id: "texts", label: "Alle Texte" },
-      { id: "substances", label: "Substanzen" },
-      { id: "posts", label: "Beiträge" },
-      { id: "submissions", label: "Einsendungen" },
+      {
+        id: "pages",
+        label: "Seiten",
+        desc: "Seiten an- oder abschalten",
+        icon: LayoutGrid,
+        keywords: "sperren freigeben feature flags routen",
+      },
+      {
+        id: "info",
+        label: "Info-Texte",
+        desc: "Längere redaktionelle Inhalte",
+        icon: FileText,
+        keywords: "artikel wissen inhalte",
+      },
+      {
+        id: "texts",
+        label: "Alle Texte",
+        desc: "Beschriftungen der Oberfläche",
+        icon: Type,
+        keywords: "ui labels buttons übersetzung",
+      },
+      {
+        id: "substances",
+        label: "Substanzen",
+        desc: "Angaben und Warnhinweise",
+        icon: FlaskConical,
+        keywords: "dosis wirkung mix daten",
+      },
+      {
+        id: "posts",
+        label: "Beiträge",
+        desc: "Erfahrungsberichte verwalten",
+        icon: Newspaper,
+        keywords: "blog erfahrungen veröffentlichen",
+      },
+      {
+        id: "submissions",
+        label: "Einsendungen",
+        desc: "Eingereichte Beiträge prüfen",
+        icon: Inbox,
+        keywords: "leser vorschläge moderation",
+      },
     ],
   },
   {
     group: "KI & Design",
+    hint: "Marleen und Aussehen",
     items: [
-      { id: "copilot", label: "Copilot (Live-Änderungen)" },
-      { id: "ai", label: "KI (Marleen)" },
-      { id: "quality", label: "Quality Check" },
-      { id: "design", label: "Design Studio (Code)" },
+      {
+        id: "copilot",
+        label: "Copilot",
+        desc: "Änderungen per Prompt — mit Bestätigung",
+        icon: Sparkles,
+        keywords: "ki änderungen live prompt",
+      },
+      {
+        id: "ai",
+        label: "KI (Marleen)",
+        desc: "Modell, Ton und Regeln",
+        icon: Bot,
+        keywords: "provider groq modell persona",
+      },
+      {
+        id: "quality",
+        label: "Quality Check",
+        desc: "Marleens Antworten testen",
+        icon: BadgeCheck,
+        keywords: "test qualität antworten",
+      },
+      {
+        id: "design",
+        label: "Design Studio",
+        desc: "Code und Aussehen (fortgeschritten)",
+        icon: Palette,
+        keywords: "farben theme code github",
+      },
     ],
   },
   {
     group: "Betrieb",
+    hint: "Zahlen, Zugänge, Technik",
     items: [
-      { id: "stats", label: "Statistik" },
-      { id: "sessions", label: "Live-Sessions" },
-      { id: "users", label: "Nutzer & Daten" },
-      { id: "keys", label: "Keys & Zugänge" },
-      { id: "dev", label: "Entwickler & App" },
+      {
+        id: "stats",
+        label: "Statistik",
+        desc: "Besuche, Routen, Ereignisse",
+        icon: BarChart3,
+        keywords: "analytics zahlen besucher",
+      },
+      {
+        id: "sessions",
+        label: "Live-Sessions",
+        desc: "Wer gerade online ist",
+        icon: Radio,
+        keywords: "aktiv online jetzt",
+      },
+      {
+        id: "users",
+        label: "Nutzer & Daten",
+        desc: "Konten und gespeicherte Daten",
+        icon: Users,
+        keywords: "accounts löschen dsgvo",
+      },
+      {
+        id: "keys",
+        label: "Keys & Zugänge",
+        desc: "Admin-Code, Recovery, Gerätelinks",
+        icon: KeyRound,
+        keywords: "passwort passkey token secrets login",
+      },
+      {
+        id: "dev",
+        label: "Entwickler & App",
+        desc: "Export, PWA, technische Details",
+        icon: Wrench,
+        keywords: "backup snapshot deploy",
+      },
     ],
   },
 ];
+
+const ALL_TABS: TabItem[] = TAB_GROUPS.flatMap((g) => g.items);
+
 
 function AdminPage() {
   const [authState, setAuthState] = useState<"checking" | "in" | "out" | "renew">("checking");
