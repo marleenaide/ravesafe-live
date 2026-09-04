@@ -112,7 +112,34 @@ export function AdminAiTab() {
       </p>
 
       {err && <p className="rounded-xl bg-destructive/10 p-3 text-xs text-destructive">{err}</p>}
-      {msg && <p className="rounded-xl bg-primary/10 p-3 text-xs">{msg}</p>}
+
+      <section className="glass rounded-2xl p-4 space-y-3">
+        <h3 className="flex items-center gap-2 text-sm font-semibold">
+          <Smartphone className="h-4 w-4" /> Schnell-Profile
+        </h3>
+        <p className="text-xs text-muted-foreground">
+          Ein Klick setzt Modell, Kreativität, Antworttiefe und Regeln passend — danach unten
+          speichern.
+        </p>
+        <div className="grid gap-2 sm:grid-cols-3">
+          {AI_PRESETS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => applyPreset(p.id)}
+              className={`rounded-xl border px-3 py-2 text-left text-xs transition ${
+                activePreset === p.id
+                  ? "border-primary bg-primary/10"
+                  : "border-border hover:bg-muted/50"
+              }`}
+            >
+              <span className="block text-sm font-medium">{p.label}</span>
+              <span className="block text-muted-foreground">{p.hint}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
 
       <section className="glass rounded-2xl p-4 space-y-3">
         <label className="flex items-center justify-between gap-3">
