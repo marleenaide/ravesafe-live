@@ -162,8 +162,9 @@
     z-index: -2;
     pointer-events: none;
     background:
-      radial-gradient(60vw 40vh at 12% -5%, oklch(0.6 0.23 300 / 0.16), transparent 70%),
-      radial-gradient(50vw 35vh at 95% 8%, oklch(0.66 0.22 345 / 0.1), transparent 70%);
+      radial-gradient(60vw 40vh at 12% -5%, oklch(0.62 0.25 330 / 0.2), transparent 70%),
+      radial-gradient(50vw 35vh at 95% 8%, oklch(0.78 0.15 200 / 0.12), transparent 70%);
+
   }
   body::after {
     content: "";
