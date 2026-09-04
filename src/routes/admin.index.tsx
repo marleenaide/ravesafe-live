@@ -265,11 +265,30 @@ const ALL_TABS: TabItem[] = TAB_GROUPS.flatMap((g) => g.items);
 function AdminPage() {
   const [authState, setAuthState] = useState<"checking" | "in" | "out" | "renew">("checking");
   const [tab, setTab] = useState<Tab>(() => (readLs(TAB_KEY) as Tab | null) ?? "pages");
+  const [query, setQuery] = useState("");
+  const [navOpen, setNavOpen] = useState(false);
+
+  const active = ALL_TABS.find((t) => t.id === tab) ?? ALL_TABS[0]!;
+  const ActiveIcon = active.icon;
+
+  const visibleGroups = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return TAB_GROUPS;
+    return TAB_GROUPS.map((g) => ({
+      ...g,
+      items: g.items.filter((t) =>
+        `${t.label} ${t.desc} ${t.keywords ?? ""} ${g.group}`.toLowerCase().includes(q),
+      ),
+    })).filter((g) => g.items.length > 0);
+  }, [query]);
 
   function selectTab(next: Tab) {
     setTab(next);
     writeLs(TAB_KEY, next);
+    setNavOpen(false);
+    setQuery("");
   }
+
 
   async function tryDeviceLogin(): Promise<boolean> {
     if (typeof window === "undefined") return false;
