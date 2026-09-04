@@ -15,7 +15,7 @@ import type {
 
 export type { TrainingSource, TrainingStatus, TrainingRunResult, KnowledgeHit };
 
-const SourceEnum = z.enum(["substance", "site_content", "ui_text", "post"]);
+const SourceEnum = z.enum(["substance", "mix", "safety", "site_content", "ui_text", "post"]);
 const SourcesInput = z.object({ sources: z.array(SourceEnum).min(1) });
 
 export const trainingStatus = createServerFn({ method: "GET" }).handler(async () => {
