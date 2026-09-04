@@ -143,6 +143,28 @@ export function AdminAiTab() {
   const set = <K extends keyof AiSettings>(k: K, v: AiSettings[K]) =>
     setS((prev) => ({ ...prev, [k]: v }));
 
+  const activePreset = AI_PRESETS.find(
+    (p) =>
+      p.values.model === s.model &&
+      Math.abs(p.values.temperature - s.temperature) < 0.001 &&
+      p.values.answer_style === s.answer_style,
+  )?.id;
+
+  function applyPreset(id: PresetId) {
+    const p = AI_PRESETS.find((x) => x.id === id);
+    if (!p) return;
+    setS((prev) => ({
+      ...prev,
+      model: p.values.model,
+      temperature: p.values.temperature,
+      answer_style: p.values.answer_style,
+      max_messages: p.values.max_messages,
+      extra_rules: p.values.extra_rules || prev.extra_rules,
+    }));
+    setMsg(`Profil „${p.label}“ übernommen — noch nicht gespeichert.`);
+  }
+
+
   if (loading) {
     return <p className="text-sm text-muted-foreground">Lade KI-Einstellungen…</p>;
   }
