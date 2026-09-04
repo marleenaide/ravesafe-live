@@ -14,7 +14,26 @@ import {
   Delete,
   ArrowLeft,
   Mail,
+  Search,
+  X,
+  ChevronDown,
+  LayoutGrid,
+  FileText,
+  Type,
+  FlaskConical,
+  Newspaper,
+  Inbox,
+  Bot,
+  Sparkles,
+  BadgeCheck,
+  Palette,
+  BarChart3,
+  Radio,
+  Users,
+  Wrench,
+  type LucideIcon,
 } from "lucide-react";
+
 import { slugify, type Post } from "@/lib/posts";
 import {
   adminLogin,
@@ -112,47 +131,164 @@ type Tab =
 
 const TAB_KEY = "ravesave_admin_tab";
 
-const TAB_GROUPS: { group: string; items: { id: Tab; label: string }[] }[] = [
+type TabItem = { id: Tab; label: string; desc: string; icon: LucideIcon; keywords?: string };
+
+const TAB_GROUPS: { group: string; hint: string; items: TabItem[] }[] = [
   {
     group: "Inhalt & Seiten",
+    hint: "Was Besucher sehen",
     items: [
-      { id: "pages", label: "Seiten" },
-      { id: "info", label: "Info-Texte" },
-      { id: "texts", label: "Alle Texte" },
-      { id: "substances", label: "Substanzen" },
-      { id: "posts", label: "Beiträge" },
-      { id: "submissions", label: "Einsendungen" },
+      {
+        id: "pages",
+        label: "Seiten",
+        desc: "Seiten an- oder abschalten",
+        icon: LayoutGrid,
+        keywords: "sperren freigeben feature flags routen",
+      },
+      {
+        id: "info",
+        label: "Info-Texte",
+        desc: "Längere redaktionelle Inhalte",
+        icon: FileText,
+        keywords: "artikel wissen inhalte",
+      },
+      {
+        id: "texts",
+        label: "Alle Texte",
+        desc: "Beschriftungen der Oberfläche",
+        icon: Type,
+        keywords: "ui labels buttons übersetzung",
+      },
+      {
+        id: "substances",
+        label: "Substanzen",
+        desc: "Angaben und Warnhinweise",
+        icon: FlaskConical,
+        keywords: "dosis wirkung mix daten",
+      },
+      {
+        id: "posts",
+        label: "Beiträge",
+        desc: "Erfahrungsberichte verwalten",
+        icon: Newspaper,
+        keywords: "blog erfahrungen veröffentlichen",
+      },
+      {
+        id: "submissions",
+        label: "Einsendungen",
+        desc: "Eingereichte Beiträge prüfen",
+        icon: Inbox,
+        keywords: "leser vorschläge moderation",
+      },
     ],
   },
   {
     group: "KI & Design",
+    hint: "Marleen und Aussehen",
     items: [
-      { id: "copilot", label: "Copilot (Live-Änderungen)" },
-      { id: "ai", label: "KI (Marleen)" },
-      { id: "quality", label: "Quality Check" },
-      { id: "design", label: "Design Studio (Code)" },
+      {
+        id: "copilot",
+        label: "Copilot",
+        desc: "Änderungen per Prompt — mit Bestätigung",
+        icon: Sparkles,
+        keywords: "ki änderungen live prompt",
+      },
+      {
+        id: "ai",
+        label: "KI (Marleen)",
+        desc: "Modell, Ton und Regeln",
+        icon: Bot,
+        keywords: "provider groq modell persona",
+      },
+      {
+        id: "quality",
+        label: "Quality Check",
+        desc: "Marleens Antworten testen",
+        icon: BadgeCheck,
+        keywords: "test qualität antworten",
+      },
+      {
+        id: "design",
+        label: "Design Studio",
+        desc: "Code und Aussehen (fortgeschritten)",
+        icon: Palette,
+        keywords: "farben theme code github",
+      },
     ],
   },
   {
     group: "Betrieb",
+    hint: "Zahlen, Zugänge, Technik",
     items: [
-      { id: "stats", label: "Statistik" },
-      { id: "sessions", label: "Live-Sessions" },
-      { id: "users", label: "Nutzer & Daten" },
-      { id: "keys", label: "Keys & Zugänge" },
-      { id: "dev", label: "Entwickler & App" },
+      {
+        id: "stats",
+        label: "Statistik",
+        desc: "Besuche, Routen, Ereignisse",
+        icon: BarChart3,
+        keywords: "analytics zahlen besucher",
+      },
+      {
+        id: "sessions",
+        label: "Live-Sessions",
+        desc: "Wer gerade online ist",
+        icon: Radio,
+        keywords: "aktiv online jetzt",
+      },
+      {
+        id: "users",
+        label: "Nutzer & Daten",
+        desc: "Konten und gespeicherte Daten",
+        icon: Users,
+        keywords: "accounts löschen dsgvo",
+      },
+      {
+        id: "keys",
+        label: "Keys & Zugänge",
+        desc: "Admin-Code, Recovery, Gerätelinks",
+        icon: KeyRound,
+        keywords: "passwort passkey token secrets login",
+      },
+      {
+        id: "dev",
+        label: "Entwickler & App",
+        desc: "Export, PWA, technische Details",
+        icon: Wrench,
+        keywords: "backup snapshot deploy",
+      },
     ],
   },
 ];
 
+const ALL_TABS: TabItem[] = TAB_GROUPS.flatMap((g) => g.items);
+
+
 function AdminPage() {
   const [authState, setAuthState] = useState<"checking" | "in" | "out" | "renew">("checking");
   const [tab, setTab] = useState<Tab>(() => (readLs(TAB_KEY) as Tab | null) ?? "pages");
+  const [query, setQuery] = useState("");
+  const [navOpen, setNavOpen] = useState(false);
+
+  const active = ALL_TABS.find((t) => t.id === tab) ?? ALL_TABS[0]!;
+  const ActiveIcon = active.icon;
+
+  const visibleGroups = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return TAB_GROUPS;
+    return TAB_GROUPS.map((g) => ({
+      ...g,
+      items: g.items.filter((t) =>
+        `${t.label} ${t.desc} ${t.keywords ?? ""} ${g.group}`.toLowerCase().includes(q),
+      ),
+    })).filter((g) => g.items.length > 0);
+  }, [query]);
 
   function selectTab(next: Tab) {
     setTab(next);
     writeLs(TAB_KEY, next);
+    setNavOpen(false);
+    setQuery("");
   }
+
 
   async function tryDeviceLogin(): Promise<boolean> {
     if (typeof window === "undefined") return false;
@@ -252,70 +388,140 @@ function AdminPage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Admin</h1>
           <p className="text-xs text-muted-foreground">
-            Seiten an-/abschalten · Texte bearbeiten · Statistiken
+            Alles an einem Ort: Inhalte, KI und Betrieb
           </p>
         </div>
-        <AdminLiveBadge onShowSessions={() => selectTab("sessions")} />
-        <button
-          onClick={async () => {
-            try {
-              await adminLogout();
-            } catch {
-              /* ignore */
-            }
-            logAdminAudit("logout");
-            setAuthState("out");
-          }}
-          className="inline-flex min-h-10 items-center gap-2 border border-border px-3 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground hover:border-destructive/60 hover:text-foreground transition-colors"
-        >
-          <LogOut className="h-3.5 w-3.5" /> Abmelden
-        </button>
+        <div className="flex items-center gap-2">
+          <AdminLiveBadge onShowSessions={() => selectTab("sessions")} />
+          <button
+            onClick={async () => {
+              try {
+                await adminLogout();
+              } catch {
+                /* ignore */
+              }
+              logAdminAudit("logout");
+              setAuthState("out");
+            }}
+            className="inline-flex min-h-10 items-center gap-2 border border-border px-3 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground hover:border-destructive/60 hover:text-foreground transition-colors"
+          >
+            <LogOut className="h-3.5 w-3.5" /> Abmelden
+          </button>
+        </div>
       </header>
 
       <nav
-        className="sticky top-14 z-20 space-y-3 border border-border bg-background/95 p-3 backdrop-blur-md"
+        className="sticky top-14 z-20 border border-border bg-background/95 backdrop-blur-md"
         aria-label="Admin-Bereiche"
       >
-        {TAB_GROUPS.map((g) => (
-          <div key={g.group} className="space-y-1.5">
-            <span className="tag-label">{g.group}</span>
+        <button
+          type="button"
+          onClick={() => setNavOpen((v) => !v)}
+          aria-expanded={navOpen}
+          className="flex w-full items-center gap-3 p-3 text-left sm:hidden"
+        >
+          <ActiveIcon className="h-5 w-5 shrink-0 text-primary" />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold">{active.label}</span>
+            <span className="block truncate text-xs text-muted-foreground">{active.desc}</span>
+          </span>
+          <ChevronDown
+            className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${navOpen ? "rotate-180" : ""}`}
+          />
+        </button>
 
-            <div className="flex flex-wrap gap-1.5">
-              {g.items.map((t) => (
-                <button
-                  key={t.id}
-                  onClick={() => selectTab(t.id)}
-                  aria-current={tab === t.id ? "page" : undefined}
-                  className={`shrink-0 border px-3 py-1.5 text-xs font-medium transition-colors ${
-                    tab === t.id
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border text-muted-foreground hover:border-primary/50 hover:text-foreground"
-                  }`}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
+        <div className={`${navOpen ? "block" : "hidden"} space-y-3 p-3 pt-0 sm:block sm:pt-3`}>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Bereich suchen … z. B. Texte, Statistik, Code"
+              aria-label="Admin-Bereich suchen"
+              className="w-full border border-border bg-background py-2 pl-9 pr-9 text-sm outline-none focus:border-primary"
+            />
+            {query ? (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label="Suche leeren"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            ) : null}
           </div>
-        ))}
+
+          {visibleGroups.length === 0 ? (
+            <p className="py-2 text-sm text-muted-foreground">Kein Bereich gefunden.</p>
+          ) : (
+            visibleGroups.map((g) => (
+              <div key={g.group} className="space-y-1.5">
+                <span className="tag-label">
+                  {g.group} <span className="normal-case opacity-60">· {g.hint}</span>
+                </span>
+
+                <div className="grid gap-1.5 sm:grid-cols-2">
+                  {g.items.map((t) => {
+                    const Icon = t.icon;
+                    const isActive = tab === t.id;
+                    return (
+                      <button
+                        key={t.id}
+                        onClick={() => selectTab(t.id)}
+                        aria-current={isActive ? "page" : undefined}
+                        className={`flex items-start gap-2.5 border p-2.5 text-left transition-colors ${
+                          isActive
+                            ? "border-primary bg-primary/10"
+                            : "border-border hover:border-primary/50 hover:bg-muted/40"
+                        }`}
+                      >
+                        <Icon
+                          className={`mt-0.5 h-4 w-4 shrink-0 ${isActive ? "text-primary" : "text-muted-foreground"}`}
+                        />
+                        <span className="min-w-0">
+                          <span
+                            className={`block text-sm font-medium ${isActive ? "text-foreground" : ""}`}
+                          >
+                            {t.label}
+                          </span>
+                          <span className="block text-xs text-muted-foreground">{t.desc}</span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
       </nav>
 
-      {tab === "pages" && <AdminPagesTab />}
-      {tab === "copilot" && <AdminCopilotTab />}
-      {tab === "design" && <AdminDesignStudioTab />}
+      <section className="space-y-4">
+        <div className="flex items-start gap-3 border-b border-border pb-3">
+          <ActiveIcon className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+          <div className="min-w-0">
+            <h2 className="text-lg font-semibold leading-tight">{active.label}</h2>
+            <p className="text-xs text-muted-foreground">{active.desc}</p>
+          </div>
+        </div>
 
-      {tab === "info" && <AdminSiteContentTab />}
-      {tab === "ai" && <AdminAiTab />}
-      {tab === "quality" && <AdminQualityTab />}
-      {tab === "keys" && <AdminKeysTab />}
-      {tab === "sessions" && <AdminSessionsTab />}
-      {tab === "stats" && <AdminStatsTab />}
-      {tab === "texts" && <AdminTextsTab />}
-      {tab === "substances" && <AdminSubstancesTab />}
-      {tab === "posts" && <Dashboard onLogout={() => setAuthState("out")} />}
-      {tab === "submissions" && <AdminSubmissionsTab />}
-      {tab === "users" && <AdminUsersTab />}
-      {tab === "dev" && <AdminDevTab />}
+        {tab === "pages" && <AdminPagesTab />}
+        {tab === "copilot" && <AdminCopilotTab />}
+        {tab === "design" && <AdminDesignStudioTab />}
+        {tab === "info" && <AdminSiteContentTab />}
+        {tab === "ai" && <AdminAiTab />}
+        {tab === "quality" && <AdminQualityTab />}
+        {tab === "keys" && <AdminKeysTab />}
+        {tab === "sessions" && <AdminSessionsTab />}
+        {tab === "stats" && <AdminStatsTab />}
+        {tab === "texts" && <AdminTextsTab />}
+        {tab === "substances" && <AdminSubstancesTab />}
+        {tab === "posts" && <Dashboard onLogout={() => setAuthState("out")} />}
+        {tab === "submissions" && <AdminSubmissionsTab />}
+        {tab === "users" && <AdminUsersTab />}
+        {tab === "dev" && <AdminDevTab />}
+      </section>
     </div>
   );
 }
