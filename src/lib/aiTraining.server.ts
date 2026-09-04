@@ -128,6 +128,108 @@ function substanceText(s: (typeof SUBSTANCES)[number]): string {
     .join("\n");
 }
 
+/** Relevante Mischkonsum-Bewertungen pro Substanz (kein Kategorie-Rauschen). */
+function mixTexts(): { id: string; title: string; text: string }[] {
+  const out: { id: string; title: string; text: string }[] = [];
+  for (const a of SUBSTANCES) {
+    const lines: string[] = [];
+    for (const b of SUBSTANCES) {
+      if (a.id === b.id) continue;
+      const r = evaluatePair(a.id, b.id);
+      const relevant =
+        r.basis === "pair" ||
+        r.grade === "critical" ||
+        r.grade === "high" ||
+        (r.basis === "mechanism" && r.grade === "moderate");
+      if (!relevant) continue;
+      lines.push(
+        [
+          `- ${a.name} + ${b.name}: ${RISK_GRADE_META[r.grade].label}`,
+          `  Bewertung: ${r.reason}`,
+          r.mechanism ? `  Mechanismus: ${r.mechanism}` : "",
+          r.expert ? `  Fachlich: ${r.expert}` : "",
+          `  Datenbasis: ${BASIS_LABEL[r.basis]} · Evidenz: ${EVIDENCE_META[r.evidence].label}`,
+        ]
+          .filter(Boolean)
+          .join("\n"),
+      );
+    }
+    if (lines.length === 0) continue;
+    out.push({
+      id: a.id,
+      title: `Mischkonsum: ${a.name}`,
+      text: `Mischkonsum-Bewertungen von ${a.name} (aus dem RaveSafe-Mischkonsum-Check):\n${lines.join("\n")}`,
+    });
+  }
+  return out;
+}
+
+/** Safer-Use-Wissen: Aftercare, Reagenztests, Drug-Checking-Stellen. */
+function safetyTexts(): { id: string; title: string; text: string }[] {
+  const out: { id: string; title: string; text: string }[] = [];
+
+  out.push({
+    id: "aftercare-allgemein",
+    title: "Aftercare: Allgemeine Erholung",
+    text: `Allgemeine Aftercare-Hinweise von RaveSafe:\n${GENERAL_AFTERCARE.map(
+      (t) => `- ${t.title}: ${t.body}`,
+    ).join("\n")}`,
+  });
+
+  for (const s of SUBSTANCES) {
+    const topics = getAftercare(s.id).filter((t) => !GENERAL_AFTERCARE.includes(t));
+    if (topics.length === 0) continue;
+    out.push({
+      id: `aftercare-${s.id}`,
+      title: `Aftercare: ${s.name}`,
+      text: `Aftercare nach ${s.name}:\n${topics.map((t) => `- ${t.title}: ${t.body}`).join("\n")}`,
+    });
+  }
+
+  for (const entry of REAGENT_DATA) {
+    const sub = SUBSTANCES.find((s) => s.id === entry.substanceId);
+    const name = sub?.name ?? entry.substanceId;
+    const lines = entry.reactions.map(
+      (r) =>
+        `- ${REAGENT_LABEL[r.reagent]}: ${r.color}${r.timing ? ` (${r.timing})` : ""}${
+          r.note ? ` — ${r.note}` : ""
+        }`,
+    );
+    out.push({
+      id: `reagent-${entry.substanceId}`,
+      title: `Reagenztest: ${name}`,
+      text: `Reagenztest-Reaktionen für ${name}:\n${lines.join(
+        "\n",
+      )}\nReagenzien erkennen nur Substanzklassen, keine Dosis und keine Reinheit.`,
+    });
+  }
+
+  out.push({
+    id: "reagent-grundlagen",
+    title: "Reagenztests: Grundlagen",
+    text: `Reagenzien im RaveSafe-Reagenztest:\n${Object.entries(REAGENT_INTRO)
+      .map(([k, v]) => `- ${REAGENT_LABEL[k as keyof typeof REAGENT_LABEL]}: ${v}`)
+      .join("\n")}`,
+  });
+
+  for (const site of DRUG_CHECK_SITES) {
+    out.push({
+      id: `drugchecking-${site.id ?? site.name}`,
+      title: `Drug-Checking: ${site.name}`,
+      text: [
+        `${site.name} (${COUNTRY_LABEL[site.country]}, ${SITE_TYPE_LABEL[site.type]})`,
+        site.city ? `Ort: ${site.city}` : "",
+        site.description ?? "",
+        site.url ? `Web: ${site.url}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    });
+  }
+
+  return out;
+}
+
 /* ----------------------------------------------------------------- Korpus */
 
 export async function buildCorpus(sources: TrainingSource[]): Promise<Doc[]> {
@@ -146,6 +248,30 @@ export async function buildCorpus(sources: TrainingSource[]): Promise<Doc[]> {
       );
     }
   }
+
+  if (sources.includes("mix")) {
+    for (const m of mixTexts()) {
+      chunk(m.text).forEach((c, i) =>
+        docs.push({ source: "mix", source_id: m.id, chunk_index: i, title: m.title, content: c }),
+      );
+    }
+  }
+
+  if (sources.includes("safety")) {
+    for (const m of safetyTexts()) {
+      chunk(m.text).forEach((c, i) =>
+        docs.push({
+          source: "safety",
+          source_id: m.id,
+          chunk_index: i,
+          title: m.title,
+          content: c,
+        }),
+      );
+    }
+  }
+
+
 
   if (sources.includes("site_content")) {
     const { data } = await supabaseAdmin.from("site_content").select("key, content");
