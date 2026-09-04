@@ -190,11 +190,9 @@ function safetyTexts(): { id: string; title: string; text: string }[] {
     const sub = SUBSTANCES.find((s) => s.id === entry.substanceId);
     const name = sub?.name ?? entry.substanceId;
     const lines = entry.reactions.map(
-      (r) =>
-        `- ${REAGENT_LABEL[r.reagent]}: ${r.color}${r.timing ? ` (${r.timing})` : ""}${
-          r.note ? ` — ${r.note}` : ""
-        }`,
+      (r) => `- ${REAGENT_LABEL[r.reagent]}: ${r.color}${r.notes ? ` — ${r.notes}` : ""}`,
     );
+
     out.push({
       id: `reagent-${entry.substanceId}`,
       title: `Reagenztest: ${name}`,
