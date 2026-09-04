@@ -178,7 +178,7 @@ function Home() {
 
       {/* Hero — Foto + Editorial-Typo */}
       <header className="mt-5">
-        <div className="relative overflow-hidden border border-border">
+        <div className="gloss-edge relative overflow-hidden border border-border">
           <img
             src={heroImage}
             alt="Dunkle Crowd auf einem Rave, Lichtstrahl im Nebel"
