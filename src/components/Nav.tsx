@@ -202,7 +202,7 @@ export function Nav() {
   const active = NAV_GROUPS.find((g) => g.id === openGroup) ?? null;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/92 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/92 backdrop-blur-md [background-image:linear-gradient(180deg,oklch(1_0_0_/_0.05),transparent_60%)]">
       <div className="mx-auto max-w-6xl px-3 sm:px-4 h-14 flex items-center gap-3">
         <Link
           to="/"

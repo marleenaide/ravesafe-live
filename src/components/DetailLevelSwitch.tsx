@@ -26,9 +26,10 @@ export function DetailLevelSwitch({ size = "md" }: { size?: "sm" | "md" }) {
             onClick={() => setDetailLevel(lvl)}
             className={`rounded-full font-semibold transition ${padding} ${
               active
-                ? "bg-aurora animate-aurora text-primary-foreground glow"
+                ? "gloss-chip gloss-sweep"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
             }`}
+
             title={`Informationstiefe: ${DETAIL_LABEL[lvl]}`}
           >
             {DETAIL_LABEL[lvl]}
