@@ -516,3 +516,77 @@
     transform: translateX(5px);
   }
 }
+
+/* ------------------------------------------------- Gloss (Neon Chrome) */
+
+@utility gloss-surface {
+  position: relative;
+  background:
+    var(--gradient-gloss),
+    linear-gradient(180deg, oklch(0.22 0.032 305), oklch(0.17 0.024 305));
+  border: 1px solid oklch(1 0 0 / 0.1);
+  box-shadow: var(--shadow-gloss);
+}
+
+@utility gloss-edge {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--gradient-chrome-edge);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0.55;
+    pointer-events: none;
+  }
+}
+
+@utility gloss-chip {
+  position: relative;
+  background:
+    linear-gradient(180deg, oklch(1 0 0 / 0.16), oklch(1 0 0 / 0.02) 46%, oklch(0 0 0 / 0.18)),
+    linear-gradient(135deg, var(--color-primary), color-mix(in oklab, var(--color-primary) 78%, var(--color-accent)));
+  color: var(--color-primary-foreground);
+  box-shadow: var(--ring-chrome), inset 0 1px 0 oklch(1 0 0 / 0.28);
+}
+
+@utility gloss-sweep {
+  position: relative;
+  overflow: hidden;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+      115deg,
+      transparent 32%,
+      oklch(1 0 0 / 0.14) 47%,
+      oklch(0.78 0.15 200 / 0.16) 52%,
+      transparent 66%
+    );
+    transform: translateX(-120%);
+    transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  &:hover::after,
+  &:focus-visible::after {
+    transform: translateX(120%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gloss-sweep::after {
+    transition: none;
+    transform: translateX(-120%);
+  }
+}
