@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Save, RefreshCw, Bot, Power } from "lucide-react";
+import { Save, RefreshCw, Bot, Power, Smartphone } from "lucide-react";
 import {
   adminGetAiSettings,
   adminUpdateAiSettings,
@@ -7,6 +7,60 @@ import {
   adminResetAiSettings,
 } from "@/lib/adminAi.functions";
 import { DEFAULT_AI_SETTINGS, FREE_GROQ_MODELS, type AiSettings } from "@/lib/aiSettings";
+
+type PresetId = "mobile" | "balanced" | "deep";
+
+const MOBILE_RULES = `Antworte mobil-freundlich: maximal 120 Wörter, kurze Absätze, höchstens 4 Stichpunkte, keine Tabellen.
+Beginne mit der wichtigsten Handlung in einem Satz, dann Details.
+Bei Mischkonsum immer auf /mix verweisen, bei Notfällen zuerst auf 112 und /notfall.
+Nutze das trainierte RaveSafe-Wissen bevorzugt; wenn etwas unklar ist, sag das offen statt zu raten.`;
+
+const AI_PRESETS: {
+  id: PresetId;
+  label: string;
+  hint: string;
+  values: Pick<AiSettings, "model" | "temperature" | "answer_style" | "max_messages"> & {
+    extra_rules: string;
+  };
+}[] = [
+  {
+    id: "mobile",
+    label: "Handy & Tablet",
+    hint: "Schnell, kurz, sehr zuverlässig",
+    values: {
+      model: "llama-3.1-8b-instant",
+      temperature: 0.35,
+      answer_style: "einfach",
+      max_messages: 24,
+      extra_rules: MOBILE_RULES,
+    },
+  },
+  {
+    id: "balanced",
+    label: "Ausgewogen",
+    hint: "Standard für Desktop & Mobil",
+    values: {
+      model: "llama-3.3-70b-versatile",
+      temperature: 0.5,
+      answer_style: "normal",
+      max_messages: 40,
+      extra_rules: "",
+    },
+  },
+  {
+    id: "deep",
+    label: "Fachlich tief",
+    hint: "Ausführlich, für Experten-Fragen",
+    values: {
+      model: "openai/gpt-oss-120b",
+      temperature: 0.6,
+      answer_style: "experte",
+      max_messages: 60,
+      extra_rules: "",
+    },
+  },
+];
+
 
 export function AdminAiTab() {
   const [s, setS] = useState<AiSettings>(DEFAULT_AI_SETTINGS);
