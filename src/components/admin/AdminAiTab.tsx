@@ -112,6 +112,7 @@ export function AdminAiTab() {
       </p>
 
       {err && <p className="rounded-xl bg-destructive/10 p-3 text-xs text-destructive">{err}</p>}
+      {msg && <p className="rounded-xl bg-primary/10 p-3 text-xs">{msg}</p>}
 
       <section className="glass rounded-2xl p-4 space-y-3">
         <h3 className="flex items-center gap-2 text-sm font-semibold">
