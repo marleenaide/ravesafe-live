@@ -8,20 +8,34 @@
  */
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { SUBSTANCES, CATEGORY_LABEL } from "@/lib/substances";
+import { evaluatePair, RISK_GRADE_META, BASIS_LABEL, EVIDENCE_META } from "@/lib/mixEngine";
+import { GENERAL_AFTERCARE, getAftercare } from "@/lib/aftercare";
+import { REAGENT_DATA, REAGENT_LABEL, REAGENT_INTRO } from "@/lib/reagents";
+import { DRUG_CHECK_SITES, COUNTRY_LABEL, SITE_TYPE_LABEL } from "@/lib/drugCheckingSites";
 
 export const KNOWLEDGE_MODEL = "google/gemini-embedding-2";
 const EMBED_URL = "https://ai.gateway.lovable.dev/v1/embeddings";
 const BATCH = 20;
 const MAX_CHUNK = 1400;
 
-export type TrainingSource = "substance" | "site_content" | "ui_text" | "post";
-export const TRAINING_SOURCES: TrainingSource[] = ["substance", "site_content", "ui_text", "post"];
+export type TrainingSource = "substance" | "mix" | "safety" | "site_content" | "ui_text" | "post";
+export const TRAINING_SOURCES: TrainingSource[] = [
+  "substance",
+  "mix",
+  "safety",
+  "site_content",
+  "ui_text",
+  "post",
+];
 export const SOURCE_LABEL: Record<TrainingSource, string> = {
   substance: "Substanzdatenbank",
+  mix: "Mischkonsum-Bewertungen",
+  safety: "Safer Use, Reagenztests & Drug-Checking",
   site_content: "Infotexte",
   ui_text: "UI-Texte",
   post: "Erfahrungsberichte",
 };
+
 
 export type Doc = {
   source: TrainingSource;
