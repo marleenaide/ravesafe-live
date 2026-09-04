@@ -15,18 +15,22 @@ import { loadEnv } from "vite";
 // actually resolve a non-empty value, so we never clobber the Lovable plugin's own
 // injection with an empty string.
 const env = loadEnv(process.env.NODE_ENV ?? "production", process.cwd(), "");
+// Last-resort literals: publishable/anon values only (safe in client bundles).
+const FALLBACK_URL = "https://dwvpujeoglrxomrpcwdn.supabase.co";
+const FALLBACK_KEY =
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR3dnB1amVvZ2xyeG9tcnBjd2RuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkzNzcxNjgsImV4cCI6MjA5NDk1MzE2OH0.377Fs5s1_D_G3wnkPqlvajI0t39nQOm5feMiiTUbCU0";
 const publicBackendUrl =
-  process.env.VITE_SUPABASE_URL ??
-  env.VITE_SUPABASE_URL ??
-  process.env.SUPABASE_URL ??
-  env.SUPABASE_URL ??
-  "";
+  process.env.VITE_SUPABASE_URL ||
+  env.VITE_SUPABASE_URL ||
+  process.env.SUPABASE_URL ||
+  env.SUPABASE_URL ||
+  FALLBACK_URL;
 const publicBackendKey =
-  process.env.VITE_SUPABASE_PUBLISHABLE_KEY ??
-  env.VITE_SUPABASE_PUBLISHABLE_KEY ??
-  process.env.SUPABASE_PUBLISHABLE_KEY ??
-  env.SUPABASE_PUBLISHABLE_KEY ??
-  "";
+  process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+  env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+  process.env.SUPABASE_PUBLISHABLE_KEY ||
+  env.SUPABASE_PUBLISHABLE_KEY ||
+  FALLBACK_KEY;
 
 const defineEntries: Record<string, string> = {};
 if (publicBackendUrl) {
