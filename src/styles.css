@@ -197,15 +197,24 @@
   .text-aurora {
     color: var(--color-primary);
   }
-  /* Flache, ruhige Oberfläche statt Glassmorphism */
+  /* Lackierte Oberfläche: Verlauf + feine Oberkante */
   .glass {
-    background: oklch(0.19 0.008 285 / 0.85);
-    border: 1px solid oklch(1 0 0 / 0.08);
+    position: relative;
+    background:
+      var(--gradient-gloss),
+      linear-gradient(180deg, oklch(0.21 0.03 305 / 0.92), oklch(0.17 0.024 305 / 0.92));
+    border: 1px solid oklch(1 0 0 / 0.1);
+    box-shadow: var(--shadow-gloss);
   }
   .glass-strong {
-    background: oklch(0.21 0.009 285 / 0.95);
-    border: 1px solid oklch(1 0 0 / 0.12);
+    position: relative;
+    background:
+      var(--gradient-gloss),
+      linear-gradient(180deg, oklch(0.24 0.034 305 / 0.97), oklch(0.18 0.026 305 / 0.97));
+    border: 1px solid oklch(1 0 0 / 0.14);
+    box-shadow: var(--shadow-gloss);
   }
+
   /* Kleines technisches Label: RAVE SAFE / 01 */
   .section-label {
     font-family: var(--font-display);
