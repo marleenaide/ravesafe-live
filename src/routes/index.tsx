@@ -158,7 +158,7 @@ function Home() {
           <div className="flex items-center gap-1 shrink-0">
             <button
               onClick={() => navigate({ to: "/onboarding" })}
-              className="inline-flex min-h-10 items-center gap-2 bg-primary px-4 text-xs font-semibold uppercase tracking-[0.1em] text-primary-foreground hover:bg-primary/85 transition-colors"
+              className="gloss-chip gloss-sweep inline-flex min-h-10 items-center gap-2 px-4 text-xs font-semibold uppercase tracking-[0.1em] hover:brightness-110 transition-all"
             >
               <Sparkles className="h-3.5 w-3.5" /> Starten
             </button>
