@@ -46,34 +46,34 @@
 :root {
   --radius: 0.5rem;
 
-  /* Dark club editorial base */
-  --background: oklch(0.15 0.006 285);
-  --foreground: oklch(0.95 0.012 85);
+  /* Neon Chrome — dunkler Lack, Magenta-Primär, Cyan als Reflex */
+  --background: oklch(0.13 0.012 300);
+  --foreground: oklch(0.96 0.008 320);
 
-  --card: oklch(0.19 0.008 285);
-  --card-foreground: oklch(0.95 0.012 85);
+  --card: oklch(0.19 0.028 305);
+  --card-foreground: oklch(0.96 0.008 320);
 
-  --popover: oklch(0.18 0.008 285);
-  --popover-foreground: oklch(0.95 0.012 85);
+  --popover: oklch(0.18 0.026 305);
+  --popover-foreground: oklch(0.96 0.008 320);
 
-  --primary: oklch(0.6 0.23 300);
-  --primary-foreground: oklch(0.98 0.01 300);
+  --primary: oklch(0.62 0.25 330);
+  --primary-foreground: oklch(0.99 0.008 330);
 
   --secondary: oklch(0.74 0.15 155);
-  --secondary-foreground: oklch(0.15 0.006 285);
+  --secondary-foreground: oklch(0.13 0.012 300);
 
-  --muted: oklch(0.24 0.008 285);
-  --muted-foreground: oklch(0.7 0.012 285);
+  --muted: oklch(0.25 0.024 305);
+  --muted-foreground: oklch(0.73 0.02 310);
 
-  --accent: oklch(0.66 0.22 345);
-  --accent-foreground: oklch(0.98 0.01 340);
+  --accent: oklch(0.78 0.15 200);
+  --accent-foreground: oklch(0.13 0.012 300);
 
   --destructive: oklch(0.63 0.21 30);
   --destructive-foreground: oklch(0.98 0 0);
 
-  --border: oklch(1 0 0 / 0.1);
-  --input: oklch(1 0 0 / 0.08);
-  --ring: oklch(0.6 0.23 300);
+  --border: oklch(1 0 0 / 0.12);
+  --input: oklch(1 0 0 / 0.09);
+  --ring: oklch(0.62 0.25 330);
 
   /* Risk semantic */
   --risk-safe: oklch(0.74 0.15 155);
@@ -82,17 +82,36 @@
   --risk-danger: oklch(0.63 0.22 28);
 
   /* Akzent-Stops (sparsam eingesetzt) */
-  --aurora-1: oklch(0.6 0.23 300);
-  --aurora-2: oklch(0.6 0.23 300);
-  --aurora-3: oklch(0.62 0.21 330);
-  --aurora-4: oklch(0.66 0.22 345);
+  --aurora-1: oklch(0.62 0.25 330);
+  --aurora-2: oklch(0.6 0.24 320);
+  --aurora-3: oklch(0.66 0.2 345);
+  --aurora-4: oklch(0.78 0.15 200);
 
-  --gradient-aurora: linear-gradient(100deg, var(--aurora-1), var(--aurora-3));
+  --gradient-aurora: linear-gradient(100deg, var(--aurora-1), var(--aurora-3) 60%, var(--aurora-4));
   --gradient-trip: none;
 
-  --shadow-glow: 0 0 0 1px oklch(0.6 0.23 300 / 0.35);
+  /* Gloss-Materialien */
+  --gradient-gloss: linear-gradient(
+    180deg,
+    oklch(1 0 0 / 0.1) 0%,
+    oklch(1 0 0 / 0.028) 34%,
+    oklch(0 0 0 / 0.16) 100%
+  );
+  --gradient-chrome-edge: linear-gradient(
+    120deg,
+    oklch(0.78 0.15 200 / 0.55),
+    oklch(1 0 0 / 0.18) 42%,
+    oklch(0.62 0.25 330 / 0.55)
+  );
+  --shadow-gloss:
+    inset 0 1px 0 oklch(1 0 0 / 0.14), 0 18px 40px -26px oklch(0 0 0 / 0.95),
+    0 0 0 1px oklch(1 0 0 / 0.05);
+  --ring-chrome: 0 0 0 1px oklch(0.62 0.25 330 / 0.45), 0 0 22px -6px oklch(0.62 0.25 330 / 0.5);
+
+  --shadow-glow: 0 0 0 1px oklch(0.62 0.25 330 / 0.38);
   --shadow-elegant: 0 24px 60px -30px oklch(0 0 0 / 0.9);
 }
+
 
 @layer base {
   * {
