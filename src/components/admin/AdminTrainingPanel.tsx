@@ -12,6 +12,16 @@ import {
 
 const SOURCES: { id: TrainingSource; label: string; hint: string }[] = [
   { id: "substance", label: "Substanzdatenbank", hint: "Wirkung, Dosis, Warnungen, Quellen" },
+  {
+    id: "mix",
+    label: "Mischkonsum-Bewertungen",
+    hint: "Riskante Kombis mit Mechanismus & Evidenz",
+  },
+  {
+    id: "safety",
+    label: "Safer Use & Drug-Checking",
+    hint: "Aftercare, Reagenztests, Anlaufstellen",
+  },
   { id: "site_content", label: "Infotexte", hint: "Redaktionelle Seiteninhalte" },
   { id: "ui_text", label: "UI-Texte", hint: "Labels und Hinweise der Oberfläche" },
   { id: "post", label: "Erfahrungsberichte", hint: "Veröffentlichte Beiträge" },
@@ -21,10 +31,13 @@ export function AdminTrainingPanel() {
   const [status, setStatus] = useState<TrainingStatus | null>(null);
   const [picked, setPicked] = useState<Record<TrainingSource, boolean>>({
     substance: true,
+    mix: true,
+    safety: true,
     site_content: true,
     ui_text: false,
     post: true,
   });
+
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);

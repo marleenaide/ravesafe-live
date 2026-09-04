@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Save, RefreshCw, Bot, Power } from "lucide-react";
+import { Save, RefreshCw, Bot, Power, Smartphone } from "lucide-react";
 import {
   adminGetAiSettings,
   adminUpdateAiSettings,
@@ -7,6 +7,60 @@ import {
   adminResetAiSettings,
 } from "@/lib/adminAi.functions";
 import { DEFAULT_AI_SETTINGS, FREE_GROQ_MODELS, type AiSettings } from "@/lib/aiSettings";
+
+type PresetId = "mobile" | "balanced" | "deep";
+
+const MOBILE_RULES = `Antworte mobil-freundlich: maximal 120 Wörter, kurze Absätze, höchstens 4 Stichpunkte, keine Tabellen.
+Beginne mit der wichtigsten Handlung in einem Satz, dann Details.
+Bei Mischkonsum immer auf /mix verweisen, bei Notfällen zuerst auf 112 und /notfall.
+Nutze das trainierte RaveSafe-Wissen bevorzugt; wenn etwas unklar ist, sag das offen statt zu raten.`;
+
+const AI_PRESETS: {
+  id: PresetId;
+  label: string;
+  hint: string;
+  values: Pick<AiSettings, "model" | "temperature" | "answer_style" | "max_messages"> & {
+    extra_rules: string;
+  };
+}[] = [
+  {
+    id: "mobile",
+    label: "Handy & Tablet",
+    hint: "Schnell, kurz, sehr zuverlässig",
+    values: {
+      model: "llama-3.1-8b-instant",
+      temperature: 0.35,
+      answer_style: "einfach",
+      max_messages: 24,
+      extra_rules: MOBILE_RULES,
+    },
+  },
+  {
+    id: "balanced",
+    label: "Ausgewogen",
+    hint: "Standard für Desktop & Mobil",
+    values: {
+      model: "llama-3.3-70b-versatile",
+      temperature: 0.5,
+      answer_style: "normal",
+      max_messages: 40,
+      extra_rules: "",
+    },
+  },
+  {
+    id: "deep",
+    label: "Fachlich tief",
+    hint: "Ausführlich, für Experten-Fragen",
+    values: {
+      model: "openai/gpt-oss-120b",
+      temperature: 0.6,
+      answer_style: "experte",
+      max_messages: 60,
+      extra_rules: "",
+    },
+  },
+];
+
 
 export function AdminAiTab() {
   const [s, setS] = useState<AiSettings>(DEFAULT_AI_SETTINGS);
@@ -89,6 +143,28 @@ export function AdminAiTab() {
   const set = <K extends keyof AiSettings>(k: K, v: AiSettings[K]) =>
     setS((prev) => ({ ...prev, [k]: v }));
 
+  const activePreset = AI_PRESETS.find(
+    (p) =>
+      p.values.model === s.model &&
+      Math.abs(p.values.temperature - s.temperature) < 0.001 &&
+      p.values.answer_style === s.answer_style,
+  )?.id;
+
+  function applyPreset(id: PresetId) {
+    const p = AI_PRESETS.find((x) => x.id === id);
+    if (!p) return;
+    setS((prev) => ({
+      ...prev,
+      model: p.values.model,
+      temperature: p.values.temperature,
+      answer_style: p.values.answer_style,
+      max_messages: p.values.max_messages,
+      extra_rules: p.values.extra_rules || prev.extra_rules,
+    }));
+    setMsg(`Profil „${p.label}“ übernommen — noch nicht gespeichert.`);
+  }
+
+
   if (loading) {
     return <p className="text-sm text-muted-foreground">Lade KI-Einstellungen…</p>;
   }
@@ -113,6 +189,34 @@ export function AdminAiTab() {
 
       {err && <p className="rounded-xl bg-destructive/10 p-3 text-xs text-destructive">{err}</p>}
       {msg && <p className="rounded-xl bg-primary/10 p-3 text-xs">{msg}</p>}
+
+      <section className="glass rounded-2xl p-4 space-y-3">
+        <h3 className="flex items-center gap-2 text-sm font-semibold">
+          <Smartphone className="h-4 w-4" /> Schnell-Profile
+        </h3>
+        <p className="text-xs text-muted-foreground">
+          Ein Klick setzt Modell, Kreativität, Antworttiefe und Regeln passend — danach unten
+          speichern.
+        </p>
+        <div className="grid gap-2 sm:grid-cols-3">
+          {AI_PRESETS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => applyPreset(p.id)}
+              className={`rounded-xl border px-3 py-2 text-left text-xs transition ${
+                activePreset === p.id
+                  ? "border-primary bg-primary/10"
+                  : "border-border hover:bg-muted/50"
+              }`}
+            >
+              <span className="block text-sm font-medium">{p.label}</span>
+              <span className="block text-muted-foreground">{p.hint}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
 
       <section className="glass rounded-2xl p-4 space-y-3">
         <label className="flex items-center justify-between gap-3">
