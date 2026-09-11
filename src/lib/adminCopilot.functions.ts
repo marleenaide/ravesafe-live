@@ -178,6 +178,7 @@ export type PlanResult = {
   provider: string;
   model: string;
   scope: string;
+  changeSetId: string | null;
 };
 
 const PlanInput = z.object({
@@ -366,6 +367,28 @@ export const copilotPlan = createServerFn({ method: "POST" })
       };
     });
 
+    let changeSetId: string | null = null;
+    if (proposals.length > 0) {
+      const highestRisk = proposals.some((p) => p.risk === "high")
+        ? "high"
+        : proposals.some((p) => p.risk === "medium")
+          ? "medium"
+          : "low";
+      const created = await supabaseAdmin
+        .from("admin_ai_change_sets")
+        .insert({
+          conversation_id: data.conversationId ?? null,
+          title: plan?.goal?.slice(0, 160) || data.prompt.slice(0, 160),
+          prompt: data.prompt,
+          summary: `${proposals.length} geprüfte Änderung${proposals.length === 1 ? "" : "en"}`,
+          status: proposals.some((p) => hasBlocker(p.issues)) ? "checking" : "ready",
+          risk: highestRisk,
+        })
+        .select("id")
+        .single();
+      if (!created.error && created.data) changeSetId = created.data.id;
+    }
+
     return {
       reply:
         result.content ||
@@ -384,6 +407,7 @@ export const copilotPlan = createServerFn({ method: "POST" })
       provider: result.provider,
       model: result.model,
       scope,
+      changeSetId,
     };
   });
 
@@ -441,6 +465,7 @@ export const copilotSystemOverview = createServerFn({ method: "GET" }).handler(a
 
 const ApplyInput = z.object({
   prompt: z.string().max(1000).optional(),
+  changeSetId: z.string().uuid().optional(),
   proposals: z
     .array(
       z.object({
@@ -524,6 +549,19 @@ export const copilotApply = createServerFn({ method: "POST" })
     }
 
     invalidateAiSettingsCache();
+    if (data.changeSetId) {
+      const succeeded = results.filter((result) => result.ok).length;
+      const failed = results.length - succeeded;
+      await supabaseAdmin
+        .from("admin_ai_change_sets")
+        .update({
+          status: failed === 0 ? "applied" : succeeded > 0 ? "failed" : "rejected",
+          approved_at: new Date().toISOString(),
+          applied_at: succeeded > 0 ? new Date().toISOString() : null,
+          summary: `${succeeded} angewendet, ${failed} fehlgeschlagen`,
+        })
+        .eq("id", data.changeSetId);
+    }
     return { results };
   });
 

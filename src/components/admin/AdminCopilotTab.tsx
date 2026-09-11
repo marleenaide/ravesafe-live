@@ -159,6 +159,7 @@ export function AdminCopilotTab() {
   const [sessionOk, setSessionOk] = useState(true);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [workspaceLoaded, setWorkspaceLoaded] = useState(false);
+  const [changeSetId, setChangeSetId] = useState<string | null>(null);
 
   const activeGroup = useMemo(
     () => PROMPT_LIBRARY.find((g) => g.id === group) ?? PROMPT_LIBRARY[0],
@@ -311,6 +312,7 @@ export function AdminCopilotTab() {
       setPlan(res.plan);
       setQuestion(res.question);
       setProposals(res.proposals);
+      setChangeSetId(res.changeSetId);
       const pre: Record<number, boolean> = {};
       res.proposals.forEach((pr, i) => {
         pre[i] = !hasBlocker(pr.issues) && pr.risk !== "high";
@@ -394,6 +396,7 @@ export function AdminCopilotTab() {
       const res = await copilotApply({
         data: {
           prompt: lastPrompt,
+          ...(changeSetId ? { changeSetId } : {}),
           proposals: chosen.map((p) => ({
             tool: p.tool,
             target: p.target,
@@ -416,6 +419,7 @@ export function AdminCopilotTab() {
       setProposals([]);
       setSelected({});
       setPlan(null);
+      setChangeSetId(null);
       await refreshTheme();
       await loadAll();
     } catch (e) {
