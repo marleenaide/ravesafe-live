@@ -14,6 +14,260 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_ai_change_sets: {
+        Row: {
+          applied_at: string | null
+          approved_at: string | null
+          branch_name: string | null
+          commit_sha: string | null
+          compare_url: string | null
+          conversation_id: string | null
+          created_at: string
+          id: string
+          prompt: string
+          risk: string
+          status: string
+          summary: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          applied_at?: string | null
+          approved_at?: string | null
+          branch_name?: string | null
+          commit_sha?: string | null
+          compare_url?: string | null
+          conversation_id?: string | null
+          created_at?: string
+          id?: string
+          prompt: string
+          risk?: string
+          status?: string
+          summary?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          applied_at?: string | null
+          approved_at?: string | null
+          branch_name?: string | null
+          commit_sha?: string | null
+          compare_url?: string | null
+          conversation_id?: string | null
+          created_at?: string
+          id?: string
+          prompt?: string
+          risk?: string
+          status?: string
+          summary?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_ai_change_sets_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "admin_ai_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      admin_ai_check_runs: {
+        Row: {
+          change_set_id: string | null
+          details: Json
+          external_url: string | null
+          finished_at: string | null
+          id: string
+          kind: string
+          started_at: string
+          status: string
+          summary: string | null
+        }
+        Insert: {
+          change_set_id?: string | null
+          details?: Json
+          external_url?: string | null
+          finished_at?: string | null
+          id?: string
+          kind: string
+          started_at?: string
+          status: string
+          summary?: string | null
+        }
+        Update: {
+          change_set_id?: string | null
+          details?: Json
+          external_url?: string | null
+          finished_at?: string | null
+          id?: string
+          kind?: string
+          started_at?: string
+          status?: string
+          summary?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_ai_check_runs_change_set_id_fkey"
+            columns: ["change_set_id"]
+            isOneToOne: false
+            referencedRelation: "admin_ai_change_sets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      admin_ai_conversations: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          id: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          id?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          id?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      admin_ai_file_changes: {
+        Row: {
+          action: string
+          change_set_id: string
+          created_at: string
+          id: string
+          new_content: string | null
+          old_content: string | null
+          path: string
+          reason: string | null
+          risk: string
+          selected: boolean
+          validation: Json
+        }
+        Insert: {
+          action?: string
+          change_set_id: string
+          created_at?: string
+          id?: string
+          new_content?: string | null
+          old_content?: string | null
+          path: string
+          reason?: string | null
+          risk?: string
+          selected?: boolean
+          validation?: Json
+        }
+        Update: {
+          action?: string
+          change_set_id?: string
+          created_at?: string
+          id?: string
+          new_content?: string | null
+          old_content?: string | null
+          path?: string
+          reason?: string | null
+          risk?: string
+          selected?: boolean
+          validation?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_ai_file_changes_change_set_id_fkey"
+            columns: ["change_set_id"]
+            isOneToOne: false
+            referencedRelation: "admin_ai_change_sets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      admin_ai_messages: {
+        Row: {
+          content: string
+          conversation_id: string
+          created_at: string
+          id: string
+          metadata: Json
+          model: string | null
+          parts: Json
+          provider: string | null
+          role: string
+        }
+        Insert: {
+          content?: string
+          conversation_id: string
+          created_at?: string
+          id?: string
+          metadata?: Json
+          model?: string | null
+          parts?: Json
+          provider?: string | null
+          role: string
+        }
+        Update: {
+          content?: string
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          metadata?: Json
+          model?: string | null
+          parts?: Json
+          provider?: string | null
+          role?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_ai_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "admin_ai_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      admin_ai_prompt_versions: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          name: string
+          prompt: string
+          scope: string
+          version: number
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name: string
+          prompt: string
+          scope: string
+          version: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name?: string
+          prompt?: string
+          scope?: string
+          version?: number
+        }
+        Relationships: []
+      }
       admin_change_log: {
         Row: {
           category: string | null
@@ -170,6 +424,33 @@ export type Database = {
           id?: string
           label?: string | null
           used_at?: string | null
+        }
+        Relationships: []
+      }
+      admin_repository_settings: {
+        Row: {
+          default_branch: string
+          id: string
+          owner: string
+          repository: string
+          updated_at: string
+          work_branch_prefix: string
+        }
+        Insert: {
+          default_branch?: string
+          id?: string
+          owner: string
+          repository: string
+          updated_at?: string
+          work_branch_prefix?: string
+        }
+        Update: {
+          default_branch?: string
+          id?: string
+          owner?: string
+          repository?: string
+          updated_at?: string
+          work_branch_prefix?: string
         }
         Relationships: []
       }
