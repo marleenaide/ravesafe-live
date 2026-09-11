@@ -103,7 +103,21 @@ function writeLs(key: string, value: string | null) {
 export const Route = createFileRoute("/admin/")({
   component: AdminPage,
   head: () => ({
-    meta: [{ title: "Admin — RaveSafe" }, { name: "robots", content: "noindex,nofollow" }],
+    meta: [
+      { title: "Marleen Studio & Admin — RaveSafe" },
+      {
+        name: "description",
+        content: "Geschützter RaveSafe-Adminbereich mit Marleen Studio für Inhalte, Design und Qualität.",
+      },
+      { name: "robots", content: "noindex,nofollow" },
+      { property: "og:title", content: "Marleen Studio & Admin — RaveSafe" },
+      {
+        property: "og:description",
+        content: "Geschützter RaveSafe-Adminbereich mit Marleen Studio.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
   }),
 });
 
