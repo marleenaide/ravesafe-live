@@ -298,11 +298,15 @@ export function AdminCopilotTab() {
     setPlan(null);
     const adminText = choice ? `${text} → ${choice}` : text;
     setChat((c) => [...c, { id: crypto.randomUUID(), role: "admin", text: adminText }]);
-    void saveChatMessage("user", adminText);
     setLastPrompt(text);
     try {
+      await saveChatMessage("user", adminText);
       const res = await copilotPlan({
-        data: { prompt: text, ...(choice ? { choice } : {}) },
+        data: {
+          prompt: text,
+          ...(choice ? { choice } : {}),
+          ...(conversationId ? { conversationId } : {}),
+        },
       });
       setPlan(res.plan);
       setQuestion(res.question);
@@ -327,7 +331,7 @@ export function AdminCopilotTab() {
           meta: `${res.provider} · ${res.model} · Kontext: ${res.scope}`,
         },
       ]);
-      void saveChatMessage("assistant", res.reply, res.provider, res.model);
+      await saveChatMessage("assistant", res.reply, res.provider, res.model);
       if (res.navigation) {
         setMsg(
           `Hinweis: Das gehört in den Bereich „${res.navigation.target}“${
@@ -368,7 +372,7 @@ export function AdminCopilotTab() {
           meta: `Analyse · ${res.provider} · ${res.scope}`,
         },
       ]);
-      void Promise.all([
+      await Promise.all([
         saveChatMessage("user", text),
         saveChatMessage("assistant", res.report, res.provider, res.model),
       ]);
