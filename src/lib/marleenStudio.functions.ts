@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import type { Json } from "@/integrations/supabase/types";
 
 const MessageSchema = z.object({
   conversationId: z.string().uuid(),
@@ -87,7 +88,7 @@ export const studioAppendMessage = createServerFn({ method: "POST" })
         role: data.role,
         content: data.content,
         parts: [{ type: "text", text: data.content }],
-        metadata: data.metadata ?? {},
+        metadata: JSON.parse(JSON.stringify(data.metadata ?? {})) as Json,
         model: data.model ?? null,
         provider: data.provider ?? null,
       })
