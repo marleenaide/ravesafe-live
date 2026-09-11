@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Build Marleen Studio unified admin workspace
-- [ ] Add secure backend-persisted work chat
-- [ ] Integrate code, design, content, quality and release tools
-- [ ] Verify admin flows on mobile and desktop
+- [x] Build Marleen Studio unified admin workspace
+- [x] Add secure backend-persisted work chat
+- [x] Integrate code, design, content, quality and release tools
+- [x] Verify public admin entry on mobile and desktop
