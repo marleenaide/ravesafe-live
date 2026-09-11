@@ -19,6 +19,10 @@ import {
   Pencil,
   X,
   ChevronDown,
+  Code2,
+  Settings2,
+  ShieldCheck,
+  Plus,
 } from "lucide-react";
 import {
   copilotPlan,
@@ -47,12 +51,49 @@ import {
 } from "@/lib/copilotChecks";
 import { THEME_TOKENS, setThemePreview, refreshTheme, type ThemeMap } from "@/lib/theme";
 import { AdminTrainingPanel } from "@/components/admin/AdminTrainingPanel";
+import { AdminDesignStudioTab } from "@/components/admin/AdminDesignStudioTab";
+import { AdminAiTab } from "@/components/admin/AdminAiTab";
+import AdminQualityTab from "@/components/admin/AdminQualityTab";
+import marleenMark from "@/assets/marleen-studio-mark.png";
+import {
+  Conversation,
+  ConversationContent,
+  ConversationEmptyState,
+  ConversationScrollButton,
+} from "@/components/ai-elements/conversation";
+import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
+import {
+  PromptInput,
+  PromptInputFooter,
+  PromptInputSubmit,
+  PromptInputTextarea,
+} from "@/components/ai-elements/prompt-input";
+import { Shimmer } from "@/components/ai-elements/shimmer";
+import {
+  studioAppendMessage,
+  studioLoadWorkspace,
+  studioNewConversation,
+  type StudioMessage,
+} from "@/lib/marleenStudio.functions";
 
-type Mode = "auftrag" | "analyse" | "diagnose" | "design" | "training" | "verlauf";
+type Mode =
+  | "auftrag"
+  | "analyse"
+  | "coding"
+  | "design"
+  | "training"
+  | "quality"
+  | "settings"
+  | "diagnose"
+  | "verlauf";
 
-type ChatEntry =
-  | { role: "admin"; text: string }
-  | { role: "copilot"; text: string; plan?: PlanResult["plan"]; meta?: string };
+type ChatEntry = {
+  id: string;
+  role: "admin" | "copilot";
+  text: string;
+  plan?: PlanResult["plan"];
+  meta?: string;
+};
 
 function short(v: string | null | undefined, n = 120) {
   if (!v) return "—";
@@ -120,6 +161,8 @@ export function AdminCopilotTab() {
   const [checks, setChecks] = useState<CheckResult[]>([]);
   const [group, setGroup] = useState(PROMPT_LIBRARY[0].id);
   const [sessionOk, setSessionOk] = useState(true);
+  const [conversationId, setConversationId] = useState<string | null>(null);
+  const [workspaceLoaded, setWorkspaceLoaded] = useState(false);
 
   const activeGroup = useMemo(
     () => PROMPT_LIBRARY.find((g) => g.id === group) ?? PROMPT_LIBRARY[0],
@@ -157,10 +200,11 @@ export function AdminCopilotTab() {
   }, [proposals]);
 
   async function loadAll() {
-    const [t, h, c] = await Promise.all([
+    const [t, h, c, workspace] = await Promise.all([
       copilotGetTheme(),
       copilotHistory({ data: {} }),
       copilotSelfCheck(),
+      studioLoadWorkspace(),
     ]);
     if (t === null || h === null) {
       setSessionOk(false);
@@ -172,6 +216,56 @@ export function AdminCopilotTab() {
     setTheme(map);
     setHistory(h);
     setChecks(c ?? []);
+    setConversationId(workspace.conversation.id);
+    setChat(
+      workspace.messages
+        .filter((m: StudioMessage) => m.role === "user" || m.role === "assistant")
+        .map((m: StudioMessage) => ({
+          id: m.id,
+          role: m.role === "user" ? "admin" : "copilot",
+          text: m.content,
+          meta: m.provider && m.model ? `${m.provider} · ${m.model}` : undefined,
+        })),
+    );
+    setWorkspaceLoaded(true);
+  }
+
+  async function saveChatMessage(
+    role: "user" | "assistant",
+    content: string,
+    provider?: string,
+    model?: string,
+  ) {
+    if (!conversationId) return;
+    await studioAppendMessage({
+      data: {
+        conversationId,
+        role,
+        content,
+        provider: provider ?? null,
+        model: model ?? null,
+      },
+    });
+  }
+
+  async function newWorkspace() {
+    setBusy(true);
+    setErr(null);
+    try {
+      const next = await studioNewConversation({ data: {} });
+      setConversationId(next.id);
+      setChat([]);
+      setPlan(null);
+      setQuestion(null);
+      setProposals([]);
+      setSelected({});
+      setReport(null);
+      setMsg("Neuer Arbeitschat gestartet. Der bisherige Verlauf wurde archiviert.");
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Neuer Arbeitschat konnte nicht erstellt werden.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   useEffect(() => {
@@ -206,7 +300,9 @@ export function AdminCopilotTab() {
     setSelected({});
     setQuestion(null);
     setPlan(null);
-    setChat((c) => [...c, { role: "admin", text: choice ? `${text} → ${choice}` : text }]);
+    const adminText = choice ? `${text} → ${choice}` : text;
+    setChat((c) => [...c, { id: crypto.randomUUID(), role: "admin", text: adminText }]);
+    void saveChatMessage("user", adminText);
     setLastPrompt(text);
     try {
       const res = await copilotPlan({
@@ -229,11 +325,13 @@ export function AdminCopilotTab() {
         ...c,
         {
           role: "copilot",
+          id: crypto.randomUUID(),
           text: res.reply,
           plan: res.plan,
           meta: `${res.provider} · ${res.model} · Kontext: ${res.scope}`,
         },
       ]);
+      void saveChatMessage("assistant", res.reply, res.provider, res.model);
       if (res.navigation) {
         setMsg(
           `Hinweis: Das gehört in den Bereich „${res.navigation.target}“${
@@ -266,8 +364,17 @@ export function AdminCopilotTab() {
       setReport(res.report);
       setChat((c) => [
         ...c,
-        { role: "admin", text },
-        { role: "copilot", text: res.report, meta: `Analyse · ${res.provider} · ${res.scope}` },
+        { id: crypto.randomUUID(), role: "admin", text },
+        {
+          id: crypto.randomUUID(),
+          role: "copilot",
+          text: res.report,
+          meta: `Analyse · ${res.provider} · ${res.scope}`,
+        },
+      ]);
+      void Promise.all([
+        saveChatMessage("user", text),
+        saveChatMessage("assistant", res.report, res.provider, res.model),
       ]);
       setPrompt("");
     } catch (e) {
@@ -385,15 +492,31 @@ export function AdminCopilotTab() {
 
   return (
     <div className="space-y-4">
-      {/* Command Center */}
       <div className="glass rounded-2xl p-4 space-y-3">
-        <h2 className="flex items-center gap-2 text-sm font-semibold">
-          <Wand2 className="h-4 w-4" /> RaveSafe Copilot
-        </h2>
-        <p className="text-xs text-muted-foreground">
-          Was möchtest du ändern oder analysieren? Der Copilot versteht, analysiert, plant und zeigt
-          Vorschläge — gespeichert wird erst nach deiner Bestätigung.
-        </p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <img
+              src={marleenMark}
+              alt="Marleen Studio"
+              width={512}
+              height={512}
+              className="h-12 w-12 rounded-xl object-cover"
+            />
+            <div>
+              <h2 className="text-base font-semibold">Marleen Studio</h2>
+              <p className="text-xs text-muted-foreground">
+                Deine Coding-, Design- und Release-Unterstützung. Änderungen brauchen immer deine Freigabe.
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => void newWorkspace()}
+            disabled={busy}
+            className="inline-flex min-h-10 items-center gap-2 rounded-xl glass px-3 text-xs disabled:opacity-50"
+          >
+            <Plus className="h-4 w-4" /> Neuer Arbeitschat
+          </button>
+        </div>
         <div className="flex flex-wrap gap-1.5">
           {statusLine.map((c) => (
             <span
@@ -410,8 +533,11 @@ export function AdminCopilotTab() {
             [
               ["auftrag", "Auftrag"],
               ["analyse", "Analyse"],
-              ["diagnose", "Diagnose"],
+              ["coding", "Code"],
               ["design", "Design"],
+              ["quality", "Prüfen"],
+              ["settings", "KI-Regeln"],
+              ["diagnose", "Diagnose"],
               ["training", "Training"],
               ["verlauf", "Verlauf"],
             ] as [Mode, string][]
@@ -432,43 +558,69 @@ export function AdminCopilotTab() {
 
       {/* Prompt-Feld (Auftrag + Analyse) */}
       {(mode === "auftrag" || mode === "analyse") && (
-        <div className="glass rounded-2xl p-4 space-y-3">
-          <textarea
-            value={prompt}
-            onChange={(e) => setPrompt(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                void (mode === "analyse" ? analyze() : run());
-              }
-            }}
-            rows={3}
-            placeholder={
-              mode === "analyse"
-                ? "z. B. Analysiere die aktuellen KI-Einstellungen"
-                : "z. B. Mach die Startseite moderner und reduziere die visuelle Dichte"
-            }
-            className="w-full resize-y rounded-xl bg-background/60 p-3 text-sm outline-none ring-1 ring-border focus:ring-primary"
-          />
-          <div className="flex flex-wrap gap-2">
-            <button
-              onClick={() => void run()}
-              disabled={busy || !prompt.trim()}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50"
-            >
-              <Send className="h-4 w-4" /> Planen
-            </button>
-            <button
-              onClick={() => void analyze()}
-              disabled={busy || !prompt.trim()}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl glass px-4 text-sm disabled:opacity-50"
-            >
-              <Search className="h-4 w-4" /> Nur analysieren
-            </button>
-            <span className="self-center text-[11px] text-muted-foreground">
-              Enter = senden · Shift+Enter = neue Zeile
-            </span>
+        <div className="grid min-h-[36rem] gap-4 lg:grid-cols-[minmax(0,1fr)_19rem]">
+          <div className="glass flex min-h-[36rem] flex-col overflow-hidden rounded-2xl">
+            <Conversation className="min-h-0 flex-1">
+              <ConversationContent className="gap-5 p-4 sm:p-5">
+                {!workspaceLoaded ? (
+                  <Shimmer>Arbeitschat wird geladen…</Shimmer>
+                ) : chat.length === 0 ? (
+                  <ConversationEmptyState
+                    icon={
+                      <img
+                        src={marleenMark}
+                        alt=""
+                        width={512}
+                        height={512}
+                        className="h-16 w-16 rounded-2xl object-cover"
+                      />
+                    }
+                    title="Woran arbeiten wir?"
+                    description="Beschreibe ein Problem, eine Idee oder eine gewünschte Prüfung."
+                  />
+                ) : (
+                  chat.map((entry) => (
+                    <Message key={entry.id} from={entry.role === "admin" ? "user" : "assistant"}>
+                      <MessageContent>
+                        <MessageResponse>{entry.text}</MessageResponse>
+                        {entry.meta && (
+                          <span className="text-[10px] text-muted-foreground">{entry.meta}</span>
+                        )}
+                      </MessageContent>
+                    </Message>
+                  ))
+                )}
+                {busy && <Shimmer>Marleen prüft Kontext und Risiken…</Shimmer>}
+              </ConversationContent>
+              <ConversationScrollButton />
+            </Conversation>
+            <div className="border-t border-border p-3">
+              <PromptInput
+                onSubmit={({ text }) => {
+                  const next = text.trim();
+                  if (!next || busy) return;
+                  setPrompt(next);
+                  void (mode === "analyse" ? analyze(next) : run(next));
+                }}
+              >
+                <PromptInputTextarea
+                  value={prompt}
+                  onChange={(event) => setPrompt(event.target.value)}
+                  placeholder={mode === "analyse" ? "Was soll Marleen untersuchen?" : "Beschreibe deine nächste Änderung…"}
+                  autoFocus
+                />
+                <PromptInputFooter>
+                  <span className="text-[10px] text-muted-foreground">
+                    Vorschlag → Prüfung → deine Freigabe
+                  </span>
+                  <PromptInputSubmit disabled={busy || !prompt.trim()} />
+                </PromptInputFooter>
+              </PromptInput>
+            </div>
           </div>
+
+          <aside className="glass rounded-2xl p-4 space-y-3">
+            <h3 className="text-sm font-semibold">Schnell starten</h3>
 
           {/* Prompt-Bibliothek */}
           <div className="flex flex-wrap gap-1.5">
@@ -487,7 +639,7 @@ export function AdminCopilotTab() {
             ))}
           </div>
           <p className="text-[11px] text-muted-foreground">{activeGroup.hint}</p>
-          <div className="grid gap-1.5 sm:grid-cols-2">
+          <div className="grid gap-1.5">
             {activeGroup.prompts.map((p) => (
               <div key={p.title} className="rounded-xl bg-background/50 p-3 text-[11px]">
                 <div className="flex items-center justify-between gap-2">
@@ -521,6 +673,7 @@ export function AdminCopilotTab() {
             </div>
           )}
           {msg && <p className="text-xs text-primary">{msg}</p>}
+          </aside>
         </div>
       )}
 
@@ -764,31 +917,6 @@ export function AdminCopilotTab() {
         </div>
       )}
 
-      {/* Verlauf des Gesprächs */}
-      {(mode === "auftrag" || mode === "analyse") && chat.length > 0 && (
-        <div className="glass rounded-2xl p-4 space-y-2">
-          <h3 className="text-sm font-semibold">Gespräch</h3>
-          <ul className="space-y-2">
-            {chat.slice(-8).map((c, i) => (
-              <li
-                key={i}
-                className={`rounded-xl p-3 text-xs ${
-                  c.role === "admin" ? "bg-primary/10" : "bg-background/50"
-                }`}
-              >
-                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
-                  {c.role === "admin" ? "Du" : "Copilot"}
-                </p>
-                <p className="mt-1 whitespace-pre-wrap break-words">{c.text}</p>
-                {"meta" in c && c.meta && (
-                  <p className="mt-1 text-[10px] text-muted-foreground">{c.meta}</p>
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
       {/* Diagnose */}
       {mode === "diagnose" && (
         <div className="glass rounded-2xl p-4 space-y-3">
@@ -839,6 +967,10 @@ export function AdminCopilotTab() {
           )}
         </div>
       )}
+
+      {mode === "coding" && <AdminDesignStudioTab />}
+      {mode === "quality" && <AdminQualityTab />}
+      {mode === "settings" && <AdminAiTab />}
 
       {/* Design */}
       {mode === "design" && (
