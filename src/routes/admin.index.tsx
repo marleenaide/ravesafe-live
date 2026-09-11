@@ -25,8 +25,6 @@ import {
   Inbox,
   Bot,
   Sparkles,
-  BadgeCheck,
-  Palette,
   BarChart3,
   Radio,
   Users,
@@ -64,7 +62,6 @@ import { AdminSubmissionsTab } from "@/components/admin/AdminSubmissionsTab";
 import { AdminAiTab } from "@/components/admin/AdminAiTab";
 import AdminQualityTab from "@/components/admin/AdminQualityTab";
 import { AdminCopilotTab } from "@/components/admin/AdminCopilotTab";
-import { AdminDesignStudioTab } from "@/components/admin/AdminDesignStudioTab";
 import { AdminKeysTab } from "@/components/admin/AdminKeysTab";
 import { supabase } from "@/integrations/supabase/client";
 import { adminMagicExchange } from "@/lib/adminMagic.functions";
@@ -106,7 +103,21 @@ function writeLs(key: string, value: string | null) {
 export const Route = createFileRoute("/admin/")({
   component: AdminPage,
   head: () => ({
-    meta: [{ title: "Admin — RaveSafe" }, { name: "robots", content: "noindex,nofollow" }],
+    meta: [
+      { title: "Marleen Studio & Admin — RaveSafe" },
+      {
+        name: "description",
+        content: "Geschützter RaveSafe-Adminbereich mit Marleen Studio für Inhalte, Design und Qualität.",
+      },
+      { name: "robots", content: "noindex,nofollow" },
+      { property: "og:title", content: "Marleen Studio & Admin — RaveSafe" },
+      {
+        property: "og:description",
+        content: "Geschützter RaveSafe-Adminbereich mit Marleen Studio.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
   }),
 });
 
@@ -115,7 +126,6 @@ type Mode = { type: "list" } | { type: "edit"; post: Post } | { type: "new" };
 type Tab =
   | "pages"
   | "copilot"
-  | "design"
   | "info"
   | "sessions"
   | "stats"
@@ -188,10 +198,10 @@ const TAB_GROUPS: { group: string; hint: string; items: TabItem[] }[] = [
     items: [
       {
         id: "copilot",
-        label: "Copilot",
-        desc: "Änderungen per Prompt — mit Bestätigung",
+        label: "Marleen Studio",
+        desc: "Code, Design, Inhalte und Release",
         icon: Sparkles,
-        keywords: "ki änderungen live prompt",
+        keywords: "ki änderungen coding design qualität release prompt",
       },
       {
         id: "ai",
@@ -199,20 +209,6 @@ const TAB_GROUPS: { group: string; hint: string; items: TabItem[] }[] = [
         desc: "Modell, Ton und Regeln",
         icon: Bot,
         keywords: "provider groq modell persona",
-      },
-      {
-        id: "quality",
-        label: "Quality Check",
-        desc: "Marleens Antworten testen",
-        icon: BadgeCheck,
-        keywords: "test qualität antworten",
-      },
-      {
-        id: "design",
-        label: "Design Studio",
-        desc: "Code und Aussehen (fortgeschritten)",
-        icon: Palette,
-        keywords: "farben theme code github",
       },
     ],
   },
@@ -508,7 +504,6 @@ function AdminPage() {
 
         {tab === "pages" && <AdminPagesTab />}
         {tab === "copilot" && <AdminCopilotTab />}
-        {tab === "design" && <AdminDesignStudioTab />}
         {tab === "info" && <AdminSiteContentTab />}
         {tab === "ai" && <AdminAiTab />}
         {tab === "quality" && <AdminQualityTab />}

@@ -1,8 +1,12 @@
 import { resolveSecret } from "@/lib/adminSecrets.server";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
-const OWNER = "justinspoden2912LBL";
-const REPO = "ravesave";
-const BRANCH = "main";
+const FALLBACK_REPO = {
+  owner: "justinspoden2912LBL",
+  repository: "ravesave",
+  default_branch: "main",
+  work_branch_prefix: "marleen",
+};
 
 const ALLOWED_PREFIXES = ["src/routes/", "src/components/", "src/lib/theme.ts", "src/styles.css"];
 const BLOCKED_PATHS = ["src/lib/githubPush.server.ts", "src/lib/adminDesign.functions.ts"];
@@ -52,14 +56,24 @@ async function github<T>(url: string, init?: RequestInit): Promise<T> {
   return res.json() as Promise<T>;
 }
 
+async function repositorySettings() {
+  const { data } = await supabaseAdmin
+    .from("admin_repository_settings")
+    .select("owner, repository, default_branch, work_branch_prefix")
+    .eq("id", "default")
+    .maybeSingle();
+  return data ?? FALLBACK_REPO;
+}
+
 export type RepoFile = { path: string; type: "file" | "dir"; size?: number; sha?: string };
 
 export async function listRepoPath(path = "src/routes"): Promise<RepoFile[]> {
   if (!isAllowedPath(path) && path !== "src" && path !== "src/lib") {
     throw new GithubPushError("Pfad nicht erlaubt.");
   }
+  const repo = await repositorySettings();
   const data = await github<Array<{ path: string; type: string; size?: number; sha?: string }>>(
-    `https://api.github.com/repos/${OWNER}/${REPO}/contents/${encodeURI(path)}?ref=${BRANCH}`,
+    `https://api.github.com/repos/${repo.owner}/${repo.repository}/contents/${encodeURI(path)}?ref=${repo.default_branch}`,
   );
   return data
     .filter((item) => item.type === "file" || item.type === "dir")
@@ -76,15 +90,17 @@ export async function listRepoPath(path = "src/routes"): Promise<RepoFile[]> {
 
 export async function getRepoFile(
   path: string,
+  branch?: string,
 ): Promise<{ path: string; sha: string; content: string; size: number }> {
   if (!isAllowedPath(path)) throw new GithubPushError("Datei nicht erlaubt.");
+  const repo = await repositorySettings();
   const data = await github<{
     sha: string;
     size: number;
     encoding: string;
     content: string;
     type: string;
-  }>(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${encodeURI(path)}?ref=${BRANCH}`);
+  }>(`https://api.github.com/repos/${repo.owner}/${repo.repository}/contents/${encodeURI(path)}?ref=${branch ?? repo.default_branch}`);
   if (data.type !== "file") throw new GithubPushError("Kein Dateiinhalt.");
   const content =
     data.encoding === "base64"
@@ -93,22 +109,48 @@ export async function getRepoFile(
   return { path, sha: data.sha, content, size: data.size };
 }
 
-export async function pushRepoFile(path: string, content: string, message: string, sha?: string) {
+export async function createWorkBranch(label: string) {
+  const repo = await repositorySettings();
+  const ref = await github<{ object: { sha: string } }>(
+    `https://api.github.com/repos/${repo.owner}/${repo.repository}/git/ref/heads/${encodeURIComponent(repo.default_branch)}`,
+  );
+  const slug = label
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 36) || "change";
+  const branch = `${repo.work_branch_prefix}/${Date.now()}-${slug}`;
+  await github(`https://api.github.com/repos/${repo.owner}/${repo.repository}/git/refs`, {
+    method: "POST",
+    body: JSON.stringify({ ref: `refs/heads/${branch}`, sha: ref.object.sha }),
+  });
+  return { branch, base: repo.default_branch };
+}
+
+export async function pushRepoFile(path: string, content: string, message: string, sha?: string, branch?: string) {
   if (!isAllowedPath(path)) throw new GithubPushError("Datei nicht erlaubt.");
-  const current = sha ? { sha } : await getRepoFile(path);
+  const repo = await repositorySettings();
+  const targetBranch = branch ?? repo.default_branch;
+  const current = sha ? { sha } : await getRepoFile(path, targetBranch);
   const data = await github<{ commit: { sha: string; html_url: string } }>(
-    `https://api.github.com/repos/${OWNER}/${REPO}/contents/${encodeURI(path)}`,
+    `https://api.github.com/repos/${repo.owner}/${repo.repository}/contents/${encodeURI(path)}`,
     {
       method: "PUT",
       body: JSON.stringify({
         message: message.startsWith("ai-design:") ? message : `ai-design: ${message}`,
         content: Buffer.from(content, "utf8").toString("base64"),
         sha: current.sha,
-        branch: BRANCH,
+        branch: targetBranch,
       }),
     },
   );
-  return { sha: data.commit.sha, url: data.commit.html_url, path };
+  return {
+    sha: data.commit.sha,
+    url: data.commit.html_url,
+    path,
+    branch: targetBranch,
+    compareUrl: `https://github.com/${repo.owner}/${repo.repository}/compare/${encodeURIComponent(repo.default_branch)}...${encodeURIComponent(targetBranch)}`,
+  };
 }
 
 export async function githubReady(): Promise<boolean> {
