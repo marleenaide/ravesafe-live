@@ -25,8 +25,6 @@ import {
   Inbox,
   Bot,
   Sparkles,
-  BadgeCheck,
-  Palette,
   BarChart3,
   Radio,
   Users,

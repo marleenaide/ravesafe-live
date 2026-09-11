@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  Wand2,
-  Send,
   Check,
   Undo2,
   RefreshCw,
@@ -19,9 +17,6 @@ import {
   Pencil,
   X,
   ChevronDown,
-  Code2,
-  Settings2,
-  ShieldCheck,
   Plus,
 } from "lucide-react";
 import {
@@ -54,6 +49,7 @@ import { AdminTrainingPanel } from "@/components/admin/AdminTrainingPanel";
 import { AdminDesignStudioTab } from "@/components/admin/AdminDesignStudioTab";
 import { AdminAiTab } from "@/components/admin/AdminAiTab";
 import AdminQualityTab from "@/components/admin/AdminQualityTab";
+import { AdminStudioRules } from "@/components/admin/AdminStudioRules";
 import marleenMark from "@/assets/marleen-studio-mark.png";
 import {
   Conversation,
@@ -970,7 +966,12 @@ export function AdminCopilotTab() {
 
       {mode === "coding" && <AdminDesignStudioTab />}
       {mode === "quality" && <AdminQualityTab />}
-      {mode === "settings" && <AdminAiTab />}
+      {mode === "settings" && (
+        <div className="space-y-5">
+          <AdminStudioRules />
+          <AdminAiTab />
+        </div>
+      )}
 
       {/* Design */}
       {mode === "design" && (

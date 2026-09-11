@@ -146,3 +146,14 @@ export const studioCreatePromptVersion = createServerFn({ method: "POST" })
     if (created.error || !created.data) throw new Error("Prompt-Version konnte nicht gespeichert werden.");
     return created.data;
   });
+
+export const studioListPrompts = createServerFn({ method: "GET" }).handler(async () => {
+  const db = await adminDependencies();
+  const { data, error } = await db
+    .from("admin_ai_prompt_versions")
+    .select("id, scope, version, name, prompt, active, created_at")
+    .order("scope")
+    .order("version", { ascending: false });
+  if (error) throw new Error("Die Studio-Regeln konnten nicht geladen werden.");
+  return data ?? [];
+});
