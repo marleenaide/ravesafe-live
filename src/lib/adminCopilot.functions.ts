@@ -378,7 +378,7 @@ export const copilotPlan = createServerFn({ method: "POST" })
         .from("admin_ai_change_sets")
         .insert({
           conversation_id: data.conversationId ?? null,
-          title: plan?.goal?.slice(0, 160) || data.prompt.slice(0, 160),
+          title: data.prompt.slice(0, 160),
           prompt: data.prompt,
           summary: `${proposals.length} geprüfte Änderung${proposals.length === 1 ? "" : "en"}`,
           status: proposals.some((p) => hasBlocker(p.issues)) ? "checking" : "ready",
