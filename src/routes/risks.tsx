@@ -10,16 +10,22 @@ import {
   ListChecks,
   ExternalLink,
   Pill,
+  ChevronRight,
 } from "lucide-react";
 import {
   SUBSTANCES,
   CATEGORY_LABEL,
+  CATEGORY_TO_SUPER,
+  SUPER_CATEGORY_LABEL,
+  SUPER_CATEGORY_ORDER,
   RISK_META,
   HARM_REDUCTION,
   assessPair,
   explainRisk,
   type RiskLevel,
   type SubstanceCategory,
+  type SuperCategory,
+  type Substance,
 } from "@/lib/substances";
 import { loadProfile, getDetailLevel, type DetailLevel } from "@/lib/profile";
 
@@ -39,6 +45,8 @@ export const Route = createFileRoute("/risks")({
         content: "Wechselwirkungen pro Substanz, sortiert nach Risikostufe.",
       },
       { property: "og:url", content: "https://ravesafe-live.lovable.app/risks" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/risks" }],
   }),
@@ -52,6 +60,8 @@ function RisksPage() {
   const [query, setQuery] = useState("");
   const [catFilter, setCatFilter] = useState<SubstanceCategory | "all">("all");
   const [riskFilter, setRiskFilter] = useState<RiskLevel | "all">("all");
+  const [openSuper, setOpenSuper] = useState<Record<string, boolean>>({});
+  const [openCat, setOpenCat] = useState<Record<string, boolean>>({});
   const [profileDetail, setProfileDetail] = useState<DetailLevel>("lay");
   const [detail, setDetail] = useState<DetailLevel>("lay");
   useEffect(() => {
@@ -71,6 +81,20 @@ function RisksPage() {
         s.aliases.some((a) => a.toLowerCase().includes(q)),
     );
   }, [query]);
+
+  const substanceTree = useMemo(() => {
+    const tree: Partial<
+      Record<SuperCategory, Partial<Record<SubstanceCategory, Substance[]>>>
+    > = {};
+    for (const substance of substanceList) {
+      const superCategory = CATEGORY_TO_SUPER[substance.category];
+      const superBucket = (tree[superCategory] ??= {});
+      (superBucket[substance.category] ??= []).push(substance);
+    }
+    return tree;
+  }, [substanceList]);
+
+  const searching = query.trim().length > 0;
 
   // Alle Paarungen für die gewählte Substanz
   const pairings = useMemo(() => {
@@ -151,33 +175,105 @@ function RisksPage() {
               className="w-full rounded-lg bg-input pl-9 pr-3 py-2 text-sm"
             />
           </div>
-          <ul className="space-y-1">
-            {substanceList.map((s) => {
-              const active = s.id === selectedId;
+          <div className="space-y-1.5">
+            {SUPER_CATEGORY_ORDER.map((superCategory) => {
+              const categories = substanceTree[superCategory];
+              if (!categories) return null;
+              const count = Object.values(categories).reduce(
+                (total, list) => total + (list?.length ?? 0),
+                0,
+              );
+              const superOpen = searching || !!openSuper[superCategory];
               return (
-                <li key={s.id}>
+                <div key={superCategory} className="overflow-hidden rounded-lg border border-border/50 bg-background/25">
                   <button
-                    onClick={() => setSelectedId(s.id)}
-                    className={`w-full text-left rounded-lg px-3 py-2 text-sm transition ${
-                      active
-                        ? "bg-aurora animate-aurora text-primary-foreground glow"
-                        : "hover:bg-muted/40"
-                    }`}
+                    type="button"
+                    onClick={() =>
+                      setOpenSuper((current) => ({
+                        ...current,
+                        [superCategory]: !current[superCategory],
+                      }))
+                    }
+                    aria-expanded={superOpen}
+                    className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left hover:bg-muted/30"
                   >
-                    <div className="font-medium">{s.name}</div>
-                    <div
-                      className={`text-[10px] uppercase tracking-wider mt-0.5 ${active ? "opacity-80" : "text-muted-foreground"}`}
-                    >
-                      {CATEGORY_LABEL[s.category]}
-                    </div>
+                    <span className="flex min-w-0 items-center gap-2">
+                      <ChevronRight
+                        className={`h-3.5 w-3.5 shrink-0 transition-transform ${superOpen ? "rotate-90" : ""}`}
+                      />
+                      <span className="truncate text-xs font-semibold">
+                        {SUPER_CATEGORY_LABEL[superCategory]}
+                      </span>
+                    </span>
+                    <span className="text-[10px] tabular-nums text-muted-foreground">{count}</span>
                   </button>
-                </li>
+                  {superOpen && (
+                    <div className="space-y-1 px-1.5 pb-1.5">
+                      {(Object.entries(categories) as [SubstanceCategory, Substance[]][]).map(
+                        ([category, substances]) => {
+                          const categoryOpen = searching || !!openCat[category];
+                          return (
+                            <div key={category} className="overflow-hidden rounded-md bg-background/40">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setOpenCat((current) => ({
+                                    ...current,
+                                    [category]: !current[category],
+                                  }))
+                                }
+                                aria-expanded={categoryOpen}
+                                className="flex w-full items-center justify-between gap-2 px-2.5 py-1.5 text-left hover:bg-muted/30"
+                              >
+                                <span className="flex min-w-0 items-center gap-1.5">
+                                  <ChevronRight
+                                    className={`h-3 w-3 shrink-0 transition-transform ${categoryOpen ? "rotate-90" : ""}`}
+                                  />
+                                  <span className="truncate text-[11px] font-medium">
+                                    {CATEGORY_LABEL[category]}
+                                  </span>
+                                </span>
+                                <span className="text-[10px] tabular-nums text-muted-foreground">
+                                  {substances.length}
+                                </span>
+                              </button>
+                              {categoryOpen && (
+                                <ul className="space-y-1 px-1.5 pb-1.5">
+                                  {substances.map((substance) => {
+                                    const active = substance.id === selectedId;
+                                    return (
+                                      <li key={substance.id}>
+                                        <button
+                                          type="button"
+                                          onClick={() => setSelectedId(substance.id)}
+                                          className={`w-full rounded-md px-2.5 py-1.5 text-left text-xs transition ${
+                                            active
+                                              ? "bg-aurora text-primary-foreground glow"
+                                              : "text-muted-foreground hover:bg-muted/40 hover:text-foreground"
+                                          }`}
+                                        >
+                                          <span className="block truncate font-medium">{substance.name}</span>
+                                        </button>
+                                      </li>
+                                    );
+                                  })}
+                                </ul>
+                              )}
+                            </div>
+                          );
+                        },
+                      )}
+                    </div>
+                  )}
+                </div>
               );
             })}
             {substanceList.length === 0 && (
-              <li className="text-sm text-muted-foreground px-3 py-2">Keine Treffer.</li>
+              <div className="px-3 py-4 text-center text-sm text-muted-foreground">
+                Keine Treffer für „{query}“.
+              </div>
             )}
-          </ul>
+          </div>
         </aside>
 
         {/* Detail-Bereich */}
@@ -264,7 +360,7 @@ function RisksPage() {
                       <span className="ml-2 text-xs font-normal opacity-70">{items.length}</span>
                     </h3>
                     <HarmReductionPanel level={lvl} substanceId={selected.id} />
-                    <ul className="grid gap-2 md:grid-cols-2 mt-4">
+                    <ul className="mt-4 columns-1 gap-2 md:columns-2">
                       {items.map(({ other, risk }) => (
                         <PairingCard
                           key={other.id}
@@ -498,7 +594,7 @@ function PairingCard({
   const meta = RISK_META[risk.level];
 
   return (
-    <li className="rounded-xl bg-background/40 backdrop-blur-sm border border-border/50 overflow-hidden">
+    <li className="mb-2 inline-block w-full break-inside-avoid rounded-xl bg-background/40 backdrop-blur-sm border border-border/50 overflow-hidden align-top">
       <div className="p-3">
         <div className="flex items-center justify-between gap-2">
           <button onClick={onSelectOther} className="font-medium text-sm hover:underline text-left">
