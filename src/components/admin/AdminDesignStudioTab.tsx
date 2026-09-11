@@ -17,6 +17,8 @@ type Proposal = {
   message: string;
 };
 
+type PushResult = { sha: string; branch: string; compareUrl: string };
+
 const START_PATHS = ["src/routes", "src/components", "src/lib/theme.ts", "src/styles.css"];
 
 function lineDiff(oldText: string, newText: string) {
@@ -49,6 +51,7 @@ export function AdminDesignStudioTab() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
+  const [review, setReview] = useState<PushResult | null>(null);
 
   const changed = useMemo(
     () => (proposal ? lineDiff(proposal.oldContent, proposal.newContent) : []),
@@ -122,7 +125,8 @@ export function AdminDesignStudioTab() {
           prompt,
         },
       });
-      setOk(`Gepusht auf main: ${result.sha.slice(0, 8)}`);
+      setReview(result);
+      setOk(`Sicherer Arbeitsbranch erstellt: ${result.branch}`);
       setSource(proposal.newContent);
       setProposal(null);
     } catch (e) {
@@ -138,7 +142,7 @@ export function AdminDesignStudioTab() {
         <div>
           <h2 className="text-xl font-bold">Design Studio</h2>
           <p className="text-sm text-muted-foreground mt-1">
-            Datei wählen, Änderung beschreiben, Vorschlag prüfen, direkt auf main pushen.
+            Datei wählen, Änderung beschreiben und auf einem getrennten Arbeitsbranch prüfen.
           </p>
         </div>
         <span
@@ -209,7 +213,7 @@ export function AdminDesignStudioTab() {
                 onClick={push}
                 className="rounded-full glass px-4 py-2 text-sm disabled:opacity-50"
               >
-                Auf main pushen
+                Arbeitsbranch erstellen
               </button>
             </div>
           </div>
@@ -222,6 +226,16 @@ export function AdminDesignStudioTab() {
           {ok && (
             <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm text-emerald-300">
               {ok}
+              {review && (
+                <a
+                  href={review.compareUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="ml-2 underline underline-offset-4"
+                >
+                  Änderung auf GitHub prüfen
+                </a>
+              )}
             </div>
           )}
 
