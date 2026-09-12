@@ -197,16 +197,22 @@ export function AdminCopilotTab() {
   }, [proposals]);
 
   async function loadAll() {
-    const [t, h, c, workspace] = await Promise.all([
+    const [t, h, c, workspaceResult] = await Promise.all([
       copilotGetTheme(),
       copilotHistory({ data: {} }),
       copilotSelfCheck(),
-      studioLoadWorkspace(),
+      // Throws when the admin session expired — handled below instead of
+      // rejecting the whole load and leaving the tab stuck on the loader.
+      studioLoadWorkspace().then(
+        (value) => ({ ok: true as const, value }),
+        (error: unknown) => ({ ok: false as const, error }),
+      ),
     ]);
-    if (t === null || h === null) {
+    if (t === null || h === null || !workspaceResult.ok) {
       setSessionOk(false);
       return;
     }
+    const workspace = workspaceResult.value;
     setSessionOk(true);
     const map: ThemeMap = {};
     for (const row of t) map[row.key] = row.value ?? "";
