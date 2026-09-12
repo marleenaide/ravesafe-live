@@ -7,4 +7,4 @@
 - [x] Replace all RaveSafe branding with the approved uploaded logo
 - [x] Audit and expand the complete substance catalogue
 - [x] Synchronize new substance data with mix checks and Marleen training
-- [ ] Verify logo, substance views, admin editing, and app installation
+- [x] Verify logo, substance views, admin editing, and app installation
