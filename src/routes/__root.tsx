@@ -120,13 +120,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:site", content: "@Lovable" },
       {
         property: "og:image",
-        content:
-          "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/0246fab4-81cc-4ef2-b1c0-491d79e5bc4e",
+        content: "https://ravesafe.app/icon-512.png",
       },
       {
         name: "twitter:image",
-        content:
-          "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/0246fab4-81cc-4ef2-b1c0-491d79e5bc4e",
+        content: "https://ravesafe.app/icon-512.png",
       },
       { property: "og:title", content: "RaveSafe — Safer Use, Substanz-Wiki & Mix-Check" },
       { name: "twitter:title", content: "RaveSafe — Safer Use, Substanz-Wiki & Mix-Check" },
@@ -155,8 +153,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "icon", type: "image/png", sizes: "192x192", href: "/icon-192.png" },
-      { rel: "icon", type: "image/png", sizes: "512x512", href: "/icon-192.png" },
-      { rel: "apple-touch-icon", href: "/icon-192.png" },
+      { rel: "icon", type: "image/png", sizes: "512x512", href: "/icon-512.png" },
+      { rel: "icon", type: "image/png", sizes: "64x64", href: "/favicon.png" },
+      { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
     ],
     scripts: [
       {
@@ -176,7 +175,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
               "@type": "Organization",
               name: "RaveSafe",
               url: "https://ravesafe-live.lovable.app",
-              logo: "https://ravesafe-live.lovable.app/icon-512.png",
+              logo: "https://ravesafe.app/icon-512.png",
             },
           ],
         }),

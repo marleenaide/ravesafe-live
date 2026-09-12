@@ -50,7 +50,7 @@ import { AdminDesignStudioTab } from "@/components/admin/AdminDesignStudioTab";
 import { AdminAiTab } from "@/components/admin/AdminAiTab";
 import AdminQualityTab from "@/components/admin/AdminQualityTab";
 import { AdminStudioRules } from "@/components/admin/AdminStudioRules";
-import marleenMark from "@/assets/marleen-studio-mark.png";
+import ravesafeLogo from "@/assets/ravesafe-logo.png.asset.json";
 import {
   Conversation,
   ConversationContent,
@@ -500,7 +500,7 @@ export function AdminCopilotTab() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <img
-              src={marleenMark}
+              src={ravesafeLogo.url}
               alt="Marleen Studio"
               width={512}
               height={512}
@@ -572,7 +572,7 @@ export function AdminCopilotTab() {
                   <ConversationEmptyState
                     icon={
                       <img
-                        src={marleenMark}
+                        src={ravesafeLogo.url}
                         alt=""
                         width={512}
                         height={512}

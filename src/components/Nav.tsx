@@ -27,6 +27,7 @@ import {
   Lock,
 } from "lucide-react";
 import { DetailLevelSwitch } from "@/components/DetailLevelSwitch";
+import ravesafeLogo from "@/assets/ravesafe-logo.png.asset.json";
 
 /**
  * Navigation in zwei Ebenen — entlang der Nutzungs-Situation statt entlang
@@ -209,7 +210,14 @@ export function Nav() {
           className="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/60"
           aria-label="RaveSafe — zur Startseite"
         >
-          <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" />
+          <img
+            src={ravesafeLogo.url}
+            alt=""
+            width={32}
+            height={32}
+            className="h-8 w-8 rounded-lg object-cover shadow-sm"
+            aria-hidden="true"
+          />
           <span
             className="font-display text-sm font-800 uppercase tracking-[0.2em] whitespace-nowrap"
             style={{ fontFamily: "var(--font-display)", fontWeight: 800 }}
