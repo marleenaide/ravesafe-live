@@ -358,6 +358,8 @@ export const SUBSTANCES: Substance[] = [
   },
   {
     id: "methamphetamine",
+    afterEffects:
+      "12–72 h Schlafdefizit, Erschöpfung, gedrückte Stimmung, Reizbarkeit und starkes Craving möglich.",
     name: "Methamphetamin",
     aliases: ["Crystal", "Meth", "Ice"],
     category: "stimulant",
@@ -418,6 +420,8 @@ export const SUBSTANCES: Substance[] = [
   // ───── Cathinones ─────
   {
     id: "mephedrone",
+    afterEffects:
+      "Erschöpfung, Schlafprobleme, gedrückte Stimmung und starkes Verlangen zum Nachlegen können mehrere Tage anhalten.",
     name: "Mephedron",
     aliases: ["4-MMC", "Meow"],
     category: "cathinone",
@@ -436,6 +440,8 @@ export const SUBSTANCES: Substance[] = [
   },
   {
     id: "3mmc",
+    afterEffects:
+      "Erschöpfung, innere Unruhe, Schlafstörung und gedrückte Stimmung können bis in die Folgetage reichen.",
     name: "3-MMC",
     aliases: ["Metaphedron"],
     category: "cathinone",
@@ -454,6 +460,8 @@ export const SUBSTANCES: Substance[] = [
   },
   {
     id: "alpha-pvp",
+    afterEffects:
+      "Lange Reststimulation, Schlaflosigkeit, Angst, Paranoia und starke Erschöpfung sind möglich.",
     name: "α-PVP",
     aliases: ["Flakka"],
     category: "cathinone",
@@ -480,6 +488,8 @@ export const SUBSTANCES: Substance[] = [
   },
   {
     id: "mdpv",
+    afterEffects:
+      "Lange Reststimulation, Schlaflosigkeit, Angst, Paranoia und starke Erschöpfung sind möglich.",
     name: "MDPV",
     aliases: ["Bath Salts"],
     category: "cathinone",
@@ -697,6 +707,8 @@ export const SUBSTANCES: Substance[] = [
   },
   {
     id: "oxycodone",
+    afterEffects:
+      "Sedierung, Übelkeit, Verstopfung und Craving; bei Abhängigkeit können Entzugssymptome folgen.",
     name: "Oxycodon",
     aliases: ["OxyContin"],
     category: "opioid",
@@ -710,6 +722,8 @@ export const SUBSTANCES: Substance[] = [
   },
   {
     id: "tramadol",
+    afterEffects:
+      "Benommenheit, Übelkeit, Verstopfung und Schlafstörung; bei regelmäßigem Gebrauch sind Opioid- und serotonerge Entzugssymptome möglich.",
     name: "Tramadol",
     aliases: [],
     category: "opioid",
@@ -803,6 +817,8 @@ export const SUBSTANCES: Substance[] = [
   // ───── Benzodiazepines ─────
   {
     id: "alprazolam",
+    afterEffects:
+      "Benommenheit, Erinnerungslücken und verlangsamte Reaktion; Rebound-Angst und Entzug sind bei regelmäßigem Gebrauch möglich.",
     name: "Alprazolam",
     aliases: ["Xanax"],
     category: "benzodiazepine",
@@ -841,6 +857,8 @@ export const SUBSTANCES: Substance[] = [
   },
   {
     id: "diazepam",
+    afterEffects:
+      "Restmüdigkeit und eingeschränkte Reaktion bis zum Folgetag; bei regelmäßigem Gebrauch nicht abrupt absetzen.",
     name: "Diazepam",
     aliases: ["Valium"],
     category: "benzodiazepine",
@@ -2119,6 +2137,8 @@ export const SUBSTANCES: Substance[] = [
   // ───── Empathogene / MDxx-Reihe ─────
   {
     id: "mda",
+    afterEffects:
+      "Erschöpfung, Schlafstörung und gedrückte Stimmung können wegen der langen Wirkung mehrere Tage anhalten.",
     name: "MDA",
     aliases: ["Sass", "Tenamfetamin"],
     category: "empathogen",
@@ -2180,6 +2200,8 @@ export const SUBSTANCES: Substance[] = [
   },
   {
     id: "methylone",
+    afterEffects:
+      "Erschöpfung, Schlafprobleme, Reizbarkeit und gedrückte Stimmung können in den Folgetagen auftreten.",
     name: "Methylon",
     aliases: ["bk-MDMA", "M1"],
     category: "cathinone",
@@ -2348,10 +2370,15 @@ export const SUBSTANCES: Substance[] = [
     duration: "24–36 h",
     doses: [
       {
-        route: "oral",
+        route: "oral, psychoaktiver Gebrauch",
         light: "100–300 mg",
         common: "300–800 mg (psychoaktiv)",
-        strong: "10–20 mg/kg (Suchttherapie)",
+      },
+      {
+        route: "klinische Suchtbehandlung",
+        notes:
+          "In Studien werden gewichtsbezogene Protokolle beschrieben. Keine Selbstbehandlung: EKG, Labor und ärztliche Überwachung sind erforderlich.",
+        riskNotes: "Keine sichere Dosierung außerhalb spezialisierter medizinischer Überwachung.",
       },
     ],
     evidence: [
@@ -4216,6 +4243,213 @@ export const SUBSTANCES: Substance[] = [
     ],
     afterEffects: "Deutlicher Crash, Reizbarkeit, langer Schlafbedarf.",
   },
+  {
+    id: "xylazine",
+    name: "Xylazin",
+    aliases: ["Xylazine", "Tranq"],
+    category: "depressant",
+    shortDescription:
+      "Tiermedizinisches Beruhigungsmittel, das als Streckstoff in Opioiden auftreten kann.",
+    mechanism: "Alpha-2-Adrenozeptor-Agonist; senkt Wachheit, Blutdruck und Herzfrequenz.",
+    onset: "Unvorhersehbar; abhängig von Konsumform und Beimischung",
+    duration: "Mehrere Stunden möglich",
+    doses: [
+      {
+        route: "unbekannte Beimischung",
+        notes:
+          "Keine belastbare sichere Humandosis. Nicht gezielt konsumieren; Drug-Checking nutzen.",
+        riskNotes:
+          "Naloxon hebt Xylazin nicht auf, soll bei möglicher Opioid-Beteiligung aber trotzdem gegeben werden.",
+      },
+    ],
+    evidence: [
+      {
+        label: "EUDA – Xylazine in Europe",
+        url: "https://www.euda.europa.eu/publications/rapid-communication/xylazine-europe_en",
+      },
+      {
+        label: "CDC – Xylazine",
+        url: "https://www.cdc.gov/overdose-prevention/about/about-xylazine.html",
+      },
+    ],
+    warnings: [
+      "Tiefe Sedierung, langsame Atmung, niedriger Blutdruck und Bewusstlosigkeit möglich",
+      "Mit schweren, schlecht heilenden Hautwunden und Gewebeschäden verbunden",
+      "Bei Bewusstlosigkeit oder langsamer Atmung: 112, Beatmung beginnen und bei möglicher Opioid-Beteiligung Naloxon geben",
+    ],
+    afterEffects: "Anhaltende Benommenheit, Kreislaufprobleme und Wundbeschwerden sind möglich.",
+  },
+  {
+    id: "protonitazene",
+    name: "Protonitazen",
+    aliases: ["Protonitazene"],
+    category: "opioid",
+    shortDescription:
+      "Hochpotentes synthetisches Nitazen-Opioid; kleinste Mengen können lebensgefährlich sein.",
+    mechanism: "Sehr potenter µ-Opioidrezeptor-Agonist.",
+    onset: "Unvorhersehbar; abhängig von Konsumform und Produkt",
+    duration: "Mehrere Stunden möglich",
+    doses: [
+      {
+        route: "alle Konsumformen",
+        notes:
+          "Keine sichere Konsumdosis bekannt; Gehalt und Verteilung in Proben sind unvorhersehbar.",
+        riskNotes: "Fentanyl-Teststreifen erkennen Nitazene nicht zuverlässig.",
+      },
+    ],
+    evidence: [
+      {
+        label: "EUDA – Synthetic opioids threat assessment",
+        url: "https://www.euda.europa.eu/publications/european-drug-report/2025/new-psychoactive-substances_en",
+      },
+      {
+        label: "WHO ECDD – Protonitazene critical review",
+        url: "https://cdn.who.int/media/docs/default-source/controlled-substances/45th-ecdd/protonitazene_draft.pdf",
+      },
+    ],
+    warnings: [
+      "Extrem hohes Risiko einer tödlichen Atemdepression",
+      "Nie allein konsumieren; Naloxon bereithalten und bei Verdacht wiederholt nach Notrufschema geben",
+      "Kann als Heroin, Oxycodon oder anderes Opioid fehlverkauft sein — Drug-Checking nutzen",
+    ],
+    afterEffects:
+      "Benommenheit, Übelkeit, Verstopfung und erneute Atemdepression nach scheinbarer Besserung möglich.",
+  },
+  {
+    id: "carfentanil",
+    name: "Carfentanil",
+    aliases: ["Carfentanyl"],
+    category: "opioid",
+    shortDescription:
+      "Extrem potentes Fentanyl-Analogon aus der Tiermedizin; für Menschen besteht keine sichere Konsumdosis.",
+    mechanism: "Extrem potenter µ-Opioidrezeptor-Agonist.",
+    onset: "Sehr schnell möglich",
+    duration: "Mehrere Stunden; erneute Atemdepression möglich",
+    doses: [
+      {
+        route: "alle Konsumformen",
+        notes: "Keine sichere Humandosis. Schon Spuren können tödlich sein.",
+        riskNotes: "Notfall: 112, Beatmung und Naloxon; mehrere Naloxon-Gaben können nötig sein.",
+      },
+    ],
+    evidence: [
+      {
+        label: "EUDA – Carfentanil drug profile",
+        url: "https://www.euda.europa.eu/publications/risk-assessments/carfentanil_en",
+      },
+      {
+        label: "CDC – Fentanyl facts",
+        url: "https://www.cdc.gov/stop-overdose/caring/fentanyl-facts.html",
+      },
+    ],
+    warnings: [
+      "Akute tödliche Atemdepression schon bei kleinsten Mengen",
+      "Nie allein konsumieren; Naloxon und eine nüchterne Begleitperson einplanen",
+      "Unbekannte Opioide und Tabletten analysieren lassen; Teststreifen schließen Carfentanil nicht sicher aus",
+    ],
+    afterEffects:
+      "Lange Sedierung und erneute Atemdepression nach nachlassender Naloxon-Wirkung möglich.",
+  },
+  {
+    id: "flunitrazepam",
+    name: "Flunitrazepam",
+    aliases: ["Rohypnol", "Roche", "Roofies"],
+    category: "benzodiazepine",
+    shortDescription: "Lang wirksames, stark sedierendes Benzodiazepin mit hohem Blackout-Risiko.",
+    mechanism: "Positiver allosterischer Modulator am GABA-A-Rezeptor.",
+    onset: "15–30 min oral",
+    duration: "8–12 h; Restwirkung länger möglich",
+    doses: [
+      {
+        route: "oral, ärztlich verordnet",
+        notes: "Nur exakt nach Verordnung. Keine Konsumempfehlung für nicht verordnete Tabletten.",
+        riskNotes: "Stärke und Inhalt illegaler Tabletten sind nicht verlässlich.",
+      },
+    ],
+    evidence: [
+      {
+        label: "BfArM – Fachinformation Flunitrazepam",
+        url: "https://www.bfarm.de/DE/Arzneimittel/Arzneimittelinformationen/_node.html",
+      },
+      {
+        label: "NHS – Benzodiazepines",
+        url: "https://www.nhs.uk/conditions/benzodiazepines/",
+      },
+    ],
+    warnings: [
+      "Mit Alkohol, Opioiden, GHB/GBL oder anderen Sedativa lebensgefährliche Atemdepression möglich",
+      "Blackouts, Stürze und fehlende Einwilligungsfähigkeit möglich",
+      "Nach regelmäßigem Gebrauch nicht abrupt absetzen — Krampfanfälle und gefährlicher Entzug möglich",
+    ],
+    afterEffects:
+      "Benommenheit, Erinnerungslücken, eingeschränkte Koordination und Hangover bis zum Folgetag.",
+  },
+  {
+    id: "phenazepam",
+    name: "Phenazepam",
+    aliases: ["Fenazepam"],
+    category: "benzodiazepine",
+    shortDescription:
+      "Sehr lang wirksames Benzodiazepin; kleine Dosierfehler können zu tagelanger Sedierung führen.",
+    mechanism: "Positiver allosterischer Modulator am GABA-A-Rezeptor.",
+    onset: "30–90 min oral",
+    duration: "12–24 h; Restwirkung über mehrere Tage möglich",
+    doses: [
+      {
+        route: "oral",
+        notes:
+          "Keine sichere Empfehlung für nicht verordnete Produkte; Milligramm-Fehler sind besonders riskant.",
+      },
+    ],
+    evidence: [
+      {
+        label: "ACMD – Novel benzodiazepines review 2024",
+        url: "https://www.gov.uk/government/publications/uncontrolled-novel-benzodiazepines-2024-update",
+      },
+    ],
+    warnings: [
+      "Sehr lange Halbwertszeit — unbemerktes Nachlegen und Kumulation möglich",
+      "Nicht mit Alkohol, Opioiden, GHB/GBL oder anderen Sedativa kombinieren",
+      "Blackouts und tagelange Koordinationsstörungen möglich; nicht fahren",
+    ],
+    afterEffects:
+      "Ausgeprägte Müdigkeit, Gedächtnislücken und verlangsamte Reaktion über mehrere Tage möglich.",
+  },
+  {
+    id: "3-fpm",
+    name: "3-FPM",
+    aliases: ["3-Fluorphenmetrazin", "3-Fluorophenmetrazine"],
+    category: "stimulant",
+    shortDescription:
+      "Wenig erforschtes Stimulans aus dem NPS-Markt; Produktstärke und Langzeitrisiken sind unklar.",
+    mechanism:
+      "Monoamin-Freisetzer und Wiederaufnahmehemmer, vor allem dopaminerg und noradrenerg.",
+    onset: "20–60 min oral; schneller nasal",
+    duration: "3–6 h; Nachstimulation länger möglich",
+    doses: [
+      {
+        route: "alle Konsumformen",
+        notes:
+          "Human-Daten reichen nicht für verlässliche Dosisbereiche; keine sichere Konsumdosis ableitbar.",
+      },
+    ],
+    evidence: [
+      {
+        label: "WHO ECDD – 3-FPM critical review",
+        url: "https://cdn.who.int/media/docs/default-source/controlled-substances/43rd-ecdd/3-fluorophenmetrazine-a.pdf",
+      },
+      {
+        label: "EUDA – New psychoactive substances",
+        url: "https://www.euda.europa.eu/publications/european-drug-report/2025/new-psychoactive-substances_en",
+      },
+    ],
+    warnings: [
+      "Dünne Human-Datenlage; Reinheit und tatsächlicher Inhalt sind ungewiss",
+      "Craving, Nachlegen, Gefäßverengung, hoher Puls und Schlafentzug möglich",
+      "Nicht mit MAOI oder anderen Stimulanzien kombinieren",
+    ],
+    afterEffects: "Schlaflosigkeit, Erschöpfung, niedrige Stimmung und Reizbarkeit möglich.",
+  },
 ];
 
 // ───────── Interaction matrix ─────────
@@ -4400,6 +4634,43 @@ const CATEGORY_MATRIX: Record<string, RiskInfo> = {
     reason: "Speedball-Effekt, plötzliche Atemdepression möglich.",
   },
   "stimulant|depressant": { level: "caution", reason: "Effekte maskieren sich gegenseitig." },
+  "benzodiazepine|stimulant": {
+    level: "caution",
+    reason:
+      "Sedierung und Überstimulation maskieren sich; Nachlegen und spätes Wegkippen sind möglich.",
+  },
+  "cathinone|dissociative": {
+    level: "unsafe",
+    reason: "Herz-Kreislauf-Belastung, Verwirrung und Verletzungsrisiko steigen.",
+  },
+  "dissociative|stimulant": {
+    level: "unsafe",
+    reason: "Herz-Kreislauf-Belastung und Desorientierung können sich gefährlich überlagern.",
+  },
+  "cathinone|depressant": {
+    level: "caution",
+    reason: "Gegensätzliche Wirkungen maskieren Überdosierungszeichen und fördern Nachlegen.",
+  },
+  "benzodiazepine|cathinone": {
+    level: "caution",
+    reason:
+      "Sedierung und Stimulation maskieren sich; Kontrollverlust und Nachlegen werden wahrscheinlicher.",
+  },
+  "benzodiazepine|empathogen": {
+    level: "caution",
+    reason:
+      "Sedierung kann Warnzeichen überdecken; Blackouts und unkontrolliertes Nachlegen sind möglich.",
+  },
+  "depressant|empathogen": {
+    level: "caution",
+    reason:
+      "Dämpfung kann Warnzeichen überdecken; Kreislauf, Temperatur und Bewusstsein bleiben belastet.",
+  },
+  "depressant|psychedelic": {
+    level: "caution",
+    reason:
+      "Sedierung, Koordinationsverlust und eine schwer vorhersehbare psychische Wirkung sind möglich.",
+  },
 
   // psychedelics
   "psychedelic|psychedelic": {

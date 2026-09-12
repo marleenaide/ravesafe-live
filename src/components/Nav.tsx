@@ -27,6 +27,7 @@ import {
   Lock,
 } from "lucide-react";
 import { DetailLevelSwitch } from "@/components/DetailLevelSwitch";
+import ravesafeLogo from "@/assets/ravesafe-logo.png.asset.json";
 
 /**
  * Navigation in zwei Ebenen — entlang der Nutzungs-Situation statt entlang
@@ -209,7 +210,14 @@ export function Nav() {
           className="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/60"
           aria-label="RaveSafe — zur Startseite"
         >
-          <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" />
+          <img
+            src={ravesafeLogo.url}
+            alt=""
+            width={32}
+            height={32}
+            className="h-8 w-8 rounded-lg object-cover shadow-sm"
+            aria-hidden="true"
+          />
           <span
             className="font-display text-sm font-800 uppercase tracking-[0.2em] whitespace-nowrap"
             style={{ fontFamily: "var(--font-display)", fontWeight: 800 }}
@@ -360,17 +368,15 @@ export function Footer() {
         ))}
       </nav>
 
-
       <div className="space-y-3 border-t border-border/50 pt-6 text-xs">
         <p className="inline-flex items-center gap-2 border border-secondary/40 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-secondary">
           <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
           Alles bleibt lokal auf deinem Gerät
         </p>
         <p className="leading-relaxed">
-          <strong className="text-foreground">RaveSafe</strong> ist ein
-          Harm-Reduction-Companion — aktuell in der{" "}
-          <strong className="text-secondary">Open Beta</strong>. Dosis-Angaben sind grobe
-          Orientierungswerte aus PsychonautWiki, TripSit, EMCDDA und Fachliteratur — keine
+          <strong className="text-foreground">RaveSafe</strong> ist ein Harm-Reduction-Companion —
+          aktuell in der <strong className="text-secondary">Open Beta</strong>. Dosis-Angaben sind
+          grobe Orientierungswerte aus PsychonautWiki, TripSit, EMCDDA und Fachliteratur — keine
           medizinische Empfehlung. Start low, go slow. Teste, was du nimmst. Sei nicht allein. Im
           Notfall: <strong className="text-foreground">112</strong>.
         </p>

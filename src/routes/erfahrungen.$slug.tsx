@@ -28,7 +28,9 @@ export const Route = createFileRoute("/erfahrungen/$slug")({
   errorComponent: ({ error, reset }) => (
     <div className="mx-auto max-w-2xl px-4 py-16 text-center space-y-4">
       <h1 className="text-2xl font-bold text-destructive">Fehler</h1>
-      <p className="text-muted-foreground">{error.message}</p>
+      <p className="text-muted-foreground">
+        {error instanceof Error ? error.message : "Der Beitrag konnte nicht geladen werden."}
+      </p>
       <button onClick={() => reset()} className="rounded-full glass px-4 py-2 text-sm">
         Erneut versuchen
       </button>
@@ -45,7 +47,7 @@ export const Route = createFileRoute("/erfahrungen/$slug")({
       post?.excerpt ||
       (post?.content
         ? post.content
-            .replace(/[#*_>`\-]/g, "")
+            .replace(/[-#*_>`]/g, "")
             .replace(/\s+/g, " ")
             .trim()
             .slice(0, 200)
@@ -57,7 +59,9 @@ export const Route = createFileRoute("/erfahrungen/$slug")({
           ? `${rawDesc} — Persönlicher Erfahrungsbericht zu Rave, Konsum und Harm Reduction auf Ravesafe.`
           : rawDesc
       : "Persönlicher Erfahrungsbericht zu Rave, Konsum und Harm Reduction — geteilt auf Ravesafe.";
-    const imageUrl = post?.image ? `${origin}${post.image.startsWith("/") ? "" : "/"}${post.image}` : defaultImage;
+    const imageUrl = post?.image
+      ? `${origin}${post.image.startsWith("/") ? "" : "/"}${post.image}`
+      : defaultImage;
 
     const meta = [
       { title },
