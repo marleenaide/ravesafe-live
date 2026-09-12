@@ -509,7 +509,8 @@ export function AdminCopilotTab() {
             <div>
               <h2 className="text-base font-semibold">Marleen Studio</h2>
               <p className="text-xs text-muted-foreground">
-                Deine Coding-, Design- und Release-Unterstützung. Änderungen brauchen immer deine Freigabe.
+                Deine Coding-, Design- und Release-Unterstützung. Änderungen brauchen immer deine
+                Freigabe.
               </p>
             </div>
           </div>
@@ -610,7 +611,11 @@ export function AdminCopilotTab() {
                 <PromptInputTextarea
                   value={prompt}
                   onChange={(event) => setPrompt(event.target.value)}
-                  placeholder={mode === "analyse" ? "Was soll Marleen untersuchen?" : "Beschreibe deine nächste Änderung…"}
+                  placeholder={
+                    mode === "analyse"
+                      ? "Was soll Marleen untersuchen?"
+                      : "Beschreibe deine nächste Änderung…"
+                  }
                   autoFocus
                 />
                 <PromptInputFooter>
@@ -626,57 +631,57 @@ export function AdminCopilotTab() {
           <aside className="glass rounded-2xl p-4 space-y-3">
             <h3 className="text-sm font-semibold">Schnell starten</h3>
 
-          {/* Prompt-Bibliothek */}
-          <div className="flex flex-wrap gap-1.5">
-            {PROMPT_LIBRARY.map((g) => (
-              <button
-                key={g.id}
-                onClick={() => setGroup(g.id)}
-                className={`rounded-full px-3 py-1 text-[11px] ${
-                  g.id === group
-                    ? "bg-primary text-primary-foreground"
-                    : "glass text-muted-foreground"
-                }`}
-              >
-                {g.label}
-              </button>
-            ))}
-          </div>
-          <p className="text-[11px] text-muted-foreground">{activeGroup.hint}</p>
-          <div className="grid gap-1.5">
-            {activeGroup.prompts.map((p) => (
-              <div key={p.title} className="rounded-xl bg-background/50 p-3 text-[11px]">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-medium text-foreground">{p.title}</span>
-                  <span className={`rounded-full px-2 py-0.5 text-[10px] ${RISK_CLASS[p.risk]}`}>
-                    {RISK_DOT[p.risk]} {RISK_LABEL[p.risk]}
-                  </span>
-                </div>
-                <p className="mt-1 text-muted-foreground">{p.description}</p>
-                <p className="mt-1 text-muted-foreground italic">„{p.prompt}“</p>
-                <p className="mt-1 text-muted-foreground">Erwartet: {p.expected}</p>
+            {/* Prompt-Bibliothek */}
+            <div className="flex flex-wrap gap-1.5">
+              {PROMPT_LIBRARY.map((g) => (
                 <button
-                  onClick={() => {
-                    setPrompt(p.prompt);
-                    void (p.mode === "analyze" ? analyze(p.prompt) : run(p.prompt));
-                  }}
-                  disabled={busy}
-                  className="mt-2 inline-flex items-center gap-1 rounded-full glass px-3 py-1 text-[11px] disabled:opacity-50"
+                  key={g.id}
+                  onClick={() => setGroup(g.id)}
+                  className={`rounded-full px-3 py-1 text-[11px] ${
+                    g.id === group
+                      ? "bg-primary text-primary-foreground"
+                      : "glass text-muted-foreground"
+                  }`}
                 >
-                  <Sparkles className="h-3 w-3" /> Prompt verwenden
+                  {g.label}
                 </button>
-              </div>
-            ))}
-          </div>
-
-          {busy && <p className="text-xs text-muted-foreground">Der Copilot denkt nach…</p>}
-          {err && (
-            <div className="rounded-xl bg-destructive/10 p-3 text-xs text-destructive">
-              <p className="font-medium">Das hat nicht geklappt.</p>
-              <p className="mt-1">{err}</p>
+              ))}
             </div>
-          )}
-          {msg && <p className="text-xs text-primary">{msg}</p>}
+            <p className="text-[11px] text-muted-foreground">{activeGroup.hint}</p>
+            <div className="grid gap-1.5">
+              {activeGroup.prompts.map((p) => (
+                <div key={p.title} className="rounded-xl bg-background/50 p-3 text-[11px]">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-medium text-foreground">{p.title}</span>
+                    <span className={`rounded-full px-2 py-0.5 text-[10px] ${RISK_CLASS[p.risk]}`}>
+                      {RISK_DOT[p.risk]} {RISK_LABEL[p.risk]}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-muted-foreground">{p.description}</p>
+                  <p className="mt-1 text-muted-foreground italic">„{p.prompt}“</p>
+                  <p className="mt-1 text-muted-foreground">Erwartet: {p.expected}</p>
+                  <button
+                    onClick={() => {
+                      setPrompt(p.prompt);
+                      void (p.mode === "analyze" ? analyze(p.prompt) : run(p.prompt));
+                    }}
+                    disabled={busy}
+                    className="mt-2 inline-flex items-center gap-1 rounded-full glass px-3 py-1 text-[11px] disabled:opacity-50"
+                  >
+                    <Sparkles className="h-3 w-3" /> Prompt verwenden
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            {busy && <p className="text-xs text-muted-foreground">Der Copilot denkt nach…</p>}
+            {err && (
+              <div className="rounded-xl bg-destructive/10 p-3 text-xs text-destructive">
+                <p className="font-medium">Das hat nicht geklappt.</p>
+                <p className="mt-1">{err}</p>
+              </div>
+            )}
+            {msg && <p className="text-xs text-primary">{msg}</p>}
           </aside>
         </div>
       )}

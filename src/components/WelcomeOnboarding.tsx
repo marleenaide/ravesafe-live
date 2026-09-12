@@ -79,7 +79,13 @@ export function WelcomeOnboarding() {
       <div className="relative w-full sm:max-w-md sm:m-4 max-h-[88dvh] overflow-y-auto border border-border bg-card p-5 space-y-4 anim-sheet-in sm:anim-modal-in">
         <div className="flex items-start justify-between gap-2">
           <h2 className="text-lg font-bold flex items-center gap-2">
-            <img src={ravesafeLogo.url} alt="" width={28} height={28} className="h-7 w-7 rounded-md object-cover" />
+            <img
+              src={ravesafeLogo.url}
+              alt=""
+              width={28}
+              height={28}
+              className="h-7 w-7 rounded-md object-cover"
+            />
             Willkommen bei RaveSafe
           </h2>
           <button

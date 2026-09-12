@@ -59,7 +59,9 @@ export const Route = createFileRoute("/erfahrungen/$slug")({
           ? `${rawDesc} — Persönlicher Erfahrungsbericht zu Rave, Konsum und Harm Reduction auf Ravesafe.`
           : rawDesc
       : "Persönlicher Erfahrungsbericht zu Rave, Konsum und Harm Reduction — geteilt auf Ravesafe.";
-    const imageUrl = post?.image ? `${origin}${post.image.startsWith("/") ? "" : "/"}${post.image}` : defaultImage;
+    const imageUrl = post?.image
+      ? `${origin}${post.image.startsWith("/") ? "" : "/"}${post.image}`
+      : defaultImage;
 
     const meta = [
       { title },

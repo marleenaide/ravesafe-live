@@ -368,17 +368,15 @@ export function Footer() {
         ))}
       </nav>
 
-
       <div className="space-y-3 border-t border-border/50 pt-6 text-xs">
         <p className="inline-flex items-center gap-2 border border-secondary/40 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-secondary">
           <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
           Alles bleibt lokal auf deinem Gerät
         </p>
         <p className="leading-relaxed">
-          <strong className="text-foreground">RaveSafe</strong> ist ein
-          Harm-Reduction-Companion — aktuell in der{" "}
-          <strong className="text-secondary">Open Beta</strong>. Dosis-Angaben sind grobe
-          Orientierungswerte aus PsychonautWiki, TripSit, EMCDDA und Fachliteratur — keine
+          <strong className="text-foreground">RaveSafe</strong> ist ein Harm-Reduction-Companion —
+          aktuell in der <strong className="text-secondary">Open Beta</strong>. Dosis-Angaben sind
+          grobe Orientierungswerte aus PsychonautWiki, TripSit, EMCDDA und Fachliteratur — keine
           medizinische Empfehlung. Start low, go slow. Teste, was du nimmst. Sei nicht allein. Im
           Notfall: <strong className="text-foreground">112</strong>.
         </p>

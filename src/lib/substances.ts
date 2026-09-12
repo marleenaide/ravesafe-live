@@ -4258,7 +4258,8 @@ export const SUBSTANCES: Substance[] = [
         route: "unbekannte Beimischung",
         notes:
           "Keine belastbare sichere Humandosis. Nicht gezielt konsumieren; Drug-Checking nutzen.",
-        riskNotes: "Naloxon hebt Xylazin nicht auf, soll bei möglicher Opioid-Beteiligung aber trotzdem gegeben werden.",
+        riskNotes:
+          "Naloxon hebt Xylazin nicht auf, soll bei möglicher Opioid-Beteiligung aber trotzdem gegeben werden.",
       },
     ],
     evidence: [
@@ -4291,7 +4292,8 @@ export const SUBSTANCES: Substance[] = [
     doses: [
       {
         route: "alle Konsumformen",
-        notes: "Keine sichere Konsumdosis bekannt; Gehalt und Verteilung in Proben sind unvorhersehbar.",
+        notes:
+          "Keine sichere Konsumdosis bekannt; Gehalt und Verteilung in Proben sind unvorhersehbar.",
         riskNotes: "Fentanyl-Teststreifen erkennen Nitazene nicht zuverlässig.",
       },
     ],
@@ -4310,7 +4312,8 @@ export const SUBSTANCES: Substance[] = [
       "Nie allein konsumieren; Naloxon bereithalten und bei Verdacht wiederholt nach Notrufschema geben",
       "Kann als Heroin, Oxycodon oder anderes Opioid fehlverkauft sein — Drug-Checking nutzen",
     ],
-    afterEffects: "Benommenheit, Übelkeit, Verstopfung und erneute Atemdepression nach scheinbarer Besserung möglich.",
+    afterEffects:
+      "Benommenheit, Übelkeit, Verstopfung und erneute Atemdepression nach scheinbarer Besserung möglich.",
   },
   {
     id: "carfentanil",
@@ -4344,7 +4347,8 @@ export const SUBSTANCES: Substance[] = [
       "Nie allein konsumieren; Naloxon und eine nüchterne Begleitperson einplanen",
       "Unbekannte Opioide und Tabletten analysieren lassen; Teststreifen schließen Carfentanil nicht sicher aus",
     ],
-    afterEffects: "Lange Sedierung und erneute Atemdepression nach nachlassender Naloxon-Wirkung möglich.",
+    afterEffects:
+      "Lange Sedierung und erneute Atemdepression nach nachlassender Naloxon-Wirkung möglich.",
   },
   {
     id: "flunitrazepam",
@@ -4377,7 +4381,8 @@ export const SUBSTANCES: Substance[] = [
       "Blackouts, Stürze und fehlende Einwilligungsfähigkeit möglich",
       "Nach regelmäßigem Gebrauch nicht abrupt absetzen — Krampfanfälle und gefährlicher Entzug möglich",
     ],
-    afterEffects: "Benommenheit, Erinnerungslücken, eingeschränkte Koordination und Hangover bis zum Folgetag.",
+    afterEffects:
+      "Benommenheit, Erinnerungslücken, eingeschränkte Koordination und Hangover bis zum Folgetag.",
   },
   {
     id: "phenazepam",
@@ -4392,7 +4397,8 @@ export const SUBSTANCES: Substance[] = [
     doses: [
       {
         route: "oral",
-        notes: "Keine sichere Empfehlung für nicht verordnete Produkte; Milligramm-Fehler sind besonders riskant.",
+        notes:
+          "Keine sichere Empfehlung für nicht verordnete Produkte; Milligramm-Fehler sind besonders riskant.",
       },
     ],
     evidence: [
@@ -4406,7 +4412,8 @@ export const SUBSTANCES: Substance[] = [
       "Nicht mit Alkohol, Opioiden, GHB/GBL oder anderen Sedativa kombinieren",
       "Blackouts und tagelange Koordinationsstörungen möglich; nicht fahren",
     ],
-    afterEffects: "Ausgeprägte Müdigkeit, Gedächtnislücken und verlangsamte Reaktion über mehrere Tage möglich.",
+    afterEffects:
+      "Ausgeprägte Müdigkeit, Gedächtnislücken und verlangsamte Reaktion über mehrere Tage möglich.",
   },
   {
     id: "3-fpm",
@@ -4415,13 +4422,15 @@ export const SUBSTANCES: Substance[] = [
     category: "stimulant",
     shortDescription:
       "Wenig erforschtes Stimulans aus dem NPS-Markt; Produktstärke und Langzeitrisiken sind unklar.",
-    mechanism: "Monoamin-Freisetzer und Wiederaufnahmehemmer, vor allem dopaminerg und noradrenerg.",
+    mechanism:
+      "Monoamin-Freisetzer und Wiederaufnahmehemmer, vor allem dopaminerg und noradrenerg.",
     onset: "20–60 min oral; schneller nasal",
     duration: "3–6 h; Nachstimulation länger möglich",
     doses: [
       {
         route: "alle Konsumformen",
-        notes: "Human-Daten reichen nicht für verlässliche Dosisbereiche; keine sichere Konsumdosis ableitbar.",
+        notes:
+          "Human-Daten reichen nicht für verlässliche Dosisbereiche; keine sichere Konsumdosis ableitbar.",
       },
     ],
     evidence: [
@@ -4627,7 +4636,8 @@ const CATEGORY_MATRIX: Record<string, RiskInfo> = {
   "stimulant|depressant": { level: "caution", reason: "Effekte maskieren sich gegenseitig." },
   "benzodiazepine|stimulant": {
     level: "caution",
-    reason: "Sedierung und Überstimulation maskieren sich; Nachlegen und spätes Wegkippen sind möglich.",
+    reason:
+      "Sedierung und Überstimulation maskieren sich; Nachlegen und spätes Wegkippen sind möglich.",
   },
   "cathinone|dissociative": {
     level: "unsafe",
@@ -4643,19 +4653,23 @@ const CATEGORY_MATRIX: Record<string, RiskInfo> = {
   },
   "benzodiazepine|cathinone": {
     level: "caution",
-    reason: "Sedierung und Stimulation maskieren sich; Kontrollverlust und Nachlegen werden wahrscheinlicher.",
+    reason:
+      "Sedierung und Stimulation maskieren sich; Kontrollverlust und Nachlegen werden wahrscheinlicher.",
   },
   "benzodiazepine|empathogen": {
     level: "caution",
-    reason: "Sedierung kann Warnzeichen überdecken; Blackouts und unkontrolliertes Nachlegen sind möglich.",
+    reason:
+      "Sedierung kann Warnzeichen überdecken; Blackouts und unkontrolliertes Nachlegen sind möglich.",
   },
   "depressant|empathogen": {
     level: "caution",
-    reason: "Dämpfung kann Warnzeichen überdecken; Kreislauf, Temperatur und Bewusstsein bleiben belastet.",
+    reason:
+      "Dämpfung kann Warnzeichen überdecken; Kreislauf, Temperatur und Bewusstsein bleiben belastet.",
   },
   "depressant|psychedelic": {
     level: "caution",
-    reason: "Sedierung, Koordinationsverlust und eine schwer vorhersehbare psychische Wirkung sind möglich.",
+    reason:
+      "Sedierung, Koordinationsverlust und eine schwer vorhersehbare psychische Wirkung sind möglich.",
   },
 
   // psychedelics
