@@ -34,15 +34,15 @@ export const GENERAL_AFTERCARE: AftercareTopic[] = [
   },
   {
     title: "Supplements — nüchtern betrachtet",
-    body: 'Es gibt keine Studie, die Magnesium+ALA+EGCG ("Rolling Rolls") als Schutz vor MDMA-Neurotoxizität klinisch nachweist — die Evidenz ist Tierversuch + Anekdote. Magnesium 200–400 mg vor/während kann gegen Kieferpressen helfen. 5-HTP frühestens 12–24 h nach MDMA und nicht zusammen mit MAOI.',
+    body: 'Für Supplement-Stacks wie Magnesium+ALA+EGCG ("Rolling Rolls") ist kein klinischer Schutz vor MDMA-Neurotoxizität belegt. 5-HTP ist keine nachgewiesene Aftercare und kann mit serotonergen Medikamenten oder Restwirkung problematisch sein. Im Zweifel Apotheke oder Ärzt:in fragen.',
   },
 ];
 
 export const SUBSTANCE_AFTERCARE: Record<string, AftercareTopic[]> = {
   mdma: [
     {
-      title: "Serotonin auffüllen",
-      body: "5-HTP (50–100 mg) frühestens am Tag danach, am besten mit EGCG aus grünem Tee. Zwischen 24 h und 7 Tagen. Niemals zusammen mit MAOI/SSRI.",
+      title: "Erholung statt Serotonin-Supplemente",
+      body: "Schlaf, Essen, Tageslicht und Ruhe sind die verlässlichsten Schritte. Für 5-HTP nach MDMA ist kein klinischer Nutzen belegt; mit serotonergen Medikamenten, MAOI oder anhaltender Wirkung vermeiden.",
     },
     {
       title: "Kiefer & Muskeln",
@@ -107,6 +107,28 @@ export const SUBSTANCE_AFTERCARE: Record<string, AftercareTopic[]> = {
     {
       title: "Kater-Symptome",
       body: "Trockenheit, Brain-Fog, Antrieb niedrig — Wasser, Sport, kurz raus. Mehr als 1–2 Ruhetage selten nötig.",
+    },
+  ],
+  heroin: [
+    {
+      title: "Atemdepression kann zurückkehren",
+      body: "Nach einer Überdosis oder Naloxon-Gabe nicht allein bleiben und medizinisch überwachen lassen: Naloxon kann kürzer wirken als das Opioid. Bei langsamer Atmung oder fehlender Reaktion sofort 112.",
+    },
+    {
+      title: "Entzug und Craving",
+      body: "Frühe Entzugssymptome und starkes Craving erhöhen das Rückfallrisiko. Nach einer Pause sinkt die Toleranz deutlich — gewohnte Mengen können dann tödlich sein.",
+    },
+  ],
+  alprazolam: [
+    {
+      title: "Nicht abrupt absetzen",
+      body: "Nach regelmäßigem Benzodiazepin-Gebrauch kann abruptes Absetzen Krampfanfälle auslösen. Ärztlich begleitet und schrittweise reduzieren.",
+    },
+  ],
+  diazepam: [
+    {
+      title: "Lange Restwirkung",
+      body: "Müdigkeit und eingeschränkte Reaktion können bis zum Folgetag anhalten. Nicht fahren und keinen Alkohol oder andere dämpfende Substanzen nachlegen.",
     },
   ],
 };

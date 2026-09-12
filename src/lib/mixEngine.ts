@@ -157,6 +157,7 @@ export type MechanismClass =
   | "cannabinoid"
   | "anticholinergic"
   | "dissociative_other"
+  | "alpha2_agonist"
   | "cardio_stimulant";
 
 /** Klassen aus Kategorie + bekannten Einzelsubstanzen (keine Erfindung, nur Zuordnung). */
@@ -190,12 +191,14 @@ const ID_CLASSES: Record<string, MechanismClass[]> = {
   tramadol: ["opioid_mu", "monoamine_reuptake", "serotonin_agonist"],
   mirtazapine: ["serotonin_agonist"],
   lithium: ["serotonin_agonist"],
+  xylazine: ["alpha2_agonist"],
 };
 
 export function mechanismClasses(id: string): MechanismClass[] {
   const s = SUBSTANCES.find((x) => x.id === id);
-  const fromCat = s ? (CATEGORY_CLASSES[s.category] ?? []) : [];
-  return Array.from(new Set([...(ID_CLASSES[id] ?? []), ...fromCat]));
+  const explicit = ID_CLASSES[id];
+  if (explicit) return Array.from(new Set(explicit));
+  return Array.from(new Set(s ? (CATEGORY_CLASSES[s.category] ?? []) : []));
 }
 
 type MechEntry = { level: RiskLevel; reason: string; mechanism?: string; evidence: EvidenceLevel };
@@ -248,6 +251,21 @@ const MECHANISM_MATRIX: Array<{ a: MechanismClass; b: MechanismClass } & MechEnt
     level: "unsafe",
     reason:
       "Starke Sedierung, Ataxie und Erbrechen im Liegen (Aspirationsrisiko) sind beschrieben.",
+    evidence: "low",
+  },
+  {
+    a: "alpha2_agonist",
+    b: "opioid_mu",
+    level: "danger",
+    reason:
+      "Xylazin plus Opioid kann Sedierung, niedrigen Blutdruck und Atemdepression schwerer und länger machen.",
+    evidence: "moderate",
+  },
+  {
+    a: "alpha2_agonist",
+    b: "gaba_positive",
+    level: "unsafe",
+    reason: "Additive Sedierung, Kreislaufabfall und Bewusstlosigkeit sind möglich.",
     evidence: "low",
   },
   {
@@ -344,6 +362,7 @@ const CLASS_FLAGS: Partial<Record<MechanismClass, InteractionFlag[]>> = {
   anticholinergic: ["psychosis"],
   cannabinoid: [],
   dissociative_other: [],
+  alpha2_agonist: ["sedation", "cardiovascular"],
 };
 
 function deriveFlags(

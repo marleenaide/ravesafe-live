@@ -358,6 +358,8 @@ export const SUBSTANCES: Substance[] = [
   },
   {
     id: "methamphetamine",
+    afterEffects:
+      "12–72 h Schlafdefizit, Erschöpfung, gedrückte Stimmung, Reizbarkeit und starkes Craving möglich.",
     name: "Methamphetamin",
     aliases: ["Crystal", "Meth", "Ice"],
     category: "stimulant",
@@ -418,6 +420,8 @@ export const SUBSTANCES: Substance[] = [
   // ───── Cathinones ─────
   {
     id: "mephedrone",
+    afterEffects:
+      "Erschöpfung, Schlafprobleme, gedrückte Stimmung und starkes Verlangen zum Nachlegen können mehrere Tage anhalten.",
     name: "Mephedron",
     aliases: ["4-MMC", "Meow"],
     category: "cathinone",
@@ -436,6 +440,8 @@ export const SUBSTANCES: Substance[] = [
   },
   {
     id: "3mmc",
+    afterEffects:
+      "Erschöpfung, innere Unruhe, Schlafstörung und gedrückte Stimmung können bis in die Folgetage reichen.",
     name: "3-MMC",
     aliases: ["Metaphedron"],
     category: "cathinone",
@@ -454,6 +460,8 @@ export const SUBSTANCES: Substance[] = [
   },
   {
     id: "alpha-pvp",
+    afterEffects:
+      "Lange Reststimulation, Schlaflosigkeit, Angst, Paranoia und starke Erschöpfung sind möglich.",
     name: "α-PVP",
     aliases: ["Flakka"],
     category: "cathinone",
@@ -480,6 +488,8 @@ export const SUBSTANCES: Substance[] = [
   },
   {
     id: "mdpv",
+    afterEffects:
+      "Lange Reststimulation, Schlaflosigkeit, Angst, Paranoia und starke Erschöpfung sind möglich.",
     name: "MDPV",
     aliases: ["Bath Salts"],
     category: "cathinone",
@@ -697,6 +707,8 @@ export const SUBSTANCES: Substance[] = [
   },
   {
     id: "oxycodone",
+    afterEffects:
+      "Sedierung, Übelkeit, Verstopfung und Craving; bei Abhängigkeit können Entzugssymptome folgen.",
     name: "Oxycodon",
     aliases: ["OxyContin"],
     category: "opioid",
@@ -710,6 +722,8 @@ export const SUBSTANCES: Substance[] = [
   },
   {
     id: "tramadol",
+    afterEffects:
+      "Benommenheit, Übelkeit, Verstopfung und Schlafstörung; bei regelmäßigem Gebrauch sind Opioid- und serotonerge Entzugssymptome möglich.",
     name: "Tramadol",
     aliases: [],
     category: "opioid",
@@ -803,6 +817,8 @@ export const SUBSTANCES: Substance[] = [
   // ───── Benzodiazepines ─────
   {
     id: "alprazolam",
+    afterEffects:
+      "Benommenheit, Erinnerungslücken und verlangsamte Reaktion; Rebound-Angst und Entzug sind bei regelmäßigem Gebrauch möglich.",
     name: "Alprazolam",
     aliases: ["Xanax"],
     category: "benzodiazepine",
@@ -841,6 +857,8 @@ export const SUBSTANCES: Substance[] = [
   },
   {
     id: "diazepam",
+    afterEffects:
+      "Restmüdigkeit und eingeschränkte Reaktion bis zum Folgetag; bei regelmäßigem Gebrauch nicht abrupt absetzen.",
     name: "Diazepam",
     aliases: ["Valium"],
     category: "benzodiazepine",
@@ -2119,6 +2137,8 @@ export const SUBSTANCES: Substance[] = [
   // ───── Empathogene / MDxx-Reihe ─────
   {
     id: "mda",
+    afterEffects:
+      "Erschöpfung, Schlafstörung und gedrückte Stimmung können wegen der langen Wirkung mehrere Tage anhalten.",
     name: "MDA",
     aliases: ["Sass", "Tenamfetamin"],
     category: "empathogen",
@@ -2180,6 +2200,8 @@ export const SUBSTANCES: Substance[] = [
   },
   {
     id: "methylone",
+    afterEffects:
+      "Erschöpfung, Schlafprobleme, Reizbarkeit und gedrückte Stimmung können in den Folgetagen auftreten.",
     name: "Methylon",
     aliases: ["bk-MDMA", "M1"],
     category: "cathinone",
@@ -2348,10 +2370,15 @@ export const SUBSTANCES: Substance[] = [
     duration: "24–36 h",
     doses: [
       {
-        route: "oral",
+        route: "oral, psychoaktiver Gebrauch",
         light: "100–300 mg",
         common: "300–800 mg (psychoaktiv)",
-        strong: "10–20 mg/kg (Suchttherapie)",
+      },
+      {
+        route: "klinische Suchtbehandlung",
+        notes:
+          "In Studien werden gewichtsbezogene Protokolle beschrieben. Keine Selbstbehandlung: EKG, Labor und ärztliche Überwachung sind erforderlich.",
+        riskNotes: "Keine sichere Dosierung außerhalb spezialisierter medizinischer Überwachung.",
       },
     ],
     evidence: [
@@ -4275,7 +4302,7 @@ export const SUBSTANCES: Substance[] = [
       },
       {
         label: "WHO ECDD – Protonitazene critical review",
-        url: "https://www.who.int/publications/m/item/protonitazene-critical-review-report",
+        url: "https://cdn.who.int/media/docs/default-source/controlled-substances/45th-ecdd/protonitazene_draft.pdf",
       },
     ],
     warnings: [
@@ -4305,7 +4332,7 @@ export const SUBSTANCES: Substance[] = [
     evidence: [
       {
         label: "EUDA – Carfentanil drug profile",
-        url: "https://www.euda.europa.eu/publications/drug-profiles/carfentanil_en",
+        url: "https://www.euda.europa.eu/publications/risk-assessments/carfentanil_en",
       },
       {
         label: "CDC – Fentanyl facts",
@@ -4371,11 +4398,11 @@ export const SUBSTANCES: Substance[] = [
     evidence: [
       {
         label: "ACMD – Novel benzodiazepines review 2024",
-        url: "https://www.gov.uk/government/publications/novel-benzodiazepines-and-related-compounds-2024-update",
+        url: "https://www.gov.uk/government/publications/uncontrolled-novel-benzodiazepines-2024-update",
       },
       {
         label: "WHO – Phenazepam critical review",
-        url: "https://www.who.int/publications/m/item/phenazepam-critical-review-report",
+        url: "https://cdn.who.int/media/docs/default-source/controlled-substances/phenazepam.pdf",
       },
     ],
     warnings: [
