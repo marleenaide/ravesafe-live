@@ -47,7 +47,7 @@ export const Route = createFileRoute("/erfahrungen/$slug")({
       post?.excerpt ||
       (post?.content
         ? post.content
-            .replace(/[#*_>`\-]/g, "")
+            .replace(/[-#*_>`]/g, "")
             .replace(/\s+/g, " ")
             .trim()
             .slice(0, 200)
