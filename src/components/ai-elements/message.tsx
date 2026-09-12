@@ -321,7 +321,10 @@ export const MessageBranchPage = ({
 
 export type MessageResponseProps = ComponentProps<typeof Streamdown>;
 
-const streamdownPlugins = { cjk, code, math, mermaid };
+// Shiki's oniguruma engine loads a .wasm module that is not resolvable in the
+// deployed server runtime and crashes SSR — enable syntax highlighting on the client only.
+const streamdownPlugins =
+  typeof window === "undefined" ? { cjk, math, mermaid } : { cjk, code, math, mermaid };
 
 export const MessageResponse = memo(
   ({ className, ...props }: MessageResponseProps) => (
