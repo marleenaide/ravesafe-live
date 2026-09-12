@@ -4400,10 +4400,6 @@ export const SUBSTANCES: Substance[] = [
         label: "ACMD – Novel benzodiazepines review 2024",
         url: "https://www.gov.uk/government/publications/uncontrolled-novel-benzodiazepines-2024-update",
       },
-      {
-        label: "WHO – Phenazepam critical review",
-        url: "https://cdn.who.int/media/docs/default-source/controlled-substances/phenazepam.pdf",
-      },
     ],
     warnings: [
       "Sehr lange Halbwertszeit — unbemerktes Nachlegen und Kumulation möglich",
@@ -4629,6 +4625,38 @@ const CATEGORY_MATRIX: Record<string, RiskInfo> = {
     reason: "Speedball-Effekt, plötzliche Atemdepression möglich.",
   },
   "stimulant|depressant": { level: "caution", reason: "Effekte maskieren sich gegenseitig." },
+  "benzodiazepine|stimulant": {
+    level: "caution",
+    reason: "Sedierung und Überstimulation maskieren sich; Nachlegen und spätes Wegkippen sind möglich.",
+  },
+  "cathinone|dissociative": {
+    level: "unsafe",
+    reason: "Herz-Kreislauf-Belastung, Verwirrung und Verletzungsrisiko steigen.",
+  },
+  "dissociative|stimulant": {
+    level: "unsafe",
+    reason: "Herz-Kreislauf-Belastung und Desorientierung können sich gefährlich überlagern.",
+  },
+  "cathinone|depressant": {
+    level: "caution",
+    reason: "Gegensätzliche Wirkungen maskieren Überdosierungszeichen und fördern Nachlegen.",
+  },
+  "benzodiazepine|cathinone": {
+    level: "caution",
+    reason: "Sedierung und Stimulation maskieren sich; Kontrollverlust und Nachlegen werden wahrscheinlicher.",
+  },
+  "benzodiazepine|empathogen": {
+    level: "caution",
+    reason: "Sedierung kann Warnzeichen überdecken; Blackouts und unkontrolliertes Nachlegen sind möglich.",
+  },
+  "depressant|empathogen": {
+    level: "caution",
+    reason: "Dämpfung kann Warnzeichen überdecken; Kreislauf, Temperatur und Bewusstsein bleiben belastet.",
+  },
+  "depressant|psychedelic": {
+    level: "caution",
+    reason: "Sedierung, Koordinationsverlust und eine schwer vorhersehbare psychische Wirkung sind möglich.",
+  },
 
   // psychedelics
   "psychedelic|psychedelic": {

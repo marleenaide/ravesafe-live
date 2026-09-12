@@ -12,16 +12,17 @@ type Row = { slug: string; patch: Record<string, unknown>; updated_at: string };
 
 const EDITABLE_FIELDS = [
   "name",
-  "summary",
+  "aliases",
+  "category",
+  "shortDescription",
+  "mechanism",
   "duration",
   "onset",
-  "effects",
-  "risks",
-  "safer_use",
-  "interactions",
-  "tolerance",
-  "comeup",
-  "comedown",
+  "doses",
+  "evidence",
+  "warnings",
+  "afterEffects",
+  "expert",
 ];
 
 export function AdminSubstancesTab() {
@@ -107,8 +108,8 @@ export function AdminSubstancesTab() {
         </p>
         <pre className="text-[11px] bg-muted/30 rounded p-2 overflow-x-auto">
           {`{
-  "summary": "Neuer Kurztext…",
-  "safer_use": ["Tipp 1", "Tipp 2"]
+  "shortDescription": "Neuer Kurztext…",
+  "warnings": ["Warnhinweis 1", "Warnhinweis 2"]
 }`}
         </pre>
         <p className="text-[11px] text-muted-foreground">
