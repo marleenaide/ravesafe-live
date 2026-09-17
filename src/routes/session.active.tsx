@@ -20,9 +20,9 @@ export const Route = createFileRoute("/session/active")({
           "Behalte Wirkphasen, Trinkpausen und Notfallschritte im Blick, solange eine Session läuft.",
       },
       { property: "og:type", content: "article" },
-      { property: "og:url", content: "https://ravesafe-live.lovable.app/session/active" },
+      { property: "og:url", content: "https://ravesafe.app/session/active" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/session/active" }],
+    links: [{ rel: "canonical", href: "https://ravesafe.app/session/active" }],
   }),
 });
 

@@ -18,9 +18,9 @@ export const Route = createFileRoute("/about")({
         property: "og:description",
         content: "Eine persönliche Notiz von Justin: Motivation, Erfahrung und Harm Reduction.",
       },
-      { property: "og:url", content: "https://ravesafe-live.lovable.app/about" },
+      { property: "og:url", content: "https://ravesafe.app/about" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/about" }],
+    links: [{ rel: "canonical", href: "https://ravesafe.app/about" }],
   }),
 });
 

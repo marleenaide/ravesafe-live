@@ -108,7 +108,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "RaveSafe bündelt Substanz-Wiki, Mix-Check, Notfallhilfe und Aftercare — faktenbasierte Harm Reduction für Nächte, die sicher enden.",
       },
       { name: "author", content: "RaveSafe" },
-      { name: "google-site-verification", content: "s7xCNCyztBpZyVKRphfJZl4WL4Tl7WvFre6GDYLCbZw" },
+      { name: "google-site-verification", content: "w7lClBKNJTXusB-dmHpSZ8x_yTNsxaAUzMzMzIjRRso" },
       { name: "theme-color", content: "#0c0a1c" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
@@ -166,7 +166,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
             {
               "@type": "WebSite",
               name: "RaveSafe",
-              url: "https://ravesafe-live.lovable.app",
+              url: "https://ravesafe.app",
               inLanguage: "de",
               description:
                 "Harm-Reduction-Begleiter: Konsum protokollieren, Mischkonsum prüfen, Substanzen verstehen — alles lokal im Browser.",
@@ -174,7 +174,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
             {
               "@type": "Organization",
               name: "RaveSafe",
-              url: "https://ravesafe-live.lovable.app",
+              url: "https://ravesafe.app",
               logo: "https://ravesafe.app/icon-512.png",
             },
           ],

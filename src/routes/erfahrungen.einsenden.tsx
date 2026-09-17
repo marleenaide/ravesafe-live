@@ -19,9 +19,9 @@ export const Route = createFileRoute("/erfahrungen/einsenden")({
         content: "Teile deine Erfahrung anonym — nur der Admin sieht die Einsendung.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://ravesafe-live.lovable.app/erfahrungen/einsenden" },
+      { property: "og:url", content: "https://ravesafe.app/erfahrungen/einsenden" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/erfahrungen/einsenden" }],
+    links: [{ rel: "canonical", href: "https://ravesafe.app/erfahrungen/einsenden" }],
   }),
 });
 

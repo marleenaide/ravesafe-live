@@ -63,9 +63,9 @@ export const Route = createFileRoute("/chat")({
         property: "og:description",
         content: "KI-gestützter Chat zu Pharmakologie, Studien und Harm Reduction.",
       },
-      { property: "og:url", content: "https://ravesafe-live.lovable.app/chat" },
+      { property: "og:url", content: "https://ravesafe.app/chat" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/chat" }],
+    links: [{ rel: "canonical", href: "https://ravesafe.app/chat" }],
   }),
 });
 

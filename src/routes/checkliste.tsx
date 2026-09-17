@@ -19,9 +19,9 @@ export const Route = createFileRoute("/checkliste")({
         property: "og:description",
         content: "Vor dem Rave kurz durchgehen — sicherer und entspannter starten.",
       },
-      { property: "og:url", content: "https://ravesafe-live.lovable.app/checkliste" },
+      { property: "og:url", content: "https://ravesafe.app/checkliste" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/checkliste" }],
+    links: [{ rel: "canonical", href: "https://ravesafe.app/checkliste" }],
   }),
 });
 

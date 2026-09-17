@@ -47,9 +47,9 @@ export const Route = createFileRoute("/")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:url", content: "https://ravesafe-live.lovable.app/" },
+      { property: "og:url", content: "https://ravesafe.app/" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/" }],
+    links: [{ rel: "canonical", href: "https://ravesafe.app/" }],
   }),
 });
 

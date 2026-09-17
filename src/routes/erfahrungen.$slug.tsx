@@ -38,7 +38,7 @@ export const Route = createFileRoute("/erfahrungen/$slug")({
   ),
   head: ({ params, loaderData }) => {
     const post = loaderData?.post;
-    const origin = "https://ravesafe-live.lovable.app";
+    const origin = "https://ravesafe.app";
     const url = `${origin}/erfahrungen/${params.slug}`;
     const defaultImage =
       "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/0246fab4-81cc-4ef2-b1c0-491d79e5bc4e";

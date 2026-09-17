@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { listPublishedPosts } from "@/lib/posts";
 
-const BASE_URL = "https://ravesafe-live.lovable.app";
+const BASE_URL = "https://ravesafe.app";
 
 interface SitemapEntry {
   path: string;

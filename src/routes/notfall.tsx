@@ -33,9 +33,9 @@ export const Route = createFileRoute("/notfall")({
         property: "og:description",
         content: "112, stabile Seitenlage, Naloxon, Talkdown — schnell und ruhig erklärt.",
       },
-      { property: "og:url", content: "https://ravesafe-live.lovable.app/notfall" },
+      { property: "og:url", content: "https://ravesafe.app/notfall" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/notfall" }],
+    links: [{ rel: "canonical", href: "https://ravesafe.app/notfall" }],
   }),
 });
 

@@ -34,9 +34,9 @@ export const Route = createFileRoute("/akut")({
         property: "og:description",
         content: "Ruhige Soforthilfe zwischen Alltag und 112 — personalisiert von Marleen.",
       },
-      { property: "og:url", content: "https://ravesafe-live.lovable.app/akut" },
+      { property: "og:url", content: "https://ravesafe.app/akut" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/akut" }],
+    links: [{ rel: "canonical", href: "https://ravesafe.app/akut" }],
   }),
 });
 

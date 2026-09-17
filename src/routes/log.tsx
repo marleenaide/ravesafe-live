@@ -22,9 +22,9 @@ export const Route = createFileRoute("/log")({
         content:
           "Dokumentiere Substanz, Dosis und Stimmung lokal — mit Live-Warnung bei kritischen Kombinationen.",
       },
-      { property: "og:url", content: "https://ravesafe-live.lovable.app/log" },
+      { property: "og:url", content: "https://ravesafe.app/log" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/log" }],
+    links: [{ rel: "canonical", href: "https://ravesafe.app/log" }],
   }),
 });
 
