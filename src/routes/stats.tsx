@@ -14,9 +14,9 @@ export const Route = createFileRoute("/stats")({
       },
       { property: "og:title", content: "Statistik — RaveSafe" },
       { property: "og:description", content: "Auswertung deines lokalen Konsumprotokolls." },
-      { property: "og:url", content: "https://ravesafe-live.lovable.app/stats" },
+      { property: "og:url", content: "https://ravesafe.app/stats" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/stats" }],
+    links: [{ rel: "canonical", href: "https://ravesafe.app/stats" }],
   }),
 });
 

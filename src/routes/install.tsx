@@ -29,9 +29,9 @@ export const Route = createFileRoute("/install")({
           "Schritt-für-Schritt: RaveSafe als App installieren und Substanz-Wiki, Mix-Check und Notfallhilfe offline nutzen.",
       },
       { property: "og:type", content: "article" },
-      { property: "og:url", content: "https://ravesafe-live.lovable.app/install" },
+      { property: "og:url", content: "https://ravesafe.app/install" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/install" }],
+    links: [{ rel: "canonical", href: "https://ravesafe.app/install" }],
   }),
 });
 

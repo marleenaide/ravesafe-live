@@ -14,9 +14,9 @@ export const Route = createFileRoute("/tolerance")({
       },
       { property: "og:title", content: "Toleranz & Cooldowns — RaveSafe" },
       { property: "og:description", content: "Cooldowns und Pausen — basierend auf deinem Log." },
-      { property: "og:url", content: "https://ravesafe-live.lovable.app/tolerance" },
+      { property: "og:url", content: "https://ravesafe.app/tolerance" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/tolerance" }],
+    links: [{ rel: "canonical", href: "https://ravesafe.app/tolerance" }],
   }),
 });
 

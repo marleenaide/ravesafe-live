@@ -23,9 +23,9 @@ export const Route = createFileRoute("/drugchecking")({
         property: "og:description",
         content: "checkit!, Saferparty, drugchecking.berlin & Co. — Stellen mit Adresse und Link.",
       },
-      { property: "og:url", content: "https://ravesafe-live.lovable.app/drugchecking" },
+      { property: "og:url", content: "https://ravesafe.app/drugchecking" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/drugchecking" }],
+    links: [{ rel: "canonical", href: "https://ravesafe.app/drugchecking" }],
   }),
 });
 
@@ -53,6 +53,7 @@ function DrugCheckingPage() {
         </p>
       </div>
 
+      <h2 className="text-lg font-semibold">Nach Land filtern</h2>
       <div className="flex flex-wrap gap-2">
         {(["all", "DE", "AT", "CH", "EU"] as const).map((c) => (
           <button
@@ -65,6 +66,7 @@ function DrugCheckingPage() {
         ))}
       </div>
 
+      <h2 className="text-lg font-semibold">Verfügbare Anlaufstellen</h2>
       <div className="grid gap-3 md:grid-cols-2">
         {sites.map((s) => (
           <a
@@ -107,6 +109,7 @@ function DrugCheckingPage() {
         ))}
       </div>
 
+      <h2 className="text-lg font-semibold">Stelle melden</h2>
       <p className="text-xs text-muted-foreground">
         Stelle fehlt?{" "}
         <a

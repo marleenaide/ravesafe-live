@@ -16,9 +16,9 @@ export const Route = createFileRoute("/aftercare")({
       },
       { property: "og:title", content: "Aftercare & Comedown — RaveSafe" },
       { property: "og:description", content: "Erholung nach dem Konsum — evidenznahe Tipps." },
-      { property: "og:url", content: "https://ravesafe-live.lovable.app/aftercare" },
+      { property: "og:url", content: "https://ravesafe.app/aftercare" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/aftercare" }],
+    links: [{ rel: "canonical", href: "https://ravesafe.app/aftercare" }],
   }),
 });
 

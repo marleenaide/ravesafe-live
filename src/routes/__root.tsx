@@ -166,7 +166,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
             {
               "@type": "WebSite",
               name: "RaveSafe",
-              url: "https://ravesafe-live.lovable.app",
+              url: "https://ravesafe.app",
               inLanguage: "de",
               description:
                 "Harm-Reduction-Begleiter: Konsum protokollieren, Mischkonsum prüfen, Substanzen verstehen — alles lokal im Browser.",
@@ -174,7 +174,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
             {
               "@type": "Organization",
               name: "RaveSafe",
-              url: "https://ravesafe-live.lovable.app",
+              url: "https://ravesafe.app",
               logo: "https://ravesafe.app/icon-512.png",
             },
           ],

@@ -44,11 +44,11 @@ export const Route = createFileRoute("/risks")({
         property: "og:description",
         content: "Wechselwirkungen pro Substanz, sortiert nach Risikostufe.",
       },
-      { property: "og:url", content: "https://ravesafe-live.lovable.app/risks" },
+      { property: "og:url", content: "https://ravesafe.app/risks" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/risks" }],
+    links: [{ rel: "canonical", href: "https://ravesafe.app/risks" }],
   }),
 });
 

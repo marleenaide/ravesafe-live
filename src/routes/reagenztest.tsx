@@ -19,9 +19,9 @@ export const Route = createFileRoute("/reagenztest")({
         property: "og:description",
         content: "Farbreaktionen für Marquis/Mecke/Mandelin pro Substanz.",
       },
-      { property: "og:url", content: "https://ravesafe-live.lovable.app/reagenztest" },
+      { property: "og:url", content: "https://ravesafe.app/reagenztest" },
     ],
-    links: [{ rel: "canonical", href: "https://ravesafe-live.lovable.app/reagenztest" }],
+    links: [{ rel: "canonical", href: "https://ravesafe.app/reagenztest" }],
   }),
 });
 

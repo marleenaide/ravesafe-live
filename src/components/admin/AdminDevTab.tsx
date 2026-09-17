@@ -489,9 +489,9 @@ export function AdminDevTab() {
           />
           <CopyRow
             label="Live-URL"
-            value="https://ravesafe-live.lovable.app"
+            value="https://ravesafe.app"
             copied={copied === "live"}
-            onCopy={() => copy("https://ravesafe-live.lovable.app", "live")}
+            onCopy={() => copy("https://ravesafe.app", "live")}
           />
           <CopyRow
             label="Feedback-Mail"
