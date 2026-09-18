@@ -1,6 +1,7 @@
-import { useConversation } from "@elevenlabs/react";
+import { ConversationProvider, useConversation } from "@elevenlabs/react";
 import { useCallback, useEffect, useState } from "react";
 import { Mic, PhoneOff, Loader2, AlertCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface VoiceModeProps {
   open: boolean;
@@ -8,6 +9,16 @@ interface VoiceModeProps {
 }
 
 export function VoiceMode({ open, onClose }: VoiceModeProps) {
+  if (!open) return null;
+
+  return (
+    <ConversationProvider>
+      <VoiceModeDialog onClose={onClose} />
+    </ConversationProvider>
+  );
+}
+
+function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
   const [error, setError] = useState<string | null>(null);
   const [connecting, setConnecting] = useState(false);
 
@@ -22,7 +33,11 @@ export function VoiceMode({ open, onClose }: VoiceModeProps) {
     setError(null);
     setConnecting(true);
     try {
-      await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (!navigator.mediaDevices?.getUserMedia) {
+        throw new Error("Sprachgespräche werden von diesem Browser nicht unterstützt.");
+      }
+      const permissionStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      permissionStream.getTracks().forEach((track) => track.stop());
       const res = await fetch("/api/voice-token", { method: "POST" });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
@@ -48,18 +63,15 @@ export function VoiceMode({ open, onClose }: VoiceModeProps) {
     await conversation.endSession();
   }, [conversation]);
 
-  // auto-stop on close
   useEffect(() => {
-    if (!open && isConnected) {
-      void conversation.endSession();
-    }
-  }, [open, isConnected, conversation]);
-
-  if (!open) return null;
+    return () => {
+      if (isConnected) void conversation.endSession();
+    };
+  }, [isConnected, conversation]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/95 backdrop-blur-md p-4">
-      <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-2xl">
+      <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-5 shadow-2xl sm:p-6">
         <div className="flex flex-col items-center gap-6 text-center">
           <div className="relative">
             <div
@@ -111,16 +123,19 @@ export function VoiceMode({ open, onClose }: VoiceModeProps) {
           <div className="flex gap-3 w-full">
             {!isConnected ? (
               <>
-                <button
+                <Button
+                  type="button"
+                  variant="outline"
                   onClick={onClose}
-                  className="flex-1 px-4 py-3 rounded-xl border border-border text-sm font-medium hover:bg-muted"
+                  className="min-h-12 flex-1 rounded-xl"
                 >
                   Schließen
-                </button>
-                <button
+                </Button>
+                <Button
+                  type="button"
                   onClick={start}
                   disabled={connecting}
-                  className="flex-1 px-4 py-3 rounded-xl bg-primary text-primary-foreground text-sm font-medium flex items-center justify-center gap-2 disabled:opacity-60"
+                  className="min-h-12 flex-1 rounded-xl"
                 >
                   {connecting ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -128,19 +143,21 @@ export function VoiceMode({ open, onClose }: VoiceModeProps) {
                     <Mic className="h-4 w-4" />
                   )}
                   {connecting ? "Verbinde…" : "Gespräch starten"}
-                </button>
+                </Button>
               </>
             ) : (
-              <button
+              <Button
+                type="button"
+                variant="destructive"
                 onClick={async () => {
                   await stop();
                   onClose();
                 }}
-                className="flex-1 px-4 py-3 rounded-xl bg-destructive text-destructive-foreground text-sm font-medium flex items-center justify-center gap-2"
+                className="min-h-12 flex-1 rounded-xl"
               >
                 <PhoneOff className="h-4 w-4" />
                 Beenden
-              </button>
+              </Button>
             )}
           </div>
 

@@ -8,3 +8,6 @@
 - [x] Audit and expand the complete substance catalogue
 - [x] Synchronize new substance data with mix checks and Marleen training
 - [x] Verify logo, substance views, admin editing, and app installation
+- [x] Add Marleen voice-controlled conversation entry
+- [x] Optimize risks selection and cards for mobile and tablet
+- [ ] Verify voice and risks layouts across target widths

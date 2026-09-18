@@ -26,6 +26,8 @@ import {
   Sparkles,
 } from "lucide-react";
 import { loadProfile, summarizeProfile } from "@/lib/profile";
+import { VoiceMode } from "@/components/VoiceMode";
+import { Button } from "@/components/ui/button";
 import {
   isPersistEnabled,
   setPersistEnabled,
@@ -161,6 +163,7 @@ function ChatPage() {
   const [speak, setSpeak] = useState(false);
   const [ttsProvider, setTtsProviderState] = useState<TTSProviderId>("browser");
   const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const [liveVoiceOpen, setLiveVoiceOpen] = useState(false);
   const recognitionRef = useRef<any>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
@@ -395,7 +398,19 @@ function ChatPage() {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex shrink-0 flex-col items-end gap-2 sm:flex-row sm:items-center">
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              onClick={() => setLiveVoiceOpen(true)}
+              className="min-h-10 rounded-full px-3"
+              aria-label="Live-Sprachgespräch mit Marleen starten"
+            >
+              <Mic className="h-4 w-4" />
+              <span className="hidden sm:inline">Live sprechen</span>
+            </Button>
+            <div className="flex items-center gap-1">
             <button
               onClick={newChat}
               title="Neuer Chat"
@@ -420,6 +435,7 @@ function ChatPage() {
                 </span>
               )}
             </button>
+            </div>
           </div>
         </div>
 
@@ -821,6 +837,7 @@ function ChatPage() {
           )}
         </div>
       </form>
+      <VoiceMode open={liveVoiceOpen} onClose={() => setLiveVoiceOpen(false)} />
     </div>
   );
 }
