@@ -182,9 +182,10 @@ function RisksPage() {
         <DetailToggle value={detail} onChange={setDetail} profileDetail={profileDetail} />
       </header>
 
-      <div className="grid gap-6 xl:grid-cols-[320px_1fr]">
+      <div className="grid min-w-0 gap-6 xl:grid-cols-[320px_1fr]">
         {/* Substanz-Picker */}
-        <aside className="rounded-2xl glass p-4 sm:p-5 border border-border/40 space-y-3 xl:sticky xl:top-20 xl:self-start xl:max-h-[calc(100vh-6rem)] xl:overflow-auto">
+        <aside className="min-w-0 rounded-2xl glass p-4 sm:p-5 border border-border/40 space-y-3 xl:sticky xl:top-20 xl:self-start xl:max-h-[calc(100vh-6rem)] xl:overflow-auto">
+
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <input
@@ -195,8 +196,9 @@ function RisksPage() {
               className="min-h-11 w-full rounded-lg bg-input pl-9 pr-3 py-2 text-base sm:text-sm"
             />
           </div>
-          <div className="xl:hidden">
-            <div className="edge-fade-x -mx-1 w-[calc(100%+0.5rem)] max-w-[calc(100%+0.5rem)] overflow-x-auto px-1 pb-2 scrollbar-hide">
+          <div className="min-w-0 xl:hidden">
+            <div className="edge-fade-x -mx-1 w-auto overflow-x-auto px-1 pb-2 scrollbar-hide">
+
               <div className="flex w-max gap-2" role="tablist" aria-label="Substanzkategorie wählen">
                 <FilterChip active={mobileSuper === "all"} onClick={() => setMobileSuper("all")}>
                   Alle
