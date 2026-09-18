@@ -1,4 +1,4 @@
-import { useConversation } from "@elevenlabs/react";
+import { ConversationProvider, useConversation } from "@elevenlabs/react";
 import { useCallback, useEffect, useState } from "react";
 import { Mic, PhoneOff, Loader2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,16 @@ interface VoiceModeProps {
 }
 
 export function VoiceMode({ open, onClose }: VoiceModeProps) {
+  if (!open) return null;
+
+  return (
+    <ConversationProvider>
+      <VoiceModeDialog onClose={onClose} />
+    </ConversationProvider>
+  );
+}
+
+function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
   const [error, setError] = useState<string | null>(null);
   const [connecting, setConnecting] = useState(false);
 
@@ -53,14 +63,11 @@ export function VoiceMode({ open, onClose }: VoiceModeProps) {
     await conversation.endSession();
   }, [conversation]);
 
-  // auto-stop on close
   useEffect(() => {
-    if (!open && isConnected) {
-      void conversation.endSession();
-    }
-  }, [open, isConnected, conversation]);
-
-  if (!open) return null;
+    return () => {
+      if (isConnected) void conversation.endSession();
+    };
+  }, [isConnected, conversation]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/95 backdrop-blur-md p-4">

@@ -168,7 +168,7 @@ function RisksPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 space-y-6">
-      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 sm:flex sm:flex-wrap sm:justify-between">
+      <header className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:justify-between">
         <div className="min-w-0">
           <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
             <ShieldAlert className="h-7 w-7 text-aurora" />
@@ -196,7 +196,7 @@ function RisksPage() {
             />
           </div>
           <div className="xl:hidden">
-            <div className="edge-fade-x -mx-1 overflow-x-auto px-1 pb-2 scrollbar-hide">
+            <div className="edge-fade-x -mx-1 w-[calc(100%+0.5rem)] max-w-[calc(100%+0.5rem)] overflow-x-auto px-1 pb-2 scrollbar-hide">
               <div className="flex w-max gap-2" role="tablist" aria-label="Substanzkategorie wählen">
                 <FilterChip active={mobileSuper === "all"} onClick={() => setMobileSuper("all")}>
                   Alle
@@ -365,7 +365,7 @@ function RisksPage() {
                 </div>
 
                 {/* Risiko-Counts */}
-                <div className="edge-fade-x -mx-1 mt-4 overflow-x-auto px-1 pb-1 scrollbar-hide">
+                <div className="edge-fade-x -mx-1 mt-4 w-[calc(100%+0.5rem)] max-w-[calc(100%+0.5rem)] overflow-x-auto px-1 pb-1 scrollbar-hide">
                   <div className="grid min-w-[570px] grid-cols-6 gap-2">
                   {RISK_ORDER.map((lvl) => (
                     <button
@@ -389,7 +389,7 @@ function RisksPage() {
                 </div>
 
                 {/* Kategorie-Filter */}
-                <div className="edge-fade-x -mx-1 mt-4 overflow-x-auto px-1 pb-1 scrollbar-hide">
+                <div className="edge-fade-x -mx-1 mt-4 w-[calc(100%+0.5rem)] max-w-[calc(100%+0.5rem)] overflow-x-auto px-1 pb-1 scrollbar-hide">
                   <div className="flex w-max gap-1.5">
                   <FilterChip active={catFilter === "all"} onClick={() => setCatFilter("all")}>
                     Alle Kategorien
