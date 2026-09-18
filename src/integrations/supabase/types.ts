@@ -646,6 +646,42 @@ export type Database = {
         }
         Relationships: []
       }
+      interaction_overrides: {
+        Row: {
+          created_at: string
+          expert: string | null
+          id: string
+          level: string
+          mechanism: string | null
+          reason: string
+          slug_a: string
+          slug_b: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          expert?: string | null
+          id?: string
+          level: string
+          mechanism?: string | null
+          reason: string
+          slug_a: string
+          slug_b: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          expert?: string | null
+          id?: string
+          level?: string
+          mechanism?: string | null
+          reason?: string
+          slug_a?: string
+          slug_b?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       page_views: {
         Row: {
           country: string | null
