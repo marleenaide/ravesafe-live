@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   Search,
@@ -60,10 +60,12 @@ function RisksPage() {
   const [query, setQuery] = useState("");
   const [catFilter, setCatFilter] = useState<SubstanceCategory | "all">("all");
   const [riskFilter, setRiskFilter] = useState<RiskLevel | "all">("all");
+  const [mobileSuper, setMobileSuper] = useState<SuperCategory | "all">("all");
   const [openSuper, setOpenSuper] = useState<Record<string, boolean>>({});
   const [openCat, setOpenCat] = useState<Record<string, boolean>>({});
   const [profileDetail, setProfileDetail] = useState<DetailLevel>("lay");
   const [detail, setDetail] = useState<DetailLevel>("lay");
+  const resultsRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const d = getDetailLevel(loadProfile());
     setProfileDetail(d);
@@ -95,6 +97,24 @@ function RisksPage() {
   }, [substanceList]);
 
   const searching = query.trim().length > 0;
+
+  const mobileSubstances = useMemo(
+    () =>
+      substanceList.filter(
+        (substance) =>
+          mobileSuper === "all" || CATEGORY_TO_SUPER[substance.category] === mobileSuper,
+      ),
+    [mobileSuper, substanceList],
+  );
+
+  function selectSubstance(id: string, moveToResults = false) {
+    setSelectedId(id);
+    if (moveToResults) {
+      window.requestAnimationFrame(() =>
+        resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      );
+    }
+  }
 
   // Alle Paarungen für die gewählte Substanz
   const pairings = useMemo(() => {
@@ -148,8 +168,8 @@ function RisksPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 space-y-6">
-      <header className="flex items-start justify-between gap-3 flex-wrap">
-        <div>
+      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 sm:flex sm:flex-wrap sm:justify-between">
+        <div className="min-w-0">
           <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
             <ShieldAlert className="h-7 w-7 text-aurora" />
             Risiko-Übersicht
@@ -162,9 +182,9 @@ function RisksPage() {
         <DetailToggle value={detail} onChange={setDetail} profileDetail={profileDetail} />
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
+      <div className="grid gap-6 xl:grid-cols-[320px_1fr]">
         {/* Substanz-Picker */}
-        <aside className="rounded-2xl glass p-5 border border-border/40 space-y-3 lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-6rem)] lg:overflow-auto">
+        <aside className="rounded-2xl glass p-4 sm:p-5 border border-border/40 space-y-3 xl:sticky xl:top-20 xl:self-start xl:max-h-[calc(100vh-6rem)] xl:overflow-auto">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <input
@@ -172,10 +192,55 @@ function RisksPage() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Substanz suchen..."
               aria-label="Substanz suchen"
-              className="w-full rounded-lg bg-input pl-9 pr-3 py-2 text-sm"
+              className="min-h-11 w-full rounded-lg bg-input pl-9 pr-3 py-2 text-base sm:text-sm"
             />
           </div>
-          <div className="space-y-1.5">
+          <div className="xl:hidden">
+            <div className="edge-fade-x -mx-1 overflow-x-auto px-1 pb-2 scrollbar-hide">
+              <div className="flex w-max gap-2" role="tablist" aria-label="Substanzkategorie wählen">
+                <FilterChip active={mobileSuper === "all"} onClick={() => setMobileSuper("all")}>
+                  Alle
+                </FilterChip>
+                {SUPER_CATEGORY_ORDER.map((superCategory) => (
+                  <FilterChip
+                    key={superCategory}
+                    active={mobileSuper === superCategory}
+                    onClick={() => setMobileSuper(superCategory)}
+                  >
+                    {SUPER_CATEGORY_LABEL[superCategory]}
+                  </FilterChip>
+                ))}
+              </div>
+            </div>
+            <div className="grid max-h-64 grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3 lg:grid-cols-4">
+              {mobileSubstances.map((substance) => {
+                const active = substance.id === selectedId;
+                return (
+                  <button
+                    key={substance.id}
+                    type="button"
+                    onClick={() => selectSubstance(substance.id, true)}
+                    className={`min-h-12 min-w-0 rounded-lg border px-3 py-2 text-left transition ${
+                      active
+                        ? "border-primary/60 bg-primary/20 text-foreground glow"
+                        : "border-border/50 bg-background/35 text-muted-foreground hover:bg-muted/40 hover:text-foreground"
+                    }`}
+                  >
+                    <span className="block truncate text-sm font-semibold">{substance.name}</span>
+                    <span className="block truncate text-[10px] text-muted-foreground">
+                      {CATEGORY_LABEL[substance.category]}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            {mobileSubstances.length === 0 && (
+              <div className="px-3 py-5 text-center text-sm text-muted-foreground">
+                Keine Treffer für „{query}“ in dieser Kategorie.
+              </div>
+            )}
+          </div>
+          <div className="hidden space-y-1.5 xl:block">
             {SUPER_CATEGORY_ORDER.map((superCategory) => {
               const categories = substanceTree[superCategory];
               if (!categories) return null;
@@ -245,7 +310,7 @@ function RisksPage() {
                                       <li key={substance.id}>
                                         <button
                                           type="button"
-                                          onClick={() => setSelectedId(substance.id)}
+                                           onClick={() => selectSubstance(substance.id)}
                                           className={`w-full rounded-md px-2.5 py-1.5 text-left text-xs transition ${
                                             active
                                               ? "bg-aurora text-primary-foreground glow"
@@ -277,7 +342,7 @@ function RisksPage() {
         </aside>
 
         {/* Detail-Bereich */}
-        <section className="space-y-5 min-w-0">
+        <section ref={resultsRef} className="scroll-mt-20 space-y-5 min-w-0">
           {selected && (
             <>
               <div className="rounded-2xl glass p-5">
@@ -300,7 +365,8 @@ function RisksPage() {
                 </div>
 
                 {/* Risiko-Counts */}
-                <div className="mt-4 grid grid-cols-3 sm:grid-cols-6 gap-2">
+                <div className="edge-fade-x -mx-1 mt-4 overflow-x-auto px-1 pb-1 scrollbar-hide">
+                  <div className="grid min-w-[570px] grid-cols-6 gap-2">
                   {RISK_ORDER.map((lvl) => (
                     <button
                       key={lvl}
@@ -319,10 +385,12 @@ function RisksPage() {
                       </div>
                     </button>
                   ))}
+                  </div>
                 </div>
 
                 {/* Kategorie-Filter */}
-                <div className="mt-4 flex flex-wrap gap-1.5">
+                <div className="edge-fade-x -mx-1 mt-4 overflow-x-auto px-1 pb-1 scrollbar-hide">
+                  <div className="flex w-max gap-1.5">
                   <FilterChip active={catFilter === "all"} onClick={() => setCatFilter("all")}>
                     Alle Kategorien
                   </FilterChip>
@@ -331,6 +399,7 @@ function RisksPage() {
                       {CATEGORY_LABEL[c]}
                     </FilterChip>
                   ))}
+                  </div>
                 </div>
               </div>
 
@@ -360,7 +429,7 @@ function RisksPage() {
                       <span className="ml-2 text-xs font-normal opacity-70">{items.length}</span>
                     </h3>
                     <HarmReductionPanel level={lvl} substanceId={selected.id} />
-                    <ul className="mt-4 columns-1 gap-2 md:columns-2">
+                    <ul className="mt-4 columns-1 gap-2 xl:columns-2">
                       {items.map(({ other, risk }) => (
                         <PairingCard
                           key={other.id}
@@ -368,7 +437,7 @@ function RisksPage() {
                           other={other}
                           risk={risk}
                           detail={detail}
-                          onSelectOther={() => setSelectedId(other.id)}
+                           onSelectOther={() => selectSubstance(other.id, true)}
                         />
                       ))}
                     </ul>
@@ -405,8 +474,9 @@ function FilterChip({
 }) {
   return (
     <button
+      type="button"
       onClick={onClick}
-      className={`rounded-full px-3 py-1 text-xs transition ${
+      className={`min-h-10 shrink-0 rounded-full px-3 py-1 text-xs transition ${
         active ? "bg-foreground text-background" : "glass hover:bg-muted/40 text-muted-foreground"
       }`}
     >
@@ -534,7 +604,7 @@ function HarmReductionPanel({ level, substanceId }: { level: RiskLevel; substanc
         </div>
       </button>
       {open && (
-        <div className="grid gap-3 px-3 pb-3 md:grid-cols-2">
+        <div className="grid gap-3 px-3 pb-3 xl:grid-cols-2">
           {SECTION_META.map(({ key, label, Icon }) => (
             <div key={key} className="rounded-lg bg-background/60 p-3 border border-border/40">
               <div className="flex items-center gap-1.5 mb-2 text-xs font-semibold uppercase tracking-wider text-foreground/80">

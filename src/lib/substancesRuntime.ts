@@ -7,8 +7,8 @@
  *   slug). Use this for short copy edits like `summary`, `effects`,
  *   `risks`, `safer_use`. For arrays, replace the whole array.
  */
-import { supabase } from "@/integrations/supabase/client";
 import { SUBSTANCES, type Substance } from "@/lib/substances";
+import { getPublicSubstanceOverrides } from "@/lib/substanceOverrides.functions";
 
 const CACHE_KEY = "rs_substance_overrides_v1";
 
@@ -48,8 +48,8 @@ export function initSubstanceOverrides(): void {
 
 export async function refreshSubstanceOverrides(): Promise<void> {
   try {
-    const { data, error } = await supabase.from("substance_overrides").select("slug,patch");
-    if (error || !data) return;
+    const data = await getPublicSubstanceOverrides();
+    if (!data) return;
     const rows = data as CacheRow[];
     saveCache(rows);
     applyAll(rows);
