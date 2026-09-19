@@ -45,7 +45,22 @@ Wenn der/die User:in Dateien hochlädt, fasse zusammen oder analysiere sie sachl
 Substance-Context (App-Datenbank, mit Quellen):
 ${substanceContext}`;
 
-type ChatBody = { messages?: unknown; profile?: unknown; appContext?: unknown; mode?: unknown };
+type ChatBody = {
+  messages?: unknown;
+  profile?: unknown;
+  appContext?: unknown;
+  mode?: unknown;
+  voice?: unknown;
+};
+
+// Gesprochener Modus: kurze, direkt sprechbare Antworten ohne Markdown.
+const VOICE_BLOCK = `
+
+SPRACHMODUS AKTIV: Deine Antwort wird vorgelesen.
+- Maximal 3 kurze Sätze, gesprochene Alltagssprache, keine Aufzählungen, kein Markdown, keine Links, keine Quellenliste.
+- Komm sofort zum Punkt, kein Vorgeplänkel, keine Wiederholung der Frage.
+- Bei Notfall-Hinweisen: "Ruf jetzt 112 an" zuerst.
+- Wenn mehr Details nötig sind, biete am Ende kurz an, mehr zu erzählen.`;
 
 const MAX_MESSAGES = 60;
 const MAX_TOTAL_CHARS = 50_000;
@@ -79,7 +94,7 @@ export const Route = createFileRoute("/api/chat")({
           return new Response(settings.disabled_message, { status: 503 });
         }
 
-        const { messages, profile, appContext, mode } = (await request.json()) as ChatBody;
+        const { messages, profile, appContext, mode, voice } = (await request.json()) as ChatBody;
         if (!Array.isArray(messages)) return new Response("messages required", { status: 400 });
         if (messages.length > Math.min(MAX_MESSAGES, settings.max_messages)) {
           return new Response("too many messages", { status: 413 });
@@ -171,13 +186,24 @@ export const Route = createFileRoute("/api/chat")({
           .map((p) => p.text as string)
           .join(" ")
           .slice(0, 1000);
-        const learnedBlock = lastText.trim().length > 2 ? await knowledgeBlock(lastText) : "";
+        // Im Sprachmodus überspringen wir das Embedding-Retrieval — es kostet
+        // Zeit, und gesprochene Antworten bleiben ohnehin kurz.
+        const voiceMode = voice === true;
+        const learnedBlock =
+          !voiceMode && lastText.trim().length > 2 ? await knowledgeBlock(lastText) : "";
 
         try {
           const result = streamText({
             model,
             temperature: settings.temperature,
-            system: SYSTEM_PROMPT + learnedBlock + profileBlock + ctxBlock + modeBlock + adminBlock,
+            system:
+              SYSTEM_PROMPT +
+              learnedBlock +
+              profileBlock +
+              ctxBlock +
+              modeBlock +
+              adminBlock +
+              (voiceMode ? VOICE_BLOCK : ""),
             messages: await convertToModelMessages(safeMessages as UIMessage[]),
           });
           return result.toUIMessageStreamResponse({

@@ -83,7 +83,8 @@ export const Route = createFileRoute("/api/tts")({
   server: {
     handlers: {
       POST: async ({ request }: { request: Request }) => {
-        const blocked = guardRequest(request, { name: "tts", limit: 10, windowMs: 60_000 });
+        // Der Live-Sprachmodus synthetisiert satzweise → höheres Limit nötig.
+        const blocked = guardRequest(request, { name: "tts", limit: 90, windowMs: 60_000 });
         if (blocked) return blocked;
 
         const { text } = (await request.json()) as Body;
