@@ -186,13 +186,24 @@ export const Route = createFileRoute("/api/chat")({
           .map((p) => p.text as string)
           .join(" ")
           .slice(0, 1000);
-        const learnedBlock = lastText.trim().length > 2 ? await knowledgeBlock(lastText) : "";
+        // Im Sprachmodus überspringen wir das Embedding-Retrieval — es kostet
+        // Zeit, und gesprochene Antworten bleiben ohnehin kurz.
+        const voiceMode = voice === true;
+        const learnedBlock =
+          !voiceMode && lastText.trim().length > 2 ? await knowledgeBlock(lastText) : "";
 
         try {
           const result = streamText({
             model,
             temperature: settings.temperature,
-            system: SYSTEM_PROMPT + learnedBlock + profileBlock + ctxBlock + modeBlock + adminBlock,
+            system:
+              SYSTEM_PROMPT +
+              learnedBlock +
+              profileBlock +
+              ctxBlock +
+              modeBlock +
+              adminBlock +
+              (voiceMode ? VOICE_BLOCK : ""),
             messages: await convertToModelMessages(safeMessages as UIMessage[]),
           });
           return result.toUIMessageStreamResponse({
