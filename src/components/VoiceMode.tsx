@@ -2,7 +2,7 @@ import { ConversationProvider, useConversation } from "@elevenlabs/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Mic, PhoneOff, Loader2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { speak, cancelSpeech } from "@/lib/tts";
+import { SpeechQueue, SentenceSplitter, speakable } from "@/lib/voiceSpeech";
 
 interface VoiceModeProps {
   open: boolean;
@@ -14,20 +14,28 @@ type Phase = "idle" | "listening" | "thinking" | "speaking";
 
 type ChatMsg = { role: "user" | "assistant"; parts: { type: "text"; text: string }[] };
 
-/** Liest den UI-Message-Stream von /api/chat und sammelt den reinen Antworttext. */
-async function fetchChatReply(history: ChatMsg[], signal: AbortSignal): Promise<string> {
+/**
+ * Streamt /api/chat und meldet jeden fertigen Satz sofort zurück,
+ * damit die Sprachausgabe parallel zur Generierung startet.
+ */
+async function streamChatReply(
+  history: ChatMsg[],
+  signal: AbortSignal,
+  onSentence: (sentence: string) => void,
+): Promise<string> {
   const res = await fetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ messages: history.slice(-20) }),
+    body: JSON.stringify({ messages: history.slice(-12), voice: true }),
     signal,
   });
   if (!res.ok || !res.body) throw new Error("Marleen ist gerade nicht erreichbar.");
 
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
+  const splitter = new SentenceSplitter();
   let buffer = "";
-  let answer = "";
+  let full = "";
 
   const handleLine = (line: string) => {
     const trimmed = line.trim();
@@ -37,7 +45,11 @@ async function fetchChatReply(history: ChatMsg[], signal: AbortSignal): Promise<
     try {
       const evt = JSON.parse(payload) as { type?: string; delta?: string };
       if (evt.type === "text-delta" && typeof evt.delta === "string") {
-        answer += evt.delta;
+        full += evt.delta;
+        for (const sentence of splitter.feed(evt.delta)) {
+          const clean = speakable(sentence);
+          if (clean) onSentence(clean);
+        }
       }
     } catch {
       /* unvollständige Zeile ignorieren */
@@ -54,9 +66,15 @@ async function fetchChatReply(history: ChatMsg[], signal: AbortSignal): Promise<
   }
   handleLine(buffer);
 
-  const clean = answer.replace(/\*\*/g, "").replace(/[#*`]/g, "").trim();
-  if (!clean) throw new Error("Keine Antwort erhalten.");
-  return clean;
+  const rest = splitter.flush();
+  if (rest) {
+    const clean = speakable(rest);
+    if (clean) onSentence(clean);
+  }
+
+  const cleanFull = speakable(full);
+  if (!cleanFull) throw new Error("Keine Antwort erhalten.");
+  return cleanFull;
 }
 
 export function VoiceMode({ open, onClose }: VoiceModeProps) {
@@ -82,20 +100,27 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
   });
 
   const isAgentConnected = conversation.status === "connected";
-  const isConnected = engine === "agent" ? isAgentConnected : engine === "browser";
 
-  // --- Browser-Fallback-Zustände (Refs, damit Recognition-Callbacks aktuell bleiben) ---
+  // --- Browser-Engine (Refs, damit Recognition-Callbacks aktuell bleiben) ---
   const recogRef = useRef<any>(null);
   const activeRef = useRef(false);
   const abortRef = useRef<AbortController | null>(null);
   const historyRef = useRef<ChatMsg[]>([]);
+  const queueRef = useRef<SpeechQueue | null>(null);
+  const busyRef = useRef(false);
   const phaseRef = useRef<Phase>("idle");
   phaseRef.current = phase;
 
+  const stopSpeaking = useCallback(() => {
+    queueRef.current?.stop();
+    queueRef.current = null;
+  }, []);
+
   const stopBrowser = useCallback(() => {
     activeRef.current = false;
+    busyRef.current = false;
     abortRef.current?.abort();
-    cancelSpeech();
+    stopSpeaking();
     try {
       recogRef.current?.stop();
     } catch {
@@ -103,12 +128,48 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
     }
     recogRef.current = null;
     setPhase("idle");
-  }, []);
+  }, [stopSpeaking]);
+
+  /** Eine Nutzeräußerung verarbeiten: streamen + satzweise sprechen. */
+  const handleUtterance = useCallback(
+    async (text: string) => {
+      if (!activeRef.current || busyRef.current) return;
+      busyRef.current = true;
+      setLastHeard(text);
+      setPhase("thinking");
+      historyRef.current.push({ role: "user", parts: [{ type: "text", text }] });
+
+      const queue = new SpeechQueue((speaking) => {
+        if (!activeRef.current) return;
+        setPhase(speaking ? "speaking" : "listening");
+      });
+      queueRef.current = queue;
+
+      try {
+        abortRef.current = new AbortController();
+        const reply = await streamChatReply(
+          historyRef.current,
+          abortRef.current.signal,
+          (sentence) => queue.push(sentence),
+        );
+        historyRef.current.push({ role: "assistant", parts: [{ type: "text", text: reply }] });
+        await queue.waitUntilDone();
+      } catch (e: any) {
+        if (e?.name !== "AbortError" && activeRef.current) {
+          setError(e?.message || "Antwort fehlgeschlagen");
+        }
+      } finally {
+        busyRef.current = false;
+        if (queueRef.current === queue) queueRef.current = null;
+        if (activeRef.current) setPhase("listening");
+      }
+    },
+    [],
+  );
 
   const startListening = useCallback(() => {
     if (!activeRef.current) return;
-    const SR =
-      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SR) {
       setError("Spracherkennung wird von diesem Browser nicht unterstützt.");
       stopBrowser();
@@ -116,30 +177,26 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
     }
     const recog = new SR();
     recog.lang = "de-DE";
-    recog.interimResults = false;
-    recog.continuous = false;
+    // Dauerlauf + Zwischenergebnisse: erlaubt Barge-in und spart Neustart-Zeit.
+    recog.interimResults = true;
+    recog.continuous = true;
     recogRef.current = recog;
 
-    recog.onresult = async (event: any) => {
-      const text = event.results?.[event.resultIndex ?? 0]?.[0]?.transcript?.trim();
-      if (!text || !activeRef.current) return;
-      setLastHeard(text);
-      setPhase("thinking");
-      historyRef.current.push({ role: "user", parts: [{ type: "text", text }] });
-      try {
-        abortRef.current = new AbortController();
-        const reply = await fetchChatReply(historyRef.current, abortRef.current.signal);
-        historyRef.current.push({ role: "assistant", parts: [{ type: "text", text: reply }] });
-        if (!activeRef.current) return;
-        setPhase("speaking");
-        await speak(reply);
-      } catch (e: any) {
-        if (e?.name === "AbortError" || !activeRef.current) return;
-        setError(e?.message || "Antwort fehlgeschlagen");
-      }
+    recog.onresult = (event: any) => {
       if (!activeRef.current) return;
-      setPhase("listening");
-      startListening();
+      for (let i = event.resultIndex; i < event.results.length; i += 1) {
+        const result = event.results[i];
+        const transcript = (result[0]?.transcript ?? "").trim();
+        if (!transcript) continue;
+        // Barge-in: sobald gesprochen wird, hört Marleen sofort auf.
+        if (phaseRef.current === "speaking") {
+          stopSpeaking();
+          abortRef.current?.abort();
+          busyRef.current = false;
+          setPhase("listening");
+        }
+        if (result.isFinal) void handleUtterance(transcript);
+      }
     };
 
     recog.onerror = (event: any) => {
@@ -147,14 +204,12 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
       if (event?.error === "not-allowed" || event?.error === "service-not-allowed") {
         setError("Mikrofon-Zugriff verweigert. Bitte im Browser erlauben.");
         stopBrowser();
-        return;
       }
-      // "no-speech" o.ä. → einfach weiter hören
-      if (phaseRef.current === "listening") startListening();
+      // "no-speech"/"aborted" → onend startet neu
     };
 
     recog.onend = () => {
-      if (activeRef.current && phaseRef.current === "listening" && recogRef.current === recog) {
+      if (activeRef.current && recogRef.current === recog) {
         try {
           recog.start();
         } catch {
@@ -169,7 +224,7 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
     } catch {
       /* ignore */
     }
-  }, [stopBrowser]);
+  }, [handleUtterance, stopBrowser, stopSpeaking]);
 
   const startBrowser = useCallback(() => {
     activeRef.current = true;
@@ -283,7 +338,7 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
             <h2 className="text-lg font-semibold">Sprachmodus mit Marleen</h2>
             <p className="text-sm text-muted-foreground mt-1">
               {isActive
-                ? "Sprich einfach los — Marleen hört zu."
+                ? "Sprich einfach los — du kannst Marleen jederzeit unterbrechen."
                 : "Echtzeit-Gespräch. Mikrofon nötig."}
             </p>
             {engine === "browser" && (
