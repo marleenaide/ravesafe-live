@@ -280,7 +280,7 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
     } catch {
       /* ignore */
     }
-  }, [handleUtterance, stopBrowser, stopSpeaking]);
+  }, [handleUtterance, looksLikeEcho, stopBrowser, stopSpeaking]);
 
   const startBrowser = useCallback(() => {
     activeRef.current = true;
