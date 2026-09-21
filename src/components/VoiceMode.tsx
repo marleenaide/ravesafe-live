@@ -231,16 +231,29 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
         const result = event.results[i];
         const transcript = (result[0]?.transcript ?? "").trim();
         if (!transcript) continue;
-        // Barge-in: sobald gesprochen wird, hört Marleen sofort auf.
+
         if (phaseRef.current === "speaking") {
+          // Nur klare, eigenständige Äußerungen gelten als Unterbrechung —
+          // Marleens eigene Stimme aus dem Lautsprecher wird ignoriert.
+          if (!result.isFinal) continue;
+          if (transcript.length < 8) continue;
+          if (looksLikeEcho(transcript)) continue;
           stopSpeaking();
           abortRef.current?.abort();
           busyRef.current = false;
           setPhase("listening");
+          void handleUtterance(transcript);
+          continue;
         }
-        if (result.isFinal) void handleUtterance(transcript);
+
+        if (!result.isFinal) continue;
+        // Nachhall-Fenster direkt nach der Sprachausgabe: Echo verwerfen.
+        const sinceSpeech = Date.now() - speechEndedAtRef.current;
+        if (sinceSpeech < 1200 && looksLikeEcho(transcript)) continue;
+        void handleUtterance(transcript);
       }
     };
+
 
     recog.onerror = (event: any) => {
       if (!activeRef.current) return;
