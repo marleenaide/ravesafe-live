@@ -110,11 +110,36 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
   const busyRef = useRef(false);
   const phaseRef = useRef<Phase>("idle");
   phaseRef.current = phase;
+  /** Wörter, die Marleen selbst gerade sagt → Echo-Erkennung. */
+  const spokenWordsRef = useRef<Set<string>>(new Set());
+  /** Zeitpunkt, an dem die Sprachausgabe endete (Nachhall-Fenster). */
+  const speechEndedAtRef = useRef(0);
+  /** Bereits generierter Antworttext, damit nichts verloren geht. */
+  const partialReplyRef = useRef("");
+
+  const normalizeWords = (text: string) =>
+    text
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s]/gu, " ")
+      .split(/\s+/)
+      .filter((w) => w.length > 3);
+
+  /** Ist der Transkript-Text sehr wahrscheinlich Marleens eigene Stimme? */
+  const looksLikeEcho = useCallback((text: string) => {
+    const words = normalizeWords(text);
+    if (words.length === 0) return true;
+    const known = spokenWordsRef.current;
+    if (known.size === 0) return false;
+    const hits = words.filter((w) => known.has(w)).length;
+    return hits / words.length >= 0.5;
+  }, []);
 
   const stopSpeaking = useCallback(() => {
     queueRef.current?.stop();
     queueRef.current = null;
+    speechEndedAtRef.current = Date.now();
   }, []);
+
 
   const stopBrowser = useCallback(() => {
     activeRef.current = false;
@@ -138,9 +163,12 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
       setLastHeard(text);
       setPhase("thinking");
       historyRef.current.push({ role: "user", parts: [{ type: "text", text }] });
+      spokenWordsRef.current = new Set();
+      partialReplyRef.current = "";
 
       const queue = new SpeechQueue((speaking) => {
         if (!activeRef.current) return;
+        if (!speaking) speechEndedAtRef.current = Date.now();
         setPhase(speaking ? "speaking" : "listening");
       });
       queueRef.current = queue;
@@ -150,22 +178,37 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
         const reply = await streamChatReply(
           historyRef.current,
           abortRef.current.signal,
-          (sentence) => queue.push(sentence),
+          (sentence) => {
+            partialReplyRef.current += (partialReplyRef.current ? " " : "") + sentence;
+            for (const w of normalizeWords(sentence)) spokenWordsRef.current.add(w);
+            queue.push(sentence);
+          },
         );
         historyRef.current.push({ role: "assistant", parts: [{ type: "text", text: reply }] });
         await queue.waitUntilDone();
       } catch (e: any) {
-        if (e?.name !== "AbortError" && activeRef.current) {
+        if (e?.name === "AbortError") {
+          // Nutzer hat unterbrochen: bereits Gesagtes im Verlauf behalten.
+          const partial = partialReplyRef.current.trim();
+          if (partial) {
+            historyRef.current.push({
+              role: "assistant",
+              parts: [{ type: "text", text: partial }],
+            });
+          }
+        } else if (activeRef.current) {
           setError(e?.message || "Antwort fehlgeschlagen");
         }
       } finally {
         busyRef.current = false;
         if (queueRef.current === queue) queueRef.current = null;
+        speechEndedAtRef.current = Date.now();
         if (activeRef.current) setPhase("listening");
       }
     },
     [],
   );
+
 
   const startListening = useCallback(() => {
     if (!activeRef.current) return;
@@ -188,16 +231,29 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
         const result = event.results[i];
         const transcript = (result[0]?.transcript ?? "").trim();
         if (!transcript) continue;
-        // Barge-in: sobald gesprochen wird, hört Marleen sofort auf.
+
         if (phaseRef.current === "speaking") {
+          // Nur klare, eigenständige Äußerungen gelten als Unterbrechung —
+          // Marleens eigene Stimme aus dem Lautsprecher wird ignoriert.
+          if (!result.isFinal) continue;
+          if (transcript.length < 8) continue;
+          if (looksLikeEcho(transcript)) continue;
           stopSpeaking();
           abortRef.current?.abort();
           busyRef.current = false;
           setPhase("listening");
+          void handleUtterance(transcript);
+          continue;
         }
-        if (result.isFinal) void handleUtterance(transcript);
+
+        if (!result.isFinal) continue;
+        // Nachhall-Fenster direkt nach der Sprachausgabe: Echo verwerfen.
+        const sinceSpeech = Date.now() - speechEndedAtRef.current;
+        if (sinceSpeech < 1200 && looksLikeEcho(transcript)) continue;
+        void handleUtterance(transcript);
       }
     };
+
 
     recog.onerror = (event: any) => {
       if (!activeRef.current) return;
@@ -224,7 +280,7 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
     } catch {
       /* ignore */
     }
-  }, [handleUtterance, stopBrowser, stopSpeaking]);
+  }, [handleUtterance, looksLikeEcho, stopBrowser, stopSpeaking]);
 
   const startBrowser = useCallback(() => {
     activeRef.current = true;
