@@ -11,3 +11,7 @@
 - [x] Add Marleen voice-controlled conversation entry
 - [x] Optimize risks selection and cards for mobile and tablet
 - [ ] Verify voice and risks layouts across target widths
+- [ ] Clear all lint and type errors
+- [ ] Verify critical public and admin flows
+- [ ] Complete focused visual polish
+- [ ] Pass final release checks
