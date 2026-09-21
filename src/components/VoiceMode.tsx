@@ -163,9 +163,12 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
       setLastHeard(text);
       setPhase("thinking");
       historyRef.current.push({ role: "user", parts: [{ type: "text", text }] });
+      spokenWordsRef.current = new Set();
+      partialReplyRef.current = "";
 
       const queue = new SpeechQueue((speaking) => {
         if (!activeRef.current) return;
+        if (!speaking) speechEndedAtRef.current = Date.now();
         setPhase(speaking ? "speaking" : "listening");
       });
       queueRef.current = queue;
@@ -175,22 +178,37 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
         const reply = await streamChatReply(
           historyRef.current,
           abortRef.current.signal,
-          (sentence) => queue.push(sentence),
+          (sentence) => {
+            partialReplyRef.current += (partialReplyRef.current ? " " : "") + sentence;
+            for (const w of normalizeWords(sentence)) spokenWordsRef.current.add(w);
+            queue.push(sentence);
+          },
         );
         historyRef.current.push({ role: "assistant", parts: [{ type: "text", text: reply }] });
         await queue.waitUntilDone();
       } catch (e: any) {
-        if (e?.name !== "AbortError" && activeRef.current) {
+        if (e?.name === "AbortError") {
+          // Nutzer hat unterbrochen: bereits Gesagtes im Verlauf behalten.
+          const partial = partialReplyRef.current.trim();
+          if (partial) {
+            historyRef.current.push({
+              role: "assistant",
+              parts: [{ type: "text", text: partial }],
+            });
+          }
+        } else if (activeRef.current) {
           setError(e?.message || "Antwort fehlgeschlagen");
         }
       } finally {
         busyRef.current = false;
         if (queueRef.current === queue) queueRef.current = null;
+        speechEndedAtRef.current = Date.now();
         if (activeRef.current) setPhase("listening");
       }
     },
     [],
   );
+
 
   const startListening = useCallback(() => {
     if (!activeRef.current) return;
