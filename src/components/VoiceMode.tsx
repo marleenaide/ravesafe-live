@@ -110,11 +110,36 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
   const busyRef = useRef(false);
   const phaseRef = useRef<Phase>("idle");
   phaseRef.current = phase;
+  /** Wörter, die Marleen selbst gerade sagt → Echo-Erkennung. */
+  const spokenWordsRef = useRef<Set<string>>(new Set());
+  /** Zeitpunkt, an dem die Sprachausgabe endete (Nachhall-Fenster). */
+  const speechEndedAtRef = useRef(0);
+  /** Bereits generierter Antworttext, damit nichts verloren geht. */
+  const partialReplyRef = useRef("");
+
+  const normalizeWords = (text: string) =>
+    text
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s]/gu, " ")
+      .split(/\s+/)
+      .filter((w) => w.length > 3);
+
+  /** Ist der Transkript-Text sehr wahrscheinlich Marleens eigene Stimme? */
+  const looksLikeEcho = useCallback((text: string) => {
+    const words = normalizeWords(text);
+    if (words.length === 0) return true;
+    const known = spokenWordsRef.current;
+    if (known.size === 0) return false;
+    const hits = words.filter((w) => known.has(w)).length;
+    return hits / words.length >= 0.5;
+  }, []);
 
   const stopSpeaking = useCallback(() => {
     queueRef.current?.stop();
     queueRef.current = null;
+    speechEndedAtRef.current = Date.now();
   }, []);
+
 
   const stopBrowser = useCallback(() => {
     activeRef.current = false;
