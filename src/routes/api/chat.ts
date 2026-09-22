@@ -225,10 +225,11 @@ export const Route = createFileRoute("/api/chat")({
               learnedBlock +
               profileBlock +
               ctxBlock +
+              historyBlock +
               modeBlock +
               adminBlock +
               (voiceMode ? VOICE_BLOCK : ""),
-            messages: await convertToModelMessages(safeMessages as UIMessage[]),
+            messages: await convertToModelMessages(userMessages as UIMessage[]),
           });
           return result.toUIMessageStreamResponse({
             originalMessages: safeMessages as UIMessage[],
