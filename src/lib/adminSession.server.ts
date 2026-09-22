@@ -6,7 +6,12 @@ import { useSession as getTanstackSession } from "@tanstack/react-start/server";
  * gesetzte Cookie in anderen Modulen nicht entschlüsselt werden.
  */
 export const ADMIN_SESSION_MAX_AGE = 60 * 60 * 24; // 24h
-export type AdminSession = { admin?: boolean; loginAt?: number };
+export type AdminSession = {
+  admin?: boolean;
+  loginAt?: number;
+  /** Gesetzt, wenn die Sitzung über einen Gerätelink entstanden ist. */
+  deviceTokenId?: string;
+};
 
 export function adminSessionConfig() {
   const password = process.env.ADMIN_SESSION_SECRET ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
