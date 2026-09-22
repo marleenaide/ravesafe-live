@@ -848,3 +848,67 @@ export const adminDeleteFeatureFlag = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+// ─────────────────────────────────────────────────────────────────────────
+// MISCHKONSUM: eigene Kombi-Bewertungen
+// ─────────────────────────────────────────────────────────────────────────
+
+const SLUG = z
+  .string()
+  .min(1)
+  .max(120)
+  .regex(/^[a-zA-Z0-9._-]+$/);
+
+const InteractionInput = z.object({
+  slug_a: SLUG,
+  slug_b: SLUG,
+  level: z.enum(["safe", "synergy", "caution", "unsafe", "danger", "unknown"]),
+  reason: z.string().min(3).max(1000),
+  mechanism: z.string().max(2000).optional().nullable(),
+  expert: z.string().max(4000).optional().nullable(),
+});
+
+export const adminListInteractionOverrides = createServerFn({ method: "GET" }).handler(async () => {
+  if (!(await useAdminSessionGate())) return [];
+  const { data, error } = await supabaseAdmin
+    .from("interaction_overrides")
+    .select("*")
+    .order("slug_a", { ascending: true })
+    .limit(2000);
+  if (error) throw new Error(error.message);
+  return data ?? [];
+});
+
+export const adminUpsertInteractionOverride = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => InteractionInput.parse(d))
+  .handler(async ({ data }) => {
+    if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
+    if (data.slug_a === data.slug_b) throw new Error("Bitte zwei verschiedene Substanzen wählen.");
+    const [a, b] = [data.slug_a, data.slug_b].sort();
+    const { error } = await supabaseAdmin.from("interaction_overrides").upsert(
+      {
+        slug_a: a as string,
+        slug_b: b as string,
+        level: data.level,
+        reason: data.reason,
+        mechanism: data.mechanism ?? null,
+        expert: data.expert ?? null,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "slug_a,slug_b" },
+    );
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const adminDeleteInteractionOverride = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data }) => {
+    if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
+    const { error } = await supabaseAdmin
+      .from("interaction_overrides")
+      .delete()
+      .eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });

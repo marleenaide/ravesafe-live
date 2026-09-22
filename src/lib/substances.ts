@@ -5261,6 +5261,32 @@ const SPECIFIC_OVERRIDES: Record<string, RiskInfo> = {
 
 export type AssessBasis = "pair" | "category" | "none" | "same";
 
+/** Im Admin gepflegte Kombi-Bewertung. */
+export interface PairOverrideInput {
+  slug_a: string;
+  slug_b: string;
+  level: RiskLevel;
+  reason: string;
+  mechanism?: string | null;
+  expert?: string | null;
+}
+
+const RUNTIME_PAIR_OVERRIDES: Record<string, RiskInfo> = {};
+
+/** Ersetzt alle admin-gepflegten Paar-Bewertungen (höchste Priorität). */
+export function setRuntimePairOverrides(rows: PairOverrideInput[]): void {
+  for (const k of Object.keys(RUNTIME_PAIR_OVERRIDES)) delete RUNTIME_PAIR_OVERRIDES[k];
+  for (const r of rows) {
+    if (!r?.slug_a || !r?.slug_b) continue;
+    RUNTIME_PAIR_OVERRIDES[pairKey(r.slug_a, r.slug_b)] = {
+      level: r.level,
+      reason: r.reason,
+      ...(r.mechanism ? { mechanism: r.mechanism } : {}),
+      ...(r.expert ? { expert: r.expert } : {}),
+    };
+  }
+}
+
 /**
  * Wie `assessPair`, gibt aber zusätzlich zurück, worauf die Bewertung beruht.
  * Wird von der Mix-Engine für die Prioritätsstruktur benötigt.
@@ -5272,6 +5298,7 @@ export function assessPairBasis(idA: string, idB: string): { info: RiskInfo; bas
       basis: "same",
     };
   const k = pairKey(idA, idB);
+  if (RUNTIME_PAIR_OVERRIDES[k]) return { info: RUNTIME_PAIR_OVERRIDES[k], basis: "pair" };
   if (SPECIFIC_OVERRIDES[k]) return { info: SPECIFIC_OVERRIDES[k], basis: "pair" };
 
   const a = CAT(idA);
