@@ -5298,6 +5298,7 @@ export function assessPairBasis(idA: string, idB: string): { info: RiskInfo; bas
       basis: "same",
     };
   const k = pairKey(idA, idB);
+  if (RUNTIME_PAIR_OVERRIDES[k]) return { info: RUNTIME_PAIR_OVERRIDES[k], basis: "pair" };
   if (SPECIFIC_OVERRIDES[k]) return { info: SPECIFIC_OVERRIDES[k], basis: "pair" };
 
   const a = CAT(idA);
