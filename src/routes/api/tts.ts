@@ -86,10 +86,10 @@ export const Route = createFileRoute("/api/tts")({
         // Der Live-Sprachmodus synthetisiert satzweise → höheres Limit nötig.
         const blocked = guardRequest(request, {
           name: "tts",
-          limit: 90,
+          limit: 60,
           windowMs: 60_000,
-          dailyLimit: 1_200,
-          globalDailyLimit: 30_000,
+          dailyLimit: 300,
+          globalDailyLimit: 5_000,
         });
         if (blocked) return blocked;
 
@@ -97,8 +97,16 @@ export const Route = createFileRoute("/api/tts")({
         if (typeof text !== "string" || !text.trim()) {
           return new Response("text required", { status: 400 });
         }
-        // Hard cap, damit eine einzelne Antwort nicht ewig synthetisiert
-        const clean = text.replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, "").slice(0, 2500);
+        // Harte Obergrenze pro Anfrage: kurze Sprech-Häppchen statt langer
+        // Texte, damit die bezahlte Stimme nicht als Gratis-Dienst missbraucht
+        // werden kann. Längere Eingaben werden abgewiesen, nicht gekürzt.
+        const raw = text.replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, "").trim();
+        // Übergroße Eingaben werden abgewiesen (Missbrauch), normale Antworten
+        // werden nur auf eine vernünftige Sprechlänge gekürzt.
+        if (raw.length > 5_000) {
+          return new Response("text too long", { status: 413 });
+        }
+        const clean = raw.slice(0, 1_500);
 
         const viaGateway = await tryGateway(clean);
         if (viaGateway) return viaGateway;

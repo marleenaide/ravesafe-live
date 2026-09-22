@@ -585,6 +585,43 @@ const SNAPSHOT_TABLES = [
   "posts",
 ] as const;
 
+/**
+ * Nur diese Spalten dürfen beim Import geschrieben werden. Alles andere aus
+ * einer hochgeladenen Datei wird verworfen, damit kein fremdes Feld in die
+ * Tabellen gelangt.
+ */
+const SNAPSHOT_COLUMNS: Record<(typeof SNAPSHOT_TABLES)[number], readonly string[]> = {
+  feature_flags: ["key", "page", "label", "description", "enabled"],
+  ui_texts: ["key", "value", "description", "category"],
+  site_content: ["key", "content"],
+  substance_overrides: ["slug", "patch"],
+  posts: [
+    "id",
+    "slug",
+    "title",
+    "excerpt",
+    "content",
+    "category",
+    "published",
+    "published_at",
+    "created_at",
+  ],
+};
+
+function pickAllowedColumns(
+  table: (typeof SNAPSHOT_TABLES)[number],
+  rows: Array<Record<string, unknown>>,
+): Array<Record<string, unknown>> {
+  const allowed = SNAPSHOT_COLUMNS[table];
+  return rows.map((row) => {
+    const out: Record<string, unknown> = {};
+    for (const col of allowed) {
+      if (Object.prototype.hasOwnProperty.call(row, col)) out[col] = row[col];
+    }
+    return out;
+  });
+}
+
 type JsonValue = string | number | boolean | null | { [k: string]: JsonValue } | JsonValue[];
 type JsonRow = { [k: string]: JsonValue };
 type SnapshotPayload = {
@@ -652,14 +689,20 @@ export const adminImportSnapshot = createServerFn({ method: "POST" })
           if (delErr) throw new Error(`${t} clear: ${delErr.message}`);
         }
         const conflictKey = t === "posts" ? "id" : t === "substance_overrides" ? "slug" : "key";
-        // Snapshot rows are validated by Zod; cast to bypass generated row type
-        // since we round-trip the exact shape that came from the same table.
+        // Nur erlaubte Spalten übernehmen – fremde Felder werden verworfen.
+        const safeRows = pickAllowedColumns(t, rows as Array<Record<string, unknown>>).filter(
+          (r) => Object.keys(r).length > 0 && r[conflictKey] !== undefined && r[conflictKey] !== null,
+        );
+        if (safeRows.length === 0) {
+          counts[t] = 0;
+          continue;
+        }
         const { error } = await supabaseAdmin
           .from(t)
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          .upsert(rows as any, { onConflict: conflictKey });
+          .upsert(safeRows as any, { onConflict: conflictKey });
         if (error) throw new Error(`${t}: ${error.message}`);
-        counts[t] = rows.length;
+        counts[t] = safeRows.length;
       }
       return { ok: true, counts };
     },
