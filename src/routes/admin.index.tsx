@@ -52,6 +52,7 @@ import {
 import { AdminStatsTab } from "@/components/admin/AdminStatsTab";
 import { AdminTextsTab } from "@/components/admin/AdminTextsTab";
 import { AdminSubstancesTab } from "@/components/admin/AdminSubstancesTab";
+import { AdminMixTab } from "@/components/admin/AdminMixTab";
 import { AdminPagesTab } from "@/components/admin/AdminPagesTab";
 import { AdminSessionsTab } from "@/components/admin/AdminSessionsTab";
 import { AdminLiveBadge } from "@/components/admin/AdminLiveBadge";
@@ -131,6 +132,7 @@ type Tab =
   | "stats"
   | "texts"
   | "substances"
+  | "mix"
   | "posts"
   | "submissions"
   | "ai"

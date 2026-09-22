@@ -23,6 +23,7 @@ import { BottomNav } from "../components/BottomNav";
 import { trackPageView, trackEvent } from "@/lib/analytics";
 import { initI18n, refreshI18n } from "@/lib/i18n";
 import { initSubstanceOverrides, refreshSubstanceOverrides } from "@/lib/substancesRuntime";
+import { initInteractionOverrides, refreshInteractionOverrides } from "@/lib/interactionsRuntime";
 import { initFeatureFlags, refreshFeatureFlags } from "@/lib/featureFlags";
 import { initTheme, refreshTheme } from "@/lib/theme";
 import { PathFeatureGate } from "@/components/FeatureGate";
@@ -213,10 +214,12 @@ function RootComponent() {
   useEffect(() => {
     initI18n();
     initSubstanceOverrides();
+    initInteractionOverrides();
     initFeatureFlags();
     initTheme();
     void refreshI18n();
     void refreshSubstanceOverrides();
+    void refreshInteractionOverrides();
     void refreshFeatureFlags();
     void refreshTheme();
   }, []);
