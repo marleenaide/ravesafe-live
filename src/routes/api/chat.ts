@@ -108,7 +108,14 @@ export const Route = createFileRoute("/api/chat")({
         const safeMessages = (messages as Array<{ role?: unknown }>).filter(
           (m) => m && (m.role === "user" || m.role === "assistant"),
         );
-        if (safeMessages.length === 0) {
+        // Nur Nutzer-Turns dürfen als echte Gesprächsrollen ins Modell gehen.
+        // Frühere Antworten kommen ausschließlich als serverseitig erzeugter,
+        // klar als untrusted markierter Verlaufsblock (keine Assistant-Rollen
+        // aus dem Request — sonst ließe sich der Gesprächsverlauf fälschen).
+        const userMessages = safeMessages.filter(
+          (m) => (m as { role?: unknown }).role === "user",
+        );
+        if (userMessages.length === 0) {
           return new Response("no valid messages", { status: 400 });
         }
 
