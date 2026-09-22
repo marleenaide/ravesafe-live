@@ -52,6 +52,7 @@ import {
 import { AdminStatsTab } from "@/components/admin/AdminStatsTab";
 import { AdminTextsTab } from "@/components/admin/AdminTextsTab";
 import { AdminSubstancesTab } from "@/components/admin/AdminSubstancesTab";
+import { AdminMixTab } from "@/components/admin/AdminMixTab";
 import { AdminPagesTab } from "@/components/admin/AdminPagesTab";
 import { AdminSessionsTab } from "@/components/admin/AdminSessionsTab";
 import { AdminLiveBadge } from "@/components/admin/AdminLiveBadge";
@@ -131,6 +132,7 @@ type Tab =
   | "stats"
   | "texts"
   | "substances"
+  | "mix"
   | "posts"
   | "submissions"
   | "ai"
@@ -175,6 +177,13 @@ const TAB_GROUPS: { group: string; hint: string; items: TabItem[] }[] = [
         desc: "Angaben und Warnhinweise",
         icon: FlaskConical,
         keywords: "dosis wirkung mix daten",
+      },
+      {
+        id: "mix",
+        label: "Mischkonsum",
+        desc: "Eigene Kombi-Bewertungen",
+        icon: FlaskConical,
+        keywords: "mix kombination interaktion risiko",
       },
       {
         id: "posts",
@@ -512,6 +521,7 @@ function AdminPage() {
         {tab === "stats" && <AdminStatsTab />}
         {tab === "texts" && <AdminTextsTab />}
         {tab === "substances" && <AdminSubstancesTab />}
+        {tab === "mix" && <AdminMixTab />}
         {tab === "posts" && <Dashboard onLogout={() => setAuthState("out")} />}
         {tab === "submissions" && <AdminSubmissionsTab />}
         {tab === "users" && <AdminUsersTab />}
