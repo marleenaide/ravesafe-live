@@ -43,6 +43,7 @@ import { Route as ApiAkutCoachRouteImport } from './routes/api/akut-coach'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiTtsRouteImport } from './routes/api/tts'
 import { Route as ApiVoiceTokenRouteImport } from './routes/api/voice-token'
+import { Route as Blog3MonatsRegelRouteImport } from './routes/blog/3-monats-regel'
 import { Route as ErfahrungenIndexRouteImport } from './routes/erfahrungen.index'
 import { Route as ErfahrungenSlugRouteImport } from './routes/erfahrungen.$slug'
 import { Route as ErfahrungenEinsendenRouteImport } from './routes/erfahrungen.einsenden'
@@ -223,6 +224,11 @@ const ApiVoiceTokenRoute = ApiVoiceTokenRouteImport.update({
   path: '/api/voice-token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Blog3MonatsRegelRoute = Blog3MonatsRegelRouteImport.update({
+  id: '/blog/3-monats-regel',
+  path: '/blog/3-monats-regel',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ErfahrungenIndexRoute = ErfahrungenIndexRouteImport.update({
   id: '/erfahrungen/',
   path: '/erfahrungen/',
@@ -294,6 +300,7 @@ export interface FileRoutesByFullPath {
   '/api/chat': typeof ApiChatRoute
   '/api/tts': typeof ApiTtsRoute
   '/api/voice-token': typeof ApiVoiceTokenRoute
+  '/blog/3-monats-regel': typeof Blog3MonatsRegelRoute
   '/erfahrungen/$slug': typeof ErfahrungenSlugRoute
   '/erfahrungen/einsenden': typeof ErfahrungenEinsendenRoute
   '/session/active': typeof SessionActiveRoute
@@ -336,6 +343,7 @@ export interface FileRoutesByTo {
   '/api/chat': typeof ApiChatRoute
   '/api/tts': typeof ApiTtsRoute
   '/api/voice-token': typeof ApiVoiceTokenRoute
+  '/blog/3-monats-regel': typeof Blog3MonatsRegelRoute
   '/erfahrungen/$slug': typeof ErfahrungenSlugRoute
   '/erfahrungen/einsenden': typeof ErfahrungenEinsendenRoute
   '/session/active': typeof SessionActiveRoute
@@ -380,6 +388,7 @@ export interface FileRoutesById {
   '/api/chat': typeof ApiChatRoute
   '/api/tts': typeof ApiTtsRoute
   '/api/voice-token': typeof ApiVoiceTokenRoute
+  '/blog/3-monats-regel': typeof Blog3MonatsRegelRoute
   '/erfahrungen/$slug': typeof ErfahrungenSlugRoute
   '/erfahrungen/einsenden': typeof ErfahrungenEinsendenRoute
   '/session/active': typeof SessionActiveRoute
@@ -425,6 +434,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/tts'
     | '/api/voice-token'
+    | '/blog/3-monats-regel'
     | '/erfahrungen/$slug'
     | '/erfahrungen/einsenden'
     | '/session/active'
@@ -467,6 +477,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/tts'
     | '/api/voice-token'
+    | '/blog/3-monats-regel'
     | '/erfahrungen/$slug'
     | '/erfahrungen/einsenden'
     | '/session/active'
@@ -510,6 +521,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/tts'
     | '/api/voice-token'
+    | '/blog/3-monats-regel'
     | '/erfahrungen/$slug'
     | '/erfahrungen/einsenden'
     | '/session/active'
@@ -553,6 +565,7 @@ export interface RootRouteChildren {
   ApiChatRoute: typeof ApiChatRoute
   ApiTtsRoute: typeof ApiTtsRoute
   ApiVoiceTokenRoute: typeof ApiVoiceTokenRoute
+  Blog3MonatsRegelRoute: typeof Blog3MonatsRegelRoute
   ErfahrungenSlugRoute: typeof ErfahrungenSlugRoute
   ErfahrungenEinsendenRoute: typeof ErfahrungenEinsendenRoute
   SessionActiveRoute: typeof SessionActiveRoute
@@ -802,6 +815,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiVoiceTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/3-monats-regel': {
+      id: '/blog/3-monats-regel'
+      path: '/blog/3-monats-regel'
+      fullPath: '/blog/3-monats-regel'
+      preLoaderRoute: typeof Blog3MonatsRegelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/erfahrungen/': {
       id: '/erfahrungen/'
       path: '/erfahrungen'
@@ -900,6 +920,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiChatRoute: ApiChatRoute,
   ApiTtsRoute: ApiTtsRoute,
   ApiVoiceTokenRoute: ApiVoiceTokenRoute,
+  Blog3MonatsRegelRoute: Blog3MonatsRegelRoute,
   ErfahrungenSlugRoute: ErfahrungenSlugRoute,
   ErfahrungenEinsendenRoute: ErfahrungenEinsendenRoute,
   SessionActiveRoute: SessionActiveRoute,
