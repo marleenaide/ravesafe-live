@@ -585,6 +585,43 @@ const SNAPSHOT_TABLES = [
   "posts",
 ] as const;
 
+/**
+ * Nur diese Spalten dürfen beim Import geschrieben werden. Alles andere aus
+ * einer hochgeladenen Datei wird verworfen, damit kein fremdes Feld in die
+ * Tabellen gelangt.
+ */
+const SNAPSHOT_COLUMNS: Record<(typeof SNAPSHOT_TABLES)[number], readonly string[]> = {
+  feature_flags: ["key", "page", "label", "description", "enabled"],
+  ui_texts: ["key", "value", "description", "category"],
+  site_content: ["key", "content"],
+  substance_overrides: ["slug", "patch"],
+  posts: [
+    "id",
+    "slug",
+    "title",
+    "excerpt",
+    "content",
+    "category",
+    "published",
+    "published_at",
+    "created_at",
+  ],
+};
+
+function pickAllowedColumns(
+  table: (typeof SNAPSHOT_TABLES)[number],
+  rows: Array<Record<string, unknown>>,
+): Array<Record<string, unknown>> {
+  const allowed = SNAPSHOT_COLUMNS[table];
+  return rows.map((row) => {
+    const out: Record<string, unknown> = {};
+    for (const col of allowed) {
+      if (Object.prototype.hasOwnProperty.call(row, col)) out[col] = row[col];
+    }
+    return out;
+  });
+}
+
 type JsonValue = string | number | boolean | null | { [k: string]: JsonValue } | JsonValue[];
 type JsonRow = { [k: string]: JsonValue };
 type SnapshotPayload = {
