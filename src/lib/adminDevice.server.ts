@@ -66,6 +66,6 @@ export async function loginWithDeviceToken(token: string) {
   if (updateError) throw new Error("Gerätezugang konnte nicht aktualisiert werden.");
 
   const session = await getAdminSession();
-  await session.update({ admin: true, loginAt: Date.now() });
+  await session.update({ admin: true, loginAt: Date.now(), deviceTokenId: row.id });
   return { ok: true as const };
 }
