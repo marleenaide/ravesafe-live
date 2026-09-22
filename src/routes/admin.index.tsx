@@ -179,6 +179,13 @@ const TAB_GROUPS: { group: string; hint: string; items: TabItem[] }[] = [
         keywords: "dosis wirkung mix daten",
       },
       {
+        id: "mix",
+        label: "Mischkonsum",
+        desc: "Eigene Kombi-Bewertungen",
+        icon: FlaskConical,
+        keywords: "mix kombination interaktion risiko",
+      },
+      {
         id: "posts",
         label: "Beiträge",
         desc: "Erfahrungsberichte verwalten",
