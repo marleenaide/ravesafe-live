@@ -9,6 +9,8 @@ export const Route = createFileRoute("/api/voice-token")({
           name: "voice-token",
           limit: 5,
           windowMs: 60_000,
+          dailyLimit: 40,
+          globalDailyLimit: 1_500,
         });
         if (blocked) return blocked;
         const apiKey = process.env.ELEVENLABS_API_KEY;

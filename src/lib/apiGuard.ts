@@ -49,18 +49,44 @@ export function sameOrigin(request: Request): boolean {
   }
 }
 
-export type GuardOptions = { limit: number; windowMs: number; name: string };
+export type GuardOptions = {
+  limit: number;
+  windowMs: number;
+  name: string;
+  /** Max. Aufrufe pro IP und Tag (Kostenbremse gegen Dauer-Missbrauch). */
+  dailyLimit?: number;
+  /** Max. Aufrufe über ALLE Besucher pro Tag (harte Budget-Obergrenze). */
+  globalDailyLimit?: number;
+};
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Returns a Response when the request must be rejected, otherwise null. */
 export function guardRequest(request: Request, opts: GuardOptions): Response | null {
   if (!sameOrigin(request)) {
     return new Response("Forbidden", { status: 403 });
   }
-  const ok = rateLimit(`${opts.name}:${clientIp(request)}`, opts.limit, opts.windowMs);
+  const ip = clientIp(request);
+  const ok = rateLimit(`${opts.name}:${ip}`, opts.limit, opts.windowMs);
   if (!ok) {
     return new Response("Too many requests", {
       status: 429,
       headers: { "Retry-After": String(Math.ceil(opts.windowMs / 1000)) },
+    });
+  }
+  if (opts.dailyLimit && !rateLimit(`${opts.name}:day:${ip}`, opts.dailyLimit, DAY_MS)) {
+    return new Response("Daily limit reached", {
+      status: 429,
+      headers: { "Retry-After": "3600" },
+    });
+  }
+  if (
+    opts.globalDailyLimit &&
+    !rateLimit(`${opts.name}:day:all`, opts.globalDailyLimit, DAY_MS)
+  ) {
+    return new Response("Service budget reached, please try again later", {
+      status: 429,
+      headers: { "Retry-After": "3600" },
     });
   }
   return null;
