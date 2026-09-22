@@ -521,6 +521,7 @@ function AdminPage() {
         {tab === "stats" && <AdminStatsTab />}
         {tab === "texts" && <AdminTextsTab />}
         {tab === "substances" && <AdminSubstancesTab />}
+        {tab === "mix" && <AdminMixTab />}
         {tab === "posts" && <Dashboard onLogout={() => setAuthState("out")} />}
         {tab === "submissions" && <AdminSubmissionsTab />}
         {tab === "users" && <AdminUsersTab />}
