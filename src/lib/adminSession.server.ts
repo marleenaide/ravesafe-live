@@ -28,11 +28,35 @@ export async function getAdminSession() {
   return getTanstackSession<AdminSession>(adminSessionConfig());
 }
 
+/**
+ * Gerätelink-Sitzungen werden bei JEDER Anfrage gegen die Datenbank geprüft.
+ * So endet der Zugang sofort, wenn der Link widerrufen oder gelöscht wird.
+ */
+async function deviceGrantStillValid(tokenId: string): Promise<boolean> {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin
+      .from("admin_device_tokens")
+      .select("id,revoked,expires_at")
+      .eq("id", tokenId)
+      .maybeSingle();
+    if (error || !data || data.revoked) return false;
+    if (data.expires_at && new Date(data.expires_at).getTime() < Date.now()) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function isAdminRequest(): Promise<boolean> {
   try {
     const s = await getAdminSession();
     if (!s.data.admin) return false;
     if (s.data.loginAt && Date.now() - s.data.loginAt > ADMIN_SESSION_MAX_AGE * 1000) return false;
+    if (s.data.deviceTokenId && !(await deviceGrantStillValid(s.data.deviceTokenId))) {
+      await s.clear();
+      return false;
+    }
     return true;
   } catch {
     return false;
