@@ -101,10 +101,12 @@ export const Route = createFileRoute("/api/tts")({
         // Texte, damit die bezahlte Stimme nicht als Gratis-Dienst missbraucht
         // werden kann. Längere Eingaben werden abgewiesen, nicht gekürzt.
         const raw = text.replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, "").trim();
-        if (raw.length > 600) {
+        // Übergroße Eingaben werden abgewiesen (Missbrauch), normale Antworten
+        // werden nur auf eine vernünftige Sprechlänge gekürzt.
+        if (raw.length > 5_000) {
           return new Response("text too long", { status: 413 });
         }
-        const clean = raw;
+        const clean = raw.slice(0, 1_500);
 
         const viaGateway = await tryGateway(clean);
         if (viaGateway) return viaGateway;
