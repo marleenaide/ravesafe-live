@@ -689,12 +689,18 @@ export const adminImportSnapshot = createServerFn({ method: "POST" })
           if (delErr) throw new Error(`${t} clear: ${delErr.message}`);
         }
         const conflictKey = t === "posts" ? "id" : t === "substance_overrides" ? "slug" : "key";
-        // Snapshot rows are validated by Zod; cast to bypass generated row type
-        // since we round-trip the exact shape that came from the same table.
+        // Nur erlaubte Spalten übernehmen – fremde Felder werden verworfen.
+        const safeRows = pickAllowedColumns(t, rows as Array<Record<string, unknown>>).filter(
+          (r) => Object.keys(r).length > 0 && r[conflictKey] !== undefined && r[conflictKey] !== null,
+        );
+        if (safeRows.length === 0) {
+          counts[t] = 0;
+          continue;
+        }
         const { error } = await supabaseAdmin
           .from(t)
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          .upsert(rows as any, { onConflict: conflictKey });
+          .upsert(safeRows as any, { onConflict: conflictKey });
         if (error) throw new Error(`${t}: ${error.message}`);
         counts[t] = rows.length;
       }
