@@ -83,6 +83,8 @@ export const Route = createFileRoute("/api/akut-coach")({
           name: "akut-coach",
           limit: 10,
           windowMs: 60_000,
+          dailyLimit: 120,
+          globalDailyLimit: 5_000,
         });
         if (blocked) return blocked;
         try {

@@ -87,6 +87,8 @@ export const Route = createFileRoute("/api/chat")({
           name: "chat",
           limit: settings.rate_limit_per_min,
           windowMs: 60_000,
+          dailyLimit: 300,
+          globalDailyLimit: 10_000,
         });
         if (blocked) return blocked;
 
