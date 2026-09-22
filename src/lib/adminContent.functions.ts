@@ -702,7 +702,7 @@ export const adminImportSnapshot = createServerFn({ method: "POST" })
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           .upsert(safeRows as any, { onConflict: conflictKey });
         if (error) throw new Error(`${t}: ${error.message}`);
-        counts[t] = rows.length;
+        counts[t] = safeRows.length;
       }
       return { ok: true, counts };
     },
