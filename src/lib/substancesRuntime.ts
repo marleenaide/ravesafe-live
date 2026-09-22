@@ -4,16 +4,20 @@
  * - Fetched once on app boot from `substance_overrides`.
  * - Cached in localStorage so the patch survives offline restarts.
  * - Patches are shallow-merged onto the matching substance (by `id` /
- *   slug). Use this for short copy edits like `summary`, `effects`,
- *   `risks`, `safer_use`. For arrays, replace the whole array.
+ *   slug). Arrays are replaced as a whole.
+ * - `__hidden: true` blendet einen Eintrag komplett aus.
+ * - Ein Patch auf einen unbekannten Slug legt einen neuen Eintrag an.
  */
-import { SUBSTANCES, type Substance } from "@/lib/substances";
+import { SUBSTANCES, type Substance, type SubstanceCategory } from "@/lib/substances";
 import { getPublicSubstanceOverrides } from "@/lib/substanceOverrides.functions";
 
 const CACHE_KEY = "rs_substance_overrides_v1";
 
-type Patch = Partial<Substance> & Record<string, unknown>;
+export type Patch = Partial<Substance> & Record<string, unknown>;
 type CacheRow = { slug: string; patch: Patch };
+
+/** Unveränderter Grundbestand – Basis für jede Neuberechnung. */
+const BASE: Substance[] = SUBSTANCES.slice();
 
 function loadCache(): CacheRow[] {
   if (typeof window === "undefined") return [];
@@ -32,14 +36,60 @@ function saveCache(rows: CacheRow[]) {
   }
 }
 
-function applyAll(rows: CacheRow[]) {
-  for (const { slug, patch } of rows) {
-    const idx = SUBSTANCES.findIndex(
-      (s) => s.id === slug || s.name?.toLowerCase() === slug.toLowerCase(),
-    );
-    if (idx === -1) continue;
-    SUBSTANCES[idx] = { ...SUBSTANCES[idx], ...(patch as Partial<Substance>) };
+function cleanPatch(patch: Patch): Partial<Substance> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(patch)) {
+    if (k.startsWith("__")) continue;
+    if (v === undefined || v === null || v === "") continue;
+    out[k] = v;
   }
+  return out as Partial<Substance>;
+}
+
+function createSubstance(slug: string, patch: Patch): Substance {
+  const p = cleanPatch(patch) as Partial<Substance>;
+  return {
+    id: slug,
+    name: p.name ?? slug,
+    aliases: p.aliases ?? [],
+    category: (p.category as SubstanceCategory) ?? "other",
+    shortDescription: p.shortDescription ?? "",
+    mechanism: p.mechanism ?? "",
+    duration: p.duration ?? "unbekannt",
+    onset: p.onset ?? "unbekannt",
+    doses: p.doses ?? [],
+    evidence: p.evidence ?? [],
+    warnings: p.warnings ?? [],
+    ...(p.afterEffects ? { afterEffects: p.afterEffects } : {}),
+    ...(p.expert ? { expert: p.expert } : {}),
+  };
+}
+
+function applyAll(rows: CacheRow[]) {
+  const map = new Map<string, Patch>();
+  for (const r of rows) if (r?.slug) map.set(r.slug.toLowerCase(), r.patch ?? {});
+
+  const next: Substance[] = [];
+  for (const base of BASE) {
+    const key = base.id.toLowerCase();
+    const patch = map.get(key);
+    if (!patch) {
+      next.push(base);
+      continue;
+    }
+    map.delete(key);
+    if (patch["__hidden"]) continue;
+    next.push({ ...base, ...cleanPatch(patch) });
+  }
+
+  for (const [slug, patch] of map) {
+    if (patch["__hidden"]) continue;
+    if (!patch["name"]) continue;
+    next.push(createSubstance(slug, patch));
+  }
+
+  SUBSTANCES.length = 0;
+  SUBSTANCES.push(...next);
 }
 
 export function initSubstanceOverrides(): void {
