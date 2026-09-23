@@ -53,8 +53,10 @@ export function SplashGreeting() {
     window.addEventListener("scroll", dismiss, opts);
 
     return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
+      // Hinweis: Die Timeout werden bewusst NICHT im Cleanup gelöscht.
+      // React StrictMode führt Effects in der Entwicklung doppelt aus — der
+      // zweite Durchlauf springt wegen dem Session-Flag früh raus, und ein
+      // Löschen hier würde die Animation für immer einfrieren.
       window.removeEventListener("pointerdown", dismiss);
       window.removeEventListener("keydown", dismiss);
       window.removeEventListener("touchstart", dismiss);
