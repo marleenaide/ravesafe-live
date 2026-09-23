@@ -67,7 +67,15 @@ function TolerancePage() {
               {status.cooldown && (
                 <p className="text-[11px] text-muted-foreground mt-2 italic">
                   Empfohlen ≥ {status.cooldown.minDays} Tage · ideal {status.cooldown.idealDays} ·{" "}
-                  {status.cooldown.reason}
+                  {status.cooldown.reason}{" "}
+                  {status.cooldown.idealDays >= 90 && (
+                    <Link
+                      to="/blog/3-monats-regel"
+                      className="underline text-secondary not-italic"
+                    >
+                      Warum 3 Monate?
+                    </Link>
+                  )}
                 </p>
               )}
             </li>
