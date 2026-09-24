@@ -3,11 +3,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { convertToModelMessages, streamText, type UIMessage } from "ai";
 import { createLovableAiGatewayProvider } from "@/lib/ai-gateway";
 import { createGroqProvider, GROQ_DEFAULT_MODEL } from "@/lib/groq-provider";
+import { createOpenAiProvider, OPENAI_DEFAULT_MODEL } from "@/lib/openai-provider";
 import { SUBSTANCES, CATEGORY_LABEL } from "@/lib/substances";
 import { AI_MODEL, AI_PERSONA_BLOCK } from "@/lib/ai-config";
 import { guardRequest } from "@/lib/apiGuard";
 import { loadAiSettings, isGroqHealthy, resolveGroqModel } from "@/lib/aiSettings.server";
-import { resolveGroqApiKey } from "@/lib/resolveAiKey.server";
+import { resolveGroqApiKey, resolveOpenAiApiKey } from "@/lib/resolveAiKey.server";
 import { knowledgeBlock } from "@/lib/aiTraining.server";
 
 // Kompakter Index: nur Name + Kategorie + 1-Zeiler. Evidenz-Links holt sich
@@ -120,22 +121,36 @@ export const Route = createFileRoute("/api/chat")({
           return new Response("no valid messages", { status: 400 });
         }
 
-        // Bevorzugt Groq (kostenfrei, unabhängig von Lovable).
-        // Fallback: Lovable AI Gateway (Gemini 2.5 Flash).
+        // Reihenfolge bei "Automatisch": Groq (kostenfrei) -> OpenAI (eigener
+        // Key im Admin) -> Lovable AI Gateway. Feste Anbieter werden strikt
+        // eingehalten.
+        const p = settings.provider;
         const groqKey = await resolveGroqApiKey();
+        const openaiKey = await resolveOpenAiApiKey();
         const lovableKey = process.env.LOVABLE_API_KEY;
-        const useGroq =
-          settings.provider !== "lovable" && !!groqKey && (await isGroqHealthy(groqKey));
-        const useLovable = settings.provider !== "groq" && !!lovableKey;
+        const groqOk =
+          (p === "auto" || p === "groq") && !!groqKey && (await isGroqHealthy(groqKey));
+        const openaiOk = (p === "auto" || p === "openai") && !!openaiKey;
+        const lovableOk = (p === "auto" || p === "lovable") && !!lovableKey;
+
         let model;
-        if (useGroq) {
+        if (groqOk) {
           model = createGroqProvider(groqKey)(
             await resolveGroqModel(groqKey, settings.model || GROQ_DEFAULT_MODEL),
           );
-        } else if (useLovable) {
+        } else if (openaiOk) {
+          model = createOpenAiProvider(openaiKey)(
+            settings.model?.startsWith("gpt-") ? settings.model : OPENAI_DEFAULT_MODEL,
+          );
+        } else if (lovableOk) {
           model = createLovableAiGatewayProvider(lovableKey!)(settings.fallback_model);
         } else {
-          return new Response(settings.disabled_message, { status: 503 });
+          const reason = !groqKey
+            ? "Kein Groq-Schlüssel hinterlegt."
+            : !openaiKey
+              ? "Der Groq-Schlüssel wird abgelehnt und es ist kein ChatGPT-Schlüssel hinterlegt."
+              : "Kein Anbieter erreichbar.";
+          return new Response(`${settings.disabled_message}\n\n(${reason})`, { status: 503 });
         }
 
         // Strip control chars, cap length and neutralise angle brackets so the
