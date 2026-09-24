@@ -56,10 +56,7 @@ export const adminGetAiSettings = createServerFn({ method: "GET" }).handler(
     return {
       settings: normalizeAiSettings(row),
       updated_at: data?.updated_at ?? null,
-      providers: {
-        groq: !!(await (await import("@/lib/resolveAiKey.server")).resolveGroqApiKey()),
-        lovable: !!process.env.LOVABLE_API_KEY?.trim(),
-      },
+      providers: await providerStatus(),
     };
   },
 );
@@ -96,10 +93,7 @@ export const adminUpdateAiSettings = createServerFn({ method: "POST" })
     return {
       settings: clean,
       updated_at,
-      providers: {
-        groq: !!(await (await import("@/lib/resolveAiKey.server")).resolveGroqApiKey()),
-        lovable: !!process.env.LOVABLE_API_KEY?.trim(),
-      },
+      providers: await providerStatus(),
     };
   });
 
@@ -169,10 +163,7 @@ export const adminResetAiSettings = createServerFn({ method: "POST" }).handler(
     return {
       settings: DEFAULT_AI_SETTINGS,
       updated_at,
-      providers: {
-        groq: !!(await (await import("@/lib/resolveAiKey.server")).resolveGroqApiKey()),
-        lovable: !!process.env.LOVABLE_API_KEY?.trim(),
-      },
+      providers: await providerStatus(),
     };
   },
 );
