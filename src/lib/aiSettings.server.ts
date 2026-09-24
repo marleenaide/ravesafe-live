@@ -1,5 +1,10 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { DEFAULT_AI_SETTINGS, normalizeAiSettings, type AiSettings } from "@/lib/aiSettings";
+import {
+  DEFAULT_AI_SETTINGS,
+  FREE_GROQ_MODELS,
+  normalizeAiSettings,
+  type AiSettings,
+} from "@/lib/aiSettings";
 
 let cache: { at: number; value: AiSettings } | null = null;
 const TTL_MS = 20_000;
@@ -31,20 +36,43 @@ export function invalidateAiSettingsCache() {
  * funktioniert. So kann der Chat bei ungültigem/abgelaufenem Key automatisch
  * auf den Fallback-Anbieter wechseln, statt eine Fehlermeldung zu streamen.
  */
-let groqHealth: { at: number; ok: boolean } | null = null;
 const HEALTH_TTL_MS = 5 * 60_000;
+let groqModels: { at: number; key: string; ok: boolean; ids: string[] } | null = null;
 
-export async function isGroqHealthy(apiKey: string): Promise<boolean> {
-  if (groqHealth && Date.now() - groqHealth.at < HEALTH_TTL_MS) return groqHealth.ok;
+async function loadGroqModels(apiKey: string) {
+  if (groqModels && groqModels.key === apiKey && Date.now() - groqModels.at < HEALTH_TTL_MS) {
+    return groqModels;
+  }
   let ok = false;
+  let ids: string[] = [];
   try {
     const res = await fetch("https://api.groq.com/openai/v1/models", {
       headers: { Authorization: `Bearer ${apiKey}` },
     });
     ok = res.ok;
+    if (ok) {
+      const json = (await res.json()) as { data?: { id?: string; active?: boolean }[] };
+      ids = (json.data ?? [])
+        .filter((m) => m.id && m.active !== false)
+        .map((m) => m.id as string);
+    }
   } catch {
     ok = false;
   }
-  groqHealth = { at: Date.now(), ok };
-  return ok;
+  groqModels = { at: Date.now(), key: apiKey, ok, ids };
+  return groqModels;
+}
+
+export async function isGroqHealthy(apiKey: string): Promise<boolean> {
+  if (!apiKey) return false;
+  return (await loadGroqModels(apiKey)).ok;
+}
+
+/** Wunschmodell, falls verfügbar — sonst bestes verfügbares Free-Modell. */
+export async function resolveGroqModel(apiKey: string, preferred: string): Promise<string> {
+  const fallback = preferred || FREE_GROQ_MODELS[0].id;
+  if (!apiKey) return fallback;
+  const { ok, ids } = await loadGroqModels(apiKey);
+  if (!ok || ids.length === 0 || ids.includes(fallback)) return fallback;
+  return FREE_GROQ_MODELS.find((m) => ids.includes(m.id))?.id ?? fallback;
 }
