@@ -6,7 +6,8 @@ import { createGroqProvider, GROQ_DEFAULT_MODEL } from "@/lib/groq-provider";
 import { SUBSTANCES, CATEGORY_LABEL } from "@/lib/substances";
 import { AI_MODEL, AI_PERSONA_BLOCK } from "@/lib/ai-config";
 import { guardRequest } from "@/lib/apiGuard";
-import { loadAiSettings, isGroqHealthy } from "@/lib/aiSettings.server";
+import { loadAiSettings, isGroqHealthy, resolveGroqModel } from "@/lib/aiSettings.server";
+import { resolveGroqApiKey } from "@/lib/resolveAiKey.server";
 import { knowledgeBlock } from "@/lib/aiTraining.server";
 
 // Kompakter Index: nur Name + Kategorie + 1-Zeiler. Evidenz-Links holt sich
@@ -121,14 +122,16 @@ export const Route = createFileRoute("/api/chat")({
 
         // Bevorzugt Groq (kostenfrei, unabhängig von Lovable).
         // Fallback: Lovable AI Gateway (Gemini 2.5 Flash).
-        const groqKey = process.env.GROQ_API_KEY;
+        const groqKey = await resolveGroqApiKey();
         const lovableKey = process.env.LOVABLE_API_KEY;
         const useGroq =
           settings.provider !== "lovable" && !!groqKey && (await isGroqHealthy(groqKey));
         const useLovable = settings.provider !== "groq" && !!lovableKey;
         let model;
         if (useGroq) {
-          model = createGroqProvider(groqKey!)(settings.model || GROQ_DEFAULT_MODEL);
+          model = createGroqProvider(groqKey)(
+            await resolveGroqModel(groqKey, settings.model || GROQ_DEFAULT_MODEL),
+          );
         } else if (useLovable) {
           model = createLovableAiGatewayProvider(lovableKey!)(settings.fallback_model);
         } else {

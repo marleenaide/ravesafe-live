@@ -1,11 +1,13 @@
+import { resolveSecret } from "@/lib/adminSecrets.server";
+
 /**
- * Der Groq-API-Key kommt ausschliesslich aus serverseitigen Environment
- * Variables. Keine Speicherung in der Datenbank, im Client oder LocalStorage.
+ * Groq-API-Key: zuerst der im Admin hinterlegte Wert (serverseitig in
+ * admin_secrets), sonst die Environment Variable. Nie an den Client.
  */
 export function invalidateGroqKeyCache() {
-  /* no cache anymore — kept for API compatibility */
+  /* no cache — kept for API compatibility */
 }
 
 export async function resolveGroqApiKey(): Promise<string> {
-  return process.env.GROQ_API_KEY?.trim() ?? "";
+  return (await resolveSecret("GROQ_API_KEY")).trim();
 }

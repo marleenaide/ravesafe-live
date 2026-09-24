@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { guardRequest } from "@/lib/apiGuard";
-import { loadAiSettings, isGroqHealthy } from "@/lib/aiSettings.server";
+import { loadAiSettings, isGroqHealthy, resolveGroqModel } from "@/lib/aiSettings.server";
+import { resolveGroqApiKey } from "@/lib/resolveAiKey.server";
 
 const SYSTEM_PROMPT = `Du bist Marleen, eine ruhige, evidenzbasierte Harm-Reduction-Begleiterin in der App "RaveSafe".
 Eine Person beschreibt eine akute Situation auf einem Rave / im Konsumkontext. Sie ist (noch) kein medizinischer Notfall — sonst würden wir sofort 112 sagen.
@@ -89,7 +90,7 @@ export const Route = createFileRoute("/api/akut-coach")({
         if (blocked) return blocked;
         try {
           const body = (await request.json()) as Body;
-          const groqKey = process.env.GROQ_API_KEY;
+          const groqKey = await resolveGroqApiKey();
           const lovableKey = process.env.LOVABLE_API_KEY;
           if (!groqKey && !lovableKey) {
             return new Response("Missing AI provider key", { status: 500 });
@@ -134,8 +135,10 @@ export const Route = createFileRoute("/api/akut-coach")({
           const endpoint = useGroq
             ? "https://api.groq.com/openai/v1/chat/completions"
             : "https://ai.gateway.lovable.dev/v1/chat/completions";
-          const modelName = useGroq ? aiSettings.model : aiSettings.fallback_model;
-          const authKey = useGroq ? groqKey! : lovableKey!;
+          const modelName = useGroq
+            ? await resolveGroqModel(groqKey, aiSettings.model)
+            : aiSettings.fallback_model;
+          const authKey = useGroq ? groqKey : lovableKey!;
           if (!authKey) {
             return new Response(JSON.stringify({ error: "unavailable" }), {
               status: 503,

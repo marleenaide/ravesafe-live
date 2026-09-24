@@ -290,13 +290,17 @@ export const copilotPlan = createServerFn({ method: "POST" })
                   ? `content.${a.key}`
                   : toolName === "set_substance_override"
                     ? `substanz.${a.slug}.${a.field}`
-                    : toolName === "set_ai_setting"
+                    : toolName === "set_interaction_override"
+                      ? `mix.${[String(a.slug_a), String(a.slug_b)].sort().join("+")}`
+                      : toolName === "set_ai_setting"
                       ? `kiopt.${a.field}`
                       : "ki.regeln";
         const newValue =
           toolName === "set_feature_flag"
             ? String(a.enabled)
-            : toolName === "set_site_content"
+            : toolName === "set_interaction_override"
+              ? `${String(a.level)}: ${String(a.reason ?? "")}`
+              : toolName === "set_site_content"
               ? String(a.content)
               : toolName === "update_ai_rules"
                 ? JSON.stringify(a)
@@ -608,7 +612,8 @@ export const copilotSelfCheck = createServerFn({ method: "GET" }).handler(
     }
 
     const attempts = await buildAttempts();
-    const groqKey = !!process.env.GROQ_API_KEY?.trim();
+    const { resolveGroqApiKey } = await import("@/lib/resolveAiKey.server");
+    const groqKey = !!(await resolveGroqApiKey());
     const lovableKey = !!process.env.LOVABLE_API_KEY?.trim();
     out.push({
       id: "provider",

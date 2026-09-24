@@ -7,30 +7,16 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 // `requireAdmin` gate locally to avoid a circular import with
 // `admin.functions.ts`.
 import { useSession as getTanstackSession } from "@tanstack/react-start/server";
+import {
+  adminSessionConfig,
+  ADMIN_SESSION_MAX_AGE,
+  type AdminSession,
+} from "@/lib/adminSession.server";
 
-type AdminSession = { admin?: boolean; loginAt?: number };
-const SESSION_MAX_AGE = 60 * 60 * 24;
-
-function sessionConfig() {
-  const password = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!password || password.length < 32) {
-    throw new Error("Server session secret missing");
-  }
-  return {
-    password,
-    name: "rs_admin",
-    maxAge: SESSION_MAX_AGE,
-    cookie: {
-      httpOnly: true,
-      sameSite: "lax" as const,
-      secure: true,
-      path: "/",
-    },
-  };
-}
+const SESSION_MAX_AGE = ADMIN_SESSION_MAX_AGE;
 
 async function useAdminSessionGate() {
-  const s = await getTanstackSession<AdminSession>(sessionConfig());
+  const s = await getTanstackSession<AdminSession>(adminSessionConfig());
   if (!s.data.admin) return null;
   if (s.data.loginAt && Date.now() - s.data.loginAt > SESSION_MAX_AGE * 1000) {
     await s.clear();

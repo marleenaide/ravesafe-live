@@ -2,7 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { requireAdminSession } from "@/lib/adminSession.server";
-import { loadAiSettings, isGroqHealthy } from "@/lib/aiSettings.server";
+import { loadAiSettings, isGroqHealthy, resolveGroqModel } from "@/lib/aiSettings.server";
+import { resolveGroqApiKey } from "@/lib/resolveAiKey.server";
 import { GROQ_BASE_URL, GROQ_DEFAULT_MODEL } from "@/lib/groq-provider";
 import {
   getRepoFile,
@@ -42,7 +43,7 @@ export const designStudioStatus = createServerFn({ method: "GET" }).handler(asyn
   await requireAdmin();
   return {
     githubReady: await githubReady(),
-    aiReady: (process.env.GROQ_API_KEY?.trim().length ?? 0) > 0,
+    aiReady: (await resolveGroqApiKey()).length > 0,
   };
 });
 
@@ -71,7 +72,7 @@ export const designStudioPropose = createServerFn({ method: "POST" })
     if (!isAllowedPath(data.path)) throw new Error("Datei nicht erlaubt.");
     const file = await getRepoFile(data.path);
     const settings = await loadAiSettings();
-    const apiKey = process.env.GROQ_API_KEY?.trim() || "";
+    const apiKey = await resolveGroqApiKey();
     if (!apiKey) throw new Error("Kein Groq-API-Key hinterlegt.");
     if (!(await isGroqHealthy(apiKey))) throw new Error("Groq ist gerade nicht erreichbar.");
 
@@ -79,7 +80,7 @@ export const designStudioPropose = createServerFn({ method: "POST" })
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: settings.model || GROQ_DEFAULT_MODEL,
+        model: await resolveGroqModel(apiKey, settings.model || GROQ_DEFAULT_MODEL),
         temperature: 0.2,
         messages: [
           { role: "system", content: SYSTEM_PROMPT },

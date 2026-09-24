@@ -14,7 +14,9 @@ export type AdminSession = {
 };
 
 export function adminSessionConfig() {
-  const password = process.env.ADMIN_SESSION_SECRET ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const custom = process.env.ADMIN_SESSION_SECRET?.trim() ?? "";
+  // Zu kurze Secrets (<32 Zeichen) würden die Sitzungs-Verschlüsselung brechen.
+  const password = custom.length >= 32 ? custom : process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!password || password.length < 32) throw new Error("Server session secret missing");
   return {
     password,

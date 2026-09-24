@@ -47,7 +47,7 @@ export const adminGetAiSettings = createServerFn({ method: "GET" }).handler(
       settings: normalizeAiSettings(row),
       updated_at: data?.updated_at ?? null,
       providers: {
-        groq: !!process.env.GROQ_API_KEY?.trim(),
+        groq: !!(await (await import("@/lib/resolveAiKey.server")).resolveGroqApiKey()),
         lovable: !!process.env.LOVABLE_API_KEY?.trim(),
       },
     };
@@ -61,7 +61,7 @@ export const adminUpdateAiSettings = createServerFn({ method: "POST" })
     await requireAdminSession();
 
     const clean = normalizeAiSettings(data);
-    if (clean.provider === "groq" && !process.env.GROQ_API_KEY?.trim()) {
+    if (clean.provider === "groq" && !(await (await import("@/lib/resolveAiKey.server")).resolveGroqApiKey())) {
       throw new Error(
         "Kein Groq-Key hinterlegt — wähle „Automatisch“ oder trage GROQ_API_KEY ein.",
       );
@@ -87,7 +87,7 @@ export const adminUpdateAiSettings = createServerFn({ method: "POST" })
       settings: clean,
       updated_at,
       providers: {
-        groq: !!process.env.GROQ_API_KEY?.trim(),
+        groq: !!(await (await import("@/lib/resolveAiKey.server")).resolveGroqApiKey()),
         lovable: !!process.env.LOVABLE_API_KEY?.trim(),
       },
     };
@@ -104,7 +104,7 @@ export const adminTestAiSettings = createServerFn({ method: "POST" })
     const { requireAdminSession } = await import("@/lib/adminSession.server");
     await requireAdminSession();
 
-    const groqKey = process.env.GROQ_API_KEY?.trim();
+    const groqKey = await (await import("@/lib/resolveAiKey.server")).resolveGroqApiKey();
     const useGroq = data.provider !== "lovable" && !!groqKey;
     if (!useGroq) {
       const lovableKey = process.env.LOVABLE_API_KEY?.trim();
@@ -117,7 +117,9 @@ export const adminTestAiSettings = createServerFn({ method: "POST" })
         method: "POST",
         headers: { Authorization: `Bearer ${groqKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: data.model,
+          model: await (
+            await import("@/lib/aiSettings.server")
+          ).resolveGroqModel(groqKey, data.model),
           max_tokens: 40,
           messages: [
             { role: "system", content: "Antworte in genau einem kurzen deutschen Satz." },
@@ -158,7 +160,7 @@ export const adminResetAiSettings = createServerFn({ method: "POST" }).handler(
       settings: DEFAULT_AI_SETTINGS,
       updated_at,
       providers: {
-        groq: !!process.env.GROQ_API_KEY?.trim(),
+        groq: !!(await (await import("@/lib/resolveAiKey.server")).resolveGroqApiKey()),
         lovable: !!process.env.LOVABLE_API_KEY?.trim(),
       },
     };
