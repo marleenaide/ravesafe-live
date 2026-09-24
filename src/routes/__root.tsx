@@ -210,6 +210,22 @@ function RootComponent() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isAdminRoute = pathname.startsWith("/admin");
 
+  // Harmlose ResizeObserver-Loop-Meldungen (Radix/UI) unterdrücken.
+  useEffect(() => {
+    const isRoLoop = (msg: unknown) =>
+      typeof msg === "string" &&
+      (msg.includes("ResizeObserver loop completed with undelivered notifications") ||
+        msg.includes("ResizeObserver loop limit exceeded"));
+    const onError = (e: ErrorEvent) => {
+      if (isRoLoop(e.message)) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+      }
+    };
+    window.addEventListener("error", onError, true);
+    return () => window.removeEventListener("error", onError, true);
+  }, []);
+
   // Boot: hydrate i18n + flag caches and refresh from server.
   useEffect(() => {
     initI18n();
