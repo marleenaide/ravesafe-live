@@ -8,7 +8,7 @@
 
 export type AiSettings = {
   enabled: boolean;
-  provider: "auto" | "groq" | "lovable";
+  provider: "auto" | "groq" | "lovable" | "openai";
   model: string;
   fallback_model: string;
   temperature: number;
@@ -73,7 +73,10 @@ export function normalizeAiSettings(row: Partial<AiSettings> | null | undefined)
   const s = { ...DEFAULT_AI_SETTINGS, ...(row ?? {}) } as AiSettings;
   return {
     enabled: !!s.enabled,
-    provider: s.provider === "groq" || s.provider === "lovable" ? s.provider : "auto",
+    provider:
+      s.provider === "groq" || s.provider === "lovable" || s.provider === "openai"
+        ? s.provider
+        : "auto",
     model: (s.model || DEFAULT_AI_SETTINGS.model).slice(0, 120),
     fallback_model: (s.fallback_model || DEFAULT_AI_SETTINGS.fallback_model).slice(0, 120),
     temperature: Math.min(1.2, Math.max(0, Number(s.temperature) || 0.6)),

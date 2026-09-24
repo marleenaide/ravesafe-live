@@ -11,7 +11,7 @@ import { DEFAULT_AI_SETTINGS, normalizeAiSettings, type AiSettings } from "@/lib
 
 const SettingsSchema = z.object({
   enabled: z.boolean(),
-  provider: z.enum(["auto", "groq", "lovable"]),
+  provider: z.enum(["auto", "groq", "lovable", "openai"]),
   model: z.string().trim().min(1).max(120),
   fallback_model: z.string().trim().min(1).max(120),
   temperature: z.number().min(0).max(1.2),
@@ -26,8 +26,18 @@ const SettingsSchema = z.object({
 export type AdminAiState = {
   settings: AiSettings;
   updated_at: string | null;
-  providers: { groq: boolean; lovable: boolean };
+  providers: { groq: boolean; lovable: boolean; openai: boolean };
 };
+
+/** Welche Anbieter aktuell nutzbar sind (Keys serverseitig, nie im Client). */
+async function providerStatus(): Promise<AdminAiState["providers"]> {
+  const { resolveGroqApiKey, resolveOpenAiApiKey } = await import("@/lib/resolveAiKey.server");
+  return {
+    groq: !!(await resolveGroqApiKey()),
+    openai: !!(await resolveOpenAiApiKey()),
+    lovable: !!process.env.LOVABLE_API_KEY?.trim(),
+  };
+}
 
 export const adminGetAiSettings = createServerFn({ method: "GET" }).handler(
   async (): Promise<AdminAiState | null> => {
@@ -46,10 +56,7 @@ export const adminGetAiSettings = createServerFn({ method: "GET" }).handler(
     return {
       settings: normalizeAiSettings(row),
       updated_at: data?.updated_at ?? null,
-      providers: {
-        groq: !!(await (await import("@/lib/resolveAiKey.server")).resolveGroqApiKey()),
-        lovable: !!process.env.LOVABLE_API_KEY?.trim(),
-      },
+      providers: await providerStatus(),
     };
   },
 );
@@ -69,6 +76,14 @@ export const adminUpdateAiSettings = createServerFn({ method: "POST" })
     if (clean.provider === "lovable" && !process.env.LOVABLE_API_KEY?.trim()) {
       throw new Error("Kein Fallback-Key hinterlegt — wähle „Automatisch“ oder „Nur Groq“.");
     }
+    if (
+      clean.provider === "openai" &&
+      !(await (await import("@/lib/resolveAiKey.server")).resolveOpenAiApiKey())
+    ) {
+      throw new Error(
+        "Kein ChatGPT-Schlüssel hinterlegt — trage ihn unter „Keys & Zugänge“ ein.",
+      );
+    }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const updated_at = new Date().toISOString();
@@ -86,10 +101,7 @@ export const adminUpdateAiSettings = createServerFn({ method: "POST" })
     return {
       settings: clean,
       updated_at,
-      providers: {
-        groq: !!(await (await import("@/lib/resolveAiKey.server")).resolveGroqApiKey()),
-        lovable: !!process.env.LOVABLE_API_KEY?.trim(),
-      },
+      providers: await providerStatus(),
     };
   });
 
@@ -104,7 +116,35 @@ export const adminTestAiSettings = createServerFn({ method: "POST" })
     const { requireAdminSession } = await import("@/lib/adminSession.server");
     await requireAdminSession();
 
-    const groqKey = await (await import("@/lib/resolveAiKey.server")).resolveGroqApiKey();
+    const { resolveGroqApiKey, resolveOpenAiApiKey } = await import("@/lib/resolveAiKey.server");
+    const groqKey = await resolveGroqApiKey();
+    const openaiKey = await resolveOpenAiApiKey();
+
+    // Direkter Live-Test gegen ChatGPT, wenn OpenAI gewählt ist (oder Groq fehlt).
+    if ((data.provider === "openai" || (data.provider === "auto" && !groqKey)) && openaiKey) {
+      const { OPENAI_BASE_URL, OPENAI_DEFAULT_MODEL } = await import("@/lib/openai-provider");
+      const res = await fetch(`${OPENAI_BASE_URL}/chat/completions`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${openaiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: data.model.startsWith("gpt-") ? data.model : OPENAI_DEFAULT_MODEL,
+          max_tokens: 40,
+          messages: [
+            { role: "system", content: "Antworte in genau einem kurzen deutschen Satz." },
+            { role: "user", content: "Sag kurz Hallo als Marleen." },
+          ],
+        }),
+      });
+      if (!res.ok) throw new Error(`ChatGPT antwortet mit Status ${res.status}.`);
+      const json = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
+      return {
+        ok: true,
+        via: "chatgpt",
+        sample:
+          (json.choices?.[0]?.message?.content ?? "").trim().slice(0, 300) || "(leere Antwort)",
+      };
+    }
+
     const useGroq = data.provider !== "lovable" && !!groqKey;
     if (!useGroq) {
       const lovableKey = process.env.LOVABLE_API_KEY?.trim();
@@ -159,10 +199,7 @@ export const adminResetAiSettings = createServerFn({ method: "POST" }).handler(
     return {
       settings: DEFAULT_AI_SETTINGS,
       updated_at,
-      providers: {
-        groq: !!(await (await import("@/lib/resolveAiKey.server")).resolveGroqApiKey()),
-        lovable: !!process.env.LOVABLE_API_KEY?.trim(),
-      },
+      providers: await providerStatus(),
     };
   },
 );

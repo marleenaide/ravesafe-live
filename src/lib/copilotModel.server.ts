@@ -5,14 +5,15 @@
  * verständlicher Erklärung. Secrets bleiben ausschließlich serverseitig.
  */
 import { loadAiSettings, isGroqHealthy, resolveGroqModel } from "@/lib/aiSettings.server";
-import { resolveGroqApiKey } from "@/lib/resolveAiKey.server";
+import { resolveGroqApiKey, resolveOpenAiApiKey } from "@/lib/resolveAiKey.server";
 import { GROQ_BASE_URL, GROQ_DEFAULT_MODEL } from "@/lib/groq-provider";
+import { OPENAI_BASE_URL, OPENAI_DEFAULT_MODEL } from "@/lib/openai-provider";
 import { CHANGE_TOOLS, OPENAI_TOOLS } from "@/lib/copilotTools.server";
 
 export type ToolCall = { id?: string; function?: { name?: string; arguments?: string } };
 
 export type ModelAttempt = {
-  provider: "groq" | "lovable";
+  provider: "groq" | "lovable" | "openai";
   url: string;
   headers: Record<string, string>;
   model: string;
@@ -31,11 +32,13 @@ export class CopilotProviderError extends Error {
 
 export async function buildAttempts(): Promise<ModelAttempt[]> {
   const settings = await loadAiSettings();
+  const p = settings.provider;
   const groqKey = await resolveGroqApiKey();
+  const openaiKey = await resolveOpenAiApiKey();
   const lovableKey = process.env.LOVABLE_API_KEY;
   const attempts: ModelAttempt[] = [];
 
-  if (settings.provider !== "lovable" && groqKey && (await isGroqHealthy(groqKey))) {
+  if ((p === "auto" || p === "groq") && groqKey && (await isGroqHealthy(groqKey))) {
     attempts.push({
       provider: "groq",
       url: `${GROQ_BASE_URL}/chat/completions`,
@@ -43,7 +46,15 @@ export async function buildAttempts(): Promise<ModelAttempt[]> {
       model: await resolveGroqModel(groqKey, settings.model || GROQ_DEFAULT_MODEL),
     });
   }
-  if (settings.provider !== "groq" && lovableKey) {
+  if ((p === "auto" || p === "openai") && openaiKey) {
+    attempts.push({
+      provider: "openai",
+      url: `${OPENAI_BASE_URL}/chat/completions`,
+      headers: { Authorization: `Bearer ${openaiKey}`, "Content-Type": "application/json" },
+      model: settings.model?.startsWith("gpt-") ? settings.model : OPENAI_DEFAULT_MODEL,
+    });
+  }
+  if ((p === "auto" || p === "lovable") && lovableKey) {
     attempts.push({
       provider: "lovable",
       url: "https://ai.gateway.lovable.dev/v1/chat/completions",
