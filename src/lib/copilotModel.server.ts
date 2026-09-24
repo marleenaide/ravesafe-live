@@ -4,7 +4,8 @@
  * Provider-Kaskade: Groq (kostenfrei) -> Lovable AI Gateway -> Fehler mit
  * verständlicher Erklärung. Secrets bleiben ausschließlich serverseitig.
  */
-import { loadAiSettings, isGroqHealthy } from "@/lib/aiSettings.server";
+import { loadAiSettings, isGroqHealthy, resolveGroqModel } from "@/lib/aiSettings.server";
+import { resolveGroqApiKey } from "@/lib/resolveAiKey.server";
 import { GROQ_BASE_URL, GROQ_DEFAULT_MODEL } from "@/lib/groq-provider";
 import { CHANGE_TOOLS, OPENAI_TOOLS } from "@/lib/copilotTools.server";
 
@@ -30,7 +31,7 @@ export class CopilotProviderError extends Error {
 
 export async function buildAttempts(): Promise<ModelAttempt[]> {
   const settings = await loadAiSettings();
-  const groqKey = process.env.GROQ_API_KEY;
+  const groqKey = await resolveGroqApiKey();
   const lovableKey = process.env.LOVABLE_API_KEY;
   const attempts: ModelAttempt[] = [];
 
@@ -39,7 +40,7 @@ export async function buildAttempts(): Promise<ModelAttempt[]> {
       provider: "groq",
       url: `${GROQ_BASE_URL}/chat/completions`,
       headers: { Authorization: `Bearer ${groqKey}`, "Content-Type": "application/json" },
-      model: settings.model || GROQ_DEFAULT_MODEL,
+      model: await resolveGroqModel(groqKey, settings.model || GROQ_DEFAULT_MODEL),
     });
   }
   if (settings.provider !== "groq" && lovableKey) {
