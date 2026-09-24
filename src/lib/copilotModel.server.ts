@@ -13,7 +13,7 @@ import { CHANGE_TOOLS, OPENAI_TOOLS } from "@/lib/copilotTools.server";
 export type ToolCall = { id?: string; function?: { name?: string; arguments?: string } };
 
 export type ModelAttempt = {
-  provider: "groq" | "lovable";
+  provider: "groq" | "lovable" | "openai";
   url: string;
   headers: Record<string, string>;
   model: string;
