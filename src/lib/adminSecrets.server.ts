@@ -7,7 +7,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
  * Client gesendet oder geloggt.
  */
 
-export const ADMIN_MANAGED_SECRETS = ["GITHUB_TOKEN", "GROQ_API_KEY"] as const;
+export const ADMIN_MANAGED_SECRETS = ["GITHUB_TOKEN", "GROQ_API_KEY", "OPENAI_API_KEY"] as const;
 export type AdminManagedSecret = (typeof ADMIN_MANAGED_SECRETS)[number];
 
 export function isAdminManagedSecret(name: string): name is AdminManagedSecret {
