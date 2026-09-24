@@ -11,7 +11,7 @@ import { DEFAULT_AI_SETTINGS, normalizeAiSettings, type AiSettings } from "@/lib
 
 const SettingsSchema = z.object({
   enabled: z.boolean(),
-  provider: z.enum(["auto", "groq", "lovable"]),
+  provider: z.enum(["auto", "groq", "lovable", "openai"]),
   model: z.string().trim().min(1).max(120),
   fallback_model: z.string().trim().min(1).max(120),
   temperature: z.number().min(0).max(1.2),
@@ -26,8 +26,18 @@ const SettingsSchema = z.object({
 export type AdminAiState = {
   settings: AiSettings;
   updated_at: string | null;
-  providers: { groq: boolean; lovable: boolean };
+  providers: { groq: boolean; lovable: boolean; openai: boolean };
 };
+
+/** Welche Anbieter aktuell nutzbar sind (Keys serverseitig, nie im Client). */
+async function providerStatus(): Promise<AdminAiState["providers"]> {
+  const { resolveGroqApiKey, resolveOpenAiApiKey } = await import("@/lib/resolveAiKey.server");
+  return {
+    groq: !!(await resolveGroqApiKey()),
+    openai: !!(await resolveOpenAiApiKey()),
+    lovable: !!process.env.LOVABLE_API_KEY?.trim(),
+  };
+}
 
 export const adminGetAiSettings = createServerFn({ method: "GET" }).handler(
   async (): Promise<AdminAiState | null> => {
