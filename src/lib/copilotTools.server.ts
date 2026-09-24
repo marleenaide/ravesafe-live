@@ -24,6 +24,15 @@ const cssValue = z
   .max(80)
   .regex(/^[a-zA-Z0-9().,%#\s/_-]+$/, "ungültiger Wert");
 
+const INTERACTION_LEVELS = ["safe", "synergy", "caution", "unsafe", "danger", "unknown"] as [
+  "safe",
+  "synergy",
+  "caution",
+  "unsafe",
+  "danger",
+  "unknown",
+];
+
 export const TOOL_SCHEMAS = {
   set_theme_token: z.object({
     key: z.enum(THEME_KEYS as [string, ...string[]]),
@@ -57,6 +66,14 @@ export const TOOL_SCHEMAS = {
   set_ai_setting: z.object({
     field: z.enum(["enabled", "model", "temperature", "max_messages", "rate_limit_per_min"]),
     value: z.string().trim().min(1).max(120),
+  }),
+  set_interaction_override: z.object({
+    slug_a: z.string().trim().min(1).max(80),
+    slug_b: z.string().trim().min(1).max(80),
+    level: z.enum(INTERACTION_LEVELS),
+    reason: z.string().trim().min(1).max(600),
+    mechanism: z.string().max(2000).optional(),
+    expert: z.string().max(4000).optional(),
   }),
 } as const;
 
@@ -181,6 +198,26 @@ export const OPENAI_TOOLS = [
           value: { type: "string" },
         },
         required: ["field", "value"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "set_interaction_override",
+      description:
+        "Legt eine eigene Mischkonsum-Bewertung für zwei Substanzen (Slugs) an oder ändert sie. Hat Vorrang in Mix-Check und Risiko-Übersicht.",
+      parameters: {
+        type: "object",
+        properties: {
+          slug_a: { type: "string" },
+          slug_b: { type: "string" },
+          level: { type: "string", enum: INTERACTION_LEVELS },
+          reason: { type: "string" },
+          mechanism: { type: "string" },
+          expert: { type: "string" },
+        },
+        required: ["slug_a", "slug_b", "level", "reason"],
       },
     },
   },
@@ -341,6 +378,16 @@ export async function readCurrent(
         .maybeSingle();
       return data ? JSON.stringify(data) : null;
     }
+    if (tool === "set_interaction_override") {
+      const [a, b] = [String(args.slug_a), String(args.slug_b)].sort();
+      const { data } = await supabaseAdmin
+        .from("interaction_overrides")
+        .select("level, reason, mechanism, expert")
+        .eq("slug_a", a)
+        .eq("slug_b", b)
+        .maybeSingle();
+      return data ? JSON.stringify(data) : null;
+    }
     if (tool === "set_ai_setting") {
       const field = String(args.field);
       const { data } = await supabaseAdmin
@@ -426,6 +473,32 @@ export async function executeTool(
     if (error) throw new Error("Substanz-Override konnte nicht gespeichert werden");
     return { target: `substanz.${slug}.${field}`, new_value: value };
   }
+  if (tool === "set_interaction_override") {
+    const p = args as unknown as {
+      slug_a: string;
+      slug_b: string;
+      level: string;
+      reason: string;
+      mechanism?: string;
+      expert?: string;
+    };
+    const [a, b] = [p.slug_a, p.slug_b].sort();
+    if (a === b) throw new Error("Zwei unterschiedliche Substanzen nötig");
+    const row = {
+      slug_a: a,
+      slug_b: b,
+      level: p.level,
+      reason: p.reason,
+      mechanism: p.mechanism ?? null,
+      expert: p.expert ?? null,
+      updated_at: now,
+    };
+    const { error } = await supabaseAdmin
+      .from("interaction_overrides")
+      .upsert(row as never, { onConflict: "slug_a,slug_b" });
+    if (error) throw new Error("Kombi-Bewertung konnte nicht gespeichert werden");
+    return { target: `mix.${a}+${b}`, new_value: JSON.stringify(row) };
+  }
   if (tool === "set_ai_setting") {
     const { field, value } = args as unknown as { field: string; value: string };
     const parsedValue: string | number | boolean =
@@ -498,6 +571,33 @@ export async function revertChange(row: {
     if (id !== "model" && id !== "enabled" && !Number.isFinite(parsed as number)) return;
     const row = { id: "default", [id]: parsed, updated_at: now } as unknown as never;
     await supabaseAdmin.from("ai_settings").upsert(row, { onConflict: "id" });
+    return;
+  }
+  if (kind === "mix") {
+    const [a, b] = id.split("+").sort();
+    if (!a || !b) return;
+    let prev: Record<string, unknown> | null = null;
+    try {
+      prev = old ? (JSON.parse(old) as Record<string, unknown>) : null;
+    } catch {
+      prev = null;
+    }
+    if (prev && typeof prev.level === "string") {
+      await supabaseAdmin.from("interaction_overrides").upsert(
+        {
+          slug_a: a,
+          slug_b: b,
+          level: prev.level,
+          reason: String(prev.reason ?? ""),
+          mechanism: (prev.mechanism as string | null) ?? null,
+          expert: (prev.expert as string | null) ?? null,
+          updated_at: now,
+        } as never,
+        { onConflict: "slug_a,slug_b" },
+      );
+    } else {
+      await supabaseAdmin.from("interaction_overrides").delete().eq("slug_a", a).eq("slug_b", b);
+    }
     return;
   }
   if (kind === "substanz") {
