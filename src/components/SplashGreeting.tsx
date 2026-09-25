@@ -32,6 +32,9 @@ export function SplashGreeting() {
     } catch {
       /* ignore */
     }
+    // Nur beim Start über die Startseite: Deep-Links (z. B. /notfall per QR-Code
+    // oder Lesezeichen) zeigen sofort den Inhalt — keine Animation davor.
+    if (window.location.pathname !== "/") return;
 
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
     if (reduced) return;

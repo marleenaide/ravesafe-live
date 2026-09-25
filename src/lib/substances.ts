@@ -13,6 +13,7 @@ export type SubstanceCategory =
   | "benzodiazepine"
   | "neuroleptic"
   | "alcohol"
+  | "medication"
   | "other";
 
 export interface DoseRange {
@@ -254,7 +255,7 @@ export const SUBSTANCES: Substance[] = [
     ],
     warnings: [
       "Hyperthermie + Hyponatriämie-Risiko",
-      "Mindestens 4–6 Wochen Pause empfohlen",
+      "Pause: möglichst ~3 Monate, mindestens 4–6 Wochen",
       "Drug-Checking nutzen",
     ],
     expert: {
@@ -2769,6 +2770,119 @@ export const SUBSTANCES: Substance[] = [
     ],
   },
 
+  // ───── Medikamente (für den Mix-Check; Dosierung nur nach ärztlicher Verordnung) ─────
+  {
+    id: "lithium",
+    name: "Lithium",
+    aliases: ["Lithiumcarbonat", "Quilonum", "Hypnorex", "Stimmungsstabilisierer"],
+    category: "medication",
+    shortDescription:
+      "Stimmungsstabilisierer (z. B. bei bipolarer Störung). Im Mix-Check wichtig: gefährlich mit Psychedelika.",
+    mechanism:
+      "Beeinflusst intrazelluläre Signalwege (u. a. Inositol, GSK-3) und die serotonerge Übertragung.",
+    onset: "Dauermedikation",
+    duration: "Dauermedikation (HWZ ca. 18–36 h)",
+    doses: [],
+    evidence: [
+      {
+        label: "Nayak et al. 2021 – Lithium + klassische Psychedelika (Krampfanfälle)",
+        url: "https://pubmed.ncbi.nlm.nih.gov/34348413/",
+      },
+      { label: "TripSit Combo Chart", url: "https://combo.tripsit.me/" },
+    ],
+    warnings: [
+      "Mit LSD, Psilocybin & anderen Psychedelika: Krampfanfälle und Bewusstlosigkeit berichtet — nicht kombinieren",
+      "Enge therapeutische Breite: Flüssigkeitsverlust (Schwitzen, Erbrechen, Alkohol) kann den Spiegel gefährlich erhöhen",
+      "Medikament nie eigenmächtig absetzen — mit Ärzt:in sprechen",
+    ],
+  },
+  {
+    id: "ssri",
+    name: "Antidepressiva (SSRI/SNRI)",
+    aliases: [
+      "SSRI",
+      "SNRI",
+      "Sertralin",
+      "Citalopram",
+      "Escitalopram",
+      "Fluoxetin",
+      "Paroxetin",
+      "Venlafaxin",
+      "Duloxetin",
+      "Antidepressivum",
+    ],
+    category: "medication",
+    shortDescription: "Serotonin-(Noradrenalin-)Wiederaufnahmehemmer, häufigste Antidepressiva.",
+    mechanism: "Blockieren den Serotonin-Transporter (SERT), SNRI zusätzlich NET.",
+    onset: "Dauermedikation",
+    duration: "Dauermedikation",
+    doses: [],
+    evidence: [
+      { label: "TripSit Combo Chart", url: "https://combo.tripsit.me/" },
+      {
+        label: "Liechti & Vollenweider 2000 – Citalopram hemmt MDMA-Effekte",
+        url: "https://pubmed.ncbi.nlm.nih.gov/10731626/",
+      },
+    ],
+    warnings: [
+      "Mit MDMA: Wirkung stark abgeschwächt → Gefahr des Nachlegens; Serotonin-Syndrom möglich",
+      "Mit Tramadol, DXM oder MAO-Hemmern: Serotonin-Syndrom — nicht kombinieren",
+      "Nicht eigenmächtig absetzen, um feiern zu gehen — Absetzsymptome und Rückfallrisiko",
+    ],
+  },
+  {
+    id: "maoi",
+    name: "MAO-Hemmer",
+    aliases: [
+      "MAOI",
+      "Moclobemid",
+      "Tranylcypromin",
+      "Jatrosom",
+      "Selegilin",
+      "Phenelzin",
+      "Aurorix",
+    ],
+    category: "medication",
+    shortDescription:
+      "Hemmen den Abbau von Serotonin, Noradrenalin und Dopamin (Antidepressiva, Parkinson-Mittel).",
+    mechanism: "Hemmung der Monoaminoxidase A und/oder B (reversibel oder irreversibel).",
+    onset: "Dauermedikation",
+    duration: "Wirkung irreversibler MAOI hält bis zu 2 Wochen nach Absetzen an",
+    doses: [],
+    evidence: [
+      { label: "TripSit Combo Chart", url: "https://combo.tripsit.me/" },
+      {
+        label: "Vuori et al. 2003 – Todesfälle nach MDMA + Moclobemid",
+        url: "https://pubmed.ncbi.nlm.nih.gov/12603236/",
+      },
+    ],
+    warnings: [
+      "Mit MDMA, Amphetamin, Kokain oder Cathinonen: lebensgefährliche Blutdruckkrise / Serotonin-Syndrom",
+      "Auch Ayahuasca und Harmala-Alkaloide wirken als MAO-Hemmer",
+    ],
+  },
+  {
+    id: "pde5",
+    name: "Potenzmittel (Sildenafil/Tadalafil)",
+    aliases: ["Viagra", "Cialis", "Sildenafil", "Tadalafil", "Vardenafil", "PDE5-Hemmer"],
+    category: "medication",
+    shortDescription: "PDE5-Hemmer gegen Erektionsstörungen, erweitern Blutgefäße.",
+    mechanism: "Hemmung der Phosphodiesterase 5 → mehr cGMP → Gefäßerweiterung.",
+    onset: "30–60 min",
+    duration: "4–6 h (Sildenafil), bis 36 h (Tadalafil)",
+    doses: [],
+    evidence: [
+      {
+        label: "Fachinformation Sildenafil – Kontraindikation Nitrate/NO-Donatoren",
+        url: "https://www.ema.europa.eu/en/medicines/human/EPAR/viagra",
+      },
+    ],
+    warnings: [
+      "Mit Poppers (Nitrite): schwerer Blutdruckabfall, Ohnmacht, Herzinfarkt — nicht kombinieren",
+      "Mit Stimulanzien zusätzliche Herz-Kreislauf-Belastung",
+    ],
+  },
+
   // ───── Weitere Benzodiazepine & Designer-Benzos ─────
   {
     id: "midazolam",
@@ -4817,6 +4931,46 @@ const SPECIFIC_OVERRIDES: Record<string, RiskInfo> = {
     expert:
       "Mechanismus nicht final geklärt; vermutet serotonerge + glutamaterge Dysregulation und Senkung der Krampfschwelle. Multiple Case Reports mit Grand-mal trotz therapeutischer Lithium-Spiegel.",
   },
+  [pairKey("ssri", "mdma")]: {
+    level: "unsafe",
+    reason:
+      "SSRIs/SNRIs schwächen die MDMA-Wirkung stark ab — wer deshalb nachlegt, riskiert Überhitzung und Serotonin-Syndrom.",
+    mechanism:
+      "Das Antidepressivum blockiert genau den Transporter, über den MDMA Serotonin freisetzt. Die Wirkung bleibt aus, die Belastung für Herz und Temperatur nicht.",
+    expert:
+      "SERT-Blockade verhindert die MDMA-induzierte 5-HT-Freisetzung (Liechti 2000). Fluoxetin/Paroxetin hemmen zudem CYP2D6 → höhere MDMA-Spiegel. Serotonin-Syndrom v. a. bei Nachdosierung beschrieben.",
+  },
+  [pairKey("ssri", "tramadol")]: {
+    level: "danger",
+    reason: "Serotonin-Syndrom und Krampfanfälle sind dokumentiert.",
+    mechanism: "Beide erhöhen Serotonin; Tramadol senkt zusätzlich die Krampfschwelle.",
+  },
+  [pairKey("ssri", "dxm")]: {
+    level: "danger",
+    reason: "Serotonin-Syndrom-Risiko — DXM wirkt selbst serotonerg.",
+  },
+  [pairKey("lithium", "mdma")]: {
+    level: "unsafe",
+    reason:
+      "Serotonerge Last und gesenkte Krampfschwelle; Flüssigkeitsverlust erhöht den Lithiumspiegel.",
+  },
+  [pairKey("lithium", "tramadol")]: {
+    level: "unsafe",
+    reason: "Krampfschwelle sinkt, serotonerge Nebenwirkungen möglich.",
+  },
+  [pairKey("lithium", "alcohol")]: {
+    level: "caution",
+    reason:
+      "Alkohol entwässert — der Lithiumspiegel kann steigen; Schwindel und Sedierung nehmen zu.",
+  },
+  [pairKey("pde5", "poppers")]: {
+    level: "danger",
+    reason: "Schwerer Blutdruckabfall bis Ohnmacht und Herzinfarkt.",
+    mechanism:
+      "Poppers und Potenzmittel erweitern beide die Blutgefäße über denselben Signalweg (NO/cGMP) — der Blutdruck kann schlagartig abstürzen.",
+    expert:
+      "Nitrit (NO-Donor) + PDE5-Hemmung → massive cGMP-Akkumulation, absolute Kontraindikation laut Fachinformation.",
+  },
   [pairKey("dmt", "mdma")]: {
     level: "caution",
     reason: "Serotonerge Last erhöht.",
@@ -5415,7 +5569,7 @@ export const HARM_REDUCTION: Record<RiskLevel, HarmReductionChecklist> = {
       "Puls < 50 oder > 140 in Ruhe, Körpertemperatur > 39 °C.",
     ],
     actions: [
-      "112 rufen — ehrlich sagen was konsumiert wurde, kein Strafverfolgungs-Risiko für Helfer (§ 323c StGB).",
+      "112 rufen — ehrlich sagen, was konsumiert wurde. Der Rettungsdienst hat Schweigepflicht; Helfen ist Pflicht (§ 323c StGB), nicht strafbar.",
       "Stabile Seitenlage, Atemwege frei, Person warmhalten.",
       "Naloxon bereitstellen falls Opioid im Spiel — alle 2–3 min nachgeben bis Atmung stabil.",
       "Bei Krampfanfall: Umgebung sichern, nichts in den Mund, Zeit stoppen.",
@@ -5544,6 +5698,7 @@ export const CATEGORY_LABEL: Record<SubstanceCategory, string> = {
   benzodiazepine: "Benzodiazepine",
   neuroleptic: "Neuroleptika",
   alcohol: "Alkohol",
+  medication: "Medikamente",
   other: "Andere",
 };
 
@@ -5554,6 +5709,7 @@ export type SuperCategory =
   | "opioid_group"
   | "empathogen_group"
   | "cannabinoid_group"
+  | "medication_group"
   | "other_group";
 
 export const SUPER_CATEGORY_LABEL: Record<SuperCategory, string> = {
@@ -5563,6 +5719,7 @@ export const SUPER_CATEGORY_LABEL: Record<SuperCategory, string> = {
   opioid_group: "Opioide",
   empathogen_group: "Empathogene",
   cannabinoid_group: "Cannabinoide",
+  medication_group: "Medikamente",
   other_group: "Andere",
 };
 
@@ -5578,6 +5735,7 @@ export const CATEGORY_TO_SUPER: Record<SubstanceCategory, SuperCategory> = {
   opioid: "opioid_group",
   empathogen: "empathogen_group",
   cannabinoid: "cannabinoid_group",
+  medication: "medication_group",
   other: "other_group",
 };
 
@@ -5588,6 +5746,7 @@ export const SUPER_CATEGORY_ORDER: SuperCategory[] = [
   "depressant_group",
   "opioid_group",
   "cannabinoid_group",
+  "medication_group",
   "other_group",
 ];
 
@@ -5602,7 +5761,7 @@ export const CATEGORY_HR_TIPS: Record<SubstanceCategory, string[]> = {
   ],
   empathogen: [
     "Serotonin-Freisetzer: Reuptake-Hemmer (SSRI/SNRI) blockieren Wirkung & erhöhen Risiko.",
-    "Nicht häufiger als alle 4–6 Wochen — Neurotoxizität & Tolleranz nehmen zu.",
+    "Abstand möglichst ~3 Monate (mind. 4–6 Wochen) — Neurotoxizität & Toleranz nehmen sonst zu.",
     "Elektrolyte/Temperatur überwachen, aber Wasser nicht überdosieren (Hyponatriämie).",
     "Pre/Post-Load (Mg, Vit-C, ALA) wird diskutiert, Evidenz begrenzt.",
   ],
@@ -5655,11 +5814,31 @@ export const CATEGORY_HR_TIPS: Record<SubstanceCategory, string[]> = {
     "Dehydration & Hypoglykämie verstärken Nachwirkungen.",
     "Kombi mit Stimulanzien maskiert Intoxikationszeichen.",
   ],
+  medication: [
+    "Verordnete Medikamente nicht eigenmächtig absetzen, um zu feiern — lieber offen mit Ärzt:in sprechen.",
+    "Viele Wechselwirkungen laufen über Serotonin, Blutdruck oder den Leberabbau (CYP).",
+    "Im Notfall dem Rettungsdienst Medikamente und Drogen offen nennen.",
+  ],
   other: [
     "Wirkprofil prüfen, niedrig dosieren, allein erst nach bekannter Verträglichkeit.",
     "Wechselwirkungen recherchieren bevor kombiniert wird.",
   ],
 };
+
+// Lithium + klassische Psychedelika: für alle Psychedelika dieselbe (kritische) Bewertung.
+for (const s of SUBSTANCES) {
+  if (s.category !== "psychedelic") continue;
+  const k = pairKey("lithium", s.id);
+  if (SPECIFIC_OVERRIDES[k]) continue;
+  SPECIFIC_OVERRIDES[k] = {
+    level: "danger",
+    reason: "Mit Lithium sind Krampfanfälle und Bewusstlosigkeit vielfach berichtet.",
+    mechanism:
+      "Die Kombination kann einen epileptischen Anfall auslösen — auch bei Menschen ohne Anfallsvorgeschichte.",
+    expert:
+      "Fallserien (u. a. Nayak 2021: ~47 % Krampfanfälle in Berichten zu Lithium + klassischen Psychedelika). Mechanismus unklar, vermutet Senkung der Krampfschwelle.",
+  };
+}
 
 /** Schlüssel ("a|b", sortiert) aller explizit gepflegten Paar-Bewertungen. */
 export function curatedPairKeys(): string[] {

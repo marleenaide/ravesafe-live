@@ -34,7 +34,7 @@ export const RISK_GRADE_META: Record<
 > = {
   low: {
     label: "Keine bekannte kritische Interaktion",
-    short: "Niedriges bekanntes Interaktionsrisiko",
+    short: "Kein bekanntes Hochrisiko",
     color: "text-risk-safe",
     bg: "bg-risk-safe/12 border-risk-safe/40",
     description:
@@ -42,7 +42,7 @@ export const RISK_GRADE_META: Record<
   },
   moderate: {
     label: "Erhöhte Vorsicht",
-    short: "Relevante Wechselwirkung möglich",
+    short: "Erhöhte Vorsicht",
     color: "text-risk-caution",
     bg: "bg-risk-caution/12 border-risk-caution/40",
     description:
@@ -58,7 +58,7 @@ export const RISK_GRADE_META: Record<
   },
   critical: {
     label: "Kritisch — potenziell lebensgefährlich",
-    short: "Kritisch",
+    short: "Kritisch – lebensgefährlich",
     color: "text-risk-danger",
     bg: "bg-risk-danger/12 border-risk-danger/40",
     description:
@@ -158,7 +158,8 @@ export type MechanismClass =
   | "anticholinergic"
   | "dissociative_other"
   | "alpha2_agonist"
-  | "cardio_stimulant";
+  | "cardio_stimulant"
+  | "mild_stimulant";
 
 /** Klassen aus Kategorie + bekannten Einzelsubstanzen (keine Erfindung, nur Zuordnung). */
 const CATEGORY_CLASSES: Partial<Record<SubstanceCategory, MechanismClass[]>> = {
@@ -173,6 +174,7 @@ const CATEGORY_CLASSES: Partial<Record<SubstanceCategory, MechanismClass[]>> = {
   cannabinoid: ["cannabinoid"],
   cathinone: ["monoamine_releaser", "monoamine_reuptake", "cardio_stimulant"],
   neuroleptic: [],
+  medication: [],
   other: [],
 };
 
@@ -191,6 +193,11 @@ const ID_CLASSES: Record<string, MechanismClass[]> = {
   tramadol: ["opioid_mu", "monoamine_reuptake", "serotonin_agonist"],
   mirtazapine: ["serotonin_agonist"],
   lithium: ["serotonin_agonist"],
+  ssri: ["monoamine_reuptake", "serotonin_agonist"],
+  maoi: ["maoi"],
+  // Koffein/Nikotin sind keine Monoamin-Freisetzer — nur milde Herz-Kreislauf-Last.
+  caffeine: ["mild_stimulant"],
+  nicotine: ["mild_stimulant"],
   xylazine: ["alpha2_agonist"],
 };
 
@@ -290,6 +297,43 @@ const MECHANISM_MATRIX: Array<{ a: MechanismClass; b: MechanismClass } & MechEnt
     evidence: "low",
   },
   {
+    a: "mild_stimulant",
+    b: "monoamine_releaser",
+    level: "caution",
+    reason:
+      "Zusätzliche Herz-Kreislauf- und Temperaturlast — in Maßen meist unproblematisch, in großen Mengen (Energy-Drinks, Kettenrauchen) belastend.",
+    evidence: "low",
+  },
+  {
+    a: "mild_stimulant",
+    b: "mild_stimulant",
+    level: "caution",
+    reason: "Puls und Blutdruck steigen etwas; in üblichen Mengen meist unproblematisch.",
+    evidence: "low",
+  },
+  {
+    a: "mild_stimulant",
+    b: "opioid_mu",
+    level: "caution",
+    reason:
+      "Koffein bzw. Nikotin überdecken Müdigkeit — die atemdämpfende Wirkung des Opioids bleibt voll bestehen.",
+    evidence: "low",
+  },
+  {
+    a: "mild_stimulant",
+    b: "nmda_antagonist",
+    level: "caution",
+    reason: "Wacher, aber nicht klarer; Herz-Kreislauf-Last steigt leicht.",
+    evidence: "very_low",
+  },
+  {
+    a: "mild_stimulant",
+    b: "cardio_stimulant",
+    level: "caution",
+    reason: "Herzfrequenz und Blutdruck steigen zusätzlich; Menge klein halten.",
+    evidence: "low",
+  },
+  {
     a: "serotonin_agonist",
     b: "serotonin_agonist",
     level: "caution",
@@ -363,6 +407,7 @@ const CLASS_FLAGS: Partial<Record<MechanismClass, InteractionFlag[]>> = {
   cannabinoid: [],
   dissociative_other: [],
   alpha2_agonist: ["sedation", "cardiovascular"],
+  mild_stimulant: ["cardiovascular"],
 };
 
 function deriveFlags(
@@ -418,6 +463,8 @@ export const BASIS_LABEL: Record<MixAssessment["basis"], string> = {
   none: "Keine ausreichende Datenbasis",
 };
 
+const PREFER_MECHANISM = new Set(["caffeine", "nicotine"]);
+
 export function evaluatePair(idA: string, idB: string): MixAssessment {
   const legacyBasis = assessPairBasis(idA, idB);
 
@@ -443,7 +490,12 @@ export function evaluatePair(idA: string, idB: string): MixAssessment {
   const mech = matchMechanism(idA, idB);
   const catInfo = legacyBasis.basis === "category" ? legacyBasis.info : undefined;
   const severity: RiskLevel[] = ["danger", "unsafe", "caution", "synergy", "unknown", "safe"];
-  if (mech && (!catInfo || severity.indexOf(mech.level) <= severity.indexOf(catInfo.level))) {
+  // Für Substanzen mit genauer Mechanismus-Zuordnung (Koffein, Nikotin) ist die
+  // Mechanismus-Bewertung präziser als die grobe Kategorie „Stimulans“.
+  const preferMech = PREFER_MECHANISM.has(idA) || PREFER_MECHANISM.has(idB);
+  const mechSev = mech ? severity.indexOf(mech.level) : -1;
+  const catSev = catInfo ? severity.indexOf(catInfo.level) : -1;
+  if (mech && (!catInfo || (preferMech ? mechSev !== catSev : mechSev <= catSev))) {
     const info: RiskInfo = {
       level: mech.level,
       reason: mech.reason,

@@ -23,6 +23,8 @@ import { EmergencyButton } from "../components/EmergencyButton";
 import { AiAskButtonLazy } from "../components/AiAskButtonLazy";
 import { WelcomeOnboarding } from "../components/WelcomeOnboarding";
 import { SplashGreeting } from "../components/SplashGreeting";
+import { OfflineSupport } from "../components/OfflineSupport";
+import { SpotlightLazy } from "../components/SpotlightLazy";
 import { BottomNav } from "../components/BottomNav";
 import { trackPageView, trackEvent } from "@/lib/analytics";
 import { initI18n, refreshI18n } from "@/lib/i18n";
@@ -296,6 +298,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <div className="flex min-h-screen flex-col">
+        {!isAdminRoute && <OfflineSupport />}
         <Nav />
         <main className="flex-1 pb-bottomnav">
           <PathFeatureGate pathname={pathname}>
@@ -308,6 +311,7 @@ function RootComponent() {
         <BottomNav />
         {!isAdminRoute && <WelcomeOnboarding />}
         {!isAdminRoute && <SplashGreeting />}
+        {!isAdminRoute && <SpotlightLazy />}
       </div>
     </QueryClientProvider>
   );

@@ -491,12 +491,12 @@ function ChatPage() {
             </Link>
           )}
 
-          <label className="inline-flex items-center gap-1.5 rounded-full glass px-3 py-1 text-xs cursor-pointer">
+          <label className="inline-flex min-h-9 items-center gap-1.5 rounded-full glass px-3 py-1 text-xs cursor-pointer">
             <input
               type="checkbox"
               checked={persist}
               onChange={(e) => togglePersist(e.target.checked)}
-              className="h-3 w-3 accent-primary"
+              className="h-4 w-4 accent-primary"
             />
             <Save className="h-3 w-3" /> Verlauf lokal speichern
           </label>

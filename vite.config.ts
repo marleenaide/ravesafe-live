@@ -119,6 +119,13 @@ export default defineConfig(({ command, mode }) => {
               vercel: { functions: { regions: ["fra1"] } },
               routeRules: {
                 "/**": { headers: SECURITY_HEADERS },
+                "/sw.js": {
+                  headers: {
+                    ...SECURITY_HEADERS,
+                    "Cache-Control": "no-cache, max-age=0",
+                    "Service-Worker-Allowed": "/",
+                  },
+                },
                 "/fonts/**": {
                   headers: { "Cache-Control": "public, max-age=31536000, immutable" },
                 },

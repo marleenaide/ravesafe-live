@@ -149,8 +149,10 @@ function InstallPage() {
         </div>
         <p className="text-xs text-muted-foreground">
           Lade einmal die wichtigsten Inhalte vor — danach funktionieren{" "}
-          <strong>Substanz-Wiki, Mix-Rechner, Checkliste, Risiken und Notfall-Infos</strong> auch
-          ohne Empfang.
+          <strong>
+            Notfall-Infos, Mix-Check, Akute Hilfe, Substanz-Wiki, Checkliste und Risiken
+          </strong>{" "}
+          auch ohne Empfang.
         </p>
         {ready && (
           <div className="rounded-xl bg-secondary/10 text-secondary px-3 py-2 text-xs flex items-center gap-2">
@@ -172,8 +174,9 @@ function InstallPage() {
           {ready ? "Erneut vorladen" : "Jetzt vorladen"}
         </button>
         <p className="text-[11px] text-muted-foreground">
-          Hinweis: Echte Offline-Verfügbarkeit hängt vom Browser-Cache ab. Für Notfälle gilt
-          zusätzlich: 112 funktioniert immer, auch ohne Internet.
+          Notfall-Seite, Mix-Check, Akute Hilfe und Wiki werden schon beim ersten Besuch automatisch
+          auf deinem Gerät gespeichert. Ohne Netz öffnet sich mindestens eine Notfall-Seite mit den
+          wichtigsten Erste-Hilfe-Schritten. 112 funktioniert immer, auch ohne Internet.
         </p>
       </section>
     </div>

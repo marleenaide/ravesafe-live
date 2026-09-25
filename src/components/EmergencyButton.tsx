@@ -146,14 +146,16 @@ const GUIDES: Record<SymptomId, Guide> = {
         illus: "airway",
       },
       {
-        do: "Falls Naloxon (Nyxoid/Narcan) verfügbar: 1 Sprühstoß pro Nasenloch",
-        detail: "Bei Opioid-Verdacht. Alle 2–3 min wiederholen, bis Atmung kommt.",
-        illus: "naloxone",
+        do: "Keine normale Atmung? Sofort Herzdruckmassage: 30× drücken, dann 2 Atemstöße",
+        detail:
+          "Mitte Brustkorb, 5–6 cm tief, 100–120/min. Ohne Beatmung: einfach durchgehend drücken. Defi (AED) holen lassen.",
+        illus: "cpr",
       },
       {
-        do: "Keine eigenständige Atmung? Beatmen: 2 Atemstöße, dann 30 Herzdruckmassagen",
-        detail: "Tempo 100–120/min, 5–6 cm tief, Mitte Brustkorb.",
-        illus: "cpr",
+        do: "Falls Naloxon (Nyxoid/Narcan) da ist: 1 Sprühstoß in ein Nasenloch",
+        detail:
+          "Bei Opioid-Verdacht. Nach 2–3 min ohne Besserung neues Spray ins andere Nasenloch. Herzdruckmassage dafür nur kurz unterbrechen.",
+        illus: "naloxone",
       },
       {
         do: "Nicht aufhören, bis Rettung übernimmt",
@@ -218,8 +220,9 @@ const GUIDES: Record<SymptomId, Guide> = {
         illus: "noMouth",
       },
       {
-        do: "Zeit messen",
-        detail: "Krampf >2 Min oder zweiter Anfall hintereinander = sofort 112.",
+        do: "112 rufen und Zeit messen",
+        detail:
+          "Nach Drogenkonsum immer 112 — besonders bei erstem Anfall, >2–3 Min oder mehreren Anfällen.",
         illus: "stopwatch",
       },
       {
@@ -237,6 +240,11 @@ const GUIDES: Record<SymptomId, Guide> = {
       "Klassiker bei MDMA, Amphetamin, Kokain, 2C-B + Tanzen + warmer Raum. Ab 40 °C lebensbedrohlich.",
     steps: [
       {
+        do: "Verwirrt, Krampf, heiße Haut oder kaum ansprechbar? Sofort 112",
+        detail: "Das sind Zeichen eines Hitzschlags — lebensgefährlich.",
+        illus: "phone112",
+      },
+      {
         do: "Sofort raus aus der Hitze",
         detail: "Kühler Raum, Schatten, vor den Lüfter.",
         illus: "coolRoom",
@@ -250,11 +258,6 @@ const GUIDES: Record<SymptomId, Guide> = {
         do: "Schluckweise Wasser oder isotonisches Getränk",
         detail: "Max ~500 ml/h — kein Wasser ex, sonst Hyponatriämie.",
         illus: "hydrate",
-      },
-      {
-        do: "Bewusstsein & Atmung beobachten",
-        detail: "Verwirrung, Krampf, Bewusstlosigkeit → 112.",
-        illus: "checkBreath",
       },
       {
         do: "Nicht weiter tanzen, nicht nachlegen",

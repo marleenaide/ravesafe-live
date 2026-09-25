@@ -140,7 +140,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
       { to: "/substances", label: "Substanzen", icon: BookOpen, desc: "Evidenzbasierte Profile" },
       { to: "/mix", label: "Mix-Check", icon: GitMerge, desc: "Wechselwirkungen" },
       { to: "/risks", label: "Risiken", icon: Shield, desc: "Grundlagen & Mischkonsum" },
-      { to: "/erfahrungen", label: "Blog", icon: Newspaper, desc: "Berichte & Artikel" },
+      { to: "/blog", label: "Blog", icon: Newspaper, desc: "Artikel & Erfahrungsberichte" },
     ],
   },
   {
