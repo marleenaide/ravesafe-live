@@ -58,7 +58,9 @@ export function AdminStudioRules() {
       setMessage(`${LABELS[scope]} Version ${created.version} ist jetzt aktiv.`);
       await load();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Regeln konnten nicht gespeichert werden.");
+      setMessage(
+        error instanceof Error ? error.message : "Regeln konnten nicht gespeichert werden.",
+      );
     } finally {
       setBusy(false);
     }
@@ -101,7 +103,8 @@ export function AdminStudioRules() {
       />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-[11px] text-muted-foreground">
-          {active ? `Aktiv: Version ${active.version}` : "Noch keine aktive Version"} · {versions.filter((item) => item.scope === scope).length} gespeichert
+          {active ? `Aktiv: Version ${active.version}` : "Noch keine aktive Version"} ·{" "}
+          {versions.filter((item) => item.scope === scope).length} gespeichert
         </span>
         <button
           onClick={() => void save()}

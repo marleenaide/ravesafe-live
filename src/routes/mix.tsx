@@ -35,6 +35,7 @@ import { loadRecents, pushRecent, clearRecents } from "@/lib/mixRecents";
 import { useRegisterAiContext } from "@/lib/aiContext";
 import { DetailGate } from "@/components/DetailGate";
 import { DetailLevelSwitch } from "@/components/DetailLevelSwitch";
+import { findBaseSubstance, indexedMixPairs } from "@/lib/seoIndex";
 
 export const Route = createFileRoute("/mix")({
   component: MixPage,
@@ -90,6 +91,19 @@ function MixPage() {
   const mix = useMemo(() => evaluateMix(selected), [selected]);
   const pairs = mix.pairs;
   const grade: RiskGrade = selected.length >= 2 ? mix.grade : "low";
+
+  // Statistik: ein Mix-Check pro neuer Kombination (nur Risikostufe, keine Substanznamen).
+  const trackedMixes = useRef(new Set<string>());
+  useEffect(() => {
+    if (selected.length < 2) return;
+    const key = [...selected].sort().join("+");
+    if (trackedMixes.current.has(key)) return;
+    const t = setTimeout(() => {
+      trackedMixes.current.add(key);
+      void import("@/lib/analytics").then((m) => m.trackEvent("mix_check", grade));
+    }, 1200);
+    return () => clearTimeout(t);
+  }, [selected, grade]);
   const gradeMeta = RISK_GRADE_META[grade];
   const overall = overallRisk(selected);
 
@@ -456,7 +470,34 @@ function MixPage() {
           ))}
         </ul>
       </div>
+
+      <MixPairIndex />
     </div>
+  );
+}
+
+/** Crawlbare Liste aller Kombinationsseiten (/mix/a-b). */
+function MixPairIndex() {
+  const pairs = indexedMixPairs();
+  return (
+    <details className="border border-border/60 bg-card/50 p-5">
+      <summary className="cursor-pointer font-semibold">
+        Alle {pairs.length} Kombinationen im Detail
+      </summary>
+      <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+        {pairs.map((p) => (
+          <li key={p.slug}>
+            <Link
+              to="/mix/$pair"
+              params={{ pair: p.slug }}
+              className="text-muted-foreground hover:text-foreground hover:underline"
+            >
+              {findBaseSubstance(p.a)?.name} + {findBaseSubstance(p.b)?.name}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
 

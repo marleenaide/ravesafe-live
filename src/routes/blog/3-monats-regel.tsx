@@ -96,9 +96,9 @@ function ThreeMonthRulePage() {
               </h1>
             </div>
             <p className="mt-2 text-sm text-muted-foreground max-w-prose">
-              Die Drei-Monats-Regel ist der meistzitierte — und am häufigsten ignorierte —
-              Grundsatz beim Ecstasy-Konsum. Hier steht, was in deinem Gehirn tatsächlich passiert
-              und warum drei Monate keine willkürliche Zahl sind.
+              Die Drei-Monats-Regel ist der meistzitierte — und am häufigsten ignorierte — Grundsatz
+              beim Ecstasy-Konsum. Hier steht, was in deinem Gehirn tatsächlich passiert und warum
+              drei Monate keine willkürliche Zahl sind.
             </p>
           </div>
           <DetailLevelSwitch size="sm" />
@@ -147,8 +147,8 @@ function ThreeMonthRulePage() {
           <p className="text-sm leading-relaxed">
             Die Zahl stammt aus der britischen Schadensminderungs-Szene und ist keine exakte
             Messung, sondern eine Vorsorge-Empfehlung: Sie orientiert sich daran, wie lange
-            Serotonin-Vorräte und Transporter nach einem Konsum erfahrungsgemäß brauchen, um sich
-            zu erholen. Zwei Dinge sprechen für die Regel:
+            Serotonin-Vorräte und Transporter nach einem Konsum erfahrungsgemäß brauchen, um sich zu
+            erholen. Zwei Dinge sprechen für die Regel:
           </p>
           <ul className="text-sm leading-relaxed space-y-2 list-disc pl-5">
             <li>
@@ -158,8 +158,8 @@ function ThreeMonthRulePage() {
             </li>
             <li>
               <span className="font-semibold">Wirkqualität:</span> Wer aus einem geleerten System
-              konsumiert, erlebt weniger Euphorie, mehr Kater, aber dieselbe körperliche
-              Belastung. Mehr Konsum kauft keine Wirkung zurück.
+              konsumiert, erlebt weniger Euphorie, mehr Kater, aber dieselbe körperliche Belastung.
+              Mehr Konsum kauft keine Wirkung zurück.
             </li>
           </ul>
           <p className="text-sm leading-relaxed">

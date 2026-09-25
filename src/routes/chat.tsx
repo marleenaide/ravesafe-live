@@ -58,7 +58,7 @@ export const Route = createFileRoute("/chat")({
       {
         name: "description",
         content:
-          "Marleen ist die KI-Begleiterin von RaveSafe. Stelle Fragen zu Substanzen, Mischkonsum und Harm Reduction — ruhig, evidenzbasiert, lokal.",
+          "Marleen ist die KI-Begleiterin von RaveSafe. Stelle Fragen zu Substanzen, Mischkonsum und Harm Reduction — ruhig und evidenzbasiert.",
       },
       { property: "og:title", content: "Marleen — KI-Begleiterin · RaveSafe" },
       {
@@ -138,12 +138,34 @@ async function extractText(file: File): Promise<string> {
   return `[Datei ${file.name} (${file.type || "unbekannt"}) hochgeladen — Inhalt nicht lesbar.]`;
 }
 
+// Gleicher Opt-in-Schlüssel wie im Marleen-Panel (AiAskButton): Profildaten gehen nur
+// an die KI, wenn die Person das ausdrücklich eingeschaltet hat (Art. 9 DSGVO).
+const PROFILE_OPTIN_KEY = "ravesave_ai_panel_profile_optin";
+
 function ChatPage() {
+  const [hasProfile, setHasProfile] = useState(false);
+  const [profileOptIn, setProfileOptIn] = useState(false);
   const [profileSummary, setProfileSummary] = useState<string>("");
   useEffect(() => {
-    const p = loadProfile();
-    setProfileSummary(p ? summarizeProfile(p) : "");
+    setHasProfile(!!loadProfile());
+    try {
+      setProfileOptIn(window.localStorage.getItem(PROFILE_OPTIN_KEY) === "1");
+    } catch {
+      /* ignore */
+    }
   }, []);
+  useEffect(() => {
+    const p = profileOptIn ? loadProfile() : null;
+    setProfileSummary(p ? summarizeProfile(p) : "");
+  }, [profileOptIn]);
+  const toggleProfileOptIn = (v: boolean) => {
+    setProfileOptIn(v);
+    try {
+      window.localStorage.setItem(PROFILE_OPTIN_KEY, v ? "1" : "0");
+    } catch {
+      /* ignore */
+    }
+  };
 
   const transport = useMemo(
     () =>
@@ -365,6 +387,7 @@ function ChatPage() {
     }
 
     sendMessage({ text });
+    void import("@/lib/analytics").then((m) => m.trackEvent("marleen_chat", "chat"));
     setInput("");
     setAttachments([]);
   }
@@ -393,8 +416,17 @@ function ChatPage() {
                 Frag mich was — zu Substanzen, Mischkonsum, Safer Use. Ruhig, evidenzbasiert, ohne
                 Drama.
                 {persist
-                  ? " Verlauf bleibt lokal in deinem Browser."
-                  : " Verlauf wird nicht gespeichert."}
+                  ? " Der Verlauf wird nur in deinem Browser gespeichert."
+                  : " Der Verlauf wird nicht gespeichert."}
+              </p>
+              <p className="text-[11px] text-muted-foreground mt-1">
+                Antworten sind KI-generiert und kein Ersatz für medizinischen Rat. Deine Nachrichten
+                werden zur Beantwortung an unseren Server und den KI-Dienst Groq übertragen (nicht
+                gespeichert). Mehr in der{" "}
+                <Link to="/datenschutz" className="underline">
+                  Datenschutzerklärung
+                </Link>
+                .
               </p>
             </div>
           </div>
@@ -411,42 +443,45 @@ function ChatPage() {
               <span className="hidden sm:inline">Live sprechen</span>
             </Button>
             <div className="flex items-center gap-1">
-            <button
-              onClick={newChat}
-              title="Neuer Chat"
-              aria-label="Neuen Chat starten"
-              className="rounded-full glass p-2 hover:bg-muted/30"
-            >
-              <Plus className="h-4 w-4" />
-            </button>
-            <button
-              onClick={() => {
-                refreshSessions();
-                setShowHistory(true);
-              }}
-              title="Verlauf"
-              aria-label="Chat-Verlauf öffnen"
-              className="rounded-full glass p-2 hover:bg-muted/30 relative"
-            >
-              <History className="h-4 w-4" />
-              {sessions.length > 0 && (
-                <span className="absolute -top-1 -right-1 rounded-full bg-aurora animate-aurora text-[10px] text-primary-foreground h-4 min-w-4 px-1 flex items-center justify-center">
-                  {sessions.length}
-                </span>
-              )}
-            </button>
+              <button
+                onClick={newChat}
+                title="Neuer Chat"
+                aria-label="Neuen Chat starten"
+                className="rounded-full glass p-2 hover:bg-muted/30"
+              >
+                <Plus className="h-4 w-4" />
+              </button>
+              <button
+                onClick={() => {
+                  refreshSessions();
+                  setShowHistory(true);
+                }}
+                title="Verlauf"
+                aria-label="Chat-Verlauf öffnen"
+                className="rounded-full glass p-2 hover:bg-muted/30 relative"
+              >
+                <History className="h-4 w-4" />
+                {sessions.length > 0 && (
+                  <span className="absolute -top-1 -right-1 rounded-full bg-aurora animate-aurora text-[10px] text-primary-foreground h-4 min-w-4 px-1 flex items-center justify-center">
+                    {sessions.length}
+                  </span>
+                )}
+              </button>
             </div>
           </div>
         </div>
 
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          {profileSummary ? (
-            <Link
-              to="/settings"
-              className="inline-flex items-center gap-1.5 rounded-full glass px-3 py-1 text-xs text-secondary"
-            >
-              <UserCircle2 className="h-3.5 w-3.5" /> Profil aktiv
-            </Link>
+          {hasProfile ? (
+            <label className="inline-flex items-center gap-1.5 rounded-full glass px-3 py-1 text-xs cursor-pointer">
+              <input
+                type="checkbox"
+                checked={profileOptIn}
+                onChange={(e) => toggleProfileOptIn(e.target.checked)}
+                className="h-3 w-3 accent-primary"
+              />
+              <UserCircle2 className="h-3.5 w-3.5" /> Profil an Marleen mitsenden
+            </label>
           ) : (
             <Link
               to="/onboarding"
@@ -652,6 +687,11 @@ function ChatPage() {
                         {text}
                       </ReactMarkdown>
                     </div>
+                    {text.trim() && (
+                      <p className="mt-2 text-[10px] text-muted-foreground/80">
+                        KI-generiert, kein Ersatz für medizinischen Rat.
+                      </p>
+                    )}
                     {text.trim() && (
                       <button
                         type="button"

@@ -5660,3 +5660,8 @@ export const CATEGORY_HR_TIPS: Record<SubstanceCategory, string[]> = {
     "Wechselwirkungen recherchieren bevor kombiniert wird.",
   ],
 };
+
+/** Schlüssel ("a|b", sortiert) aller explizit gepflegten Paar-Bewertungen. */
+export function curatedPairKeys(): string[] {
+  return Object.keys(SPECIFIC_OVERRIDES);
+}

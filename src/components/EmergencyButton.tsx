@@ -65,12 +65,7 @@ const POISON: { region: string; number: string }[] = [
 ];
 
 type SymptomId =
-  | "no_breathing"
-  | "unconscious"
-  | "seizure"
-  | "overheating"
-  | "chest_pain"
-  | "panic";
+  "no_breathing" | "unconscious" | "seizure" | "overheating" | "chest_pain" | "panic";
 
 interface Symptom {
   id: SymptomId;
@@ -826,8 +821,8 @@ function MedicalCard() {
       <p className="text-xs text-muted-foreground -mt-1">
         Trag <strong className="text-foreground">deine eigenen</strong> Gesundheitsdaten ein und
         separat eine
-        <strong className="text-foreground"> Person, die im Notfall erreichbar</strong> ist. Alles
-        bleibt lokal in deinem Browser.
+        <strong className="text-foreground"> Person, die im Notfall erreichbar</strong> ist. Die
+        Angaben werden nur in deinem Browser gespeichert und nicht an unseren Server gesendet.
       </p>
 
       {showcase && (
@@ -989,7 +984,8 @@ function MedicalCard() {
             )}
           </div>
           <p className="text-[10px] text-muted-foreground">
-            Daten bleiben ausschließlich lokal in diesem Browser. Kein Server, kein Konto.
+            Wird nur in diesem Browser gespeichert und nicht an unseren Server gesendet. Kein Konto
+            nötig.
           </p>
         </div>
       )}

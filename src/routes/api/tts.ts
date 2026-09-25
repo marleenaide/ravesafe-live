@@ -88,6 +88,7 @@ export const Route = createFileRoute("/api/tts")({
         // Der Live-Sprachmodus synthetisiert satzweise → höheres Limit nötig.
         const blocked = await guardRequestPersistent(request, {
           name: "tts",
+          maxBytes: 24_000,
           limit: 60,
           windowMs: 60_000,
           dailyLimit: 300,

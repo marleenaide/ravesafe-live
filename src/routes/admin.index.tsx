@@ -108,7 +108,8 @@ export const Route = createFileRoute("/admin/")({
       { title: "Marleen Studio & Admin — RaveSafe" },
       {
         name: "description",
-        content: "Geschützter RaveSafe-Adminbereich mit Marleen Studio für Inhalte, Design und Qualität.",
+        content:
+          "Geschützter RaveSafe-Adminbereich mit Marleen Studio für Inhalte, Design und Qualität.",
       },
       { name: "robots", content: "noindex,nofollow" },
       { property: "og:title", content: "Marleen Studio & Admin — RaveSafe" },
@@ -266,7 +267,6 @@ const TAB_GROUPS: { group: string; hint: string; items: TabItem[] }[] = [
 
 const ALL_TABS: TabItem[] = TAB_GROUPS.flatMap((g) => g.items);
 
-
 function AdminPage() {
   const [authState, setAuthState] = useState<"checking" | "in" | "out" | "renew">("checking");
   const [tab, setTab] = useState<Tab>(() => (readLs(TAB_KEY) as Tab | null) ?? "pages");
@@ -293,7 +293,6 @@ function AdminPage() {
     setNavOpen(false);
     setQuery("");
   }
-
 
   async function tryDeviceLogin(): Promise<boolean> {
     if (typeof window === "undefined") return false;

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { listPublishedPosts } from "@/lib/posts";
+import { allSubstanceSlugs, indexedMixPairs, SUBSTANCES_DATA_DATE } from "@/lib/seoIndex";
 
 const BASE_URL = "https://ravesafe.app";
 
@@ -11,31 +12,29 @@ interface SitemapEntry {
   priority?: string;
 }
 
+// Nur öffentliche, indexierbare Seiten. Private/persönliche Bereiche (Profil,
+// Protokoll-Auswertung, Admin, Passwort-Reset, OAuth) gehören nicht hinein.
 const STATIC_ENTRIES: SitemapEntry[] = [
   { path: "/", changefreq: "weekly", priority: "1.0" },
   { path: "/about", changefreq: "yearly", priority: "0.5" },
   { path: "/aftercare", changefreq: "monthly", priority: "0.7" },
   { path: "/akut", changefreq: "monthly", priority: "0.8" },
+  { path: "/blog", changefreq: "weekly", priority: "0.7" },
   { path: "/blog/3-monats-regel", changefreq: "monthly", priority: "0.8" },
   { path: "/checkliste", changefreq: "monthly", priority: "0.7" },
   { path: "/chat", changefreq: "monthly", priority: "0.6" },
+  { path: "/datenschutz", changefreq: "yearly", priority: "0.3" },
   { path: "/drugchecking", changefreq: "monthly", priority: "0.7" },
   { path: "/erfahrungen", changefreq: "weekly", priority: "0.6" },
   { path: "/erfahrungen/einsenden", changefreq: "yearly", priority: "0.4" },
-
   { path: "/install", changefreq: "yearly", priority: "0.4" },
   { path: "/knigge", changefreq: "monthly", priority: "0.7" },
-  { path: "/log", changefreq: "monthly", priority: "0.8" },
+  { path: "/log", changefreq: "monthly", priority: "0.6" },
   { path: "/mix", changefreq: "monthly", priority: "0.9" },
-  { path: "/notfall", changefreq: "yearly", priority: "0.7" },
-  { path: "/onboarding", changefreq: "yearly", priority: "0.4" },
+  { path: "/notfall", changefreq: "yearly", priority: "0.8" },
   { path: "/reagenztest", changefreq: "monthly", priority: "0.7" },
-  { path: "/reset-password", changefreq: "yearly", priority: "0.3" },
   { path: "/risks", changefreq: "monthly", priority: "0.8" },
   { path: "/safety-plan", changefreq: "monthly", priority: "0.6" },
-  { path: "/session/active", changefreq: "monthly", priority: "0.5" },
-  { path: "/settings", changefreq: "yearly", priority: "0.3" },
-  { path: "/stats", changefreq: "monthly", priority: "0.5" },
   { path: "/substances", changefreq: "weekly", priority: "0.9" },
   { path: "/tolerance", changefreq: "monthly", priority: "0.6" },
 ];
@@ -45,6 +44,22 @@ export const Route = createFileRoute("/sitemap.xml")({
     handlers: {
       GET: async () => {
         const entries: SitemapEntry[] = [...STATIC_ENTRIES];
+        for (const s of allSubstanceSlugs()) {
+          entries.push({
+            path: `/substances/${s.slug}`,
+            lastmod: SUBSTANCES_DATA_DATE,
+            changefreq: "monthly",
+            priority: "0.7",
+          });
+        }
+        for (const p of indexedMixPairs()) {
+          entries.push({
+            path: `/mix/${p.slug}`,
+            lastmod: SUBSTANCES_DATA_DATE,
+            changefreq: "monthly",
+            priority: p.curated ? "0.6" : "0.5",
+          });
+        }
 
         try {
           const posts = await listPublishedPosts();

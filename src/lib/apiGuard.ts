@@ -1,4 +1,5 @@
-// Abuse protection for the paid AI proxy endpoints (/api/chat, /api/tts).
+// Abuse protection for the paid AI proxy endpoints (/api/chat, /api/tts, /api/akut-coach,
+// /api/voice-token) and the public tracking endpoint (/api/public/track).
 // - Same-origin check: only our own frontend may call these endpoints.
 // - Sliding-window per-IP rate limit (best effort, per worker isolate).
 // No secrets are read here, so this module is safe to import from route files.
@@ -41,6 +42,10 @@ export function sameOrigin(request: Request): boolean {
   const referer = request.headers.get("referer");
   const host = request.headers.get("host");
   if (!host) return false;
+  // Moderne Browser senden Sec-Fetch-Site; alles außer same-origin/same-site
+  // (bzw. "none" bei direkter Eingabe) ist ein fremdes Skript/Formular.
+  const site = request.headers.get("sec-fetch-site");
+  if (site && site !== "same-origin" && site !== "same-site" && site !== "none") return false;
   const candidate = origin ?? referer;
   // Browsers always send Origin on cross-origin POSTs; a missing value means
   // same-origin form/fetch in some engines — accept only if Referer matches too.
@@ -60,6 +65,8 @@ export type GuardOptions = {
   dailyLimit?: number;
   /** Max. Aufrufe über ALLE Besucher pro Tag (harte Budget-Obergrenze). */
   globalDailyLimit?: number;
+  /** Max. Größe des Request-Bodys in Bytes (per Content-Length geprüft). */
+  maxBytes?: number;
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -68,6 +75,12 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export function guardRequest(request: Request, opts: GuardOptions): Response | null {
   if (!sameOrigin(request)) {
     return new Response("Forbidden", { status: 403 });
+  }
+  if (opts.maxBytes) {
+    const len = Number(request.headers.get("content-length") || "0");
+    if (Number.isFinite(len) && len > opts.maxBytes) {
+      return new Response("Payload too large", { status: 413 });
+    }
   }
   const ip = clientIp(request);
   // Ohne erkennbare IP keine gemeinsame "unknown"-Sperre für alle — dann
@@ -115,10 +128,12 @@ export async function guardRequestPersistent(
   if (!opts.dailyLimit && !opts.globalDailyLimit) return null;
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { hashedIpBucket } = await import("@/lib/visitorHash.server");
     const ip = clientIp(request);
     if (opts.dailyLimit && ip !== "unknown") {
+      // Nur eine täglich gesalzene Prüfsumme der IP landet in der Datenbank.
       const { data, error } = await supabaseAdmin.rpc("api_rate_hit", {
-        p_bucket: `${opts.name}:${ip}`,
+        p_bucket: `${opts.name}:${hashedIpBucket(ip)}`,
       });
       if (!error && typeof data === "number" && data > opts.dailyLimit) {
         return new Response("Daily limit reached", {

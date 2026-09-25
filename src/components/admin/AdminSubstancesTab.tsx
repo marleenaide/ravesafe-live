@@ -148,7 +148,12 @@ export function AdminSubstancesTab() {
 
   const entries = useMemo<Entry[]>(() => {
     void tick;
-    const list: Entry[] = SUBSTANCES.map((s) => ({ id: s.id, name: s.name, hidden: false, substance: s }));
+    const list: Entry[] = SUBSTANCES.map((s) => ({
+      id: s.id,
+      name: s.name,
+      hidden: false,
+      substance: s,
+    }));
     const known = new Set(list.map((e) => e.id));
     for (const r of rows) {
       if (known.has(r.slug)) continue;
@@ -164,7 +169,9 @@ export function AdminSubstancesTab() {
   const filtered = useMemo(() => {
     const f = filter.trim().toLowerCase();
     return entries
-      .filter((e) => (!f ? true : e.name.toLowerCase().includes(f) || e.id.toLowerCase().includes(f)))
+      .filter((e) =>
+        !f ? true : e.name.toLowerCase().includes(f) || e.id.toLowerCase().includes(f),
+      )
       .slice(0, 120);
   }, [entries, filter]);
 

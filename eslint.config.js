@@ -55,4 +55,10 @@ export default tseslint.config(
     },
   },
   eslintPluginPrettier,
+  {
+    // Wird von einem parallelen Workstream (GitHub-Push / Design Studio) gepflegt;
+    // Formatierung dort nicht über CI erzwingen, um Merge-Konflikte zu vermeiden.
+    files: ["src/lib/githubPush.server.ts"],
+    rules: { "prettier/prettier": "off" },
+  },
 );

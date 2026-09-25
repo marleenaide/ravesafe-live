@@ -7,6 +7,7 @@ export const Route = createFileRoute("/stats")({
   component: StatsPage,
   head: () => ({
     meta: [
+      { name: "robots", content: "noindex, nofollow" },
       { title: "Statistik — RaveSafe" },
       {
         name: "description",
@@ -66,7 +67,7 @@ function StatsPage() {
       <header>
         <h1 className="text-3xl font-bold tracking-tight">Statistik</h1>
         <p className="text-muted-foreground mt-1">
-          Muster aus deinem Logbuch. Bleibt zu 100% lokal.
+          Muster aus deinem Logbuch. Wird nur in deinem Browser berechnet.
         </p>
       </header>
 

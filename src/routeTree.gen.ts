@@ -18,6 +18,7 @@ import { Route as AftercareRouteImport } from './routes/aftercare'
 import { Route as AkutRouteImport } from './routes/akut'
 import { Route as ChatRouteImport } from './routes/chat'
 import { Route as ChecklisteRouteImport } from './routes/checkliste'
+import { Route as DatenschutzRouteImport } from './routes/datenschutz'
 import { Route as DrugcheckingRouteImport } from './routes/drugchecking'
 import { Route as InstallRouteImport } from './routes/install'
 import { Route as KniggeRouteImport } from './routes/knigge'
@@ -42,12 +43,15 @@ import { Route as ApiAkutCoachRouteImport } from './routes/api/akut-coach'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiTtsRouteImport } from './routes/api/tts'
 import { Route as ApiVoiceTokenRouteImport } from './routes/api/voice-token'
+import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as Blog3MonatsRegelRouteImport } from './routes/blog/3-monats-regel'
 import { Route as ErfahrungenIndexRouteImport } from './routes/erfahrungen.index'
 import { Route as ErfahrungenSlugRouteImport } from './routes/erfahrungen.$slug'
 import { Route as ErfahrungenEinsendenRouteImport } from './routes/erfahrungen.einsenden'
+import { Route as MixPairRouteImport } from './routes/mix_.$pair'
 import { Route as OauthConsentRouteImport } from './routes/oauth.consent'
 import { Route as SessionActiveRouteImport } from './routes/session.active'
+import { Route as SubstancesSlugRouteImport } from './routes/substances_.$slug'
 import { Route as ApiPublicTrackRouteImport } from './routes/api/public/track'
 
 const IndexRoute = IndexRouteImport.update({
@@ -93,6 +97,11 @@ const ChatRoute = ChatRouteImport.update({
 const ChecklisteRoute = ChecklisteRouteImport.update({
   id: '/checkliste',
   path: '/checkliste',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DatenschutzRoute = DatenschutzRouteImport.update({
+  id: '/datenschutz',
+  path: '/datenschutz',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DrugcheckingRoute = DrugcheckingRouteImport.update({
@@ -216,6 +225,11 @@ const ApiVoiceTokenRoute = ApiVoiceTokenRouteImport.update({
   path: '/api/voice-token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Blog3MonatsRegelRoute = Blog3MonatsRegelRouteImport.update({
   id: '/blog/3-monats-regel',
   path: '/blog/3-monats-regel',
@@ -236,6 +250,11 @@ const ErfahrungenEinsendenRoute = ErfahrungenEinsendenRouteImport.update({
   path: '/erfahrungen/einsenden',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MixPairRoute = MixPairRouteImport.update({
+  id: '/mix_/$pair',
+  path: '/mix/$pair',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OauthConsentRoute = OauthConsentRouteImport.update({
   id: '/oauth/consent',
   path: '/oauth/consent',
@@ -244,6 +263,11 @@ const OauthConsentRoute = OauthConsentRouteImport.update({
 const SessionActiveRoute = SessionActiveRouteImport.update({
   id: '/session/active',
   path: '/session/active',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SubstancesSlugRoute = SubstancesSlugRouteImport.update({
+  id: '/substances_/$slug',
+  path: '/substances/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicTrackRoute = ApiPublicTrackRouteImport.update({
@@ -262,6 +286,7 @@ export interface FileRoutesByFullPath {
   '/akut': typeof AkutRoute
   '/chat': typeof ChatRoute
   '/checkliste': typeof ChecklisteRoute
+  '/datenschutz': typeof DatenschutzRoute
   '/drugchecking': typeof DrugcheckingRoute
   '/install': typeof InstallRoute
   '/knigge': typeof KniggeRoute
@@ -288,9 +313,12 @@ export interface FileRoutesByFullPath {
   '/blog/3-monats-regel': typeof Blog3MonatsRegelRoute
   '/erfahrungen/$slug': typeof ErfahrungenSlugRoute
   '/erfahrungen/einsenden': typeof ErfahrungenEinsendenRoute
+  '/mix/$pair': typeof MixPairRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/session/active': typeof SessionActiveRoute
+  '/substances/$slug': typeof SubstancesSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/blog/': typeof BlogIndexRoute
   '/erfahrungen/': typeof ErfahrungenIndexRoute
   '/api/public/track': typeof ApiPublicTrackRoute
 }
@@ -303,6 +331,7 @@ export interface FileRoutesByTo {
   '/akut': typeof AkutRoute
   '/chat': typeof ChatRoute
   '/checkliste': typeof ChecklisteRoute
+  '/datenschutz': typeof DatenschutzRoute
   '/drugchecking': typeof DrugcheckingRoute
   '/install': typeof InstallRoute
   '/knigge': typeof KniggeRoute
@@ -329,9 +358,12 @@ export interface FileRoutesByTo {
   '/blog/3-monats-regel': typeof Blog3MonatsRegelRoute
   '/erfahrungen/$slug': typeof ErfahrungenSlugRoute
   '/erfahrungen/einsenden': typeof ErfahrungenEinsendenRoute
+  '/mix/$pair': typeof MixPairRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/session/active': typeof SessionActiveRoute
+  '/substances/$slug': typeof SubstancesSlugRoute
   '/admin': typeof AdminIndexRoute
+  '/blog': typeof BlogIndexRoute
   '/erfahrungen': typeof ErfahrungenIndexRoute
   '/api/public/track': typeof ApiPublicTrackRoute
 }
@@ -346,6 +378,7 @@ export interface FileRoutesById {
   '/akut': typeof AkutRoute
   '/chat': typeof ChatRoute
   '/checkliste': typeof ChecklisteRoute
+  '/datenschutz': typeof DatenschutzRoute
   '/drugchecking': typeof DrugcheckingRoute
   '/install': typeof InstallRoute
   '/knigge': typeof KniggeRoute
@@ -372,9 +405,12 @@ export interface FileRoutesById {
   '/blog/3-monats-regel': typeof Blog3MonatsRegelRoute
   '/erfahrungen/$slug': typeof ErfahrungenSlugRoute
   '/erfahrungen/einsenden': typeof ErfahrungenEinsendenRoute
+  '/mix_/$pair': typeof MixPairRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/session/active': typeof SessionActiveRoute
+  '/substances_/$slug': typeof SubstancesSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/blog/': typeof BlogIndexRoute
   '/erfahrungen/': typeof ErfahrungenIndexRoute
   '/api/public/track': typeof ApiPublicTrackRoute
 }
@@ -390,6 +426,7 @@ export interface FileRouteTypes {
     | '/akut'
     | '/chat'
     | '/checkliste'
+    | '/datenschutz'
     | '/drugchecking'
     | '/install'
     | '/knigge'
@@ -416,9 +453,12 @@ export interface FileRouteTypes {
     | '/blog/3-monats-regel'
     | '/erfahrungen/$slug'
     | '/erfahrungen/einsenden'
+    | '/mix/$pair'
     | '/oauth/consent'
     | '/session/active'
+    | '/substances/$slug'
     | '/admin/'
+    | '/blog/'
     | '/erfahrungen/'
     | '/api/public/track'
   fileRoutesByTo: FileRoutesByTo
@@ -431,6 +471,7 @@ export interface FileRouteTypes {
     | '/akut'
     | '/chat'
     | '/checkliste'
+    | '/datenschutz'
     | '/drugchecking'
     | '/install'
     | '/knigge'
@@ -457,9 +498,12 @@ export interface FileRouteTypes {
     | '/blog/3-monats-regel'
     | '/erfahrungen/$slug'
     | '/erfahrungen/einsenden'
+    | '/mix/$pair'
     | '/oauth/consent'
     | '/session/active'
+    | '/substances/$slug'
     | '/admin'
+    | '/blog'
     | '/erfahrungen'
     | '/api/public/track'
   id:
@@ -473,6 +517,7 @@ export interface FileRouteTypes {
     | '/akut'
     | '/chat'
     | '/checkliste'
+    | '/datenschutz'
     | '/drugchecking'
     | '/install'
     | '/knigge'
@@ -499,9 +544,12 @@ export interface FileRouteTypes {
     | '/blog/3-monats-regel'
     | '/erfahrungen/$slug'
     | '/erfahrungen/einsenden'
+    | '/mix_/$pair'
     | '/oauth/consent'
     | '/session/active'
+    | '/substances_/$slug'
     | '/admin/'
+    | '/blog/'
     | '/erfahrungen/'
     | '/api/public/track'
   fileRoutesById: FileRoutesById
@@ -516,6 +564,7 @@ export interface RootRouteChildren {
   AkutRoute: typeof AkutRoute
   ChatRoute: typeof ChatRoute
   ChecklisteRoute: typeof ChecklisteRoute
+  DatenschutzRoute: typeof DatenschutzRoute
   DrugcheckingRoute: typeof DrugcheckingRoute
   InstallRoute: typeof InstallRoute
   KniggeRoute: typeof KniggeRoute
@@ -541,8 +590,11 @@ export interface RootRouteChildren {
   Blog3MonatsRegelRoute: typeof Blog3MonatsRegelRoute
   ErfahrungenSlugRoute: typeof ErfahrungenSlugRoute
   ErfahrungenEinsendenRoute: typeof ErfahrungenEinsendenRoute
+  MixPairRoute: typeof MixPairRoute
   OauthConsentRoute: typeof OauthConsentRoute
   SessionActiveRoute: typeof SessionActiveRoute
+  SubstancesSlugRoute: typeof SubstancesSlugRoute
+  BlogIndexRoute: typeof BlogIndexRoute
   ErfahrungenIndexRoute: typeof ErfahrungenIndexRoute
   ApiPublicTrackRoute: typeof ApiPublicTrackRoute
 }
@@ -610,6 +662,13 @@ declare module '@tanstack/react-router' {
       path: '/checkliste'
       fullPath: '/checkliste'
       preLoaderRoute: typeof ChecklisteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/datenschutz': {
+      id: '/datenschutz'
+      path: '/datenschutz'
+      fullPath: '/datenschutz'
+      preLoaderRoute: typeof DatenschutzRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/drugchecking': {
@@ -780,6 +839,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiVoiceTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/': {
+      id: '/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/3-monats-regel': {
       id: '/blog/3-monats-regel'
       path: '/blog/3-monats-regel'
@@ -808,6 +874,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ErfahrungenEinsendenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mix_/$pair': {
+      id: '/mix_/$pair'
+      path: '/mix/$pair'
+      fullPath: '/mix/$pair'
+      preLoaderRoute: typeof MixPairRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/oauth/consent': {
       id: '/oauth/consent'
       path: '/oauth/consent'
@@ -820,6 +893,13 @@ declare module '@tanstack/react-router' {
       path: '/session/active'
       fullPath: '/session/active'
       preLoaderRoute: typeof SessionActiveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/substances_/$slug': {
+      id: '/substances_/$slug'
+      path: '/substances/$slug'
+      fullPath: '/substances/$slug'
+      preLoaderRoute: typeof SubstancesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/track': {
@@ -854,6 +934,7 @@ const rootRouteChildren: RootRouteChildren = {
   AkutRoute: AkutRoute,
   ChatRoute: ChatRoute,
   ChecklisteRoute: ChecklisteRoute,
+  DatenschutzRoute: DatenschutzRoute,
   DrugcheckingRoute: DrugcheckingRoute,
   InstallRoute: InstallRoute,
   KniggeRoute: KniggeRoute,
@@ -880,8 +961,11 @@ const rootRouteChildren: RootRouteChildren = {
   Blog3MonatsRegelRoute: Blog3MonatsRegelRoute,
   ErfahrungenSlugRoute: ErfahrungenSlugRoute,
   ErfahrungenEinsendenRoute: ErfahrungenEinsendenRoute,
+  MixPairRoute: MixPairRoute,
   OauthConsentRoute: OauthConsentRoute,
   SessionActiveRoute: SessionActiveRoute,
+  SubstancesSlugRoute: SubstancesSlugRoute,
+  BlogIndexRoute: BlogIndexRoute,
   ErfahrungenIndexRoute: ErfahrungenIndexRoute,
   ApiPublicTrackRoute: ApiPublicTrackRoute,
 }

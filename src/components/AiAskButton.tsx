@@ -188,7 +188,8 @@ function AiPanel({
       window.removeEventListener("focus", refresh);
     };
   }, []);
-  const planBlock = activePlan ? summarizePlanForAI(activePlan) : "";
+  // Safety-Plan nur mit ausdrücklichem Opt-in an die KI (wie Profil-/Protokolldaten).
+  const planBlock = profileOptIn && activePlan ? summarizePlanForAI(activePlan) : "";
   const appContextStr = useMemo(
     () => (planBlock ? (baseCtxStr ? baseCtxStr + "\n\n" + planBlock : planBlock) : baseCtxStr),
     [baseCtxStr, planBlock],
@@ -481,6 +482,7 @@ function AiPanel({
       setEmergencyWarn(true);
     }
     sendMessage({ text: t });
+    void import("@/lib/analytics").then((m) => m.trackEvent("marleen_chat", "quick"));
     setInput("");
   }
 
@@ -693,10 +695,10 @@ function AiPanel({
               </p>
             </div>
             <p className="text-xs text-muted-foreground">
-              Lokale Profil- und Protokolldaten werden nur einbezogen, wenn du das unten
-              ausdrücklich aktivierst. Die KI sieht außerdem, auf welcher Seite du gerade bist (z.B.
-              „Mix-Checker mit MDMA + Alkohol"), um passend zu antworten — keine personenbezogenen
-              Daten.
+              Deine Fragen werden zur Beantwortung an unseren Server und den KI-Dienst Groq
+              übertragen. Profil- und Protokolldaten aus deinem Browser werden nur mitgesendet, wenn
+              du das unten ausdrücklich aktivierst. Die KI sieht außerdem, auf welcher Seite du
+              gerade bist (z.B. „Mix-Checker mit MDMA + Alkohol"), um passend zu antworten.
             </p>
             <button
               type="button"
@@ -812,7 +814,9 @@ function AiPanel({
                     </>
                   )}
                   <p className="pt-1 text-[10px] text-muted-foreground/80">
-                    Verlauf bleibt lokal auf deinem Gerät. Im Notfall immer{" "}
+                    Antworten sind KI-generiert (Groq). Nachrichten gehen dafür an unseren Server
+                    und den KI-Dienst, der Verlauf wird nur in deinem Browser gespeichert. Im
+                    Notfall immer{" "}
                     <a href="tel:112" className="font-semibold text-destructive hover:underline">
                       112
                     </a>
@@ -880,7 +884,10 @@ function AiPanel({
                         )}
                       </div>
                       <span className="mt-0.5 px-1 text-[10px] text-muted-foreground/70">
-                        {isUser ? "Du" : "Marleen"} · {time}
+                        {isUser
+                          ? "Du"
+                          : "Marleen · KI-generiert, kein Ersatz für medizinischen Rat"}{" "}
+                        · {time}
                       </span>
                     </div>
                   </div>
@@ -1114,7 +1121,7 @@ function HistoryView({
         >
           <ArrowLeft className="h-3.5 w-3.5" /> Zurück
         </button>
-        <span className="text-[11px] text-muted-foreground">Lokal auf deinem Gerät</span>
+        <span className="text-[11px] text-muted-foreground">Nur in diesem Browser gespeichert</span>
         <button
           type="button"
           onClick={() => {

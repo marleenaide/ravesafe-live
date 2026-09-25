@@ -50,7 +50,7 @@ import { AdminDesignStudioTab } from "@/components/admin/AdminDesignStudioTab";
 import { AdminAiTab } from "@/components/admin/AdminAiTab";
 import AdminQualityTab from "@/components/admin/AdminQualityTab";
 import { AdminStudioRules } from "@/components/admin/AdminStudioRules";
-import ravesafeLogoUrl from "@/assets/ravesafe-logo.png";
+import ravesafeLogoUrl from "@/assets/brand/logo-256.webp";
 import {
   Conversation,
   ConversationContent,

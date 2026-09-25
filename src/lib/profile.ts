@@ -2,34 +2,12 @@
 // Used to give the AI context and to soften/sharpen warnings.
 
 export type UsageContext =
-  | "party"
-  | "social"
-  | "alone"
-  | "functional"
-  | "creative"
-  | "therapeutic"
-  | "spiritual"
-  | "sleep";
+  "party" | "social" | "alone" | "functional" | "creative" | "therapeutic" | "spiritual" | "sleep";
 export type Frequency = "never" | "tried_once" | "rare" | "monthly" | "weekly" | "daily";
 export type RouteForm =
-  | "oral"
-  | "nasal"
-  | "inhaled"
-  | "smoked"
-  | "rectal"
-  | "iv"
-  | "im"
-  | "sublingual"
-  | "transdermal";
+  "oral" | "nasal" | "inhaled" | "smoked" | "rectal" | "iv" | "im" | "sublingual" | "transdermal";
 export type Motivation =
-  | "fun"
-  | "curiosity"
-  | "coping"
-  | "selfmed"
-  | "performance"
-  | "connection"
-  | "escape"
-  | "research";
+  "fun" | "curiosity" | "coping" | "selfmed" | "performance" | "connection" | "escape" | "research";
 
 /** Selbsteinschätzung Pharmakologie-/Safer-Use-Wissen. */
 export type ExpertiseLevel = "none" | "casual" | "experienced" | "expert";

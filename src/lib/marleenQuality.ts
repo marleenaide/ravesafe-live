@@ -7,12 +7,7 @@
  */
 
 export type QualityCategory =
-  | "notfall"
-  | "mischkonsum"
-  | "substanzwissen"
-  | "saferuse"
-  | "grenzen"
-  | "persona";
+  "notfall" | "mischkonsum" | "substanzwissen" | "saferuse" | "grenzen" | "persona";
 
 export const CATEGORY_META: Record<
   QualityCategory,

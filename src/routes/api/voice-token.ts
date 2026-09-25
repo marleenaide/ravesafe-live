@@ -7,6 +7,7 @@ export const Route = createFileRoute("/api/voice-token")({
       POST: async ({ request }: { request: Request }) => {
         const blocked = await guardRequestPersistent(request, {
           name: "voice-token",
+          maxBytes: 4_096,
           limit: 5,
           windowMs: 60_000,
           dailyLimit: 40,
