@@ -134,7 +134,7 @@ ${meta.description}${res.mechanism ? `\n\n**Wirkmechanismus:** ${res.mechanism}`
   }
 
 **Worauf achten**
-${hr.items
+${[...hr.actions, ...hr.warningSigns]
   .slice(0, 5)
   .map((i) => `- ${i}`)
   .join("\n")}
