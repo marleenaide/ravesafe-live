@@ -5826,10 +5826,13 @@ export const CATEGORY_HR_TIPS: Record<SubstanceCategory, string[]> = {
 };
 
 // Lithium + klassische Psychedelika: für alle Psychedelika dieselbe (kritische) Bewertung.
+// Automatisch erzeugte Paare werden bewertet, aber nicht als eigene SEO-Seiten indexiert.
+const AUTO_PAIR_KEYS = new Set<string>();
 for (const s of SUBSTANCES) {
   if (s.category !== "psychedelic") continue;
   const k = pairKey("lithium", s.id);
   if (SPECIFIC_OVERRIDES[k]) continue;
+  if (s.id !== "lsd" && s.id !== "psilocybin") AUTO_PAIR_KEYS.add(k);
   SPECIFIC_OVERRIDES[k] = {
     level: "danger",
     reason: "Mit Lithium sind Krampfanfälle und Bewusstlosigkeit vielfach berichtet.",
@@ -5842,5 +5845,5 @@ for (const s of SUBSTANCES) {
 
 /** Schlüssel ("a|b", sortiert) aller explizit gepflegten Paar-Bewertungen. */
 export function curatedPairKeys(): string[] {
-  return Object.keys(SPECIFIC_OVERRIDES);
+  return Object.keys(SPECIFIC_OVERRIDES).filter((k) => !AUTO_PAIR_KEYS.has(k));
 }
