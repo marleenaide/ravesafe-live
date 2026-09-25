@@ -372,7 +372,7 @@ function AiPanel({
     });
   }
 
-  // Spricht die letzte abgeschlossene Assistant-Nachricht via ElevenLabs (weibliche, realistische Stimme)
+  // Spricht die letzte abgeschlossene Assistant-Nachricht über die Marleen-Stimme (/api/tts, Gemini TTS; sonst Browser-Stimme)
   useEffect(() => {
     if (!voiceOn) return;
     if (typeof window === "undefined") return;

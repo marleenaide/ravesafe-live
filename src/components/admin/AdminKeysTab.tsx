@@ -8,15 +8,16 @@ import { AdminRecoveryCard } from "@/components/admin/AdminRecoveryCard";
 import { AdminPasscodeCard } from "@/components/admin/AdminPasscodeCard";
 import { AdminDeviceLinksCard } from "@/components/admin/AdminDeviceLinksCard";
 import { AdminGroqKeyCard } from "@/components/admin/AdminGroqKeyCard";
-import { AdminOpenAiKeyCard } from "@/components/admin/AdminOpenAiKeyCard";
 
 type Row = {
   name: string;
   label: string;
   purpose: string;
   required: boolean;
+  status?: "required" | "optional" | "not_needed";
   set: boolean;
   last4: string;
+  source?: "env" | "admin" | "";
 };
 
 export function AdminKeysTab() {
@@ -46,9 +47,10 @@ export function AdminKeysTab() {
           <h3 className="text-lg font-medium">Keys &amp; Zugänge</h3>
         </div>
         <p className="text-sm text-muted-foreground">
-          Alle Schlüssel liegen ausschliesslich serverseitig in Environment Variables. Sie werden
-          nie im Browser, LocalStorage oder in der Datenbank gespeichert und hier nur als Status
-          angezeigt.
+          Alle Schlüssel liegen ausschliesslich serverseitig (Environment Variables bzw. der
+          geschützte Admin-Secret-Store). Sie werden nie an den Browser gegeben und hier nur als
+          Status angezeigt. Die App nutzt ausschliesslich kostenlose KI-Dienste (Groq + Google
+          Gemini).
         </p>
 
         {loading && (
@@ -80,32 +82,48 @@ export function AdminKeysTab() {
                           Pflicht
                         </span>
                       )}
+                      {r.status === "not_needed" && (
+                        <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                          nicht benötigt
+                        </span>
+                      )}
                     </p>
                     <p className="text-xs text-muted-foreground">{r.purpose}</p>
                     <code className="text-[11px] text-muted-foreground">{r.name}</code>
                   </div>
                   <span
                     className={`inline-flex items-center gap-1.5 border px-2 py-1 text-xs ${
-                      r.set
-                        ? "border-emerald-500/40 text-emerald-400"
-                        : r.required
-                          ? "border-destructive/40 text-destructive"
-                          : "border-border text-muted-foreground"
+                      r.status === "not_needed"
+                        ? "border-border text-muted-foreground"
+                        : r.set
+                          ? "border-emerald-500/40 text-emerald-400"
+                          : r.required
+                            ? "border-destructive/40 text-destructive"
+                            : "border-border text-muted-foreground"
                     }`}
                   >
-                    {r.set ? (
+                    {r.set || r.status === "not_needed" ? (
                       <CheckCircle2 className="h-3.5 w-3.5" />
                     ) : (
                       <AlertTriangle className="h-3.5 w-3.5" />
                     )}
-                    {r.set ? `gesetzt · …${r.last4}` : "nicht gesetzt"}
+                    {r.status === "not_needed"
+                      ? r.set
+                        ? `gesetzt, ungenutzt · …${r.last4}`
+                        : "nicht nötig"
+                      : r.set
+                        ? `gesetzt${r.source === "admin" ? " (Admin)" : ""}${r.last4 ? ` · …${r.last4}` : ""}`
+                        : r.status === "optional"
+                          ? "optional · leer"
+                          : "nicht gesetzt"}
                   </span>
                 </li>
               ))}
             </ul>
             <p className="text-xs text-muted-foreground">
-              Ändern oder Nachtragen von Werten passiert im Secret-Store des Hostings — aus
-              Sicherheitsgründen nicht über diese Oberfläche.
+              Ändern oder Nachtragen von Werten passiert im Secret-Store des Hostings (Groq- und
+              GitHub-Key zusätzlich unten) — andere Werte aus Sicherheitsgründen nicht über diese
+              Oberfläche.
             </p>
           </>
         )}
@@ -114,7 +132,6 @@ export function AdminKeysTab() {
       <AdminGithubTokenCard />
 
       <AdminGroqKeyCard />
-      <AdminOpenAiKeyCard />
 
       <AdminAiKeyCard />
     </div>

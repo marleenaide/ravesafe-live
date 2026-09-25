@@ -11,11 +11,3 @@ export function invalidateGroqKeyCache() {
 export async function resolveGroqApiKey(): Promise<string> {
   return (await resolveSecret("GROQ_API_KEY")).trim();
 }
-
-/**
- * OpenAI-API-Key (ChatGPT): zuerst der im Admin hinterlegte Wert, sonst die
- * Environment Variable. Verlässt niemals den Server.
- */
-export async function resolveOpenAiApiKey(): Promise<string> {
-  return (await resolveSecret("OPENAI_API_KEY")).trim();
-}

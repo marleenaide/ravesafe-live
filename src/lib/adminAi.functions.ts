@@ -31,10 +31,11 @@ export type AdminAiState = {
 
 /** Welche Anbieter aktuell nutzbar sind (Keys serverseitig, nie im Client). */
 async function providerStatus(): Promise<AdminAiState["providers"]> {
-  const { resolveGroqApiKey, resolveOpenAiApiKey } = await import("@/lib/resolveAiKey.server");
+  const { resolveGroqApiKey } = await import("@/lib/resolveAiKey.server");
   return {
     groq: !!(await resolveGroqApiKey()),
-    openai: !!(await resolveOpenAiApiKey()),
+    // OpenAI (kostenpflichtig) wird nicht mehr verwendet.
+    openai: false,
     gateway: (await import("@/lib/ai-gateway")).hasAiGateway(),
   };
 }
@@ -77,16 +78,10 @@ export const adminUpdateAiSettings = createServerFn({ method: "POST" })
       );
     }
     if (clean.provider === "gateway" && !(await import("@/lib/ai-gateway")).hasAiGateway()) {
-      throw new Error(
-        "Kein KI-Gateway konfiguriert (AI_GATEWAY_BASE_URL/AI_GATEWAY_API_KEY) — wähle „Automatisch“ oder „Nur Groq“.",
-      );
+      throw new Error("Kein GEMINI_API_KEY gesetzt — wähle „Automatisch“.");
     }
-    if (
-      clean.provider === "openai" &&
-      !(await (await import("@/lib/resolveAiKey.server")).resolveOpenAiApiKey())
-    ) {
-      throw new Error("Kein ChatGPT-Schlüssel hinterlegt — trage ihn unter „Keys & Zugänge“ ein.");
-    }
+    // Nur kostenlose Anbieter: ein Alt-Wert "openai" wird als "auto" gespeichert.
+    if (clean.provider === "openai") clean.provider = "auto";
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const updated_at = new Date().toISOString();
@@ -123,60 +118,45 @@ export const adminTestAiSettings = createServerFn({ method: "POST" })
     const { requireAdminSession } = await import("@/lib/adminSession.server");
     await requireAdminSession();
 
-    const { resolveGroqApiKey, resolveOpenAiApiKey } = await import("@/lib/resolveAiKey.server");
+    const { resolveGroqApiKey } = await import("@/lib/resolveAiKey.server");
     const groqKey = await resolveGroqApiKey();
-    const openaiKey = await resolveOpenAiApiKey();
-
-    // Direkter Live-Test gegen ChatGPT, wenn OpenAI gewählt ist (oder Groq fehlt).
-    if ((data.provider === "openai" || (data.provider === "auto" && !groqKey)) && openaiKey) {
-      const { OPENAI_BASE_URL, OPENAI_DEFAULT_MODEL } = await import("@/lib/openai-provider");
-      const res = await fetch(`${OPENAI_BASE_URL}/chat/completions`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${openaiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: data.model.startsWith("gpt-") ? data.model : OPENAI_DEFAULT_MODEL,
-          max_tokens: 40,
-          messages: [
-            { role: "system", content: "Antworte in genau einem kurzen deutschen Satz." },
-            { role: "user", content: "Sag kurz Hallo als Marleen." },
-          ],
-        }),
-      });
-      if (!res.ok) throw new Error(`ChatGPT antwortet mit Status ${res.status}.`);
-      const json = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
-      return {
-        ok: true,
-        via: "chatgpt",
-        sample:
-          (json.choices?.[0]?.message?.content ?? "").trim().slice(0, 300) || "(leere Antwort)",
-      };
-    }
 
     const useGroq = data.provider !== "gateway" && !!groqKey;
     if (!useGroq) {
       const { getAiGatewayConfig } = await import("@/lib/ai-gateway");
       const gw = getAiGatewayConfig();
       if (!gw) throw new Error("Kein Anbieter verfügbar — bitte Key hinterlegen.");
-      const res = await fetch(`${gw.baseURL}/chat/completions`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${gw.apiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: gw.model || data.fallback_model || DEFAULT_AI_SETTINGS.fallback_model,
-          max_tokens: 40,
-          messages: [
-            { role: "system", content: "Antworte in genau einem kurzen deutschen Satz." },
-            { role: "user", content: "Sag kurz Hallo als Marleen." },
-          ],
-        }),
-      });
-      if (!res.ok) throw new Error(`KI-Gateway antwortet mit Status ${res.status}.`);
-      const json = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
-      return {
-        ok: true,
-        via: "gateway",
-        sample:
-          (json.choices?.[0]?.message?.content ?? "").trim().slice(0, 300) || "(leere Antwort)",
-      };
+      const preferred = data.fallback_model?.startsWith("gemini-") ? [data.fallback_model] : [];
+      let lastStatus = 0;
+      for (const model of [...new Set([...preferred, ...gw.models])]) {
+        const res = await fetch(`${gw.baseURL}/chat/completions`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${gw.apiKey}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model,
+            max_tokens: 60,
+            messages: [
+              { role: "system", content: "Antworte in genau einem kurzen deutschen Satz." },
+              { role: "user", content: "Sag kurz Hallo als Marleen." },
+            ],
+          }),
+          signal: AbortSignal.timeout(20_000),
+        });
+        if (!res.ok) {
+          lastStatus = res.status;
+          continue;
+        }
+        const json = (await res.json()) as {
+          choices?: Array<{ message?: { content?: string } }>;
+        };
+        return {
+          ok: true,
+          via: `gemini:${model}`,
+          sample:
+            (json.choices?.[0]?.message?.content ?? "").trim().slice(0, 300) || "(leere Antwort)",
+        };
+      }
+      throw new Error(`Gemini-Fallback antwortet mit Status ${lastStatus || "?"}.`);
     }
 
     try {

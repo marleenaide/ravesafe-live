@@ -1,8 +1,9 @@
 /**
  * Modell-Aufrufe des Admin-Copiloten (server-only).
  *
- * Provider-Kaskade: Groq (kostenfrei) -> OpenAI (eigener Key) -> optionaler
- * OpenAI-kompatibler Gateway (AI_GATEWAY_*) -> Fehler mit verständlicher Erklärung. Secrets bleiben ausschließlich serverseitig.
+ * Provider-Kaskade (nur kostenlos): Groq -> Google Gemini Free Tier (über den
+ * OpenAI-kompatiblen Gateway) -> Fehler mit verständlicher Erklärung. Secrets
+ * bleiben ausschließlich serverseitig.
  */
 import { CHANGE_TOOLS, OPENAI_TOOLS } from "@/lib/copilotTools.server";
 import {

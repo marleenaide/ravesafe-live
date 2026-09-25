@@ -11,6 +11,7 @@ import {
   OFFLINE_REPLY_DE,
 } from "@/lib/aiProviders.server";
 import { knowledgeBlock } from "@/lib/aiTraining.server";
+import { SAFETY_RULES_BLOCK, dangerousMixBlock, dangerousMixWarnings } from "@/lib/safetyRules";
 
 // Kompakter Index: nur Name + Kategorie. Details (1-Zeiler, Onset, Dauer)
 // kommen nur für Substanzen, die in der Frage vorkommen — sonst sprengt der
@@ -77,7 +78,7 @@ Quellen-Regel — WICHTIG:
 Wenn der/die User:in Dateien hochlädt, fasse zusammen oder analysiere sie sachlich.
 
 Substance-Index (App-Datenbank; Details und Studien je Substanz unter /substances):
-${substanceIndex}`;
+${substanceIndex}${SAFETY_RULES_BLOCK}`;
 
 type ChatBody = {
   messages?: unknown;
@@ -200,13 +201,22 @@ export const Route = createFileRoute("/api/chat")({
         }
 
         // Kaskade: Groq-Wunschmodell -> weitere Groq-Modelle (eigene
-        // Minutenkontingente) -> OpenAI -> Gateway. Schlägt alles fehl, streamt
+        // Minutenkontingente) -> Gemini Free Tier (mehrere Modelle). Schlägt alles fehl, streamt
         // das Modell eine freundliche Offline-Antwort statt eines Fehlers.
         const attempts = await buildProviderChain(settings);
+        // Feste Mischkonsum-Warnungen: auch in der Offline-Antwort enthalten.
+        const recentUserText = userMessages
+          .slice(-3)
+          .map((m) => turnText(m))
+          .join(" \n ")
+          .slice(0, 4000);
+        const mixWarnings = dangerousMixWarnings(recentUserText);
         const model = createFallbackModel(attempts, {
           tag: "chat",
           firstTokenTimeoutMs: 12_000,
-          offlineText: OFFLINE_REPLY_DE,
+          offlineText: mixWarnings.length
+            ? `**Achtung — gefährliche Kombination:**\n${mixWarnings.map((w) => `- ${w}`).join("\n")}\n\n${OFFLINE_REPLY_DE}`
+            : OFFLINE_REPLY_DE,
         });
 
         // Strip control chars, cap length and neutralise angle brackets so the
@@ -304,6 +314,7 @@ export const Route = createFileRoute("/api/chat")({
             system:
               SYSTEM_PROMPT +
               relevantSubstanceBlock(lastText) +
+              dangerousMixBlock(recentUserText) +
               learnedBlock +
               profileBlock +
               ctxBlock +

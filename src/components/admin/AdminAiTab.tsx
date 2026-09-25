@@ -6,8 +6,12 @@ import {
   adminTestAiSettings,
   adminResetAiSettings,
 } from "@/lib/adminAi.functions";
-import { DEFAULT_AI_SETTINGS, FREE_GROQ_MODELS, type AiSettings } from "@/lib/aiSettings";
-import { OPENAI_MODELS } from "@/lib/openai-provider";
+import {
+  DEFAULT_AI_SETTINGS,
+  FREE_GROQ_MODELS,
+  GEMINI_FREE_CHAT_MODELS,
+  type AiSettings,
+} from "@/lib/aiSettings";
 
 type PresetId = "mobile" | "balanced" | "deep";
 
@@ -177,15 +181,15 @@ export function AdminAiTab() {
           <Bot className="h-4 w-4" /> Marleen (KI)
         </h2>
         <p className="text-xs text-muted-foreground">
-          Marleen läuft über ein kostenfreies Modell (Groq Free-Tier) — keine Credits, keine
-          Freigabe nötig. Hier legst du fest, was sie darf und wie sie antwortet.
+          Marleen läuft ausschließlich über kostenfreie Modelle: zuerst Groq (Free-Tier), bei
+          Ausfall oder Limit automatisch Google Gemini (Free-Tier). Keine Credits, kein
+          kostenpflichtiger Anbieter. Hier legst du fest, was sie darf und wie sie antwortet.
         </p>
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Anbieter: Groq {providers.groq ? "✓ verfügbar" : "— kein Key"} · ChatGPT{" "}
-        {providers.openai ? "✓ verfügbar" : "— kein Key"} · Gateway{" "}
-        {providers.gateway ? "✓ verfügbar" : "— nicht konfiguriert"}
+        Anbieter: Groq {providers.groq ? "✓ verfügbar" : "— kein Key"} · Gemini-Fallback{" "}
+        {providers.gateway ? "✓ verfügbar" : "— kein GEMINI_API_KEY"}
         {updatedAt ? ` · zuletzt gespeichert: ${new Date(updatedAt).toLocaleString("de-DE")}` : ""}
       </p>
 
@@ -260,32 +264,28 @@ export function AdminAiTab() {
               </option>
             ))}
           </optgroup>
-          <optgroup label="ChatGPT (eigener OpenAI-Schlüssel)">
-            {OPENAI_MODELS.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.label}
-              </option>
-            ))}
-          </optgroup>
         </select>
         <p className="text-xs text-muted-foreground">
-          {FREE_GROQ_MODELS.find((m) => m.id === s.model)?.hint ??
-            OPENAI_MODELS.find((m) => m.id === s.model)?.hint ??
-            "Eigenes Modell."}
+          {FREE_GROQ_MODELS.find((m) => m.id === s.model)?.hint ?? "Eigenes Modell."}
         </p>
 
         <div>
           <label className="text-xs font-medium">
-            Gateway-Modell (nur mit AI_GATEWAY_BASE_URL/AI_GATEWAY_API_KEY)
+            Fallback-Modell (Google Gemini, kostenfrei — springt ein, wenn Groq nicht antwortet)
           </label>
           <select
             value={s.fallback_model}
             onChange={(e) => set("fallback_model", e.target.value)}
             className="mt-1 w-full rounded-xl glass px-3 py-2 text-sm"
           >
-            <option value="google/gemini-2.5-flash">Gemini 2.5 Flash (günstig)</option>
-            <option value="google/gemini-2.5-flash-lite">Gemini 2.5 Flash Lite (günstigst)</option>
-            <option value="google/gemini-2.5-pro">Gemini 2.5 Pro (teurer)</option>
+            {!GEMINI_FREE_CHAT_MODELS.includes(s.fallback_model) && (
+              <option value={s.fallback_model}>Automatisch (Standard-Reihenfolge)</option>
+            )}
+            {GEMINI_FREE_CHAT_MODELS.map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
           </select>
         </div>
 
@@ -296,10 +296,9 @@ export function AdminAiTab() {
             onChange={(e) => set("provider", e.target.value as AiSettings["provider"])}
             className="mt-1 w-full rounded-xl glass px-3 py-2 text-sm"
           >
-            <option value="auto">Automatisch: erst kostenfrei, dann ChatGPT, dann Gateway</option>
-            <option value="groq">Nur kostenfrei (Groq) — nie Credits verbrauchen</option>
-            <option value="openai">Nur ChatGPT (eigener OpenAI-Schlüssel)</option>
-            <option value="gateway">Nur eigener KI-Gateway (OpenAI-kompatibel)</option>
+            <option value="auto">Automatisch: Groq, bei Ausfall Gemini (alles kostenfrei)</option>
+            <option value="groq">Groq zuerst (Gemini bleibt Notfall-Fallback)</option>
+            <option value="gateway">Gemini zuerst (Groq als Fallback)</option>
           </select>
         </div>
       </section>

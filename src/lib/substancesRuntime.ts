@@ -67,7 +67,21 @@ function createSubstance(slug: string, patch: Patch): Substance {
 
 function applyAll(rows: CacheRow[]) {
   const map = new Map<string, Patch>();
-  for (const r of rows) if (r?.slug) map.set(r.slug.toLowerCase(), r.patch ?? {});
+  // Aliasse ("ketamin") auf die kanonische ID ("ketamine") abbilden, damit der
+  // Patch den bestehenden Eintrag trifft statt ins Leere zu laufen.
+  const aliasToId = new Map<string, string>();
+  for (const b of BASE) {
+    aliasToId.set(b.id.toLowerCase(), b.id.toLowerCase());
+    for (const n of [b.name, ...(b.aliases ?? [])]) {
+      const k = n?.trim().toLowerCase();
+      if (k && !aliasToId.has(k)) aliasToId.set(k, b.id.toLowerCase());
+    }
+  }
+  for (const r of rows) {
+    if (!r?.slug) continue;
+    const key = aliasToId.get(r.slug.toLowerCase()) ?? r.slug.toLowerCase();
+    map.set(key, { ...(map.get(key) ?? {}), ...(r.patch ?? {}) });
+  }
 
   const next: Substance[] = [];
   for (const base of BASE) {

@@ -341,8 +341,9 @@ export const adminUpsertSubstanceOverride = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => SubstancePatch.parse(d))
   .handler(async ({ data }) => {
     if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
+    const { canonicalSubstanceSlug } = await import("@/lib/substanceSlug");
     const { error } = await supabaseAdmin.from("substance_overrides").upsert({
-      slug: data.slug,
+      slug: canonicalSubstanceSlug(data.slug),
       patch: data.patch as never,
       updated_at: new Date().toISOString(),
     });

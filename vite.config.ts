@@ -10,7 +10,7 @@ import tsConfigPaths from "vite-tsconfig-paths";
 
 // Sicherheits-Header für alle Antworten (SSR, API und statische Dateien).
 // CSP: alles, was die Seite tatsächlich lädt — eigene Assets, Supabase (REST/Auth/
-// Realtime), ElevenLabs-Sprachmodus (API + WebRTC/LiveKit), Vercel Analytics/Speed
+// Realtime), Gemini-Live-Sprachmodus (WebSocket zu Google), Vercel Analytics/Speed
 // Insights (same-origin /_vercel/*). 'unsafe-inline' für Skripte ist nötig, weil
 // TanStack Start die SSR-Hydration-Daten als Inline-Skript ausliefert.
 const SUPABASE_HOST = "kgwefsnmprekxcxyxrdn.supabase.co";
@@ -26,14 +26,10 @@ const CSP = [
     `wss://${SUPABASE_HOST}`,
     "https://*.supabase.co",
     "wss://*.supabase.co",
-    "https://api.elevenlabs.io",
-    "https://*.elevenlabs.io",
-    "wss://*.elevenlabs.io",
-    "https://*.livekit.cloud",
-    "wss://*.livekit.cloud",
+    "wss://generativelanguage.googleapis.com",
     "https://vitals.vercel-insights.com",
   ].join(" "),
-  "media-src 'self' blob: data: https://*.elevenlabs.io",
+  "media-src 'self' blob: data:",
   "worker-src 'self' blob:",
   "manifest-src 'self'",
   "frame-src 'self'",

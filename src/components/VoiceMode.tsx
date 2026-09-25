@@ -1,15 +1,20 @@
-import { ConversationProvider, useConversation } from "@elevenlabs/react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Mic, PhoneOff, Loader2, AlertCircle } from "lucide-react";
+import { Mic, PhoneOff, Loader2, AlertCircle, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SpeechQueue, SentenceSplitter, speakable } from "@/lib/voiceSpeech";
+import type { GeminiLiveVoice, LiveStatus } from "@/lib/geminiLiveClient";
 
 interface VoiceModeProps {
   open: boolean;
   onClose: () => void;
 }
 
-type VoiceEngine = "agent" | "browser";
+/**
+ * live    = Echtzeit-Gespräch über Google Gemini Live (kostenlos)
+ * ptt     = Push-to-Talk: Aufnahme → /api/stt (Groq Whisper) → Marleen → /api/tts
+ * browser = Browser-Spracherkennung (Web Speech API) → Marleen → /api/tts
+ */
+type VoiceEngine = "live" | "ptt" | "browser";
 type Phase = "idle" | "listening" | "thinking" | "speaking";
 
 type ChatMsg = { role: "user" | "assistant"; parts: { type: "text"; text: string }[] };
@@ -79,12 +84,20 @@ async function streamChatReply(
 
 export function VoiceMode({ open, onClose }: VoiceModeProps) {
   if (!open) return null;
+  return <VoiceModeDialog onClose={onClose} />;
+}
 
-  return (
-    <ConversationProvider>
-      <VoiceModeDialog onClose={onClose} />
-    </ConversationProvider>
-  );
+function pickRecorderMime(): string {
+  const MR = (window as unknown as { MediaRecorder?: typeof MediaRecorder }).MediaRecorder;
+  if (!MR) return "";
+  for (const t of ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"]) {
+    try {
+      if (MR.isTypeSupported(t)) return t;
+    } catch {
+      /* ignore */
+    }
+  }
+  return "";
 }
 
 function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
@@ -94,12 +107,18 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [lastHeard, setLastHeard] = useState<string | null>(null);
 
-  const conversation = useConversation({
-    onConnect: () => setError(null),
-    onError: (e) => setError(typeof e === "string" ? e : "Verbindungsfehler"),
-  });
+  const [recording, setRecording] = useState(false);
+  const [lastReply, setLastReply] = useState<string | null>(null);
 
-  const isAgentConnected = conversation.status === "connected";
+  // --- Echtzeit (Gemini Live) ---
+  const liveRef = useRef<GeminiLiveVoice | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  // --- Push-to-Talk ---
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  // --- Freihändige Spracherkennung (Pegel-Erkennung → Whisper) ---
+  const vadRef = useRef<{ ctx: AudioContext; timer: number } | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   // --- Browser-Engine (Refs, damit Recognition-Callbacks aktuell bleiben) ---
   const recogRef = useRef<any>(null);
@@ -183,6 +202,7 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
         },
       );
       historyRef.current.push({ role: "assistant", parts: [{ type: "text", text: reply }] });
+      setLastReply(reply);
       await queue.waitUntilDone();
     } catch (e: any) {
       if (e?.name === "AbortError") {
@@ -284,6 +304,240 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
     startListening();
   }, [startListening]);
 
+  const releaseStream = useCallback(() => {
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+  }, []);
+
+  const stopLive = useCallback(() => {
+    liveRef.current?.close();
+    liveRef.current = null;
+  }, []);
+
+  /** Aufnahme an /api/stt (Groq Whisper, Fallback Gemini) → Marleen antwortet. */
+  const sendRecording = useCallback(
+    async (blob: Blob) => {
+      if (!activeRef.current) return;
+      if (blob.size < 1200) {
+        setPhase("listening");
+        return;
+      }
+      setPhase("thinking");
+      try {
+        const res = await fetch("/api/stt", {
+          method: "POST",
+          headers: { "Content-Type": (blob.type || "audio/webm").split(";")[0] },
+          body: blob,
+        });
+        if (!res.ok) throw new Error(res.status === 429 ? "limit" : "stt");
+        const { text } = (await res.json()) as { text?: string };
+        const clean = (text ?? "").trim();
+        // Whisper halluziniert bei Stille gern Füllsätze — sehr kurze/leere ignorieren.
+        if (!clean || clean.length < 2 || /^(untertitel|vielen dank\.?$)/i.test(clean)) {
+          setPhase("listening");
+          return;
+        }
+        setError(null);
+        await handleUtterance(clean);
+      } catch (e) {
+        setPhase("listening");
+        setError(
+          (e as Error)?.message === "limit"
+            ? "Zu viele Anfragen — bitte kurz warten."
+            : "Spracherkennung gerade nicht erreichbar. Bitte nochmal versuchen.",
+        );
+      }
+    },
+    [handleUtterance],
+  );
+
+  const startRecorder = useCallback((): boolean => {
+    const stream = streamRef.current;
+    if (!stream || recorderRef.current) return false;
+    const mime = pickRecorderMime();
+    let rec: MediaRecorder;
+    try {
+      rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+    } catch {
+      return false;
+    }
+    chunksRef.current = [];
+    rec.ondataavailable = (e) => {
+      if (e.data.size > 0) chunksRef.current.push(e.data);
+    };
+    rec.onstop = () => {
+      setRecording(false);
+      recorderRef.current = null;
+      const blob = new Blob(chunksRef.current, { type: rec.mimeType || mime || "audio/webm" });
+      void sendRecording(blob);
+    };
+    recorderRef.current = rec;
+    rec.start();
+    setRecording(true);
+    return true;
+  }, [sendRecording]);
+
+  /** Manuell: Aufnahme starten bzw. sofort senden (ergänzt die Automatik). */
+  const toggleRecording = useCallback(() => {
+    if (recorderRef.current && recorderRef.current.state === "recording") {
+      recorderRef.current.stop();
+      return;
+    }
+    stopSpeaking();
+    abortRef.current?.abort();
+    busyRef.current = false;
+    if (startRecorder()) setPhase("listening");
+  }, [startRecorder, stopSpeaking]);
+
+  const stopVad = useCallback(() => {
+    const v = vadRef.current;
+    vadRef.current = null;
+    if (!v) return;
+    window.clearInterval(v.timer);
+    void v.ctx.close().catch(() => {});
+  }, []);
+
+  /**
+   * Freihändig: Pegel-Erkennung startet die Aufnahme, sobald gesprochen wird,
+   * und schickt sie nach ~1 s Stille automatisch ab. Spricht die Person
+   * deutlich lauter, während Marleen redet, wird Marleen unterbrochen.
+   */
+  const startVad = useCallback(() => {
+    const stream = streamRef.current;
+    if (!stream || vadRef.current) return;
+    const Ctx: typeof AudioContext =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const ctx = new Ctx();
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 1024;
+    ctx.createMediaStreamSource(stream).connect(analyser);
+    const buf = new Float32Array(analyser.fftSize);
+    let floor = 0.01;
+    let loudFrames = 0;
+    let lastLoud = 0;
+    let recStart = 0;
+    const timer = window.setInterval(() => {
+      if (!activeRef.current) return;
+      analyser.getFloatTimeDomainData(buf);
+      let sum = 0;
+      for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+      const rms = Math.sqrt(sum / buf.length);
+      const now = Date.now();
+      const recordingNow = !!recorderRef.current;
+      if (!recordingNow) floor = floor * 0.95 + Math.min(rms, 0.05) * 0.05;
+      const speaking = phaseRef.current === "speaking";
+      const threshold = Math.max(0.02, floor * 3) * (speaking ? 2.5 : 1);
+      if (rms > threshold) {
+        loudFrames++;
+        lastLoud = now;
+      } else loudFrames = 0;
+
+      if (!recordingNow) {
+        if (phaseRef.current === "thinking" || (busyRef.current && !speaking)) return;
+        if (loudFrames >= 3) {
+          if (speaking) {
+            // Barge-in: Marleen verstummt, die Person spricht.
+            stopSpeaking();
+            abortRef.current?.abort();
+            busyRef.current = false;
+          }
+          if (startRecorder()) {
+            recStart = now;
+            setPhase("listening");
+          }
+        }
+        return;
+      }
+      const dur = now - recStart;
+      if ((now - lastLoud > 1000 && dur > 600) || dur > 20_000) {
+        try {
+          recorderRef.current?.stop();
+        } catch {
+          /* ignore */
+        }
+      }
+    }, 50);
+    vadRef.current = { ctx, timer };
+  }, [startRecorder, stopSpeaking]);
+
+  /** Automatischer Ersatzmodus: Whisper-Erkennung + Marleen-Kette + Stimme. */
+  const startFallback = useCallback(
+    (reason?: string) => {
+      activeRef.current = true;
+      historyRef.current = [];
+      if (reason) setNotice(reason);
+      if (streamRef.current && typeof MediaRecorder !== "undefined") {
+        setEngine("ptt");
+        setPhase("listening");
+        startVad();
+        return;
+      }
+      releaseStream();
+      startBrowser();
+    },
+    [releaseStream, startBrowser, startVad],
+  );
+
+  /**
+   * Gemini-Live-Verbindung aufbauen (Modellkette). Bricht die Verbindung später
+   * ab, wird nach längerer Sitzung (Sitzungslimit/GoAway) einmal neu verbunden,
+   * sonst automatisch in den Ersatzmodus gewechselt.
+   */
+  const connectLive = useCallback(
+    async (stream: MediaStream): Promise<boolean> => {
+      const { GeminiLiveVoice } = await import("@/lib/geminiLiveClient");
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const startedAt = Date.now();
+        const live: GeminiLiveVoice = new GeminiLiveVoice({
+          onStatus: (st: LiveStatus) => {
+            if (st === "speaking") setPhase("speaking");
+            else if (st === "listening") setPhase("listening");
+            else if (st === "closed" && liveRef.current === live) {
+              // Verbindung mitten im Gespräch weg (Limit, Netz, Timeout).
+              liveRef.current = null;
+              live.close(false);
+              setError(null);
+              const longSession = Date.now() - startedAt > 90_000;
+              void (async () => {
+                if (longSession && activeRef.current && streamRef.current) {
+                  setPhase("thinking");
+                  if (await connectLiveRef.current(streamRef.current)) return;
+                }
+                if (!activeRef.current) return;
+                startFallback(
+                  "Echtzeit-Verbindung unterbrochen — Marleen hört jetzt im Ersatzmodus zu.",
+                );
+              })();
+            }
+          },
+          onUserText: (t) => setLastHeard(t),
+          onModelText: (t) => setLastReply(t),
+          onError: () => {
+            /* wird über den automatischen Ersatzmodus abgefangen */
+          },
+        });
+        try {
+          await live.connect(stream, attempt);
+          liveRef.current = live;
+          activeRef.current = true;
+          setEngine("live");
+          return true;
+        } catch (e) {
+          live.close(false);
+          const status = (e as { status?: number })?.status;
+          // Kein Token (nicht konfiguriert / Limit) oder Zeitüberschreitung →
+          // gleich in den Ersatzmodus statt weiter zu warten.
+          if (status || /timeout/i.test((e as Error)?.message ?? "")) break;
+        }
+      }
+      return false;
+    },
+    [startFallback],
+  );
+  const connectLiveRef = useRef(connectLive);
+  connectLiveRef.current = connectLive;
+
   const start = useCallback(async () => {
     setError(null);
     setConnecting(true);
@@ -292,59 +546,71 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
       if (!navigator.mediaDevices?.getUserMedia) {
         throw new Error("Sprachgespräche werden von diesem Browser nicht unterstützt.");
       }
-      const permissionStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      permissionStream.getTracks().forEach((track) => track.stop());
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      });
+      streamRef.current = stream;
 
-      // 1) ElevenLabs-Echtzeit-Agent, falls konfiguriert
-      const res = await fetch("/api/voice-token", { method: "POST" });
-      if (res.ok) {
-        const { token } = await res.json();
-        await conversation.startSession({
-          conversationToken: token,
-          connectionType: "webrtc",
-        });
-        setEngine("agent");
-        return;
-      }
-      if (res.status !== 503) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || "Token-Fehler");
-      }
-      // 2) Kostenlose Rückfalllösung: Browser-Spracherkennung + Marleen-Stimme
-      startBrowser();
+      // 1) Echtzeit über Gemini Live (mehrere kostenlose Modelle nacheinander)
+      if (await connectLive(stream)) return;
+
+      // 2) Ersatzmodus (automatisch, freihändig): Whisper → Marleen → Stimme;
+      // 3) ohne MediaRecorder: Browser-Spracherkennung.
+      startFallback("Echtzeit gerade nicht verfügbar — Marleen hört im Ersatzmodus zu.");
     } catch (e: any) {
+      releaseStream();
       setError(e?.message || "Mikrofon-Zugriff oder Verbindung fehlgeschlagen");
     } finally {
       setConnecting(false);
     }
-  }, [conversation, startBrowser]);
+  }, [connectLive, releaseStream, startFallback]);
 
   const stop = useCallback(async () => {
+    try {
+      recorderRef.current?.stop();
+    } catch {
+      /* ignore */
+    }
+    recorderRef.current = null;
+    setRecording(false);
+    stopVad();
+    stopLive();
     stopBrowser();
-    if (isAgentConnected) await conversation.endSession();
+    releaseStream();
     setEngine(null);
-  }, [conversation, isAgentConnected, stopBrowser]);
+    setNotice(null);
+  }, [releaseStream, stopBrowser, stopLive, stopVad]);
 
   useEffect(() => {
     return () => {
+      try {
+        recorderRef.current?.stop();
+      } catch {
+        /* ignore */
+      }
+      liveRef.current?.close();
+      if (vadRef.current) {
+        window.clearInterval(vadRef.current.timer);
+        void vadRef.current.ctx.close().catch(() => {});
+      }
       stopBrowser();
-      if (conversation.status === "connected") void conversation.endSession();
+      streamRef.current?.getTracks().forEach((t) => t.stop());
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const statusLabel =
-    engine === "agent"
-      ? conversation.isSpeaking
+    phase === "thinking"
+      ? "Marleen denkt nach…"
+      : phase === "speaking"
         ? "Marleen spricht"
-        : "Hört zu"
-      : phase === "thinking"
-        ? "Marleen denkt nach…"
-        : phase === "speaking"
-          ? "Marleen spricht"
+        : engine === "ptt"
+          ? recording
+            ? "Ich höre zu…"
+            : "Hört zu"
           : "Hört zu";
 
-  const isActive = engine !== null && (engine === "browser" || isAgentConnected);
+  const isActive = engine !== null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/95 backdrop-blur-md p-4">
@@ -388,10 +654,15 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
           <div>
             <h2 className="text-lg font-semibold">Sprachmodus mit Marleen</h2>
             <p className="text-sm text-muted-foreground mt-1">
-              {isActive
-                ? "Sprich einfach los — du kannst Marleen jederzeit unterbrechen."
-                : "Echtzeit-Gespräch. Mikrofon nötig."}
+              {!isActive
+                ? "Echtzeit-Gespräch. Mikrofon nötig."
+                : "Sprich einfach los — du kannst Marleen jederzeit unterbrechen."}
             </p>
+            {notice && engine !== "live" && (
+              <p className="text-xs text-muted-foreground mt-1" role="status">
+                {notice}
+              </p>
+            )}
             {engine === "browser" && (
               <p className="text-xs text-muted-foreground mt-1">
                 Kostenloser Modus: Browser-Erkennung + Marleen-Stimme.
@@ -402,6 +673,11 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
           {lastHeard && isActive && (
             <p className="text-xs text-muted-foreground bg-muted/60 rounded-lg px-3 py-2 w-full">
               Zuletzt gehört: „{lastHeard}“
+            </p>
+          )}
+          {lastReply && isActive && (
+            <p className="text-xs text-foreground/80 bg-primary/5 rounded-lg px-3 py-2 w-full text-left max-h-24 overflow-y-auto">
+              Marleen: {lastReply}
             </p>
           )}
 
@@ -438,25 +714,41 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
                 </Button>
               </>
             ) : (
-              <Button
-                type="button"
-                variant="destructive"
-                onClick={async () => {
-                  await stop();
-                  onClose();
-                }}
-                className="min-h-12 flex-1 rounded-xl"
-              >
-                <PhoneOff className="h-4 w-4" />
-                Beenden
-              </Button>
+              <>
+                {engine === "ptt" && (
+                  <Button
+                    type="button"
+                    onClick={() => void toggleRecording()}
+                    disabled={phase === "thinking"}
+                    className="min-h-12 flex-1 rounded-xl"
+                    aria-pressed={recording}
+                  >
+                    {recording ? <Send className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                    {recording ? "Jetzt senden" : "Sprechen"}
+                  </Button>
+                )}
+                <Button
+                  type="button"
+                  variant="destructive"
+                  onClick={async () => {
+                    await stop();
+                    onClose();
+                  }}
+                  className="min-h-12 flex-1 rounded-xl"
+                >
+                  <PhoneOff className="h-4 w-4" />
+                  Beenden
+                </Button>
+              </>
             )}
           </div>
 
           <p className="text-xs text-muted-foreground">
-            {engine === "agent"
-              ? "Audio wird in Echtzeit über ElevenLabs verarbeitet. Keine Speicherung des Gesprächs."
-              : "Sprache wird im Browser erkannt, Antworten laufen über Marleens Online-Stimme. Keine Speicherung."}
+            {engine === "live"
+              ? "Audio wird in Echtzeit über Google Gemini verarbeitet. Keine Speicherung des Gesprächs in der App."
+              : engine === "ptt"
+                ? "Aufnahmen werden nur zur Erkennung übertragen (Groq/Google) und nicht gespeichert."
+                : "Sprache wird im Browser erkannt, Antworten laufen über Marleens Online-Stimme. Keine Speicherung."}
           </p>
         </div>
       </div>
