@@ -75,12 +75,62 @@ const PRESETS: Record<string, string> = {
   comedown:
     "Comedown / Crash nach Stimulanzien (z. B. MDMA, Speed). Erschöpft, leer, frösteln, Stimmung im Keller.",
   hot: "Mir ist sehr heiß und schwindelig auf der Tanzfläche, ich schwitze stark, Herz rast.",
-  cold: "Mir ist plötzlich kalt, ich zittere, Lippen leicht bläulich, fühle mich schwach. Noch ansprechbar.",
+  cold: "Mir ist plötzlich kalt, ich zittere und fühle mich schwach. Ich bin noch klar ansprechbar.",
   someone_unwell:
     "Eine Freundin / ein Freund neben mir geht es nicht gut — wirkt verwirrt, blass, weniger ansprechbar als sonst, atmet aber.",
   cant_sleep:
     "Ich komme nach dem Konsum nicht runter und nicht zur Ruhe, will eigentlich schlafen.",
 };
+
+/**
+ * Feste Warnzeichen pro Szenario — unabhängig davon, was das Modell liefert.
+ * So fehlen die 112-Kriterien nie, auch wenn die KI sie weglässt.
+ */
+const FIXED_RED_FLAGS: Record<string, string[]> = {
+  hot: [
+    "Verwirrt, torkelt oder kaum ansprechbar",
+    "Heiße, trockene oder rote Haut, Krampf",
+    "Brustschmerz oder Herzrasen, das in Ruhe nicht nachlässt",
+  ],
+  cold: [
+    "Blaue oder graue Lippen, flache oder langsame Atmung",
+    "Kaum noch wach zu halten oder nicht ansprechbar",
+  ],
+  someone_unwell: [
+    "Reagiert nicht auf Ansprechen oder Rütteln",
+    "Atmet nicht normal, schnarcht/röchelt, blaue Lippen",
+    "Krampfanfall, Brustschmerz oder sehr heiße Haut",
+  ],
+  bad_trip: [
+    "Krampf, Bewusstlosigkeit oder Atemnot",
+    "Gefahr für sich oder andere, Suizidgedanken",
+    "Sehr hohe Temperatur, Muskelzucken und Verwirrtheit",
+  ],
+  overwhelm: ["Brustschmerz, Atemnot oder Ohnmacht"],
+  comedown: ["Brustschmerz, Krampf oder starke Verwirrtheit", "Suizidgedanken"],
+  cant_sleep: ["Herzrasen oder Brustschmerz in Ruhe", "Krampf oder Verwirrtheit"],
+};
+const DEFAULT_RED_FLAGS = [
+  "Bewusstlos, Krampf oder Atemnot",
+  "Brustschmerz oder sehr heiße, verwirrte Person",
+];
+
+function withRedFlags(parsed: unknown, scenarioKey: string): unknown {
+  if (!parsed || typeof parsed !== "object") return parsed;
+  const p = parsed as { redFlags?: unknown };
+  const fromAi = Array.isArray(p.redFlags)
+    ? p.redFlags.filter((x): x is string => typeof x === "string" && x.trim().length > 0)
+    : [];
+  const fixed = FIXED_RED_FLAGS[scenarioKey] ?? DEFAULT_RED_FLAGS;
+  const seen = new Set<string>();
+  const merged = [...fixed, ...fromAi].filter((f) => {
+    const k = f.toLowerCase().slice(0, 24);
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+  return { ...p, redFlags: merged.slice(0, 5) };
+}
 
 export const Route = createFileRoute("/api/akut-coach")({
   server: {
@@ -204,7 +254,7 @@ export const Route = createFileRoute("/api/akut-coach")({
             });
           }
 
-          return new Response(JSON.stringify(parsed), {
+          return new Response(JSON.stringify(withRedFlags(parsed, scenarioKey)), {
             status: 200,
             headers: { "Content-Type": "application/json" },
           });

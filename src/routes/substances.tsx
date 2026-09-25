@@ -1,3 +1,4 @@
+import { substanceScore } from "@/lib/substanceSearch";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -149,18 +150,7 @@ function SubstancesPage() {
       const sup = CATEGORY_TO_SUPER[s.category];
       if (filterSuper !== "all" && sup !== filterSuper) return false;
       if (!q) return true;
-      const hay = [
-        s.name,
-        s.id,
-        ...s.aliases,
-        s.shortDescription,
-        s.mechanism,
-        CATEGORY_LABEL[s.category],
-        SUPER_CATEGORY_LABEL[sup],
-      ]
-        .join(" \u0001 ")
-        .toLowerCase();
-      return hay.includes(q);
+      return substanceScore(s, q, [CATEGORY_LABEL[s.category], SUPER_CATEGORY_LABEL[sup]]) > 0;
     });
   }, [q, filterSuper]);
 
@@ -305,7 +295,20 @@ function SubstancesPage() {
 
         {matches.length === 0 && (
           <div className="border border-border/60 bg-card/50 p-8 text-center text-sm text-muted-foreground">
-            {query ? `Keine Treffer für „${query}".` : "Keine Substanzen in dieser Kategorie."}
+            {query ? (
+              <>
+                <p>Keine Treffer für „{query}“.</p>
+                <p className="mt-2">
+                  Szene-Namen wie „Teile“, „Pep“ oder „Keta“ funktionieren auch. Nicht dabei?{" "}
+                  <Link to="/chat" className="underline font-medium text-foreground">
+                    Frag Marleen
+                  </Link>
+                  .
+                </p>
+              </>
+            ) : (
+              "Keine Substanzen in dieser Kategorie."
+            )}
           </div>
         )}
       </div>
@@ -519,7 +522,14 @@ function OverviewTab({ s, depth }: { s: Substance; depth: Depth }) {
 }
 
 function DoseTab({ s, d, depth }: { s: Substance; d?: DoseRange; depth: Depth }) {
-  if (!d) return <p className="text-muted-foreground text-xs">Keine Dosisdaten.</p>;
+  if (!d)
+    return (
+      <p className="text-muted-foreground text-xs">
+        {s.category === "medication"
+          ? "Medikament: Dosierung nur nach ärztlicher Verordnung. Wichtig sind hier vor allem die Wechselwirkungen — siehe Mix-Check."
+          : "Keine Dosisdaten."}
+      </p>
+    );
   const expert = depth === "experte";
   const casual = depth === "einfach";
   return (
@@ -745,6 +755,7 @@ const SUPER_ICON: Record<SuperCategory, typeof CircleDot> = {
   opioid_group: Pill,
   empathogen_group: Brain,
   cannabinoid_group: Wind,
+  medication_group: Pill,
   other_group: Beaker,
 };
 

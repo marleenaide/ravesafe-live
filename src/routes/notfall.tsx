@@ -17,6 +17,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { SaferUseCallout } from "@/components/SaferUseCallout";
+import { loadEmergencyInfo, type EmergencyInfo } from "@/lib/emergencyInfo";
 
 export const Route = createFileRoute("/notfall")({
   component: NotfallPage,
@@ -47,7 +48,7 @@ const RECOVERY_STEPS = [
 ];
 
 const EMERGENCY_COPY_TEXT =
-  "Notfall: 112 rufen. Person ansprechen, Atmung prüfen. Atmet nicht: 30 Herzdruckmassagen + 2 Atemstöße im Wechsel. Atmet noch, bewusstlos: stabile Seitenlage, dabeibleiben. Konsum offen sagen — keine Polizei automatisch.";
+  "Notfall: 112 rufen. Person ansprechen, Atmung prüfen. Atmet nicht normal: 30x Herzdruckmassage + 2 Atemstöße im Wechsel (oder nur drücken). Atmet, aber bewusstlos: stabile Seitenlage, dabeibleiben. Konsum offen sagen — die Polizei kommt in der Regel nicht automatisch mit.";
 
 function NotfallPage() {
   // Double-Tap-Schutz für 112
@@ -138,38 +139,114 @@ function NotfallPage() {
         </p>
       </div>
 
+      <IceContact />
+
+      <section
+        aria-labelledby="sofort-check"
+        className="rounded-2xl ring-1 ring-destructive/40 bg-destructive/5 p-4 space-y-3"
+      >
+        <h2 id="sofort-check" className="text-lg font-semibold">
+          Sofort-Check in 3 Schritten
+        </h2>
+        <ol className="space-y-2.5 text-sm leading-relaxed">
+          <li className="flex gap-3">
+            <StepNo n={1} />
+            <span>
+              <strong>Ansprechen und an der Schulter rütteln.</strong> Reagiert die Person?
+            </span>
+          </li>
+          <li className="flex gap-3">
+            <StepNo n={2} />
+            <span>
+              <strong>Atmung 10 Sekunden prüfen:</strong> Kopf überstrecken, sehen, hören, fühlen.
+            </span>
+          </li>
+          <li className="flex gap-3">
+            <StepNo n={3} />
+            <span className="space-y-1.5">
+              <span className="block">
+                <strong className="text-destructive">Atmet nicht normal:</strong> 112 +
+                Herzdruckmassage (30× drücken, 2× beatmen — oder nur drücken).
+              </span>
+              <span className="block">
+                <strong className="text-destructive">Atmet, reagiert aber nicht:</strong> 112 +{" "}
+                <a href="#seitenlage" className="underline font-medium">
+                  stabile Seitenlage
+                </a>
+                .
+              </span>
+              <span className="block">
+                <strong>Reagiert:</strong> Nicht allein lassen, an einen ruhigen, kühlen Ort
+                bringen, weiter beobachten. Wird es schlechter → 112.
+              </span>
+            </span>
+          </li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="am-telefon" className="rounded-2xl glass p-4 space-y-2">
+        <h2 id="am-telefon" className="flex items-center gap-2 text-lg font-semibold">
+          <Phone className="h-4 w-4 text-destructive" /> Am Telefon sagen
+        </h2>
+        <ul className="text-sm leading-relaxed space-y-1 list-disc pl-5">
+          <li>
+            <strong>Wo?</strong> Adresse bzw. Club/Festival, Bühne, Eingang, Zelt-Nr.
+          </li>
+          <li>
+            <strong>Was?</strong> Was ist passiert, atmet die Person, reagiert sie?
+          </li>
+          <li>
+            <strong>Welche Substanzen</strong> und wann — ehrlich, auch Mischkonsum und Medikamente.
+          </li>
+          <li>
+            <strong>Nicht auflegen</strong> — die Leitstelle stellt Fragen und leitet dich an.
+          </li>
+        </ul>
+        <p className="text-xs text-muted-foreground">
+          Auf Festival oder im Club zusätzlich Security, Sanitäter oder Awareness-Team holen lassen.
+          112 funktioniert in DE, AT, CH und der ganzen EU — kostenlos, auch ohne Guthaben.
+        </p>
+      </section>
+
       <SaferUseCallout
         variant="emergency"
-        title="Polizei kommt nicht automatisch mit."
+        title="Polizei kommt in der Regel nicht mit."
         collapsible
         copyText={EMERGENCY_COPY_TEXT}
       >
-        Beim Notruf gilt Schweigepflicht. Sag offen, was konsumiert wurde — die Sanitäter brauchen
-        das, um zu helfen. Es gibt in DE/AT/CH keine automatische Anzeige bei der Polizei.
+        Der Rettungsdienst hat Schweigepflicht. Sag offen, was konsumiert wurde — die Sanitäter
+        brauchen das, um zu helfen. Die Polizei wird bei medizinischen Notfällen in DE/AT/CH in der
+        Regel nicht automatisch informiert (Ausnahmen z. B. bei Gewalt oder Todesfall).
       </SaferUseCallout>
 
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">Symptome &amp; was zu tun ist</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <Card icon={Wind} title="Atemstillstand / flache Atmung" tone="critical">
-            112 rufen. Auf Rücken legen, Kopf überstrecken, Kinn anheben. Bei Opioid-Verdacht
-            Naloxon (Nasenspray). Keine Atmung → 30 Herzdruckmassagen, 2 Atemstöße, im Wechsel.
+            112 rufen (Lautsprecher an). Auf den Rücken legen, Kopf überstrecken, Kinn anheben.
+            Keine normale Atmung → sofort Herzdruckmassage: 30× fest in der Brustmitte drücken
+            (100–120/min), dann 2 Atemstöße — oder nur drücken, ohne Pause. Defi (AED) holen lassen.
+            Bei Opioid-Verdacht Naloxon-Nasenspray.
           </Card>
           <Card icon={Brain} title="Bewusstlos, atmet noch" tone="critical">
             112 rufen. Stabile Seitenlage, Atmung beobachten, dabeibleiben. Bei Erbrechen Mund
             ausräumen.
           </Card>
           <Card icon={Zap} title="Krampfanfall" tone="critical">
-            Nicht festhalten. Kopf weich polstern, harte Kanten weg. Nichts in den Mund. Krampf
-            &gt;2 Min → 112.
+            Nicht festhalten. Kopf weich polstern, harte Kanten weg. Nichts in den Mund. Zeit
+            merken. Nach Drogenkonsum immer 112 rufen. Danach stabile Seitenlage, dabeibleiben.
           </Card>
           <Card icon={Thermometer} title="Überhitzung" tone="high">
-            Sofort raus aus der Hitze. Haut nass machen (Hals, Achseln, Leisten), fächeln,
-            schluckweise Wasser. Keine weitere Substanz.
+            Verwirrt, torkelt, heiße Haut, Krampf oder kaum ansprechbar → sofort 112 — das ist
+            Hitzschlag. Raus aus der Hitze, Kleidung lockern, Haut nass machen (Hals, Achseln,
+            Leisten), fächeln. Ansprechbar: schluckweise trinken (max. ~0,5 l pro Stunde). Nicht
+            weitertanzen, nichts nachlegen.
           </Card>
           <Card icon={HeartPulse} title="Herzrasen / Brustschmerz" tone="critical">
-            Hinsetzen oder hinlegen, Beine hoch, ruhig atmen (4-4-4-4). Kein weiterer Stim, kein
-            Kaffee, kein Alkohol. Brustschmerz &gt;5 Min, Engegefühl, Schweißausbruch → 112.
+            Brustschmerz, Engegefühl, Atemnot, Schweißausbruch oder Ausstrahlen in Arm/Kiefer →
+            sofort 112. Hinsetzen mit aufrechtem Oberkörper (nicht flach hinlegen), enge Kleidung
+            lockern, ruhig atmen. Kein weiterer Stim, kein Kaffee, kein Alkohol. Nicht allein
+            lassen.
           </Card>
           <Card icon={Sparkles} title="Bad Trip / Panik" tone="high">
             Ruhiger, gedimmter Ort. Augenbinde, vertraute Musik. Mit fester, leiser Stimme: „Du bist
@@ -179,7 +256,7 @@ function NotfallPage() {
         </div>
       </section>
 
-      <section className="rounded-2xl glass p-5 space-y-3">
+      <section id="seitenlage" className="scroll-mt-24 rounded-2xl glass p-5 space-y-3">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <h2 className="flex items-center gap-2 text-lg font-semibold">
             <HeartPulse className="h-4 w-4 text-destructive" /> Stabile Seitenlage in 4 Schritten
@@ -392,5 +469,58 @@ function Card({
       </h3>
       <p className="mt-1 text-sm leading-relaxed text-foreground/90">{children}</p>
     </article>
+  );
+}
+
+function StepNo({ n }: { n: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-destructive text-sm font-bold text-destructive-foreground"
+    >
+      {n}
+    </span>
+  );
+}
+
+/** Eigener Notfallkontakt (nur lokal im Browser gespeichert, siehe Einstellungen). */
+function IceContact() {
+  const [info, setInfo] = useState<EmergencyInfo | null>(null);
+  useEffect(() => {
+    setInfo(loadEmergencyInfo());
+  }, []);
+  if (!info) return null;
+  const phone = info.contactPhone.replace(/[^+\d]/g, "");
+  const medical = [
+    info.allergies && `Allergien: ${info.allergies}`,
+    info.conditions && `Vorerkrankungen: ${info.conditions}`,
+    info.medications && `Medikamente: ${info.medications}`,
+    info.bloodType && `Blutgruppe: ${info.bloodType}`,
+  ].filter(Boolean) as string[];
+  if (!phone && medical.length === 0) return null;
+  return (
+    <section aria-label="Meine Notfall-Infos" className="rounded-2xl glass p-4 space-y-2">
+      {phone && (
+        <a
+          href={`tel:${phone}`}
+          className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-background/60 px-4 py-3 font-semibold"
+        >
+          <Phone className="h-4 w-4" /> Notfallkontakt anrufen
+          {info.contactName ? `: ${info.contactName}` : ""}
+        </a>
+      )}
+      {medical.length > 0 && (
+        <div className="text-sm">
+          <div className="text-xs uppercase tracking-wider text-muted-foreground">
+            Für die Sanitäter
+          </div>
+          <ul className="mt-1 space-y-0.5">
+            {medical.map((m) => (
+              <li key={m}>{m}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
   );
 }

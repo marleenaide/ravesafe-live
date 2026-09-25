@@ -6,7 +6,7 @@ import ravesafeLogoUrl from "@/assets/brand/logo-64.webp";
 /**
  * Erst-Onboarding-Modal — erscheint einmal beim ersten App-Start.
  * Bietet drei Wege: KI-geführtes Profil, App-Rundgang, oder später.
- * Versteckt auf /admin*, /reset-password und /onboarding selbst.
+ * Erscheint nur auf der Startseite (nie über Notfall- oder Tool-Seiten).
  */
 
 const SEEN_KEY = "ravesave_welcome_seen";
@@ -14,10 +14,9 @@ const SEEN_KEY = "ravesave_welcome_seen";
 export function WelcomeOnboarding() {
   const router = useRouterState();
   const path = router.location.pathname;
-  const hidden =
-    path.startsWith("/admin") ||
-    path.startsWith("/reset-password") ||
-    path.startsWith("/onboarding");
+  // Nur auf der Startseite: Wer direkt auf /notfall, /mix o. Ä. landet (oft in
+  // Stress), bekommt kein Modal vor den Inhalt geschoben.
+  const hidden = path !== "/";
 
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<"intro" | "tour">("intro");

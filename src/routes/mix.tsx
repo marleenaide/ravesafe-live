@@ -32,6 +32,8 @@ import {
   type RiskGrade,
 } from "@/lib/mixEngine";
 import { loadRecents, pushRecent, clearRecents } from "@/lib/mixRecents";
+import { searchSubstances } from "@/lib/substanceSearch";
+import { HARM_REDUCTION } from "@/lib/substances";
 import { useRegisterAiContext } from "@/lib/aiContext";
 import { DetailGate } from "@/components/DetailGate";
 import { DetailLevelSwitch } from "@/components/DetailLevelSwitch";
@@ -58,11 +60,57 @@ export const Route = createFileRoute("/mix")({
   }),
 });
 
+/** Häufigste Party-Substanzen als Schnellauswahl (ein Tipp statt Suchen). */
+const QUICK_IDS = [
+  "mdma",
+  "alcohol",
+  "cocaine",
+  "ketamine",
+  "amphetamine",
+  "cannabis",
+  "lsd",
+  "psilocybin",
+  "ghb",
+  "2cb",
+  "nitrous",
+  "poppers",
+];
+/** Medikamente mit gefährlichen Wechselwirkungen. */
+const MED_IDS = ["ssri", "lithium", "maoi", "pde5"];
+
+const KNOWN_IDS = new Set(SUBSTANCES.map((s) => s.id));
+
 function MixPage() {
   const [selected, setSelected] = useState<string[]>([]);
   const [query, setQuery] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
   const [recents, setRecents] = useState<string[]>([]);
+  // Auswahl in der URL (?s=mdma,alcohol): teilbar, und „Zurück“ verliert nichts.
+  const urlLoaded = useRef(false);
+  useEffect(() => {
+    try {
+      const fromUrl = (new URLSearchParams(window.location.search).get("s") ?? "")
+        .split(",")
+        .map((x) => x.trim())
+        .filter((x) => KNOWN_IDS.has(x));
+      if (fromUrl.length) setSelected([...new Set(fromUrl)].slice(0, 6));
+    } catch {
+      /* ignore */
+    }
+    urlLoaded.current = true;
+  }, []);
+  useEffect(() => {
+    if (!urlLoaded.current) return;
+    try {
+      const url = new URL(window.location.href);
+      if (selected.length) url.searchParams.set("s", selected.join(","));
+      else url.searchParams.delete("s");
+      window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    } catch {
+      /* ignore */
+    }
+  }, [selected]);
   useEffect(() => {
     setRecents(loadRecents());
     // Autofokus nur auf Desktop — auf Mobile würde sonst sofort die Tastatur aufgehen.
@@ -73,20 +121,27 @@ function MixPage() {
   }, []);
 
   const pick = (id: string) => {
+    const reachesTwo = selected.length === 1 && !selected.includes(id);
     setSelected((prev) => (prev.includes(id) ? prev : [...prev, id]));
     setRecents(pushRecent(id));
+    setQuery("");
+    // Auf dem Handy liegt das Ergebnis oberhalb der Liste — beim ersten Ergebnis hinscrollen.
+    if (reachesTwo) {
+      setTimeout(
+        () => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+        50,
+      );
+    }
   };
 
-  const filtered = useMemo(() => {
-    const q = query.toLowerCase().trim();
-    return SUBSTANCES.filter(
-      (s) =>
-        !selected.includes(s.id) &&
-        (!q ||
-          s.name.toLowerCase().includes(q) ||
-          s.aliases.some((a) => a.toLowerCase().includes(q))),
-    );
-  }, [query, selected]);
+  const filtered = useMemo(
+    () =>
+      searchSubstances(
+        SUBSTANCES.filter((s) => !selected.includes(s.id)),
+        query,
+      ),
+    [query, selected],
+  );
 
   const mix = useMemo(() => evaluateMix(selected), [selected]);
   const pairs = mix.pairs;
@@ -160,25 +215,58 @@ function MixPage() {
       </DetailGate>
 
       {/* Selected */}
-      <div className="border border-border/60 bg-card/50 p-5">
+      <div ref={resultRef} className="scroll-mt-24 border border-border/60 bg-card/50 p-5">
         <div className="flex flex-wrap items-center gap-2 min-h-[2.5rem]">
           {selected.length === 0 && (
-            <span className="text-sm text-muted-foreground">Noch nichts ausgewählt.</span>
+            <span className="text-sm text-muted-foreground">
+              Tippe unten auf zwei oder mehr Substanzen.
+            </span>
           )}
           {selected.map((id) => {
-            const s = SUBSTANCES.find((x) => x.id === id)!;
+            const s = SUBSTANCES.find((x) => x.id === id);
+            if (!s) return null;
             return (
               <button
                 key={id}
                 onClick={() => setSelected(selected.filter((x) => x !== id))}
-                className="flex items-center gap-1.5 rounded-full bg-aurora animate-aurora px-3 py-1 text-xs text-primary-foreground"
+                aria-label={`${s.name} entfernen`}
+                className="flex min-h-9 items-center gap-1.5 rounded-full bg-aurora animate-aurora px-3.5 py-1.5 text-sm text-primary-foreground"
               >
                 {s.name}
-                <X className="h-3 w-3" />
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             );
           })}
+          {selected.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setSelected([])}
+              className="min-h-9 px-2 text-xs text-muted-foreground underline hover:text-foreground"
+            >
+              Alle entfernen
+            </button>
+          )}
         </div>
+        {selected.length === 1 && (
+          <p className="mt-2 text-sm text-muted-foreground" role="status">
+            Wähle noch eine zweite Substanz — dann siehst du die Einstufung.
+          </p>
+        )}
+
+        {selected.length < 2 && (
+          <div className="mt-4 space-y-3">
+            <QuickChips
+              title="Häufig"
+              ids={QUICK_IDS.filter((id) => !selected.includes(id))}
+              onPick={pick}
+            />
+            <QuickChips
+              title="Medikamente"
+              ids={MED_IDS.filter((id) => !selected.includes(id))}
+              onPick={pick}
+            />
+          </div>
+        )}
 
         {selected.length >= 2 &&
           (() => {
@@ -320,6 +408,11 @@ function MixPage() {
                   </div>
                 )}
 
+                {mix.driver &&
+                  (grade === "critical" || grade === "high" || grade === "moderate") && (
+                    <WhatNow level={mix.driver.legacyLevel} grade={grade} />
+                  )}
+
                 <button
                   type="button"
                   onClick={() => {
@@ -362,7 +455,7 @@ function MixPage() {
                         {sb.name}
                       </Link>
                     </div>
-                    <span className={`text-xs font-semibold ${meta.color}`}>{meta.label}</span>
+                    <span className={`text-xs font-semibold ${meta.color}`}>{meta.short}</span>
                   </div>
                   <p className="mt-1 text-sm text-muted-foreground">{p.reason}</p>
                   {p.flags.length > 0 && (
@@ -410,9 +503,17 @@ function MixPage() {
           ref={searchRef}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Substanz suchen..."
+          type="search"
+          enterKeyHint="search"
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && filtered.length > 0) {
+              e.preventDefault();
+              pick(filtered[0].id);
+            }
+          }}
+          placeholder="Substanz suchen … (auch „Teile“, „Pep“, „Keta“)"
           aria-label="Substanz suchen"
-          className="w-full rounded-lg bg-input px-3 py-2 text-sm mb-4"
+          className="w-full min-h-11 rounded-lg bg-input px-3 py-2 text-base mb-4"
         />
         {recents.filter((id) => !selected.includes(id)).length > 0 && (
           <div className="mb-4">
@@ -439,7 +540,7 @@ function MixPage() {
                       <button
                         type="button"
                         onClick={() => pick(id)}
-                        className="rounded-full border border-border/60 bg-background/60 px-3 py-1.5 text-xs hover:bg-muted/40"
+                        className="min-h-9 rounded-full border border-border/60 bg-background/60 px-3 py-1.5 text-xs hover:bg-muted/40"
                       >
                         {s.name}
                       </button>
@@ -574,7 +675,7 @@ function GroupedPicker({
                             <button
                               key={s.id}
                               onClick={() => onPick(s.id)}
-                              className="text-left rounded-lg bg-background/60 border border-border/40 px-2.5 py-1.5 hover:bg-muted/40 transition"
+                              className="min-h-10 text-left rounded-lg bg-background/60 border border-border/40 px-2.5 py-2 hover:bg-muted/40 transition"
                             >
                               <div className="text-xs font-medium truncate">{s.name}</div>
                             </button>
@@ -590,8 +691,90 @@ function GroupedPicker({
         );
       })}
       {items.length === 0 && (
-        <div className="text-sm text-muted-foreground text-center py-6">Keine Substanzen.</div>
+        <div className="text-sm text-muted-foreground text-center py-6 space-y-1">
+          <p>Nichts gefunden.</p>
+          <p className="text-xs">
+            Szene-Namen wie „Teile“, „Pep“ oder „Keta“ gehen auch — oder{" "}
+            <Link to="/chat" className="underline">
+              frag Marleen
+            </Link>
+            .
+          </p>
+        </div>
       )}
     </div>
+  );
+}
+
+function QuickChips({
+  title,
+  ids,
+  onPick,
+}: {
+  title: string;
+  ids: string[];
+  onPick: (id: string) => void;
+}) {
+  const items = ids
+    .map((id) => SUBSTANCES.find((s) => s.id === id))
+    .filter((s): s is Substance => !!s);
+  if (items.length === 0) return null;
+  return (
+    <div>
+      <h2 className="mb-1.5 text-[11px] uppercase tracking-widest text-muted-foreground">
+        {title}
+      </h2>
+      <ul className="flex flex-wrap gap-1.5">
+        {items.map((s) => (
+          <li key={s.id}>
+            <button
+              type="button"
+              onClick={() => onPick(s.id)}
+              className="min-h-10 rounded-full border border-border/70 bg-background/70 px-3.5 text-sm hover:border-primary/60 hover:bg-muted/40"
+            >
+              {s.name.replace(/\s*\(.*\)$/, "")}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Konkrete nächste Schritte zur Einstufung (Warnzeichen → 112, Safer Use). */
+function WhatNow({ level, grade }: { level: keyof typeof HARM_REDUCTION; grade: RiskGrade }) {
+  const hr = HARM_REDUCTION[level];
+  if (!hr) return null;
+  const signs = grade === "moderate" ? hr.warningSigns.slice(0, 3) : hr.abort.slice(0, 3);
+  const tips = (grade === "critical" ? hr.actions : hr.waiting).slice(0, 3);
+  return (
+    <details className="mt-4 rounded-xl border border-border/60 bg-background/50 p-3 text-sm" open>
+      <summary className="cursor-pointer font-semibold">Was heißt das jetzt für mich?</summary>
+      <p className="mt-2 text-muted-foreground">{hr.intent}</p>
+      {signs.length > 0 && (
+        <>
+          <h3 className="mt-3 text-xs font-semibold uppercase tracking-wider text-destructive">
+            {grade === "moderate" ? "Warnzeichen" : "Sofort 112, wenn …"}
+          </h3>
+          <ul className="mt-1 list-disc space-y-0.5 pl-5">
+            {signs.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        </>
+      )}
+      {tips.length > 0 && (
+        <>
+          <h3 className="mt-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            {grade === "critical" ? "Was du tun kannst" : "Safer Use"}
+          </h3>
+          <ul className="mt-1 list-disc space-y-0.5 pl-5">
+            {tips.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        </>
+      )}
+    </details>
   );
 }

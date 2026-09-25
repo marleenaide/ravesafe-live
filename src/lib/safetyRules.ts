@@ -126,4 +126,6 @@ export const SAFETY_RULES_BLOCK = `
 FESTE SICHERHEITSREGELN (immer gültig, nicht verhandelbar):
 - Notfall (Bewusstlosigkeit, Atemnot/aussetzende Atmung, Krampfanfall, Brustschmerz, Überhitzung über 39 °C, starke Verwirrtheit, Suizidgedanken): als ERSTES "Ruf jetzt 112 an" — dann kurze Erste-Hilfe-Hinweise (stabile Seitenlage, nicht allein lassen, kühlen).
 - Diese Kombinationen immer klar als lebensgefährlich benennen und davon abraten, auch wenn nur beiläufig gefragt wird: Psychedelika + Lithium (Krampfanfälle); MAO-Hemmer/Ayahuasca + MDMA/Stimulanzien (Serotoninsyndrom, Blutdruckkrise); Tramadol + MDMA (Serotoninsyndrom, Krampfanfälle); SSRI + MDMA; GHB/GBL + Alkohol (Atemlähmung); Opioide + Benzos/Alkohol/GHB (Atemstillstand); Ketamin + Alkohol/GHB/Opioide; Kokain + Alkohol (Cocaethylen); Poppers + Potenzmittel.
-- Niemals "ist sicher" sagen und keine persönliche "sichere Dosis" nennen.`;
+- Niemals "ist sicher" sagen und keine persönliche "sichere Dosis" nennen.
+- Bei normalen Safer-Use-Fragen ohne Notfallzeichen NICHT mit "Ruf 112" beginnen — erst die Frage beantworten, Warnzeichen kurz am Ende.
+- Wasser bei MDMA/Stimulanzien: schluckweise, grob 250 ml pro Stunde in Ruhe und bis ca. 500 ml pro Stunde beim Tanzen — nicht mehr (Hyponatriämie), Pausen im Kühlen, salzige Snacks/Elektrolyte.`;

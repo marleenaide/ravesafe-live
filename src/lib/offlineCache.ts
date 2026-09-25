@@ -16,10 +16,21 @@
 const READY_KEY = "rs_offline_ready_v1";
 const READY_AT_KEY = "rs_offline_ready_at_v1";
 
-const OFFLINE_ROUTES = ["/substances", "/mix", "/checkliste", "/risks", "/akut", "/notfall"];
+const OFFLINE_ROUTES = [
+  "/notfall",
+  "/mix",
+  "/akut",
+  "/substances",
+  "/substances/mdma",
+  "/checkliste",
+  "/aftercare",
+  "/risks",
+];
 
 export function isOfflineReady(): boolean {
   if (typeof window === "undefined") return false;
+  // Aktiver Service Worker = Kernseiten sind gespeichert.
+  if (navigator.serviceWorker?.controller) return true;
   try {
     return localStorage.getItem(READY_KEY) === "1";
   } catch {
@@ -49,10 +60,9 @@ export async function preloadOffline(
 
   for (const path of OFFLINE_ROUTES) {
     try {
-      // Trigger HTML fetch — Vite SSR returns the same shell, but the
-      // browser caches the HTTP response and any subsequently requested
-      // JS chunks for that route.
-      await fetch(path, { credentials: "same-origin" });
+      // Läuft über den Service Worker (/sw.js): Er speichert die Seite samt
+      // JS/CSS-Dateien, damit sie ohne Netz geöffnet werden kann.
+      await fetch(path, { credentials: "same-origin", headers: { Accept: "text/html" } });
     } catch {
       /* offline mid-preload → skip */
     }

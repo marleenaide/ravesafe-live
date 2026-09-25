@@ -280,6 +280,12 @@ function AkutPage() {
                       <li key={i}>{f}</li>
                     ))}
                   </ul>
+                  <a
+                    href="tel:112"
+                    className="mt-1 inline-flex min-h-10 items-center gap-2 rounded-full bg-destructive px-4 text-sm font-semibold text-destructive-foreground"
+                  >
+                    <Phone className="h-4 w-4" /> 112 anrufen
+                  </a>
                 </div>
               )}
             </article>
