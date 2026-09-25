@@ -1,8 +1,11 @@
 #!/usr/bin/env node
 /**
- * Re-embeds all rows in public.ai_knowledge with the Google Gemini embedding
- * model used by the app (gemini-embedding-001, 3072 dims), e.g. after moving
- * away from the Lovable AI gateway or to a new Supabase project.
+ * Re-embeds rows in public.ai_knowledge with the Google Gemini embedding
+ * model used by the app (gemini-embedding-2, 3072 dims), e.g. after a model
+ * change or a move to a new Supabase project. The stored tag
+ * (model_version / checksum prefix) is "google/gemini-embedding-2" — the same
+ * vectors the former gateway produced, so existing rows stay valid.
+ * Free tier: ~1000 embedding requests per day and model.
  *
  * Usage:
  *   SUPABASE_URL=https://<ref>.supabase.co \
@@ -24,7 +27,8 @@
 import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 
-const MODEL = "gemini-embedding-001"; // keep in sync with KNOWLEDGE_MODEL
+const MODEL = "google/gemini-embedding-2"; // keep in sync with KNOWLEDGE_MODEL (tag)
+const API_MODEL = "gemini-embedding-2"; // keep in sync with KNOWLEDGE_API_MODEL
 const DIMENSIONS = 3072; // ai_knowledge.embedding vector(3072)
 const API = "https://generativelanguage.googleapis.com/v1beta";
 
@@ -58,12 +62,12 @@ const sha256 = (text) => createHash("sha256").update(text).digest("hex");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function embedBatch(texts, attempt = 1) {
-  const res = await fetch(`${API}/models/${MODEL}:batchEmbedContents`, {
+  const res = await fetch(`${API}/models/${API_MODEL}:batchEmbedContents`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI_KEY },
     body: JSON.stringify({
       requests: texts.map((text) => ({
-        model: `models/${MODEL}`,
+        model: `models/${API_MODEL}`,
         content: { parts: [{ text }] },
         taskType: "RETRIEVAL_DOCUMENT",
         outputDimensionality: DIMENSIONS,
@@ -111,7 +115,7 @@ async function loadRows() {
 
 const rows = await loadRows();
 console.log(
-  `${rows.length} row(s) to re-embed with ${MODEL} (${DIMENSIONS} dims)${onlyStale ? " [only stale]" : ""}.`,
+  `${rows.length} row(s) to re-embed with ${API_MODEL} (${DIMENSIONS} dims)${onlyStale ? " [only stale]" : ""}.`,
 );
 if (dryRun || rows.length === 0) process.exit(0);
 
