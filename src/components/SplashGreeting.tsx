@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useText } from "@/lib/i18n";
-import ravesafeLogo from "@/assets/ravesafe-logo.png.asset.json";
+import ravesafeLogoUrl from "@/assets/ravesafe-logo.png";
 
 /**
  * Kurze Begrüßungs-Animation beim App-Start (einmal pro Browser-Session).
@@ -75,7 +75,7 @@ export function SplashGreeting() {
     >
       <div className="pointer-events-none relative w-full max-w-md px-8 animate-fade-in">
         <img
-          src={ravesafeLogo.url}
+          src={ravesafeLogoUrl}
           alt=""
           width={80}
           height={80}
