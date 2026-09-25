@@ -1,25 +1,81 @@
-# RaveSave
+# RaveSafe
 
-RaveSave is a harm-reduction web application for safer nightlife and informed decisions.
+RaveSafe is a harm-reduction web application for safer nightlife and informed decisions.
+
+Stack: [TanStack Start](https://tanstack.com/start) (React 19, Vite 7) · [Nitro](https://nitro.build) server ·
+[Supabase](https://supabase.com) (Postgres, Auth, pgvector) · deployed on [Vercel](https://vercel.com).
+
+## Requirements
+
+- Node.js **22+**
+- npm or [Bun](https://bun.sh) (the committed lockfile is `bun.lock`; CI and Vercel use Bun)
 
 ## Development
 
 ```bash
-npm ci
-npm run dev
+bun install        # or: npm install
+cp .env.example .env   # fill in at least the Supabase values
+bun run dev        # http://localhost:8080
 ```
 
-Copy `.env.example` to `.env` locally and fill in the required values. Never commit `.env` files or production credentials.
+Never commit `.env` files or production credentials.
 
 ## Verification
 
 ```bash
 npm run lint
-npm run build
+npm run typecheck
+NITRO_PRESET=vercel npm run build   # writes .vercel/output (Build Output API v3)
 ```
 
-## Deployment
+Without `NITRO_PRESET`, Nitro auto-detects the platform (Vercel sets it automatically; locally it
+builds a Node server into `.output/`, start it with `node .output/server/index.mjs`).
 
-Production deployments should be configured in Vercel with the required environment variables. For the custom domain, add the domain in Vercel and configure the DNS records at the domain provider. DNS and deployment-provider settings are external to this repository.
+## Deployment (Vercel)
+
+1. Import the GitHub repository in Vercel. The framework preset should be detected as
+   _TanStack Start_ (Nitro applies its `vercel` preset automatically and emits `.vercel/output`) —
+   no `vercel.json` needed. Node.js version: 22.x.
+2. Add the environment variables from [`.env.example`](.env.example) under
+   _Project → Settings → Environment Variables_. `VITE_*` values are baked into the client at build
+   time, so redeploy after changing them.
+3. Custom domain: add it in Vercel and configure the DNS records at the domain provider.
+
+### Required environment variables
+
+| Variable                        | Scope           | Purpose                       |
+| ------------------------------- | --------------- | ----------------------------- |
+| `VITE_SUPABASE_URL`             | build + server  | Supabase project URL          |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | build + server  | Supabase publishable/anon key |
+| `SUPABASE_SERVICE_ROLE_KEY`     | server (secret) | Admin/server-side DB access   |
+| `ADMIN_ACCESS_KEY`              | server (secret) | Admin login                   |
+
+Recommended: `VITE_SUPABASE_PROJECT_ID` (MCP OAuth issuer; derived from the URL if missing),
+`ADMIN_SESSION_SECRET`, and at least one AI key (`GROQ_API_KEY` and/or `OPENAI_API_KEY`).
+Optional: `AI_GATEWAY_BASE_URL` + `AI_GATEWAY_API_KEY` (+ `AI_GATEWAY_MODEL`), `GEMINI_API_KEY`
+(knowledge embeddings), `ELEVENLABS_API_KEY` / `ELEVENLABS_AGENT_ID` (voice), `GITHUB_TOKEN`,
+`SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY` (server overrides), `VITE_CUSTOM_TTS_URL`,
+`VITE_GITHUB_REPO`. Features degrade gracefully when optional keys are missing.
+
+### AI providers
+
+- **Chat / Akuthilfe / Admin-Copilot:** Groq (primary) → OpenAI → optional OpenAI-compatible gateway.
+  The provider can be pinned in the admin panel (KI tab).
+- **Text-to-speech (`/api/tts`):** ElevenLabs → OpenAI TTS → client falls back to the browser voice.
+- **Embeddings (Marleen-Training):** Google Gemini `gemini-embedding-001` with 3072 dimensions
+  (matches `ai_knowledge.embedding vector(3072)`).
+
+### Supabase setup
+
+- Apply the migrations in `supabase/migrations` to the new project (`supabase link` + `supabase db push`).
+- MCP (`/mcp`) uses Supabase Auth as OAuth 2.1 server: enable the OAuth server in the Supabase
+  dashboard, use asymmetric JWT signing keys (JWKS), and set the authorization/consent path to
+  `https://<your-domain>/oauth/consent`.
+- After migrating data (or switching the embedding model) re-embed the knowledge base:
+
+  ```bash
+  SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... GEMINI_API_KEY=... \
+    node scripts/reembed-knowledge.mjs          # --dry-run / --only-stale available
+  ```
 
 See `SECURITY.md` for credential handling and vulnerability reporting guidance.

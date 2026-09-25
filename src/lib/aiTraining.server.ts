@@ -339,11 +339,7 @@ export async function buildCorpus(sources: TrainingSource[]): Promise<Doc[]> {
 export type EmbedTaskType = "RETRIEVAL_DOCUMENT" | "RETRIEVAL_QUERY";
 
 function geminiApiKey(): string {
-  const key = (
-    process.env.GEMINI_API_KEY ||
-    process.env.GOOGLE_GENERATIVE_AI_API_KEY ||
-    ""
-  ).trim();
+  const key = (process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY || "").trim();
   if (!key) throw new Error("KI-Schlüssel fehlt (GEMINI_API_KEY). Training nicht möglich.");
   return key;
 }

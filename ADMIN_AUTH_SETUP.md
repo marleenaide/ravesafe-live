@@ -43,7 +43,8 @@ Create a `.env` file in the project root:
 
 ```env
 VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your-anon-key-here
+VITE_SUPABASE_PUBLISHABLE_KEY=your-anon-key-here
+VITE_SUPABASE_PROJECT_ID=your-project-ref
 ```
 
 #### Vercel Deployment:
@@ -52,13 +53,13 @@ VITE_SUPABASE_ANON_KEY=your-anon-key-here
 2. Navigate to **Settings → Environment Variables**
 3. Add these variables:
    - `VITE_SUPABASE_URL` = Your Supabase project URL
-   - `VITE_SUPABASE_ANON_KEY` = Your anon/public key
+   - `VITE_SUPABASE_PUBLISHABLE_KEY` = Your anon/public key
 
 **Find your Supabase credentials:**
 
 - Go to **Settings → API** in Supabase
 - **Project URL** → `VITE_SUPABASE_URL`
-- **anon public** key → `VITE_SUPABASE_ANON_KEY`
+- **anon public** key → `VITE_SUPABASE_PUBLISHABLE_KEY`
 
 ### 3. Deploy
 

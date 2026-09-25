@@ -1,4 +1,4 @@
-// Plain TanStack Start + Vite config (no Lovable wrapper).
+// Plain TanStack Start + Vite config.
 // Deployment: Nitro. On Vercel the `vercel` preset is picked automatically
 // (or explicitly via NITRO_PRESET=vercel); locally Nitro defaults to node-server.
 import { defineConfig, loadEnv } from "vite";
