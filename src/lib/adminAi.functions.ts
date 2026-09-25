@@ -68,7 +68,10 @@ export const adminUpdateAiSettings = createServerFn({ method: "POST" })
     await requireAdminSession();
 
     const clean = normalizeAiSettings(data);
-    if (clean.provider === "groq" && !(await (await import("@/lib/resolveAiKey.server")).resolveGroqApiKey())) {
+    if (
+      clean.provider === "groq" &&
+      !(await (await import("@/lib/resolveAiKey.server")).resolveGroqApiKey())
+    ) {
       throw new Error(
         "Kein Groq-Key hinterlegt — wähle „Automatisch“ oder trage GROQ_API_KEY ein.",
       );
@@ -82,9 +85,7 @@ export const adminUpdateAiSettings = createServerFn({ method: "POST" })
       clean.provider === "openai" &&
       !(await (await import("@/lib/resolveAiKey.server")).resolveOpenAiApiKey())
     ) {
-      throw new Error(
-        "Kein ChatGPT-Schlüssel hinterlegt — trage ihn unter „Keys & Zugänge“ ein.",
-      );
+      throw new Error("Kein ChatGPT-Schlüssel hinterlegt — trage ihn unter „Keys & Zugänge“ ein.");
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -179,19 +180,23 @@ export const adminTestAiSettings = createServerFn({ method: "POST" })
     }
 
     try {
+      const model = await (
+        await import("@/lib/aiSettings.server")
+      ).resolveGroqModel(groqKey, data.model);
+      const { groqExtras } = await import("@/lib/aiProviders.server");
       const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: { Authorization: `Bearer ${groqKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: await (
-            await import("@/lib/aiSettings.server")
-          ).resolveGroqModel(groqKey, data.model),
-          max_tokens: 40,
+          model,
+          ...groqExtras(model),
+          max_tokens: 200,
           messages: [
             { role: "system", content: "Antworte in genau einem kurzen deutschen Satz." },
             { role: "user", content: "Sag kurz Hallo als Marleen." },
           ],
         }),
+        signal: AbortSignal.timeout(20_000),
       });
       if (!res.ok) {
         console.error("[AdminAi] groq test failed", res.status);

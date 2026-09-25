@@ -1,10 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { guardRequestPersistent } from "@/lib/apiGuard";
-import { loadAiSettings, isGroqHealthy, resolveGroqModel } from "@/lib/aiSettings.server";
 import { resolveGroqApiKey, resolveOpenAiApiKey } from "@/lib/resolveAiKey.server";
-import { GROQ_BASE_URL } from "@/lib/groq-provider";
-import { OPENAI_BASE_URL, OPENAI_DEFAULT_MODEL } from "@/lib/openai-provider";
 import { getAiGatewayConfig } from "@/lib/ai-gateway";
+import {
+  AllProvidersFailedError,
+  buildProviderChain,
+  chatCompletionWithFallback,
+} from "@/lib/aiProviders.server";
 
 const SYSTEM_PROMPT = `Du bist Marleen, eine ruhige, evidenzbasierte Harm-Reduction-Begleiterin in der App "RaveSafe".
 Eine Person beschreibt eine akute Situation auf einem Rave / im Konsumkontext. Sie ist (noch) kein medizinischer Notfall — sonst würden wir sofort 112 sagen.
@@ -129,97 +131,58 @@ export const Route = createFileRoute("/api/akut-coach")({
                 ? "\n\nAntwort-Tiefe = MEHR: Mechanismus / Setting-Effekt darf in 'deeper' kurz erklärt werden."
                 : "\n\nAntwort-Tiefe = EXPERTE: 'deeper' darf pharmakologisch / physiologisch konkret werden (Rezeptoren, Vagus, Sympathikus, Halbwertszeit).";
 
-          // Bevorzugt das kostenfreie Modell (Groq, Admin-Einstellung). Fallback
-          // auf OpenAI (eigener Key) und zuletzt auf den optionalen
-          // OpenAI-kompatiblen Gateway, wenn der Free-Anbieter nicht erreichbar ist.
-          const aiSettings = await loadAiSettings();
-          const p = aiSettings.provider;
-          const attempts: { url: string; key: string; model: string }[] = [];
-          if (p !== "gateway" && groqKey && (await isGroqHealthy(groqKey))) {
-            attempts.push({
-              url: `${GROQ_BASE_URL}/chat/completions`,
-              key: groqKey,
-              model: await resolveGroqModel(groqKey, aiSettings.model),
-            });
-          }
-          if ((p === "auto" || p === "openai") && openaiKey) {
-            attempts.push({
-              url: `${OPENAI_BASE_URL}/chat/completions`,
-              key: openaiKey,
-              model: aiSettings.model?.startsWith("gpt-") ? aiSettings.model : OPENAI_DEFAULT_MODEL,
-            });
-          }
-          if ((p === "auto" || p === "gateway") && gateway) {
-            attempts.push({
-              url: `${gateway.baseURL}/chat/completions`,
-              key: gateway.apiKey,
-              model: gateway.model || aiSettings.fallback_model,
-            });
-          }
+          // Kaskade über alle verfügbaren Groq-Modelle, dann OpenAI/Gateway.
+          const attempts = await buildProviderChain();
           if (attempts.length === 0) {
             return new Response(JSON.stringify({ error: "unavailable" }), {
               status: 503,
               headers: { "Content-Type": "application/json" },
             });
           }
-
-          let resp: Response | null = null;
-          for (const attempt of attempts) {
-            try {
-              resp = await fetch(attempt.url, {
-                method: "POST",
-                headers: {
-                  Authorization: `Bearer ${attempt.key}`,
-                  "Content-Type": "application/json",
+          const toolArgs = (json: { choices?: { message?: { tool_calls?: unknown[] } }[] }) =>
+            (
+              json.choices?.[0]?.message?.tool_calls?.[0] as
+                { function?: { arguments?: string } } | undefined
+            )?.function?.arguments;
+          let args: string | undefined;
+          try {
+            const r = await chatCompletionWithFallback(
+              {
+                messages: [
+                  { role: "system", content: SYSTEM_PROMPT + modeHint },
+                  { role: "user", content: userPrompt },
+                ],
+                tools: [TOOL],
+                tool_choice: { type: "function", function: { name: "akut_advice" } },
+                max_tokens: 1500,
+              },
+              {
+                attempts,
+                timeoutMs: 20_000,
+                tag: "akut-coach",
+                accept: (json) => {
+                  const a = toolArgs(json);
+                  if (!a) return false;
+                  try {
+                    JSON.parse(a);
+                    return true;
+                  } catch {
+                    return false;
+                  }
                 },
-                body: JSON.stringify({
-                  model: attempt.model,
-                  messages: [
-                    { role: "system", content: SYSTEM_PROMPT + modeHint },
-                    { role: "user", content: userPrompt },
-                  ],
-                  tools: [TOOL],
-                  tool_choice: { type: "function", function: { name: "akut_advice" } },
-                }),
-              });
-            } catch (e) {
-              console.warn("[akut-coach] provider fetch failed", e);
-              resp = null;
-              continue;
+              },
+            );
+            args = toolArgs(r.json);
+          } catch (e) {
+            if (e instanceof AllProvidersFailedError) {
+              const status = e.detail.status === 429 ? 429 : 503;
+              return new Response(
+                JSON.stringify({ error: status === 429 ? "rate_limit" : "unavailable" }),
+                { status, headers: { "Content-Type": "application/json" } },
+              );
             }
-            if (resp.ok) break;
+            throw e;
           }
-
-          if (!resp) {
-            return new Response(JSON.stringify({ error: "gateway_error" }), {
-              status: 500,
-              headers: { "Content-Type": "application/json" },
-            });
-          }
-
-          if (!resp.ok) {
-            if (resp.status === 429)
-              return new Response(JSON.stringify({ error: "rate_limit" }), {
-                status: 429,
-                headers: { "Content-Type": "application/json" },
-              });
-            if (resp.status === 402)
-              return new Response(JSON.stringify({ error: "credits" }), {
-                status: 402,
-                headers: { "Content-Type": "application/json" },
-              });
-            const t = await resp.text();
-            console.error("[akut-coach] gateway error", resp.status, t);
-            return new Response(JSON.stringify({ error: "gateway_error" }), {
-              status: 500,
-              headers: { "Content-Type": "application/json" },
-            });
-          }
-
-          const data = (await resp.json()) as {
-            choices?: { message?: { tool_calls?: { function?: { arguments?: string } }[] } }[];
-          };
-          const args = data.choices?.[0]?.message?.tool_calls?.[0]?.function?.arguments;
           if (!args) {
             return new Response(JSON.stringify({ error: "no_tool_call" }), {
               status: 500,

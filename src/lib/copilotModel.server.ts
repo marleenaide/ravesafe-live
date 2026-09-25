@@ -4,21 +4,18 @@
  * Provider-Kaskade: Groq (kostenfrei) -> OpenAI (eigener Key) -> optionaler
  * OpenAI-kompatibler Gateway (AI_GATEWAY_*) -> Fehler mit verständlicher Erklärung. Secrets bleiben ausschließlich serverseitig.
  */
-import { loadAiSettings, isGroqHealthy, resolveGroqModel } from "@/lib/aiSettings.server";
-import { resolveGroqApiKey, resolveOpenAiApiKey } from "@/lib/resolveAiKey.server";
-import { GROQ_BASE_URL, GROQ_DEFAULT_MODEL } from "@/lib/groq-provider";
-import { OPENAI_BASE_URL, OPENAI_DEFAULT_MODEL } from "@/lib/openai-provider";
 import { CHANGE_TOOLS, OPENAI_TOOLS } from "@/lib/copilotTools.server";
-import { getAiGatewayConfig } from "@/lib/ai-gateway";
+import {
+  AllProvidersFailedError,
+  buildProviderChain,
+  chatCompletionWithFallback,
+} from "@/lib/aiProviders.server";
 
 export type ToolCall = { id?: string; function?: { name?: string; arguments?: string } };
 
 export type ModelAttempt = {
   provider: "groq" | "gateway" | "openai";
-  url: string;
-  headers: Record<string, string>;
   model: string;
-  extra?: Record<string, unknown>;
 };
 
 export class CopilotProviderError extends Error {
@@ -31,39 +28,9 @@ export class CopilotProviderError extends Error {
   }
 }
 
+/** Kaskade (nur Anbieter + Modell, ohne Schlüssel) — z. B. für den Selbsttest. */
 export async function buildAttempts(): Promise<ModelAttempt[]> {
-  const settings = await loadAiSettings();
-  const p = settings.provider;
-  const groqKey = await resolveGroqApiKey();
-  const openaiKey = await resolveOpenAiApiKey();
-  const gateway = getAiGatewayConfig();
-  const attempts: ModelAttempt[] = [];
-
-  if ((p === "auto" || p === "groq") && groqKey && (await isGroqHealthy(groqKey))) {
-    attempts.push({
-      provider: "groq",
-      url: `${GROQ_BASE_URL}/chat/completions`,
-      headers: { Authorization: `Bearer ${groqKey}`, "Content-Type": "application/json" },
-      model: await resolveGroqModel(groqKey, settings.model || GROQ_DEFAULT_MODEL),
-    });
-  }
-  if ((p === "auto" || p === "openai") && openaiKey) {
-    attempts.push({
-      provider: "openai",
-      url: `${OPENAI_BASE_URL}/chat/completions`,
-      headers: { Authorization: `Bearer ${openaiKey}`, "Content-Type": "application/json" },
-      model: settings.model?.startsWith("gpt-") ? settings.model : OPENAI_DEFAULT_MODEL,
-    });
-  }
-  if ((p === "auto" || p === "gateway") && gateway) {
-    attempts.push({
-      provider: "gateway",
-      url: `${gateway.baseURL}/chat/completions`,
-      headers: { Authorization: `Bearer ${gateway.apiKey}`, "Content-Type": "application/json" },
-      model: gateway.model || settings.fallback_model,
-    });
-  }
-  return attempts;
+  return (await buildProviderChain()).map((a) => ({ provider: a.provider, model: a.model }));
 }
 
 export type ModelResult = {
@@ -73,9 +40,70 @@ export type ModelResult = {
   model: string;
 };
 
-/** Ein Modell-Aufruf mit Provider-Kaskade. `withTools=false` für reine Analysen. */
+type Msg = { role: string; content: string };
+
+/**
+ * Token-Budget für Groq free (~8k Tokens/Minute pro Modell, inkl. Tools und
+ * Antwort). Grob 1 Token ≈ 3 Zeichen (Deutsch/JSON, eher konservativ).
+ * Systemregeln bleiben immer vollständig, Projektkontext wird gekürzt, der
+ * Verlauf auf die letzten Nachrichten begrenzt und notfalls von alt nach neu
+ * verworfen; die aktuelle Anfrage bleibt immer erhalten.
+ */
+export const STUDIO_BUDGET_CHARS = 12_000;
+const STUDIO_BUDGET_WITH_TOOLS = 9_500;
+const CONTEXT_MAX_CHARS = 5_000;
+const HISTORY_MAX_MESSAGES = 10;
+const HISTORY_MSG_MAX_CHARS = 1_200;
+const LAST_MSG_MAX_CHARS = 3_000;
+
+const cut = (t: string, n: number) => (t.length > n ? `${t.slice(0, n)} … [gekürzt]` : t);
+
+export function fitToBudget(messages: Msg[], budget: number): Msg[] {
+  if (messages.length === 0) return messages;
+  const lead: Msg[] = [];
+  let i = 0;
+  // Führende System-Nachrichten: erste (Regeln) vollständig, weitere gekürzt.
+  while (i < messages.length && messages[i].role === "system") {
+    const m = messages[i];
+    lead.push(
+      lead.length === 0
+        ? m
+        : {
+            ...m,
+            content: cut(
+              m.content,
+              Math.min(CONTEXT_MAX_CHARS, Math.max(1500, Math.floor(budget * 0.4))),
+            ),
+          },
+    );
+    i++;
+  }
+  const rest = messages.slice(i);
+  if (rest.length === 0) return lead;
+  const last = rest[rest.length - 1];
+  const tailMsg = { ...last, content: cut(last.content, LAST_MSG_MAX_CHARS) };
+  let history = rest
+    .slice(0, -1)
+    .slice(-HISTORY_MAX_MESSAGES)
+    .map((m) => ({ ...m, content: cut(m.content, HISTORY_MSG_MAX_CHARS) }));
+  const size = (arr: Msg[]) => arr.reduce((n, m) => n + m.content.length + 16, 0);
+  const fixed = size(lead) + size([tailMsg]);
+  while (history.length > 0 && fixed + size(history) > budget) history = history.slice(1);
+  // Verlauf soll nicht mit einer Assistant-Antwort ohne zugehörige Frage beginnen.
+  while (
+    history.length > 0 &&
+    history[0].role === "assistant" &&
+    history.length > 1 &&
+    history[1].role !== "user"
+  ) {
+    history = history.slice(1);
+  }
+  return [...lead, ...history, tailMsg];
+}
+
+/** Ein Modell-Aufruf mit Provider-/Modell-Kaskade. `withTools=false` für reine Analysen. */
 export async function callModel(
-  messages: { role: string; content: string }[],
+  messages: Msg[],
   opts: {
     withTools?: boolean;
     temperature?: number;
@@ -83,66 +111,63 @@ export async function callModel(
     toolMode?: "auto" | "change";
   } = {},
 ): Promise<ModelResult> {
-  const attempts = await buildAttempts();
+  const attempts = await buildProviderChain();
   if (attempts.length === 0) {
     throw new CopilotProviderError(
       "Kein KI-Anbieter verfügbar. Manuelle Regler und Editoren funktionieren weiterhin.",
       { provider: "keiner", fallbackAvailable: false },
     );
   }
+  const withTools = opts.withTools !== false;
+  let budget = withTools ? STUDIO_BUDGET_WITH_TOOLS : STUDIO_BUDGET_CHARS;
+  const toolPart = !withTools
+    ? {}
+    : opts.toolMode === "change"
+      ? { tools: CHANGE_TOOLS, tool_choice: "required" }
+      : { tools: OPENAI_TOOLS, tool_choice: "auto" };
 
-  let lastMessage = "KI nicht erreichbar";
-  let lastProvider = attempts[0].provider;
-  let lastStatus: number | undefined;
-
-  for (const a of attempts) {
-    lastProvider = a.provider;
-    try {
-      const res = await fetch(a.url, {
-        method: "POST",
-        headers: a.headers,
-        body: JSON.stringify({
-          model: a.model,
-          messages,
-          ...(opts.withTools === false
-            ? {}
-            : opts.toolMode === "change"
-              ? { tools: CHANGE_TOOLS, tool_choice: "required" }
-              : { tools: OPENAI_TOOLS, tool_choice: "auto" }),
-          temperature: opts.temperature ?? 0.2,
-          ...(a.extra ?? {}),
-        }),
-      });
-      if (!res.ok) {
-        lastStatus = res.status;
-        lastMessage =
-          res.status === 429
-            ? "Zu viele Anfragen an den KI-Anbieter — bitte kurz warten."
-            : res.status === 402
-              ? "Das KI-Guthaben des Anbieters ist aufgebraucht."
-              : `Der KI-Anbieter antwortet nicht (Status ${res.status}).`;
-        continue;
-      }
-      const json = (await res.json()) as {
-        choices?: { message?: { content?: string | null; tool_calls?: ToolCall[] } }[];
-      };
-      const msg = json.choices?.[0]?.message;
-      return {
-        content: msg?.content ?? "",
-        toolCalls: msg?.tool_calls ?? [],
-        provider: a.provider,
-        model: a.model,
-      };
-    } catch {
-      lastMessage = "Der KI-Anbieter ist momentan nicht erreichbar.";
+  try {
+    const r = await chatCompletionWithFallback(
+      {
+        messages: fitToBudget(messages, budget),
+        ...toolPart,
+        temperature: opts.temperature ?? 0.2,
+        max_tokens: 2000,
+      },
+      {
+        attempts,
+        timeoutMs: 25_000,
+        tag: "studio",
+        accept: (json) => {
+          const msg = json.choices?.[0]?.message;
+          return !!(msg && ((msg.content ?? "").trim() || (msg.tool_calls ?? []).length));
+        },
+        shrink: (body) => {
+          budget = Math.floor(budget / 2);
+          return { ...body, messages: fitToBudget(messages, budget) };
+        },
+      },
+    );
+    const msg = r.json.choices?.[0]?.message;
+    return {
+      content: msg?.content ?? "",
+      toolCalls: (msg?.tool_calls ?? []) as ToolCall[],
+      provider: r.provider,
+      model: r.model,
+    };
+  } catch (e) {
+    if (e instanceof AllProvidersFailedError) {
+      throw new CopilotProviderError(
+        `Marleen ist gerade überlastet (alle ${e.detail.attempts} Modelle/Anbieter ausgelastet oder nicht erreichbar). Bitte in einer Minute erneut versuchen — manuelle Regler und Editoren funktionieren weiterhin. Letzter Fehler: ${e.message}`,
+        {
+          provider: e.detail.provider,
+          status: e.detail.status,
+          fallbackAvailable: e.detail.attempts > 1,
+        },
+      );
     }
+    throw e;
   }
-
-  throw new CopilotProviderError(lastMessage, {
-    provider: lastProvider,
-    status: lastStatus,
-    fallbackAvailable: attempts.length > 1,
-  });
 }
 
 export const COPILOT_SYSTEM = `Du bist der Admin-Copilot von "RaveSafe" — ein technischer und redaktioneller Co-Administrator.

@@ -205,15 +205,26 @@ export const copilotPlan = createServerFn({ method: "POST" })
           .select("role, content")
           .eq("conversation_id", data.conversationId)
           .in("role", ["user", "assistant"])
-          .order("created_at", { ascending: true })
-          .limit(24)
+          // Neueste zuerst holen (sonst landen bei langen Chats die ältesten
+          // Nachrichten im Prompt), danach chronologisch sortieren.
+          .order("created_at", { ascending: false })
+          .limit(12)
       : { data: [] as { role: string; content: string }[] };
-    const priorMessages = (history.data ?? [])
-      .slice(-20)
-      .map((message) => ({
-        role: message.role === "assistant" ? "assistant" : "user",
-        content: String(message.content).slice(0, 4000),
-      }));
+    const recent = [...(history.data ?? [])].reverse();
+    // Die gerade gespeicherte aktuelle Anfrage nicht doppelt senden.
+    const lastStored = recent[recent.length - 1];
+    if (
+      lastStored &&
+      lastStored.role === "user" &&
+      String(lastStored.content).startsWith(data.prompt)
+    ) {
+      recent.pop();
+    }
+    // Weitere Kürzung aufs Token-Budget übernimmt callModel (fitToBudget).
+    const priorMessages = recent.map((message) => ({
+      role: message.role === "assistant" ? "assistant" : "user",
+      content: String(message.content).slice(0, 1500),
+    }));
 
     let result;
     try {
@@ -293,18 +304,18 @@ export const copilotPlan = createServerFn({ method: "POST" })
                     : toolName === "set_interaction_override"
                       ? `mix.${[String(a.slug_a), String(a.slug_b)].sort().join("+")}`
                       : toolName === "set_ai_setting"
-                      ? `kiopt.${a.field}`
-                      : "ki.regeln";
+                        ? `kiopt.${a.field}`
+                        : "ki.regeln";
         const newValue =
           toolName === "set_feature_flag"
             ? String(a.enabled)
             : toolName === "set_interaction_override"
               ? `${String(a.level)}: ${String(a.reason ?? "")}`
               : toolName === "set_site_content"
-              ? String(a.content)
-              : toolName === "update_ai_rules"
-                ? JSON.stringify(a)
-                : String(a.value);
+                ? String(a.content)
+                : toolName === "update_ai_rules"
+                  ? JSON.stringify(a)
+                  : String(a.value);
         raw.push({
           tool: toolName,
           target,
@@ -623,7 +634,7 @@ export const copilotSelfCheck = createServerFn({ method: "GET" }).handler(
       label: "KI-Anbieter",
       status: attempts.length ? "ok" : groqKey || fallbackKey ? "warn" : "fail",
       detail: attempts.length
-        ? `Kaskade: ${attempts.map((a) => a.provider).join(" → ")} → Offline-Nachricht`
+        ? `Kaskade: ${attempts.map((a) => `${a.provider}:${a.model}`).join(" → ")} → Offline-Nachricht`
         : "Kein Anbieter erreichbar — manuelle Regler funktionieren weiterhin.",
       ...(attempts.length
         ? {}
@@ -640,7 +651,7 @@ export const copilotSelfCheck = createServerFn({ method: "GET" }).handler(
       status: fallbackKey ? "ok" : "warn",
       detail: fallbackKey
         ? `Fallback hinterlegt: ${[openaiKey && "ChatGPT (OpenAI)", gatewayKey && "KI-Gateway"].filter(Boolean).join(", ")}.`
-        : "Kein Fallback-Anbieter — bei Groq-Ausfall bleibt nur die Offline-Nachricht.",
+        : `Kein zweiter Anbieter — Groq-Modellkaskade mit ${attempts.filter((a) => a.provider === "groq").length} Modellen aktiv; bei komplettem Groq-Ausfall bleibt nur die Offline-Nachricht.`,
     });
 
     try {

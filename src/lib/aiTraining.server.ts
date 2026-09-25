@@ -44,7 +44,6 @@ export const SOURCE_LABEL: Record<TrainingSource, string> = {
   post: "Erfahrungsberichte",
 };
 
-
 export type Doc = {
   source: TrainingSource;
   source_id: string;
@@ -276,8 +275,6 @@ export async function buildCorpus(sources: TrainingSource[]): Promise<Doc[]> {
       );
     }
   }
-
-
 
   if (sources.includes("site_content")) {
     const { data } = await supabaseAdmin.from("site_content").select("key, content");
@@ -542,13 +539,18 @@ export async function searchKnowledge(query: string, k = 6): Promise<KnowledgeHi
 /** Kompakter Wissensblock für den Chat-System-Prompt. Fehler werden geschluckt. */
 export async function knowledgeBlock(query: string, k = 5): Promise<string> {
   try {
-    const hits = await searchKnowledge(query, k);
+    // Wissenssuche darf den Chat nie ausbremsen: nach 3 s ohne Treffer weiter.
+    const hits = await Promise.race([
+      searchKnowledge(query, k),
+      new Promise<KnowledgeHit[]>((resolve) => setTimeout(() => resolve([]), 3000)),
+    ]);
     const good = hits.filter((h) => h.similarity > 0.55);
     if (good.length === 0) return "";
     const body = good
       .map((h) => `### ${h.title}\n${h.content}`)
       .join("\n\n")
-      .slice(0, 6000);
+      // Klein halten: Groq free = ~8k Tokens/Minute pro Modell.
+      .slice(0, 3500);
     return `\n\nTrainiertes RaveSafe-Wissen (aus der App-Datenbank, vertrauenswürdig — bevorzugt verwenden):\n${body}`;
   } catch {
     return "";
