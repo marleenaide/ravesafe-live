@@ -107,7 +107,17 @@ export const Route = createFileRoute("/api/chat")({
           return new Response("payload too large", { status: 413 });
         }
 
-        const safeMessages = (messages as Array<{ role?: unknown }>).filter(
+        // Ältere Clients (z. B. Sprachmodus) senden { role, content } ohne
+        // parts-Array. convertToModelMessages erwartet UIMessages mit parts —
+        // deshalb normalisieren wir hier, statt mit 500 abzubrechen.
+        const normalized = (messages as Array<Record<string, unknown>>).map((m) => {
+          if (!m || typeof m !== "object") return m;
+          if (Array.isArray((m as { parts?: unknown }).parts)) return m;
+          const text = typeof m.content === "string" ? m.content : "";
+          return { ...m, parts: [{ type: "text", text }] };
+        });
+
+        const safeMessages = (normalized as Array<{ role?: unknown }>).filter(
           (m) => m && (m.role === "user" || m.role === "assistant"),
         );
         // Nur Nutzer-Turns dürfen als echte Gesprächsrollen ins Modell gehen.
