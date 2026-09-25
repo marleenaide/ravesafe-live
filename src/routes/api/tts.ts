@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { guardRequest } from "@/lib/apiGuard";
+import { guardRequestPersistent } from "@/lib/apiGuard";
 
 // TTS-Kette für Marlene:
 // 1. Lovable AI Gateway (openai/gpt-4o-mini-tts, Stimme "shimmer" – warm, weiblich)
@@ -84,7 +84,7 @@ export const Route = createFileRoute("/api/tts")({
     handlers: {
       POST: async ({ request }: { request: Request }) => {
         // Der Live-Sprachmodus synthetisiert satzweise → höheres Limit nötig.
-        const blocked = guardRequest(request, {
+        const blocked = await guardRequestPersistent(request, {
           name: "tts",
           limit: 60,
           windowMs: 60_000,

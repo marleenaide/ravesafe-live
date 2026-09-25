@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { guardRequest } from "@/lib/apiGuard";
+import { guardRequestPersistent } from "@/lib/apiGuard";
 
 export const Route = createFileRoute("/api/voice-token")({
   server: {
     handlers: {
       POST: async ({ request }: { request: Request }) => {
-        const blocked = guardRequest(request, {
+        const blocked = await guardRequestPersistent(request, {
           name: "voice-token",
           limit: 5,
           windowMs: 60_000,

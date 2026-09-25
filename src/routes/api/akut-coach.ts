@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { guardRequest } from "@/lib/apiGuard";
+import { guardRequestPersistent } from "@/lib/apiGuard";
 import { loadAiSettings, isGroqHealthy, resolveGroqModel } from "@/lib/aiSettings.server";
 import { resolveGroqApiKey } from "@/lib/resolveAiKey.server";
 
@@ -80,7 +80,7 @@ export const Route = createFileRoute("/api/akut-coach")({
   server: {
     handlers: {
       POST: async ({ request }: { request: Request }) => {
-        const blocked = guardRequest(request, {
+        const blocked = await guardRequestPersistent(request, {
           name: "akut-coach",
           limit: 10,
           windowMs: 60_000,
