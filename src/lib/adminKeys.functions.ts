@@ -21,9 +21,27 @@ const KEYS: KeyDef[] = [
     required: true,
   },
   {
-    name: "LOVABLE_API_KEY",
-    label: "Lovable AI (Fallback)",
-    purpose: "Ersatz, wenn Groq ausfällt",
+    name: "OPENAI_API_KEY",
+    label: "OpenAI (ChatGPT)",
+    purpose: "Fallback, wenn Groq ausfällt; zweite Wahl für Sprachausgabe",
+    required: false,
+  },
+  {
+    name: "AI_GATEWAY_BASE_URL",
+    label: "KI-Gateway URL",
+    purpose: "Optionaler OpenAI-kompatibler Gateway (letzter Fallback)",
+    required: false,
+  },
+  {
+    name: "AI_GATEWAY_API_KEY",
+    label: "KI-Gateway Key",
+    purpose: "Schlüssel für den optionalen KI-Gateway",
+    required: false,
+  },
+  {
+    name: "GEMINI_API_KEY",
+    label: "Google Gemini",
+    purpose: "Embeddings für Marleen-Training & Wissenssuche",
     required: false,
   },
   {

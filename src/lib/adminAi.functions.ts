@@ -11,7 +11,7 @@ import { DEFAULT_AI_SETTINGS, normalizeAiSettings, type AiSettings } from "@/lib
 
 const SettingsSchema = z.object({
   enabled: z.boolean(),
-  provider: z.enum(["auto", "groq", "lovable", "openai"]),
+  provider: z.enum(["auto", "groq", "gateway", "openai"]),
   model: z.string().trim().min(1).max(120),
   fallback_model: z.string().trim().min(1).max(120),
   temperature: z.number().min(0).max(1.2),
@@ -26,7 +26,7 @@ const SettingsSchema = z.object({
 export type AdminAiState = {
   settings: AiSettings;
   updated_at: string | null;
-  providers: { groq: boolean; lovable: boolean; openai: boolean };
+  providers: { groq: boolean; gateway: boolean; openai: boolean };
 };
 
 /** Welche Anbieter aktuell nutzbar sind (Keys serverseitig, nie im Client). */
@@ -35,7 +35,7 @@ async function providerStatus(): Promise<AdminAiState["providers"]> {
   return {
     groq: !!(await resolveGroqApiKey()),
     openai: !!(await resolveOpenAiApiKey()),
-    lovable: !!process.env.LOVABLE_API_KEY?.trim(),
+    gateway: (await import("@/lib/ai-gateway")).hasAiGateway(),
   };
 }
 
@@ -73,8 +73,10 @@ export const adminUpdateAiSettings = createServerFn({ method: "POST" })
         "Kein Groq-Key hinterlegt — wähle „Automatisch“ oder trage GROQ_API_KEY ein.",
       );
     }
-    if (clean.provider === "lovable" && !process.env.LOVABLE_API_KEY?.trim()) {
-      throw new Error("Kein Fallback-Key hinterlegt — wähle „Automatisch“ oder „Nur Groq“.");
+    if (clean.provider === "gateway" && !(await import("@/lib/ai-gateway")).hasAiGateway()) {
+      throw new Error(
+        "Kein KI-Gateway konfiguriert (AI_GATEWAY_BASE_URL/AI_GATEWAY_API_KEY) — wähle „Automatisch“ oder „Nur Groq“.",
+      );
     }
     if (
       clean.provider === "openai" &&
@@ -109,7 +111,11 @@ export const adminUpdateAiSettings = createServerFn({ method: "POST" })
 export const adminTestAiSettings = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
     z
-      .object({ provider: SettingsSchema.shape.provider, model: z.string().trim().min(1).max(120) })
+      .object({
+        provider: SettingsSchema.shape.provider,
+        model: z.string().trim().min(1).max(120),
+        fallback_model: z.string().trim().min(1).max(120).optional(),
+      })
       .parse(d),
   )
   .handler(async ({ data }): Promise<{ ok: boolean; via: string; sample: string }> => {
@@ -145,11 +151,31 @@ export const adminTestAiSettings = createServerFn({ method: "POST" })
       };
     }
 
-    const useGroq = data.provider !== "lovable" && !!groqKey;
+    const useGroq = data.provider !== "gateway" && !!groqKey;
     if (!useGroq) {
-      const lovableKey = process.env.LOVABLE_API_KEY?.trim();
-      if (!lovableKey) throw new Error("Kein Anbieter verfügbar — bitte Key hinterlegen.");
-      return { ok: true, via: "fallback", sample: "Fallback-Anbieter konfiguriert." };
+      const { getAiGatewayConfig } = await import("@/lib/ai-gateway");
+      const gw = getAiGatewayConfig();
+      if (!gw) throw new Error("Kein Anbieter verfügbar — bitte Key hinterlegen.");
+      const res = await fetch(`${gw.baseURL}/chat/completions`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${gw.apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: gw.model || data.fallback_model || DEFAULT_AI_SETTINGS.fallback_model,
+          max_tokens: 40,
+          messages: [
+            { role: "system", content: "Antworte in genau einem kurzen deutschen Satz." },
+            { role: "user", content: "Sag kurz Hallo als Marleen." },
+          ],
+        }),
+      });
+      if (!res.ok) throw new Error(`KI-Gateway antwortet mit Status ${res.status}.`);
+      const json = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
+      return {
+        ok: true,
+        via: "gateway",
+        sample:
+          (json.choices?.[0]?.message?.content ?? "").trim().slice(0, 300) || "(leere Antwort)",
+      };
     }
 
     try {

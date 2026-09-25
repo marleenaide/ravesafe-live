@@ -2,7 +2,7 @@ import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 
 /**
  * OpenAI (ChatGPT) — direkter Zugang mit eigenem API-Key, der im Admin-Panel
- * hinterlegt wird. Läuft unabhängig von Groq und vom Lovable-Guthaben.
+ * hinterlegt wird. Läuft unabhängig von Groq.
  */
 export const OPENAI_BASE_URL = "https://api.openai.com/v1";
 export const OPENAI_DEFAULT_MODEL = "gpt-4o-mini";

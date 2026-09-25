@@ -19,7 +19,7 @@
  * Eine docker-compose-Vorlage liegt unter docs/tts-selfhost.md.
  */
 
-export type TTSProviderId = "lovable" | "browser" | "elevenlabs" | "custom";
+export type TTSProviderId = "server" | "browser" | "elevenlabs" | "custom";
 
 export interface TTSVoice {
   id: string;
@@ -38,10 +38,11 @@ const CUSTOM_TTS_URL =
 // ---------- State ----------
 
 export function getTTSProvider(): TTSProviderId {
-  if (typeof window === "undefined") return "lovable";
+  if (typeof window === "undefined") return "server";
   const v = window.localStorage.getItem(KEY_PROVIDER);
-  if (v === "lovable" || v === "elevenlabs" || v === "custom" || v === "browser") return v;
-  return "lovable";
+  if (v === "server" || v === "elevenlabs" || v === "custom" || v === "browser") return v;
+  // Legacy-Wert "lovable" (alte Server-Stimme) und unbekannte Werte -> Server-Stimme.
+  return "server";
 }
 
 export function setTTSProvider(p: TTSProviderId) {
@@ -202,8 +203,8 @@ export async function speak(text: string, opts: SpeakOptions = {}): Promise<void
   const voiceId = opts.voiceId ?? getPreferredVoiceId();
 
   try {
-    if (provider === "lovable" || provider === "elevenlabs") {
-      // /api/tts kettet serverseitig: Lovable-KI-Stimme → ElevenLabs.
+    if (provider === "server" || provider === "elevenlabs") {
+      // /api/tts kettet serverseitig: ElevenLabs → OpenAI TTS.
       return await speakHttp("/api/tts", clean, opts.signal);
     }
     if (provider === "custom") {
@@ -232,7 +233,7 @@ export function cancelSpeech() {
 }
 
 export const TTS_PROVIDER_LABEL: Record<TTSProviderId, string> = {
-  lovable: "Marleen-Stimme (natürlich, online – empfohlen)",
+  server: "Marleen-Stimme (natürlich, online – empfohlen)",
   browser: "Browser-Stimme (kostenlos, lokal)",
   elevenlabs: "ElevenLabs (natürlicher, online)",
   custom: "Eigener Server",

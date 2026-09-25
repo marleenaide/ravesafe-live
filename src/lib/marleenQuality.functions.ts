@@ -2,7 +2,7 @@
  * Marleen Quality Check — Serverfunktionen.
  *
  * Führt die Testfragen aus `marleenQuality.ts` über dieselbe Provider-Kaskade
- * aus wie Marleen selbst (Groq -> Lovable Gateway) und bewertet die Antworten
+ * aus wie Marleen selbst (Groq -> OpenAI -> optionaler Gateway) und bewertet die Antworten
  * gegen die hinterlegten Regeln. Nur mit aktiver Admin-Session.
  */
 import { createServerFn } from "@tanstack/react-start";

@@ -1,7 +1,7 @@
 import "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
 import { convertToModelMessages, streamText, type UIMessage } from "ai";
-import { createLovableAiGatewayProvider } from "@/lib/ai-gateway";
+import { createAiGatewayProvider, getAiGatewayConfig } from "@/lib/ai-gateway";
 import { createGroqProvider, GROQ_DEFAULT_MODEL } from "@/lib/groq-provider";
 import { createOpenAiProvider, OPENAI_DEFAULT_MODEL } from "@/lib/openai-provider";
 import { SUBSTANCES, CATEGORY_LABEL } from "@/lib/substances";
@@ -132,16 +132,16 @@ export const Route = createFileRoute("/api/chat")({
         }
 
         // Reihenfolge bei "Automatisch": Groq (kostenfrei) -> OpenAI (eigener
-        // Key im Admin) -> Lovable AI Gateway. Feste Anbieter werden strikt
-        // eingehalten.
+        // Key im Admin) -> optionaler OpenAI-kompatibler Gateway (AI_GATEWAY_*).
+        // Feste Anbieter werden strikt eingehalten.
         const p = settings.provider;
         const groqKey = await resolveGroqApiKey();
         const openaiKey = await resolveOpenAiApiKey();
-        const lovableKey = process.env.LOVABLE_API_KEY;
+        const gateway = getAiGatewayConfig();
         const groqOk =
           (p === "auto" || p === "groq") && !!groqKey && (await isGroqHealthy(groqKey));
         const openaiOk = (p === "auto" || p === "openai") && !!openaiKey;
-        const lovableOk = (p === "auto" || p === "lovable") && !!lovableKey;
+        const gatewayOk = (p === "auto" || p === "gateway") && !!gateway;
 
         let model;
         if (groqOk) {
@@ -152,8 +152,8 @@ export const Route = createFileRoute("/api/chat")({
           model = createOpenAiProvider(openaiKey)(
             settings.model?.startsWith("gpt-") ? settings.model : OPENAI_DEFAULT_MODEL,
           );
-        } else if (lovableOk) {
-          model = createLovableAiGatewayProvider(lovableKey!)(settings.fallback_model);
+        } else if (gatewayOk && gateway) {
+          model = createAiGatewayProvider(gateway)(gateway.model || settings.fallback_model);
         } else {
           const reason = !groqKey
             ? "Kein Groq-Schlüssel hinterlegt."

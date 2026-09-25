@@ -55,9 +55,9 @@ export function AdminOpenAiKeyCard() {
         <h3 className="text-lg font-medium">ChatGPT-Zugang (OpenAI)</h3>
       </div>
       <p className="text-sm text-muted-foreground">
-        Mit eigenem ChatGPT-Schlüssel läuft Marleen unabhängig von Groq und vom Lovable-Guthaben —
-        im Chat, in der Akuthilfe und im Marleen Studio. Den Schlüssel erstellst du bei OpenAI unter
-        „API keys“. Er wird nur serverseitig gespeichert.
+        Mit eigenem ChatGPT-Schlüssel läuft Marleen unabhängig von Groq — im Chat, in der Akuthilfe
+        und im Marleen Studio. Den Schlüssel erstellst du bei OpenAI unter „API keys“. Er wird nur
+        serverseitig gespeichert.
       </p>
 
       <p className="text-xs text-muted-foreground">

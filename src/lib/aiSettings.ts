@@ -8,7 +8,7 @@
 
 export type AiSettings = {
   enabled: boolean;
-  provider: "auto" | "groq" | "lovable" | "openai";
+  provider: "auto" | "groq" | "gateway" | "openai";
   model: string;
   fallback_model: string;
   temperature: number;
@@ -74,9 +74,12 @@ export function normalizeAiSettings(row: Partial<AiSettings> | null | undefined)
   return {
     enabled: !!s.enabled,
     provider:
-      s.provider === "groq" || s.provider === "lovable" || s.provider === "openai"
+      s.provider === "groq" || s.provider === "gateway" || s.provider === "openai"
         ? s.provider
-        : "auto",
+        : // Legacy-Wert "lovable" (früherer Fallback-Gateway) -> generischer Gateway.
+          (s.provider as string) === "lovable"
+          ? "gateway"
+          : "auto",
     model: (s.model || DEFAULT_AI_SETTINGS.model).slice(0, 120),
     fallback_model: (s.fallback_model || DEFAULT_AI_SETTINGS.fallback_model).slice(0, 120),
     temperature: Math.min(1.2, Math.max(0, Number(s.temperature) || 0.6)),

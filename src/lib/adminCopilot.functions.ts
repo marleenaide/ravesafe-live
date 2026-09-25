@@ -612,13 +612,16 @@ export const copilotSelfCheck = createServerFn({ method: "GET" }).handler(
     }
 
     const attempts = await buildAttempts();
-    const { resolveGroqApiKey } = await import("@/lib/resolveAiKey.server");
+    const { resolveGroqApiKey, resolveOpenAiApiKey } = await import("@/lib/resolveAiKey.server");
+    const { hasAiGateway } = await import("@/lib/ai-gateway");
     const groqKey = !!(await resolveGroqApiKey());
-    const lovableKey = !!process.env.LOVABLE_API_KEY?.trim();
+    const openaiKey = !!(await resolveOpenAiApiKey());
+    const gatewayKey = hasAiGateway();
+    const fallbackKey = openaiKey || gatewayKey;
     out.push({
       id: "provider",
       label: "KI-Anbieter",
-      status: attempts.length ? "ok" : groqKey || lovableKey ? "warn" : "fail",
+      status: attempts.length ? "ok" : groqKey || fallbackKey ? "warn" : "fail",
       detail: attempts.length
         ? `Kaskade: ${attempts.map((a) => a.provider).join(" → ")} → Offline-Nachricht`
         : "Kein Anbieter erreichbar — manuelle Regler funktionieren weiterhin.",
@@ -626,7 +629,7 @@ export const copilotSelfCheck = createServerFn({ method: "GET" }).handler(
         ? {}
         : {
             fix: groqKey
-              ? "Groq antwortet nicht. Provider im KI-Tab auf „Lovable“ stellen oder Key erneuern."
+              ? "Groq antwortet nicht. ChatGPT-Schlüssel hinterlegen, Provider im KI-Tab wechseln oder Key erneuern."
               : "Im KI-Tab einen Anbieter hinterlegen.",
           }),
     });
@@ -634,9 +637,9 @@ export const copilotSelfCheck = createServerFn({ method: "GET" }).handler(
     out.push({
       id: "fallback",
       label: "Fallback",
-      status: lovableKey ? "ok" : "warn",
-      detail: lovableKey
-        ? "Lovable AI Gateway als Fallback hinterlegt."
+      status: fallbackKey ? "ok" : "warn",
+      detail: fallbackKey
+        ? `Fallback hinterlegt: ${[openaiKey && "ChatGPT (OpenAI)", gatewayKey && "KI-Gateway"].filter(Boolean).join(", ")}.`
         : "Kein Fallback-Anbieter — bei Groq-Ausfall bleibt nur die Offline-Nachricht.",
     });
 

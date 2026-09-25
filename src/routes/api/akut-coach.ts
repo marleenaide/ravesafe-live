@@ -1,7 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { guardRequestPersistent } from "@/lib/apiGuard";
 import { loadAiSettings, isGroqHealthy, resolveGroqModel } from "@/lib/aiSettings.server";
-import { resolveGroqApiKey } from "@/lib/resolveAiKey.server";
+import { resolveGroqApiKey, resolveOpenAiApiKey } from "@/lib/resolveAiKey.server";
+import { GROQ_BASE_URL } from "@/lib/groq-provider";
+import { OPENAI_BASE_URL, OPENAI_DEFAULT_MODEL } from "@/lib/openai-provider";
+import { getAiGatewayConfig } from "@/lib/ai-gateway";
 
 const SYSTEM_PROMPT = `Du bist Marleen, eine ruhige, evidenzbasierte Harm-Reduction-Begleiterin in der App "RaveSafe".
 Eine Person beschreibt eine akute Situation auf einem Rave / im Konsumkontext. Sie ist (noch) kein medizinischer Notfall — sonst würden wir sofort 112 sagen.
@@ -91,8 +94,9 @@ export const Route = createFileRoute("/api/akut-coach")({
         try {
           const body = (await request.json()) as Body;
           const groqKey = await resolveGroqApiKey();
-          const lovableKey = process.env.LOVABLE_API_KEY;
-          if (!groqKey && !lovableKey) {
+          const openaiKey = await resolveOpenAiApiKey();
+          const gateway = getAiGatewayConfig();
+          if (!groqKey && !openaiKey && !gateway) {
             return new Response("Missing AI provider key", { status: 500 });
           }
 
@@ -125,43 +129,73 @@ export const Route = createFileRoute("/api/akut-coach")({
                 ? "\n\nAntwort-Tiefe = MEHR: Mechanismus / Setting-Effekt darf in 'deeper' kurz erklärt werden."
                 : "\n\nAntwort-Tiefe = EXPERTE: 'deeper' darf pharmakologisch / physiologisch konkret werden (Rezeptoren, Vagus, Sympathikus, Halbwertszeit).";
 
-          // Bevorzugt Lovable AI (Gemini 2.5 Flash — günstig, großer Context,
-          // Gratis-Quota). Groq nur als Fallback (12k TPM auf Free-Tier).
-          // Bevorzugt das kostenfreie Modell (Admin-Einstellung), Fallback nur,
-          // wenn der Free-Anbieter gerade nicht erreichbar ist.
+          // Bevorzugt das kostenfreie Modell (Groq, Admin-Einstellung). Fallback
+          // auf OpenAI (eigener Key) und zuletzt auf den optionalen
+          // OpenAI-kompatiblen Gateway, wenn der Free-Anbieter nicht erreichbar ist.
           const aiSettings = await loadAiSettings();
-          const useGroq =
-            aiSettings.provider !== "lovable" && !!groqKey && (await isGroqHealthy(groqKey));
-          const endpoint = useGroq
-            ? "https://api.groq.com/openai/v1/chat/completions"
-            : "https://ai.gateway.lovable.dev/v1/chat/completions";
-          const modelName = useGroq
-            ? await resolveGroqModel(groqKey, aiSettings.model)
-            : aiSettings.fallback_model;
-          const authKey = useGroq ? groqKey : lovableKey!;
-          if (!authKey) {
+          const p = aiSettings.provider;
+          const attempts: { url: string; key: string; model: string }[] = [];
+          if (p !== "gateway" && groqKey && (await isGroqHealthy(groqKey))) {
+            attempts.push({
+              url: `${GROQ_BASE_URL}/chat/completions`,
+              key: groqKey,
+              model: await resolveGroqModel(groqKey, aiSettings.model),
+            });
+          }
+          if ((p === "auto" || p === "openai") && openaiKey) {
+            attempts.push({
+              url: `${OPENAI_BASE_URL}/chat/completions`,
+              key: openaiKey,
+              model: aiSettings.model?.startsWith("gpt-") ? aiSettings.model : OPENAI_DEFAULT_MODEL,
+            });
+          }
+          if ((p === "auto" || p === "gateway") && gateway) {
+            attempts.push({
+              url: `${gateway.baseURL}/chat/completions`,
+              key: gateway.apiKey,
+              model: gateway.model || aiSettings.fallback_model,
+            });
+          }
+          if (attempts.length === 0) {
             return new Response(JSON.stringify({ error: "unavailable" }), {
               status: 503,
               headers: { "Content-Type": "application/json" },
             });
           }
 
-          const resp = await fetch(endpoint, {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${authKey}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              model: modelName,
-              messages: [
-                { role: "system", content: SYSTEM_PROMPT + modeHint },
-                { role: "user", content: userPrompt },
-              ],
-              tools: [TOOL],
-              tool_choice: { type: "function", function: { name: "akut_advice" } },
-            }),
-          });
+          let resp: Response | null = null;
+          for (const attempt of attempts) {
+            try {
+              resp = await fetch(attempt.url, {
+                method: "POST",
+                headers: {
+                  Authorization: `Bearer ${attempt.key}`,
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                  model: attempt.model,
+                  messages: [
+                    { role: "system", content: SYSTEM_PROMPT + modeHint },
+                    { role: "user", content: userPrompt },
+                  ],
+                  tools: [TOOL],
+                  tool_choice: { type: "function", function: { name: "akut_advice" } },
+                }),
+              });
+            } catch (e) {
+              console.warn("[akut-coach] provider fetch failed", e);
+              resp = null;
+              continue;
+            }
+            if (resp.ok) break;
+          }
+
+          if (!resp) {
+            return new Response(JSON.stringify({ error: "gateway_error" }), {
+              status: 500,
+              headers: { "Content-Type": "application/json" },
+            });
+          }
 
           if (!resp.ok) {
             if (resp.status === 429)
