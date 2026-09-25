@@ -7,6 +7,7 @@ import {
   adminResetAiSettings,
 } from "@/lib/adminAi.functions";
 import { DEFAULT_AI_SETTINGS, FREE_GROQ_MODELS, type AiSettings } from "@/lib/aiSettings";
+import { OPENAI_MODELS } from "@/lib/openai-provider";
 
 type PresetId = "mobile" | "balanced" | "deep";
 
@@ -68,7 +69,7 @@ export function AdminAiTab() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const [providers, setProviders] = useState({ groq: false, lovable: false });
+  const [providers, setProviders] = useState({ groq: false, lovable: false, openai: false });
   const [updatedAt, setUpdatedAt] = useState<string | null>(null);
 
   async function load() {
@@ -182,7 +183,8 @@ export function AdminAiTab() {
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Anbieter: Groq {providers.groq ? "✓ verfügbar" : "— kein Key"} · Fallback{" "}
+        Anbieter: Groq {providers.groq ? "✓ verfügbar" : "— kein Key"} · ChatGPT{" "}
+        {providers.openai ? "✓ verfügbar" : "— kein Key"} · Fallback{" "}
         {providers.lovable ? "✓ verfügbar" : "— kein Key"}
         {updatedAt ? ` · zuletzt gespeichert: ${new Date(updatedAt).toLocaleString("de-DE")}` : ""}
       </p>
@@ -252,14 +254,25 @@ export function AdminAiTab() {
           onChange={(e) => set("model", e.target.value)}
           className="w-full rounded-xl glass px-3 py-2 text-sm"
         >
-          {FREE_GROQ_MODELS.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.label}
-            </option>
-          ))}
+          <optgroup label="Kostenfrei (Groq)">
+            {FREE_GROQ_MODELS.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.label}
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label="ChatGPT (eigener OpenAI-Schlüssel)">
+            {OPENAI_MODELS.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.label}
+              </option>
+            ))}
+          </optgroup>
         </select>
         <p className="text-xs text-muted-foreground">
-          {FREE_GROQ_MODELS.find((m) => m.id === s.model)?.hint ?? "Eigenes Groq-Modell."}
+          {FREE_GROQ_MODELS.find((m) => m.id === s.model)?.hint ??
+            OPENAI_MODELS.find((m) => m.id === s.model)?.hint ??
+            "Eigenes Modell."}
         </p>
 
         <div>
@@ -282,8 +295,9 @@ export function AdminAiTab() {
             onChange={(e) => set("provider", e.target.value as AiSettings["provider"])}
             className="mt-1 w-full rounded-xl glass px-3 py-2 text-sm"
           >
-            <option value="auto">Automatisch: erst kostenfrei, dann Fallback</option>
+            <option value="auto">Automatisch: erst kostenfrei, dann ChatGPT, dann Fallback</option>
             <option value="groq">Nur kostenfrei (Groq) — nie Credits verbrauchen</option>
+            <option value="openai">Nur ChatGPT (eigener OpenAI-Schlüssel)</option>
             <option value="lovable">Nur Fallback-Anbieter</option>
           </select>
         </div>
