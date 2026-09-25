@@ -13,8 +13,16 @@ import { GENERAL_AFTERCARE, getAftercare } from "@/lib/aftercare";
 import { REAGENT_DATA, REAGENT_LABEL, REAGENT_INTRO } from "@/lib/reagents";
 import { DRUG_CHECK_SITES, COUNTRY_LABEL, SITE_TYPE_LABEL } from "@/lib/drugCheckingSites";
 
-export const KNOWLEDGE_MODEL = "google/gemini-embedding-2";
-const EMBED_URL = "https://ai.gateway.lovable.dev/v1/embeddings";
+/**
+ * Embeddings direkt über die Google Gemini API (GEMINI_API_KEY).
+ * 3072 Dimensionen, passend zu `ai_knowledge.embedding vector(3072)` und
+ * `match_ai_knowledge`. Wird das Modell gewechselt, ändert sich die Checksumme
+ * aller Abschnitte -> das Training bettet alles neu ein
+ * (oder: `node scripts/reembed-knowledge.mjs`).
+ */
+export const KNOWLEDGE_MODEL = "gemini-embedding-001";
+export const KNOWLEDGE_DIMENSIONS = 3072;
+const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta";
 const BATCH = 20;
 const MAX_CHUNK = 1400;
 
@@ -328,25 +336,52 @@ export async function buildCorpus(sources: TrainingSource[]): Promise<Doc[]> {
 
 /* ------------------------------------------------------------- Embeddings */
 
-export async function embedTexts(texts: string[]): Promise<number[][]> {
-  const key = process.env.LOVABLE_API_KEY;
-  if (!key) throw new Error("KI-Schlüssel fehlt (LOVABLE_API_KEY). Training nicht möglich.");
+export type EmbedTaskType = "RETRIEVAL_DOCUMENT" | "RETRIEVAL_QUERY";
+
+function geminiApiKey(): string {
+  const key = (process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY || "").trim();
+  if (!key) throw new Error("KI-Schlüssel fehlt (GEMINI_API_KEY). Training nicht möglich.");
+  return key;
+}
+
+export async function embedTexts(
+  texts: string[],
+  taskType: EmbedTaskType = "RETRIEVAL_DOCUMENT",
+): Promise<number[][]> {
+  const key = geminiApiKey();
   const out: number[][] = [];
   for (let i = 0; i < texts.length; i += BATCH) {
     const slice = texts.slice(i, i + BATCH);
-    const res = await fetch(EMBED_URL, {
+    const res = await fetch(`${GEMINI_API_BASE}/models/${KNOWLEDGE_MODEL}:batchEmbedContents`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify({ model: KNOWLEDGE_MODEL, input: slice }),
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({
+        requests: slice.map((text) => ({
+          model: `models/${KNOWLEDGE_MODEL}`,
+          content: { parts: [{ text }] },
+          taskType,
+          outputDimensionality: KNOWLEDGE_DIMENSIONS,
+        })),
+      }),
     });
     if (!res.ok) {
-      const detail = res.status === 402 ? " (KI-Guthaben aufgebraucht)" : "";
+      const detail =
+        res.status === 429
+          ? " (Kontingent/Rate-Limit erreicht)"
+          : res.status === 400 || res.status === 403
+            ? " (Schlüssel ungültig oder API nicht freigeschaltet)"
+            : "";
       throw new Error(`Embedding-Dienst antwortete mit ${res.status}${detail}`);
     }
-    const json = (await res.json()) as { data?: { index: number; embedding: number[] }[] };
-    const rows = (json.data ?? []).slice().sort((a, b) => a.index - b.index);
-    if (rows.length !== slice.length) throw new Error("Unvollständige Embedding-Antwort");
-    out.push(...rows.map((r) => r.embedding));
+    const json = (await res.json()) as { embeddings?: { values?: number[] }[] };
+    const rows = json.embeddings ?? [];
+    if (
+      rows.length !== slice.length ||
+      rows.some((r) => r.values?.length !== KNOWLEDGE_DIMENSIONS)
+    ) {
+      throw new Error("Unvollständige Embedding-Antwort");
+    }
+    out.push(...rows.map((r) => r.values as number[]));
   }
   return out;
 }
@@ -494,7 +529,7 @@ export type KnowledgeHit = {
 };
 
 export async function searchKnowledge(query: string, k = 6): Promise<KnowledgeHit[]> {
-  const [vec] = await embedTexts([query.slice(0, 4000)]);
+  const [vec] = await embedTexts([query.slice(0, 4000)], "RETRIEVAL_QUERY");
   if (!vec) return [];
   const { data, error } = await supabaseAdmin.rpc("match_ai_knowledge", {
     query_embedding: JSON.stringify(vec) as unknown as string,

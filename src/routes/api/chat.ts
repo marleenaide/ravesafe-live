@@ -1,7 +1,7 @@
 import "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
 import { convertToModelMessages, streamText, type UIMessage } from "ai";
-import { createLovableAiGatewayProvider } from "@/lib/ai-gateway";
+import { createAiGatewayProvider, getAiGatewayConfig } from "@/lib/ai-gateway";
 import { createGroqProvider, GROQ_DEFAULT_MODEL } from "@/lib/groq-provider";
 import { createOpenAiProvider, OPENAI_DEFAULT_MODEL } from "@/lib/openai-provider";
 import { SUBSTANCES, CATEGORY_LABEL } from "@/lib/substances";
@@ -11,13 +11,36 @@ import { loadAiSettings, isGroqHealthy, resolveGroqModel } from "@/lib/aiSetting
 import { resolveGroqApiKey, resolveOpenAiApiKey } from "@/lib/resolveAiKey.server";
 import { knowledgeBlock } from "@/lib/aiTraining.server";
 
-// Kompakter Index: nur Name + Kategorie + 1-Zeiler. Evidenz-Links holt sich
-// das Modell bei Bedarf über den Verweis auf /substances — sonst sprengt der
-// System-Prompt die TPM-Limits (Groq free = 12k TPM).
-const substanceContext = SUBSTANCES.map(
-  (s) =>
-    `- ${s.name} (${CATEGORY_LABEL[s.category]}) — ${s.shortDescription} Onset ${s.onset}, Dauer ${s.duration}.`,
-).join("\n");
+// Kompakter Index: nur Name + Kategorie. Details (1-Zeiler, Onset, Dauer)
+// kommen nur für Substanzen, die in der Frage vorkommen — sonst sprengt der
+// System-Prompt die TPM-Limits (Groq free = 8k TPM pro Request/Minute).
+const substanceIndex = SUBSTANCES.map((s) => `- ${s.name} (${CATEGORY_LABEL[s.category]})`).join(
+  "\n",
+);
+
+const substanceLine = (s: (typeof SUBSTANCES)[number]) =>
+  `- ${s.name} (${CATEGORY_LABEL[s.category]}) — ${s.shortDescription} Onset ${s.onset}, Dauer ${s.duration}.`;
+
+function escapeRe(v: string) {
+  return v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** Detail-Zeilen für die in der Frage genannten Substanzen (max. 8). */
+function relevantSubstanceBlock(text: string): string {
+  const q = text.toLowerCase();
+  if (!q.trim()) return "";
+  const hits = SUBSTANCES.filter((s) =>
+    [s.name, ...(s.aliases ?? [])].some((n) => {
+      const t = n?.trim().toLowerCase();
+      if (!t || t.length < 2) return false;
+      return new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(t)}($|[^\\p{L}\\p{N}])`, "u").test(q);
+    }),
+  ).slice(0, 8);
+  if (hits.length === 0) return "";
+  return `\n\nDetails zu den in der Frage genannten Substanzen (App-Datenbank):\n${hits
+    .map(substanceLine)
+    .join("\n")}`;
+}
 
 const SYSTEM_PROMPT = `${AI_PERSONA_BLOCK}
 
@@ -44,8 +67,8 @@ Quellen-Regel — WICHTIG:
 
 Wenn der/die User:in Dateien hochlädt, fasse zusammen oder analysiere sie sachlich.
 
-Substance-Context (App-Datenbank, mit Quellen):
-${substanceContext}`;
+Substance-Index (App-Datenbank; Details und Studien je Substanz unter /substances):
+${substanceIndex}`;
 
 type ChatBody = {
   messages?: unknown;
@@ -132,16 +155,16 @@ export const Route = createFileRoute("/api/chat")({
         }
 
         // Reihenfolge bei "Automatisch": Groq (kostenfrei) -> OpenAI (eigener
-        // Key im Admin) -> Lovable AI Gateway. Feste Anbieter werden strikt
-        // eingehalten.
+        // Key im Admin) -> optionaler OpenAI-kompatibler Gateway (AI_GATEWAY_*).
+        // Feste Anbieter werden strikt eingehalten.
         const p = settings.provider;
         const groqKey = await resolveGroqApiKey();
         const openaiKey = await resolveOpenAiApiKey();
-        const lovableKey = process.env.LOVABLE_API_KEY;
+        const gateway = getAiGatewayConfig();
         const groqOk =
           (p === "auto" || p === "groq") && !!groqKey && (await isGroqHealthy(groqKey));
         const openaiOk = (p === "auto" || p === "openai") && !!openaiKey;
-        const lovableOk = (p === "auto" || p === "lovable") && !!lovableKey;
+        const gatewayOk = (p === "auto" || p === "gateway") && !!gateway;
 
         let model;
         if (groqOk) {
@@ -152,8 +175,8 @@ export const Route = createFileRoute("/api/chat")({
           model = createOpenAiProvider(openaiKey)(
             settings.model?.startsWith("gpt-") ? settings.model : OPENAI_DEFAULT_MODEL,
           );
-        } else if (lovableOk) {
-          model = createLovableAiGatewayProvider(lovableKey!)(settings.fallback_model);
+        } else if (gatewayOk && gateway) {
+          model = createAiGatewayProvider(gateway)(gateway.model || settings.fallback_model);
         } else {
           const reason = !groqKey
             ? "Kein Groq-Schlüssel hinterlegt."
@@ -250,6 +273,7 @@ export const Route = createFileRoute("/api/chat")({
             temperature: settings.temperature,
             system:
               SYSTEM_PROMPT +
+              relevantSubstanceBlock(lastText) +
               learnedBlock +
               profileBlock +
               ctxBlock +

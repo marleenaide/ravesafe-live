@@ -28,7 +28,8 @@ Go to **Settings → API** in Supabase and copy:
 
 ```
 VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your-anon-key-here
+VITE_SUPABASE_PUBLISHABLE_KEY=your-anon-key-here
+VITE_SUPABASE_PROJECT_ID=your-project-ref
 ```
 
 5. Click **Save**

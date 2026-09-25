@@ -10,11 +10,13 @@ export default tseslint.config(
     ignores: [
       "dist",
       ".output",
+      ".vercel",
+      ".nitro",
+      ".tanstack",
       ".vinxi",
       // Auto-generiert – nicht editierbar, daher vom Lint ausgenommen.
       "src/routeTree.gen.ts",
       "src/integrations/supabase/**",
-      "src/routes/[.mcp]/**",
       "src/routes/[.well-known]/**",
     ],
   },

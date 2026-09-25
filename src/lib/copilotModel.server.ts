@@ -1,19 +1,20 @@
 /**
  * Modell-Aufrufe des Admin-Copiloten (server-only).
  *
- * Provider-Kaskade: Groq (kostenfrei) -> Lovable AI Gateway -> Fehler mit
- * verständlicher Erklärung. Secrets bleiben ausschließlich serverseitig.
+ * Provider-Kaskade: Groq (kostenfrei) -> OpenAI (eigener Key) -> optionaler
+ * OpenAI-kompatibler Gateway (AI_GATEWAY_*) -> Fehler mit verständlicher Erklärung. Secrets bleiben ausschließlich serverseitig.
  */
 import { loadAiSettings, isGroqHealthy, resolveGroqModel } from "@/lib/aiSettings.server";
 import { resolveGroqApiKey, resolveOpenAiApiKey } from "@/lib/resolveAiKey.server";
 import { GROQ_BASE_URL, GROQ_DEFAULT_MODEL } from "@/lib/groq-provider";
 import { OPENAI_BASE_URL, OPENAI_DEFAULT_MODEL } from "@/lib/openai-provider";
 import { CHANGE_TOOLS, OPENAI_TOOLS } from "@/lib/copilotTools.server";
+import { getAiGatewayConfig } from "@/lib/ai-gateway";
 
 export type ToolCall = { id?: string; function?: { name?: string; arguments?: string } };
 
 export type ModelAttempt = {
-  provider: "groq" | "lovable" | "openai";
+  provider: "groq" | "gateway" | "openai";
   url: string;
   headers: Record<string, string>;
   model: string;
@@ -35,7 +36,7 @@ export async function buildAttempts(): Promise<ModelAttempt[]> {
   const p = settings.provider;
   const groqKey = await resolveGroqApiKey();
   const openaiKey = await resolveOpenAiApiKey();
-  const lovableKey = process.env.LOVABLE_API_KEY;
+  const gateway = getAiGatewayConfig();
   const attempts: ModelAttempt[] = [];
 
   if ((p === "auto" || p === "groq") && groqKey && (await isGroqHealthy(groqKey))) {
@@ -54,13 +55,12 @@ export async function buildAttempts(): Promise<ModelAttempt[]> {
       model: settings.model?.startsWith("gpt-") ? settings.model : OPENAI_DEFAULT_MODEL,
     });
   }
-  if ((p === "auto" || p === "lovable") && lovableKey) {
+  if ((p === "auto" || p === "gateway") && gateway) {
     attempts.push({
-      provider: "lovable",
-      url: "https://ai.gateway.lovable.dev/v1/chat/completions",
-      headers: { "Lovable-API-Key": lovableKey, "Content-Type": "application/json" },
-      model: "openai/gpt-5.6-sol",
-      extra: { reasoning_effort: "none" },
+      provider: "gateway",
+      url: `${gateway.baseURL}/chat/completions`,
+      headers: { Authorization: `Bearer ${gateway.apiKey}`, "Content-Type": "application/json" },
+      model: gateway.model || settings.fallback_model,
     });
   }
   return attempts;

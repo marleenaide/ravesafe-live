@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Sparkles, X, ArrowRight, ShieldAlert } from "lucide-react";
-import ravesafeLogo from "@/assets/ravesafe-logo.png.asset.json";
+import ravesafeLogoUrl from "@/assets/ravesafe-logo.png";
 
 /**
  * Erst-Onboarding-Modal — erscheint einmal beim ersten App-Start.
@@ -80,7 +80,7 @@ export function WelcomeOnboarding() {
         <div className="flex items-start justify-between gap-2">
           <h2 className="text-lg font-bold flex items-center gap-2">
             <img
-              src={ravesafeLogo.url}
+              src={ravesafeLogoUrl}
               alt=""
               width={28}
               height={28}

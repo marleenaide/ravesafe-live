@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 // Check if Supabase environment variables are set
-const requiredEnvVars = ["VITE_SUPABASE_URL", "VITE_SUPABASE_ANON_KEY"];
+const requiredEnvVars = ["VITE_SUPABASE_URL", "VITE_SUPABASE_PUBLISHABLE_KEY"];
 
 console.log("🔍 Checking Ravesave Setup...\n");
 
@@ -28,7 +28,9 @@ if (allGood) {
   console.log("");
   console.log("📋 Next steps:");
   console.log("1. Go to https://supabase.com/dashboard");
-  console.log("2. Get your Project URL and anon key from Settings → API");
+  console.log(
+    "2. Get your Project URL, publishable (anon) key and project ref from Settings → API",
+  );
   console.log("3. Add to Vercel: Settings → Environment Variables");
   console.log("4. Deploy again");
   console.log("");

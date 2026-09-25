@@ -69,7 +69,7 @@ export function AdminAiTab() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const [providers, setProviders] = useState({ groq: false, lovable: false, openai: false });
+  const [providers, setProviders] = useState({ groq: false, gateway: false, openai: false });
   const [updatedAt, setUpdatedAt] = useState<string | null>(null);
 
   async function load() {
@@ -116,7 +116,9 @@ export function AdminAiTab() {
     setMsg(null);
     setErr(null);
     try {
-      const res = await adminTestAiSettings({ data: { provider: s.provider, model: s.model } });
+      const res = await adminTestAiSettings({
+        data: { provider: s.provider, model: s.model, fallback_model: s.fallback_model },
+      });
       setMsg(`Test ok (${res.via}): ${res.sample}`);
     } catch (e: unknown) {
       setErr(e instanceof Error ? e.message : "Test fehlgeschlagen");
@@ -184,8 +186,8 @@ export function AdminAiTab() {
 
       <p className="text-xs text-muted-foreground">
         Anbieter: Groq {providers.groq ? "✓ verfügbar" : "— kein Key"} · ChatGPT{" "}
-        {providers.openai ? "✓ verfügbar" : "— kein Key"} · Fallback{" "}
-        {providers.lovable ? "✓ verfügbar" : "— kein Key"}
+        {providers.openai ? "✓ verfügbar" : "— kein Key"} · Gateway{" "}
+        {providers.gateway ? "✓ verfügbar" : "— nicht konfiguriert"}
         {updatedAt ? ` · zuletzt gespeichert: ${new Date(updatedAt).toLocaleString("de-DE")}` : ""}
       </p>
 
@@ -276,7 +278,9 @@ export function AdminAiTab() {
         </p>
 
         <div>
-          <label className="text-xs font-medium">Notfall-Fallback (nur falls Groq ausfällt)</label>
+          <label className="text-xs font-medium">
+            Gateway-Modell (nur mit AI_GATEWAY_BASE_URL/AI_GATEWAY_API_KEY)
+          </label>
           <select
             value={s.fallback_model}
             onChange={(e) => set("fallback_model", e.target.value)}
@@ -295,10 +299,10 @@ export function AdminAiTab() {
             onChange={(e) => set("provider", e.target.value as AiSettings["provider"])}
             className="mt-1 w-full rounded-xl glass px-3 py-2 text-sm"
           >
-            <option value="auto">Automatisch: erst kostenfrei, dann ChatGPT, dann Fallback</option>
+            <option value="auto">Automatisch: erst kostenfrei, dann ChatGPT, dann Gateway</option>
             <option value="groq">Nur kostenfrei (Groq) — nie Credits verbrauchen</option>
             <option value="openai">Nur ChatGPT (eigener OpenAI-Schlüssel)</option>
-            <option value="lovable">Nur Fallback-Anbieter</option>
+            <option value="gateway">Nur eigener KI-Gateway (OpenAI-kompatibel)</option>
           </select>
         </div>
       </section>

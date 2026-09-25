@@ -27,7 +27,7 @@ import {
   Lock,
 } from "lucide-react";
 import { DetailLevelSwitch } from "@/components/DetailLevelSwitch";
-import ravesafeLogo from "@/assets/ravesafe-logo.png.asset.json";
+import ravesafeLogoUrl from "@/assets/ravesafe-logo.png";
 
 /**
  * Navigation in zwei Ebenen — entlang der Nutzungs-Situation statt entlang
@@ -211,7 +211,7 @@ export function Nav() {
           aria-label="RaveSafe — zur Startseite"
         >
           <img
-            src={ravesafeLogo.url}
+            src={ravesafeLogoUrl}
             alt=""
             width={32}
             height={32}

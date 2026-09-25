@@ -1,49 +1,74 @@
-// @lovable.dev/vite-tanstack-config already includes the following — do NOT add them manually
-// or the app will break with duplicate plugins:
-//   - tanstackStart, viteReact, tailwindcss, tsConfigPaths, cloudflare (build-only),
-//     componentTagger (dev-only), VITE_* env injection, @ path alias, React/TanStack dedupe,
-//     error logger plugins, and sandbox detection (port/host/strictPort).
-// You can pass additional config via defineConfig({ vite: { ... } }) if needed.
-import { defineConfig } from "@lovable.dev/vite-tanstack-config";
-import { loadEnv } from "vite";
+// Plain TanStack Start + Vite config.
+// Deployment: Nitro. On Vercel the `vercel` preset is picked automatically
+// (or explicitly via NITRO_PRESET=vercel); locally Nitro defaults to node-server.
+import { defineConfig, loadEnv } from "vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import { nitro } from "nitro/vite";
+import viteReact from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+import tsConfigPaths from "vite-tsconfig-paths";
 
-// The Lovable plugin already injects VITE_* vars into import.meta.env. As a safety net
-// (e.g. after workspace migrations or stale build caches where that injection fails),
-// resolve the public Supabase values at build time from whatever source is available:
-// actual process.env first, then the local .env file via loadEnv. Only publishable/anon
-// values — safe for client bundles. Crucially, we only emit a `define` entry when we
-// actually resolve a non-empty value, so we never clobber the Lovable plugin's own
-// injection with an empty string.
-const env = loadEnv(process.env.NODE_ENV ?? "production", process.cwd(), "");
-// Last-resort literals: publishable/anon values only (safe in client bundles).
-const FALLBACK_URL = "https://dwvpujeoglrxomrpcwdn.supabase.co";
-const FALLBACK_KEY =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR3dnB1amVvZ2xyeG9tcnBjd2RuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkzNzcxNjgsImV4cCI6MjA5NDk1MzE2OH0.377Fs5s1_D_G3wnkPqlvajI0t39nQOm5feMiiTUbCU0";
-const publicBackendUrl =
-  process.env.VITE_SUPABASE_URL ||
-  env.VITE_SUPABASE_URL ||
-  process.env.SUPABASE_URL ||
-  env.SUPABASE_URL ||
-  FALLBACK_URL;
-const publicBackendKey =
-  process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-  env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-  process.env.SUPABASE_PUBLISHABLE_KEY ||
-  env.SUPABASE_PUBLISHABLE_KEY ||
-  FALLBACK_KEY;
+export default defineConfig(({ command, mode }) => {
+  // Vite exposes VITE_* from .env files and process.env automatically. As a convenience we
+  // also accept the unprefixed server names (SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY) for the
+  // public client config and derive the project ref from the URL. No hard-coded fallbacks:
+  // missing values surface as a clear runtime error in src/integrations/supabase/client.ts.
+  const env = loadEnv(mode, process.cwd(), "");
+  const pick = (...keys: string[]) => keys.map((k) => process.env[k] || env[k]).find(Boolean);
+  const supabaseUrl = pick("VITE_SUPABASE_URL", "SUPABASE_URL");
+  const supabaseKey = pick(
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "SUPABASE_PUBLISHABLE_KEY",
+    "SUPABASE_ANON_KEY",
+  );
+  const projectId =
+    pick("VITE_SUPABASE_PROJECT_ID", "SUPABASE_PROJECT_ID") ||
+    (supabaseUrl ? /^https:\/\/([a-z0-9]+)\.supabase\.co/i.exec(supabaseUrl)?.[1] : undefined);
 
-const defineEntries: Record<string, string> = {};
-if (publicBackendUrl) {
-  defineEntries["import.meta.env.VITE_SUPABASE_URL"] = JSON.stringify(publicBackendUrl);
-}
-if (publicBackendKey) {
-  defineEntries["import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY"] = JSON.stringify(publicBackendKey);
-}
+  const define: Record<string, string> = {};
+  if (supabaseUrl) define["import.meta.env.VITE_SUPABASE_URL"] = JSON.stringify(supabaseUrl);
+  if (supabaseKey) {
+    define["import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY"] = JSON.stringify(supabaseKey);
+  }
+  if (projectId) define["import.meta.env.VITE_SUPABASE_PROJECT_ID"] = JSON.stringify(projectId);
 
-export default defineConfig({
-  vite: {
-    define: defineEntries,
-    ssr: { external: ["cloudflare:workers"] },
-    build: { rollupOptions: { external: ["cloudflare:workers"] } },
-  },
+  const nitroPreset = process.env.NITRO_PRESET || (process.env.VERCEL ? "vercel" : undefined);
+
+  return {
+    define,
+    server: { host: "::", port: 8080 },
+    css: { transformer: "lightningcss" },
+    resolve: {
+      alias: { "@": `${process.cwd()}/src` },
+      dedupe: [
+        "react",
+        "react-dom",
+        "react/jsx-runtime",
+        "react/jsx-dev-runtime",
+        "@tanstack/react-query",
+        "@tanstack/query-core",
+      ],
+    },
+    optimizeDeps: {
+      include: [
+        "react",
+        "react-dom",
+        "react-dom/client",
+        "react/jsx-runtime",
+        "react/jsx-dev-runtime",
+      ],
+    },
+    plugins: [
+      tailwindcss(),
+      tsConfigPaths({ projects: ["./tsconfig.json"] }),
+      tanstackStart({
+        importProtection: {
+          behavior: "error",
+          client: { files: ["**/server/**"], specifiers: ["server-only"] },
+        },
+      }),
+      ...(command === "build" ? [nitro(nitroPreset ? { preset: nitroPreset } : {})] : []),
+      viteReact(),
+    ],
+  };
 });

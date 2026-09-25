@@ -3,11 +3,9 @@ import {
   Github,
   Download,
   Smartphone,
-  ExternalLink,
   Copy,
   Check,
   Code2,
-  BookOpen,
   Upload,
   FileJson,
   Loader2,
@@ -19,9 +17,11 @@ import {
 } from "@/lib/adminContent.functions";
 import { toast } from "sonner";
 
-const PROJECT_ID = "91fcc3dc-3809-4b8b-b992-beef8f90afa1";
-const LOVABLE_PROJECT_URL = `https://lovable.dev/projects/${PROJECT_ID}`;
-const SUGGESTED_REPO_NAMES = ["ravesafe-life", "ravesafe-app", "ravesafe-web", "ravesafe-fun"];
+const GITHUB_REPO =
+  (import.meta.env.VITE_GITHUB_REPO as string | undefined)?.trim() || "marleenaide/ravesafe-live";
+const GITHUB_URL = `https://github.com/${GITHUB_REPO}`;
+const SUPABASE_PROJECT_ID =
+  (import.meta.env.VITE_SUPABASE_PROJECT_ID as string | undefined)?.trim() || "(nicht gesetzt)";
 
 export function AdminDevTab() {
   const [installs, setInstalls] = useState<{
@@ -31,7 +31,6 @@ export function AdminDevTab() {
   } | null>(null);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState<string | null>(null);
-  const [repoName, setRepoName] = useState<string>(SUGGESTED_REPO_NAMES[0]);
   const [snapBusy, setSnapBusy] = useState<"export" | "import" | null>(null);
   const [importMode, setImportMode] = useState<"merge" | "replace">("merge");
 
@@ -125,162 +124,49 @@ export function AdminDevTab() {
 
   return (
     <div className="space-y-5">
-      {/* Quick-Access: Aktuellster Code für GitHub */}
+      {/* Quellcode auf GitHub */}
       <section className="rounded-2xl glass p-5 space-y-3 border border-primary/30">
         <div className="flex items-center gap-2">
-          <Download className="h-5 w-5 text-primary" />
-          <h2 className="text-lg font-semibold">Aktuellsten Quellcode holen</h2>
+          <Github className="h-5 w-5 text-primary" />
+          <h2 className="text-lg font-semibold">Quellcode (GitHub)</h2>
         </div>
         <p className="text-sm text-muted-foreground">
-          Immer die neueste Version — vollständiger TypeScript-Quellcode, direkt für GitHub nutzbar.
-          Zwei Ein-Klick-Wege:
+          Der vollständige TypeScript-Quellcode liegt im GitHub-Repository. Jeder Push auf{" "}
+          <code className="rounded bg-background/60 px-1 py-0.5 font-mono text-[11px]">main</code>{" "}
+          wird automatisch über Vercel deployt.
         </p>
         <div className="grid gap-2 sm:grid-cols-2">
           <a
-            href={LOVABLE_PROJECT_URL}
+            href={GITHUB_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="flex flex-col gap-1 rounded-xl bg-aurora animate-aurora p-4 text-primary-foreground glow"
           >
             <span className="flex items-center gap-2 text-sm font-semibold">
-              <Download className="h-4 w-4" />
-              Code als ZIP herunterladen
+              <Github className="h-4 w-4" />
+              Repository öffnen
             </span>
-            <span className="text-[11px] opacity-90">
-              Öffnet Lovable → Code-Ansicht → „Download codebase". Enthält den kompletten Quellcode,
-              fertig zum Hochladen auf GitHub.
-            </span>
+            <span className="text-[11px] opacity-90">{GITHUB_REPO}</span>
           </a>
           <a
-            href={LOVABLE_PROJECT_URL}
+            href={`${GITHUB_URL}/archive/refs/heads/main.zip`}
             target="_blank"
             rel="noopener noreferrer"
             className="flex flex-col gap-1 rounded-xl glass p-4 border border-foreground/10"
           >
             <span className="flex items-center gap-2 text-sm font-semibold">
-              <Github className="h-4 w-4" />
-              GitHub-Repo verbinden / öffnen
+              <Download className="h-4 w-4" />
+              Code als ZIP herunterladen
             </span>
             <span className="text-[11px] text-muted-foreground">
-              Einmal verbinden (+ Menü → GitHub) — danach pusht jede Änderung automatisch live in
-              dein Repository.
+              Aktueller Stand von <code>main</code> (bei privatem Repo GitHub-Login nötig).
             </span>
           </a>
         </div>
         <p className="text-[11px] text-muted-foreground">
           Hinweis: Aus Sicherheitsgründen kann die laufende Web-App den Quellcode nicht selbst
-          ausliefern — sie kennt nur ihren kompilierten Build. Beide Buttons führen direkt zum
-          echten, immer aktuellen Code.
+          ausliefern — sie kennt nur ihren kompilierten Build.
         </p>
-      </section>
-
-      {/* Neues GitHub-Repo erstellen & verbinden */}
-      <section className="rounded-2xl glass p-5 space-y-3 border border-secondary/30">
-        <div className="flex items-center gap-2">
-          <Github className="h-5 w-5 text-secondary" />
-          <h2 className="text-lg font-semibold">Neues GitHub-Repo erstellen & verbinden</h2>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          Geführter 3-Schritt-Assistent. Aus Sicherheitsgründen kann die laufende App das Repo nicht
-          eigenständig erstellen — sie führt dich aber per Ein-Klick durch jeden Schritt.
-        </p>
-
-        {/* Schritt 1 — Repo-Name */}
-        <div className="rounded-xl bg-muted/20 p-3 space-y-2">
-          <div className="text-[11px] uppercase tracking-wider text-muted-foreground">
-            Schritt 1 — Repository-Name wählen
-          </div>
-          <input
-            type="text"
-            value={repoName}
-            onChange={(e) =>
-              setRepoName(
-                e.target.value
-                  .toLowerCase()
-                  .replace(/[^a-z0-9-_]/g, "-")
-                  .slice(0, 80),
-              )
-            }
-            className="w-full rounded-lg bg-background/60 border border-foreground/10 px-3 py-2 text-sm font-mono"
-            placeholder="mein-repo-name"
-          />
-          <div className="flex flex-wrap gap-1">
-            {SUGGESTED_REPO_NAMES.map((s) => (
-              <button
-                key={s}
-                onClick={() => setRepoName(s)}
-                className={`text-[11px] rounded-full px-2.5 py-1 border ${
-                  repoName === s
-                    ? "bg-secondary/20 border-secondary/40 text-secondary"
-                    : "border-foreground/10 hover:bg-muted/40"
-                }`}
-              >
-                {s}
-              </button>
-            ))}
-            <button
-              onClick={() => copy(repoName, "repo")}
-              className="ml-auto inline-flex items-center gap-1 text-[11px] rounded-full px-2.5 py-1 border border-foreground/10 hover:bg-muted/40"
-            >
-              {copied === "repo" ? (
-                <Check className="h-3 w-3 text-secondary" />
-              ) : (
-                <Copy className="h-3 w-3" />
-              )}
-              Namen kopieren
-            </button>
-          </div>
-        </div>
-
-        {/* Schritt 2 — Im Lovable-Editor verbinden */}
-        <div className="rounded-xl bg-muted/20 p-3 space-y-2">
-          <div className="text-[11px] uppercase tracking-wider text-muted-foreground">
-            Schritt 2 — Lovable-Editor öffnen & GitHub verbinden
-          </div>
-          <p className="text-xs text-foreground/90">
-            Klick auf den Button → im Editor unten links auf{" "}
-            <strong>+ Menü → GitHub → Connect project</strong> → GitHub-Authorisierung erlauben.
-          </p>
-          <a
-            href={LOVABLE_PROJECT_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full bg-aurora animate-aurora px-4 py-2 text-xs font-semibold text-primary-foreground glow"
-          >
-            <ExternalLink className="h-3.5 w-3.5" />
-            Lovable-Editor öffnen
-          </a>
-        </div>
-
-        {/* Schritt 3 — Repo erstellen */}
-        <div className="rounded-xl bg-muted/20 p-3 space-y-2">
-          <div className="text-[11px] uppercase tracking-wider text-muted-foreground">
-            Schritt 3 — Repo anlegen
-          </div>
-          <p className="text-xs text-foreground/90">
-            Wähle dein GitHub-Konto, füge oben den kopierten Namen{" "}
-            <code className="rounded bg-background/60 px-1 py-0.5 font-mono text-[11px]">
-              {repoName || "mein-repo"}
-            </code>{" "}
-            ein und klicke <strong>„Create Repository"</strong>. Lovable überträgt den kompletten
-            Code und aktiviert die Live-Sync — ab jetzt landet jede Änderung automatisch auf GitHub.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <a
-              href={`https://github.com/new?name=${encodeURIComponent(repoName)}&description=${encodeURIComponent("Ravesafe – harm-reduction web app")}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full glass px-4 py-2 text-xs border border-foreground/10"
-            >
-              <Github className="h-3.5 w-3.5" />
-              Repo-Name auf GitHub reservieren (optional)
-            </a>
-          </div>
-          <p className="text-[10px] text-muted-foreground">
-            Optional: Reserviert den Namen schon auf github.com — Lovable verbindet sich danach im
-            Schritt 2 mit genau diesem Repo.
-          </p>
-        </div>
       </section>
 
       {/* Inhalts-Snapshot (Backup / Restore) */}
@@ -389,76 +275,6 @@ export function AdminDevTab() {
         </p>
       </section>
 
-      {/* GitHub Integration */}
-      <section className="rounded-2xl glass p-5 space-y-3">
-        <div className="flex items-center gap-2">
-          <Github className="h-5 w-5" />
-          <h2 className="text-lg font-semibold">Code auf GitHub übertragen</h2>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          So bekommst du deinen Code in ein eigenes GitHub-Repository — komplett automatisch, ohne
-          Programmier-Kenntnisse:
-        </p>
-        <ol className="space-y-2 text-sm list-decimal list-inside text-foreground/90">
-          <li>
-            Öffne im Lovable-Editor unten links das <strong>+ Menü</strong> →{" "}
-            <strong>GitHub</strong> → <strong>Connect project</strong>.
-          </li>
-          <li>Autorisiere die Lovable GitHub-App und wähle dein GitHub-Konto.</li>
-          <li>
-            Klicke <strong>„Create Repository"</strong> — Lovable legt das Repo an und überträgt den
-            gesamten Code.
-          </li>
-          <li>
-            Ab jetzt sind beide Seiten verbunden: Änderungen hier werden automatisch zu GitHub
-            gepusht — und umgekehrt.
-          </li>
-        </ol>
-        <div className="flex flex-wrap gap-2 pt-1">
-          <a
-            href={LOVABLE_PROJECT_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full bg-aurora animate-aurora px-4 py-2 text-xs font-semibold text-primary-foreground glow"
-          >
-            <ExternalLink className="h-3.5 w-3.5" />
-            Projekt im Lovable-Editor öffnen
-          </a>
-          <a
-            href="https://docs.lovable.dev/integrations/github"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full glass px-4 py-2 text-xs"
-          >
-            <BookOpen className="h-3.5 w-3.5" />
-            GitHub-Anleitung (offiziell)
-          </a>
-        </div>
-      </section>
-
-      {/* Code Download */}
-      <section className="rounded-2xl glass p-5 space-y-3">
-        <div className="flex items-center gap-2">
-          <Download className="h-5 w-5 text-primary" />
-          <h2 className="text-lg font-semibold">Code als ZIP herunterladen</h2>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          Du willst den Code nur einmalig sichern oder lokal weiterarbeiten?
-        </p>
-        <ol className="space-y-2 text-sm list-decimal list-inside text-foreground/90">
-          <li>
-            Öffne das Projekt im <strong>Lovable-Editor</strong> (Button oben).
-          </li>
-          <li>
-            Wechsle oben links zur <strong>Code-Ansicht</strong> („&lt;/&gt;"-Symbol).
-          </li>
-          <li>
-            Klicke unten in der Datei-Seitenleiste auf <strong>„Download codebase"</strong> —
-            fertig.
-          </li>
-        </ol>
-      </section>
-
       {/* Code im Browser bearbeiten */}
       <section className="rounded-2xl glass p-5 space-y-3">
         <div className="flex items-center gap-2">
@@ -470,7 +286,7 @@ export function AdminDevTab() {
           Editor-Setup nötig. Drücke einfach{" "}
           <kbd className="px-1.5 py-0.5 rounded bg-muted text-[11px]">.</kbd> (Punkt-Taste) auf der
           GitHub-Seite deines Repos und du landest in einem vollwertigen VS-Code im Browser.
-          Änderungen committen → Lovable übernimmt sie automatisch.
+          Änderungen committen → Vercel baut und deployt automatisch.
         </p>
       </section>
 
@@ -482,10 +298,16 @@ export function AdminDevTab() {
         </p>
         <ul className="space-y-1.5 text-xs">
           <CopyRow
-            label="Projekt-ID"
-            value={PROJECT_ID}
+            label="Supabase-Projekt"
+            value={SUPABASE_PROJECT_ID}
             copied={copied === "pid"}
-            onCopy={() => copy(PROJECT_ID, "pid")}
+            onCopy={() => copy(SUPABASE_PROJECT_ID, "pid")}
+          />
+          <CopyRow
+            label="GitHub-Repo"
+            value={GITHUB_URL}
+            copied={copied === "repo"}
+            onCopy={() => copy(GITHUB_URL, "repo")}
           />
           <CopyRow
             label="Live-URL"
