@@ -15,9 +15,17 @@ import { knowledgeBlock } from "@/lib/aiTraining.server";
 // Kompakter Index: nur Name + Kategorie. Details (1-Zeiler, Onset, Dauer)
 // kommen nur für Substanzen, die in der Frage vorkommen — sonst sprengt der
 // System-Prompt die TPM-Limits (Groq free = 8k TPM pro Request/Minute).
-const substanceIndex = SUBSTANCES.map((s) => `- ${s.name} (${CATEGORY_LABEL[s.category]})`).join(
-  "\n",
-);
+// Nach Kategorie gruppiert und kommagetrennt: ~40 % weniger Tokens als eine
+// Zeile pro Substanz (wichtig für das Minutenlimit des Gratis-Tarifs).
+const substanceIndex = Object.entries(
+  SUBSTANCES.reduce<Record<string, string[]>>((acc, s) => {
+    const label = CATEGORY_LABEL[s.category];
+    (acc[label] ??= []).push(s.name);
+    return acc;
+  }, {}),
+)
+  .map(([label, names]) => `- ${label}: ${names.join(", ")}`)
+  .join("\n");
 
 const substanceLine = (s: (typeof SUBSTANCES)[number]) =>
   `- ${s.name} (${CATEGORY_LABEL[s.category]}) — ${s.shortDescription} Onset ${s.onset}, Dauer ${s.duration}.`;
@@ -286,6 +294,11 @@ export const Route = createFileRoute("/api/chat")({
             // Retries übernimmt die Kaskade (nächstes Modell statt Warten).
             maxRetries: 0,
             maxOutputTokens: voiceMode ? 400 : 2000,
+            onFinish: ({ usage }) => {
+              console.log(
+                `[ai:chat] via ${model.lastUsed()} in=${usage.inputTokens ?? "?"} out=${usage.outputTokens ?? "?"}`,
+              );
+            },
             temperature: settings.temperature,
             system:
               SYSTEM_PROMPT +

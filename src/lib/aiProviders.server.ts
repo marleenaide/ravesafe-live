@@ -231,49 +231,66 @@ export async function chatCompletionWithFallback(
   let lastMessage = "";
   const deadProviders = new Set<string>();
   let current = body;
+  const started = Date.now();
 
-  for (const a of attempts) {
-    if (deadProviders.has(a.provider)) continue;
-    lastProvider = a.provider;
-    tried.push(`${a.provider}:${a.model}`);
-    try {
-      const res = await fetch(`${a.baseURL}/chat/completions`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${a.apiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ ...current, model: a.model, ...a.extra }),
-        signal: AbortSignal.timeout(opts.timeoutMs ?? 25_000),
-      });
-      if (!res.ok) {
-        lastStatus = res.status;
-        lastMessage = statusMessage(res.status);
-        const text = await res.text().catch(() => "");
-        console.warn(
-          `[ai${opts.tag ? `:${opts.tag}` : ""}] ${a.provider}:${a.model} -> ${res.status} ${text.slice(0, 200)}`,
-        );
-        if (res.status === 401 || res.status === 403) deadProviders.add(a.provider);
-        if (res.status === 413 && opts.shrink) {
-          const smaller = opts.shrink(current);
-          if (smaller) current = smaller;
+  for (let pass = 0; pass < 2; pass++) {
+    let rateLimitedOnly = true;
+    let waitMs: number | null = null;
+    for (const a of attempts) {
+      if (deadProviders.has(a.provider)) continue;
+      lastProvider = a.provider;
+      tried.push(`${a.provider}:${a.model}`);
+      try {
+        const res = await fetch(`${a.baseURL}/chat/completions`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${a.apiKey}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ ...current, model: a.model, ...a.extra }),
+          signal: AbortSignal.timeout(opts.timeoutMs ?? 25_000),
+        });
+        if (!res.ok) {
+          lastStatus = res.status;
+          lastMessage = statusMessage(res.status);
+          const text = await res.text().catch(() => "");
+          console.warn(
+            `[ai${opts.tag ? `:${opts.tag}` : ""}] ${a.provider}:${a.model} -> ${res.status} ${text.slice(0, 200)}`,
+          );
+          if (res.status === 401 || res.status === 403) deadProviders.add(a.provider);
+          if (res.status === 429) {
+            const w = retryAfterMs(res.headers);
+            if (w != null) waitMs = waitMs == null ? w : Math.min(waitMs, w);
+          } else rateLimitedOnly = false;
+          if (res.status === 413 && opts.shrink) {
+            const smaller = opts.shrink(current);
+            if (smaller) current = smaller;
+          }
+          continue;
         }
-        continue;
+        const json = (await res.json()) as ChatCompletionResult["json"];
+        if (opts.accept && !opts.accept(json)) {
+          rateLimitedOnly = false;
+          lastMessage = "Der KI-Anbieter hat eine leere Antwort geliefert.";
+          console.warn(`[ai${opts.tag ? `:${opts.tag}` : ""}] ${a.provider}:${a.model} -> empty`);
+          continue;
+        }
+        return { json, provider: a.provider, model: a.model };
+      } catch (e) {
+        lastStatus = undefined;
+        lastMessage =
+          (e as { name?: string })?.name === "TimeoutError"
+            ? "Der KI-Anbieter hat zu lange gebraucht."
+            : statusMessage(undefined);
+        rateLimitedOnly = false;
+        console.warn(
+          `[ai${opts.tag ? `:${opts.tag}` : ""}] ${a.provider}:${a.model} -> ${lastMessage}`,
+        );
       }
-      const json = (await res.json()) as ChatCompletionResult["json"];
-      if (opts.accept && !opts.accept(json)) {
-        lastMessage = "Der KI-Anbieter hat eine leere Antwort geliefert.";
-        console.warn(`[ai${opts.tag ? `:${opts.tag}` : ""}] ${a.provider}:${a.model} -> empty`);
-        continue;
-      }
-      return { json, provider: a.provider, model: a.model };
-    } catch (e) {
-      lastStatus = undefined;
-      lastMessage =
-        (e as { name?: string })?.name === "TimeoutError"
-          ? "Der KI-Anbieter hat zu lange gebraucht."
-          : statusMessage(undefined);
-      console.warn(
-        `[ai${opts.tag ? `:${opts.tag}` : ""}] ${a.provider}:${a.model} -> ${lastMessage}`,
-      );
     }
+    // Alle Modelle nur kurz am Minutenlimit: einmal kurz warten und erneut versuchen.
+    const wait = Math.min(SECOND_PASS_MAX_MS, Math.max(SECOND_PASS_MIN_MS, waitMs ?? 4000));
+    if (pass > 0 || !rateLimitedOnly || Date.now() - started + wait > (opts.timeoutMs ?? 25_000))
+      break;
+    console.warn(`[ai${opts.tag ? `:${opts.tag}` : ""}] all rate-limited, retrying in ${wait} ms`);
+    await sleep(wait);
   }
   throw new AllProvidersFailedError(lastMessage || statusMessage(lastStatus), {
     provider: lastProvider,
@@ -284,6 +301,30 @@ export async function chatCompletionWithFallback(
 }
 
 /* ------------------------------------------------ Streaming (AI SDK) */
+
+/** Wartezeit aus Retry-After / x-ratelimit-reset-tokens (ms), falls vorhanden. */
+function retryAfterMs(headers: Record<string, string> | Headers | undefined | null): number | null {
+  if (!headers) return null;
+  const get = (k: string) =>
+    headers instanceof Headers ? headers.get(k) : (headers[k] ?? headers[k.toLowerCase()]);
+  const ra = Number(get("retry-after"));
+  if (Number.isFinite(ra) && ra > 0) return ra * 1000;
+  const reset = get("x-ratelimit-reset-tokens");
+  if (reset) {
+    // Formate wie "2.114s", "907ms", "1m3.5s"
+    let ms = 0;
+    for (const [, n, u] of reset.matchAll(/([\d.]+)(ms|s|m)/g)) {
+      ms += Number(n) * (u === "ms" ? 1 : u === "s" ? 1000 : 60_000);
+    }
+    if (ms > 0) return ms;
+  }
+  return null;
+}
+
+/** Zweiter Durchlauf nur, wenn alles "nur" am Minutenlimit hing. */
+const SECOND_PASS_MIN_MS = 1500;
+const SECOND_PASS_MAX_MS = 8000;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function statusOf(e: unknown): number | undefined {
   const s = (e as { statusCode?: unknown })?.statusCode;
@@ -380,82 +421,102 @@ export function createFallbackModel(
 
     async doStream(options: LanguageModelV3CallOptions): Promise<LanguageModelV3StreamResult> {
       const dead = new Set<string>();
-      for (const a of attempts) {
-        if (dead.has(a.provider)) continue;
-        if (options.abortSignal?.aborted) break;
-        const ctrl = new AbortController();
-        const onAbort = () => ctrl.abort();
-        options.abortSignal?.addEventListener("abort", onAbort);
-        const timer = setTimeout(() => ctrl.abort(), firstTimeout);
-        let reader: ReadableStreamDefaultReader<LanguageModelV3StreamPart> | null = null;
-        try {
-          const res = await modelFor(a).doStream({ ...options, abortSignal: ctrl.signal });
-          reader = res.stream.getReader();
-          const buffered: LanguageModelV3StreamPart[] = [];
-          let committed = false;
-          let failed: unknown = null;
-          while (!committed) {
-            const { done, value } = await reader.read();
-            if (done) {
-              failed = new Error("empty stream");
-              break;
-            }
-            if (value.type === "error") {
-              failed = value.error;
-              break;
-            }
-            if (value.type === "finish") {
-              // Beendet ohne jeglichen Inhalt (z. B. Tokens nur fürs Reasoning).
-              failed = new Error("finished without content");
-              break;
-            }
-            buffered.push(value);
-            if (COMMIT_TYPES.has(value.type)) committed = true;
-          }
-          if (!committed) {
-            reader.cancel().catch(() => {});
-            console.warn(
-              `[ai:${tag}] ${a.provider}:${a.model} stream failed before content (${statusOf(failed) ?? (failed as Error)?.message ?? "err"})`,
+      const started = Date.now();
+      for (let pass = 0; pass < 2; pass++) {
+        let rateLimitedOnly = true;
+        let waitMs: number | null = null;
+        const note = (e: unknown) => {
+          if (statusOf(e) === 429) {
+            const w = retryAfterMs(
+              (e as { responseHeaders?: Record<string, string> })?.responseHeaders,
             );
-            const st = statusOf(failed);
-            if (st === 401 || st === 403) dead.add(a.provider);
-            continue;
-          }
-          clearTimeout(timer);
-          used = `${a.provider}:${a.model}`;
-          const r = reader;
-          const stream = new ReadableStream<LanguageModelV3StreamPart>({
-            start(controller) {
-              for (const p of buffered) controller.enqueue(p);
-            },
-            async pull(controller) {
-              try {
-                const { done, value } = await r.read();
-                if (done) {
-                  options.abortSignal?.removeEventListener("abort", onAbort);
-                  controller.close();
-                } else controller.enqueue(value);
-              } catch (e) {
-                controller.error(e);
+            if (w != null) waitMs = waitMs == null ? w : Math.min(waitMs, w);
+          } else rateLimitedOnly = false;
+        };
+        for (const a of attempts) {
+          if (dead.has(a.provider)) continue;
+          if (options.abortSignal?.aborted) break;
+          const ctrl = new AbortController();
+          const onAbort = () => ctrl.abort();
+          options.abortSignal?.addEventListener("abort", onAbort);
+          const timer = setTimeout(() => ctrl.abort(), firstTimeout);
+          let reader: ReadableStreamDefaultReader<LanguageModelV3StreamPart> | null = null;
+          try {
+            const res = await modelFor(a).doStream({ ...options, abortSignal: ctrl.signal });
+            reader = res.stream.getReader();
+            const buffered: LanguageModelV3StreamPart[] = [];
+            let committed = false;
+            let failed: unknown = null;
+            while (!committed) {
+              const { done, value } = await reader.read();
+              if (done) {
+                failed = new Error("empty stream");
+                break;
               }
-            },
-            cancel(reason) {
-              options.abortSignal?.removeEventListener("abort", onAbort);
-              return r.cancel(reason);
-            },
-          });
-          return { ...res, stream };
-        } catch (e) {
-          reader?.cancel().catch(() => {});
-          const st = statusOf(e);
-          console.warn(
-            `[ai:${tag}] ${a.provider}:${a.model} failed (${st ?? (ctrl.signal.aborted ? "timeout" : (e as Error)?.message)})`,
-          );
-          if (st === 401 || st === 403) dead.add(a.provider);
-        } finally {
-          clearTimeout(timer);
+              if (value.type === "error") {
+                failed = value.error;
+                break;
+              }
+              if (value.type === "finish") {
+                // Beendet ohne jeglichen Inhalt (z. B. Tokens nur fürs Reasoning).
+                failed = new Error("finished without content");
+                break;
+              }
+              buffered.push(value);
+              if (COMMIT_TYPES.has(value.type)) committed = true;
+            }
+            if (!committed) {
+              reader.cancel().catch(() => {});
+              console.warn(
+                `[ai:${tag}] ${a.provider}:${a.model} stream failed before content (${statusOf(failed) ?? (failed as Error)?.message ?? "err"})`,
+              );
+              const st = statusOf(failed);
+              if (st === 401 || st === 403) dead.add(a.provider);
+              note(failed);
+              continue;
+            }
+            clearTimeout(timer);
+            used = `${a.provider}:${a.model}`;
+            const r = reader;
+            const stream = new ReadableStream<LanguageModelV3StreamPart>({
+              start(controller) {
+                for (const p of buffered) controller.enqueue(p);
+              },
+              async pull(controller) {
+                try {
+                  const { done, value } = await r.read();
+                  if (done) {
+                    options.abortSignal?.removeEventListener("abort", onAbort);
+                    controller.close();
+                  } else controller.enqueue(value);
+                } catch (e) {
+                  controller.error(e);
+                }
+              },
+              cancel(reason) {
+                options.abortSignal?.removeEventListener("abort", onAbort);
+                return r.cancel(reason);
+              },
+            });
+            return { ...res, stream };
+          } catch (e) {
+            reader?.cancel().catch(() => {});
+            const st = statusOf(e);
+            console.warn(
+              `[ai:${tag}] ${a.provider}:${a.model} failed (${st ?? (ctrl.signal.aborted ? "timeout" : (e as Error)?.message)})`,
+            );
+            if (st === 401 || st === 403) dead.add(a.provider);
+            note(e);
+          } finally {
+            clearTimeout(timer);
+          }
+          options.abortSignal?.removeEventListener("abort", onAbort);
         }
-        options.abortSignal?.removeEventListener("abort", onAbort);
+        const wait = Math.min(SECOND_PASS_MAX_MS, Math.max(SECOND_PASS_MIN_MS, waitMs ?? 4000));
+        if (pass > 0 || !rateLimitedOnly || options.abortSignal?.aborted) break;
+        if (Date.now() - started + wait > 20_000) break;
+        console.warn(`[ai:${tag}] all rate-limited, retrying in ${wait} ms`);
+        await sleep(wait);
       }
       used = "offline";
       console.error(`[ai:${tag}] all providers failed (${attempts.length} attempts)`);
