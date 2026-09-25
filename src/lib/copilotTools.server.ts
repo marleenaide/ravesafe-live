@@ -5,6 +5,7 @@
  * Jedes Tool ist eng validiert; unbekannte Tools/Werte werden verworfen.
  */
 import { z } from "zod";
+import { canonicalSubstanceSlug } from "@/lib/substanceSlug";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { THEME_KEYS } from "@/lib/theme";
 import { THEME_PRESETS, THEME_PRESET_IDS } from "@/lib/copilotChecks";
@@ -364,7 +365,7 @@ export async function readCurrent(
       const { data } = await supabaseAdmin
         .from("substance_overrides")
         .select("patch")
-        .eq("slug", String(args.slug))
+        .eq("slug", canonicalSubstanceSlug(String(args.slug)))
         .maybeSingle();
       const patch = (data?.patch ?? {}) as Record<string, unknown>;
       const v = patch[String(args.field)];
@@ -456,11 +457,17 @@ export async function executeTool(
   }
 
   if (tool === "set_substance_override") {
-    const { slug, field, value } = args as unknown as {
+    const {
+      slug: rawSlug,
+      field,
+      value,
+    } = args as unknown as {
       slug: string;
       field: string;
       value: string;
     };
+    // "ketamin" / "Ketamin" -> "ketamine": sonst greift der Override nie.
+    const slug = canonicalSubstanceSlug(rawSlug);
     const { data } = await supabaseAdmin
       .from("substance_overrides")
       .select("patch")
@@ -601,7 +608,8 @@ export async function revertChange(row: {
     return;
   }
   if (kind === "substanz") {
-    const [slug, field] = id.split(".");
+    const [rawSlug, field] = id.split(".");
+    const slug = canonicalSubstanceSlug(rawSlug);
     const { data } = await supabaseAdmin
       .from("substance_overrides")
       .select("patch")

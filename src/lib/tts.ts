@@ -3,7 +3,7 @@
  *
  * Ziele:
  * - kostenlose Standard-Lösung (Web Speech API, läuft lokal im Browser)
- * - swappable Backends (ElevenLabs heute, lokaler Open-Source-Server morgen)
+ * - swappable Backends (Gemini TTS über /api/tts heute, lokaler Open-Source-Server morgen)
  * - deutsche, weibliche, warm/freundlich klingende Default-Stimme
  *
  * Eigenes Backend einbinden:
@@ -40,7 +40,8 @@ const CUSTOM_TTS_URL =
 export function getTTSProvider(): TTSProviderId {
   if (typeof window === "undefined") return "server";
   const v = window.localStorage.getItem(KEY_PROVIDER);
-  if (v === "server" || v === "elevenlabs" || v === "custom" || v === "browser") return v;
+  if (v === "server" || v === "custom" || v === "browser") return v;
+  // Alt-Wert "elevenlabs" (nicht mehr genutzt) -> Server-Stimme (Gemini).
   // Legacy-Wert "lovable" (alte Server-Stimme) und unbekannte Werte -> Server-Stimme.
   return "server";
 }
@@ -155,7 +156,7 @@ async function speakBrowser(text: string, voiceId?: string | null): Promise<void
   });
 }
 
-// ---------- HTTP-Backends (ElevenLabs / custom) ----------
+// ---------- HTTP-Backends (Server-Stimme / custom) ----------
 
 async function speakHttp(url: string, text: string, signal?: AbortSignal): Promise<void> {
   const res = await fetch(url, {
@@ -204,7 +205,7 @@ export async function speak(text: string, opts: SpeakOptions = {}): Promise<void
 
   try {
     if (provider === "server" || provider === "elevenlabs") {
-      // /api/tts kettet serverseitig: ElevenLabs → OpenAI TTS.
+      // /api/tts: kostenlose Gemini-Stimme; bei 503 unten Browser-Stimme.
       return await speakHttp("/api/tts", clean, opts.signal);
     }
     if (provider === "custom") {
@@ -235,6 +236,6 @@ export function cancelSpeech() {
 export const TTS_PROVIDER_LABEL: Record<TTSProviderId, string> = {
   server: "Marleen-Stimme (natürlich, online – empfohlen)",
   browser: "Browser-Stimme (kostenlos, lokal)",
-  elevenlabs: "ElevenLabs (natürlicher, online)",
+  elevenlabs: "Marleen-Stimme (online)",
   custom: "Eigener Server",
 };

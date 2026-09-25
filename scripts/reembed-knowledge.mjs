@@ -13,6 +13,8 @@
  *   --dry-run     only count rows, do not call the API or write anything
  *   --only-stale  skip rows whose model_version already equals the current model
  *   --batch=N     texts per Gemini batch request (1-100, default 20)
+ *   --delay=MS    pause between batches (e.g. 15000 on the free tier, whose
+ *                 per-minute embedding quota is small), default 0
  *
  * Checksums are recomputed exactly like src/lib/aiTraining.server.ts
  * (sha256("<model>|<content>")) so the admin training view shows the rows as
@@ -31,6 +33,8 @@ const dryRun = args.has("--dry-run");
 const onlyStale = args.has("--only-stale");
 const batchArg = process.argv.find((a) => a.startsWith("--batch="));
 const BATCH = Math.min(100, Math.max(1, Number(batchArg?.split("=")[1]) || 20));
+const delayArg = process.argv.find((a) => a.startsWith("--delay="));
+const DELAY_MS = Math.max(0, Number(delayArg?.split("=")[1]) || 0);
 
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -67,8 +71,11 @@ async function embedBatch(texts, attempt = 1) {
     }),
   });
   if (res.status === 429 || res.status >= 500) {
-    if (attempt > 6) throw new Error(`Gemini API ${res.status} after ${attempt} attempts`);
-    const wait = Math.min(60_000, 2 ** attempt * 1000);
+    const body = await res.text().catch(() => "");
+    if (attempt > 8 || /PerDay/i.test(body)) {
+      throw new Error(`Gemini API ${res.status} after ${attempt} attempts: ${body.slice(0, 1500)}`);
+    }
+    const wait = Math.min(65_000, 2 ** attempt * 2000);
     console.warn(`  Gemini API ${res.status}, retrying in ${wait / 1000}s ...`);
     await sleep(wait);
     return embedBatch(texts, attempt + 1);
@@ -113,7 +120,9 @@ for (let i = 0; i < rows.length; i += BATCH) {
   const slice = rows.slice(i, i + BATCH);
   const vectors = await embedBatch(slice.map((r) => r.content));
   const now = new Date().toISOString();
-  for (let j = 0; j < slice.length; j++) {
+  // Updates parallel (max. 5 gleichzeitig) — ein Update mit 3072-dim Vektor
+  // dauert je nach Index gut eine Sekunde.
+  const update = async (j) => {
     const row = slice[j];
     const { error } = await supabase
       .from("ai_knowledge")
@@ -125,8 +134,12 @@ for (let i = 0; i < rows.length; i += BATCH) {
       })
       .eq("id", row.id);
     if (error) throw new Error(`Update ${row.id} failed: ${error.message}`);
+  };
+  for (let j = 0; j < slice.length; j += 5) {
+    await Promise.all(slice.slice(j, j + 5).map((_, k) => update(j + k)));
   }
   done += slice.length;
   console.log(`  ${done}/${rows.length}`);
+  if (DELAY_MS && i + BATCH < rows.length) await sleep(DELAY_MS);
 }
 console.log("Done.");

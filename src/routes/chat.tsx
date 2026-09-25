@@ -849,8 +849,8 @@ function ChatPage() {
               title="Stimme / TTS-Anbieter"
               aria-label="TTS-Anbieter wählen"
             >
+              <option value="server">✨ Marleen-Stimme</option>
               <option value="browser">🆓 Browser</option>
-              <option value="elevenlabs">✨ ElevenLabs</option>
             </select>
           </div>
 

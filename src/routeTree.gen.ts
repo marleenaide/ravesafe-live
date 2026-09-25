@@ -41,7 +41,9 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAiKeysRouteImport } from './routes/admin.ai-keys'
 import { Route as ApiAkutCoachRouteImport } from './routes/api/akut-coach'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as ApiSttRouteImport } from './routes/api/stt'
 import { Route as ApiTtsRouteImport } from './routes/api/tts'
+import { Route as ApiVoiceKnowledgeRouteImport } from './routes/api/voice-knowledge'
 import { Route as ApiVoiceTokenRouteImport } from './routes/api/voice-token'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as Blog3MonatsRegelRouteImport } from './routes/blog/3-monats-regel'
@@ -215,9 +217,19 @@ const ApiChatRoute = ApiChatRouteImport.update({
   path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSttRoute = ApiSttRouteImport.update({
+  id: '/api/stt',
+  path: '/api/stt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiTtsRoute = ApiTtsRouteImport.update({
   id: '/api/tts',
   path: '/api/tts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiVoiceKnowledgeRoute = ApiVoiceKnowledgeRouteImport.update({
+  id: '/api/voice-knowledge',
+  path: '/api/voice-knowledge',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiVoiceTokenRoute = ApiVoiceTokenRouteImport.update({
@@ -308,7 +320,9 @@ export interface FileRoutesByFullPath {
   '/admin/ai-keys': typeof AdminAiKeysRoute
   '/api/akut-coach': typeof ApiAkutCoachRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/stt': typeof ApiSttRoute
   '/api/tts': typeof ApiTtsRoute
+  '/api/voice-knowledge': typeof ApiVoiceKnowledgeRoute
   '/api/voice-token': typeof ApiVoiceTokenRoute
   '/blog/3-monats-regel': typeof Blog3MonatsRegelRoute
   '/erfahrungen/$slug': typeof ErfahrungenSlugRoute
@@ -353,7 +367,9 @@ export interface FileRoutesByTo {
   '/admin/ai-keys': typeof AdminAiKeysRoute
   '/api/akut-coach': typeof ApiAkutCoachRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/stt': typeof ApiSttRoute
   '/api/tts': typeof ApiTtsRoute
+  '/api/voice-knowledge': typeof ApiVoiceKnowledgeRoute
   '/api/voice-token': typeof ApiVoiceTokenRoute
   '/blog/3-monats-regel': typeof Blog3MonatsRegelRoute
   '/erfahrungen/$slug': typeof ErfahrungenSlugRoute
@@ -400,7 +416,9 @@ export interface FileRoutesById {
   '/admin/ai-keys': typeof AdminAiKeysRoute
   '/api/akut-coach': typeof ApiAkutCoachRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/stt': typeof ApiSttRoute
   '/api/tts': typeof ApiTtsRoute
+  '/api/voice-knowledge': typeof ApiVoiceKnowledgeRoute
   '/api/voice-token': typeof ApiVoiceTokenRoute
   '/blog/3-monats-regel': typeof Blog3MonatsRegelRoute
   '/erfahrungen/$slug': typeof ErfahrungenSlugRoute
@@ -448,7 +466,9 @@ export interface FileRouteTypes {
     | '/admin/ai-keys'
     | '/api/akut-coach'
     | '/api/chat'
+    | '/api/stt'
     | '/api/tts'
+    | '/api/voice-knowledge'
     | '/api/voice-token'
     | '/blog/3-monats-regel'
     | '/erfahrungen/$slug'
@@ -493,7 +513,9 @@ export interface FileRouteTypes {
     | '/admin/ai-keys'
     | '/api/akut-coach'
     | '/api/chat'
+    | '/api/stt'
     | '/api/tts'
+    | '/api/voice-knowledge'
     | '/api/voice-token'
     | '/blog/3-monats-regel'
     | '/erfahrungen/$slug'
@@ -539,7 +561,9 @@ export interface FileRouteTypes {
     | '/admin/ai-keys'
     | '/api/akut-coach'
     | '/api/chat'
+    | '/api/stt'
     | '/api/tts'
+    | '/api/voice-knowledge'
     | '/api/voice-token'
     | '/blog/3-monats-regel'
     | '/erfahrungen/$slug'
@@ -585,7 +609,9 @@ export interface RootRouteChildren {
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   ApiAkutCoachRoute: typeof ApiAkutCoachRoute
   ApiChatRoute: typeof ApiChatRoute
+  ApiSttRoute: typeof ApiSttRoute
   ApiTtsRoute: typeof ApiTtsRoute
+  ApiVoiceKnowledgeRoute: typeof ApiVoiceKnowledgeRoute
   ApiVoiceTokenRoute: typeof ApiVoiceTokenRoute
   Blog3MonatsRegelRoute: typeof Blog3MonatsRegelRoute
   ErfahrungenSlugRoute: typeof ErfahrungenSlugRoute
@@ -825,11 +851,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/stt': {
+      id: '/api/stt'
+      path: '/api/stt'
+      fullPath: '/api/stt'
+      preLoaderRoute: typeof ApiSttRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/tts': {
       id: '/api/tts'
       path: '/api/tts'
       fullPath: '/api/tts'
       preLoaderRoute: typeof ApiTtsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/voice-knowledge': {
+      id: '/api/voice-knowledge'
+      path: '/api/voice-knowledge'
+      fullPath: '/api/voice-knowledge'
+      preLoaderRoute: typeof ApiVoiceKnowledgeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/voice-token': {
@@ -956,7 +996,9 @@ const rootRouteChildren: RootRouteChildren = {
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   ApiAkutCoachRoute: ApiAkutCoachRoute,
   ApiChatRoute: ApiChatRoute,
+  ApiSttRoute: ApiSttRoute,
   ApiTtsRoute: ApiTtsRoute,
+  ApiVoiceKnowledgeRoute: ApiVoiceKnowledgeRoute,
   ApiVoiceTokenRoute: ApiVoiceTokenRoute,
   Blog3MonatsRegelRoute: Blog3MonatsRegelRoute,
   ErfahrungenSlugRoute: ErfahrungenSlugRoute,

@@ -4,8 +4,9 @@
  *
  * Reihenfolge bei provider = "auto" | "groq":
  *   Groq-Wunschmodell -> weitere verfügbare Groq-Modelle (jedes Modell hat ein
- *   eigenes Token-pro-Minute-Kontingent) -> OpenAI (falls Key) -> Gateway (falls
- *   konfiguriert). Jeder Versuch hat ein kurzes Timeout; bei 429/413/5xx,
+ *   eigenes Token-pro-Minute-Kontingent) -> Google Gemini Free Tier (mehrere
+ *   Modelle, über den OpenAI-kompatiblen Endpunkt). Ausschließlich kostenlose
+ *   Anbieter; OpenAI wird nie verwendet. Jeder Versuch hat ein kurzes Timeout; bei 429/413/5xx,
  *   "model not found", Timeouts oder leeren Antworten geht es sofort weiter.
  */
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
@@ -17,9 +18,8 @@ import type {
 } from "@ai-sdk/provider";
 import { loadAiSettings } from "@/lib/aiSettings.server";
 import type { AiSettings } from "@/lib/aiSettings";
-import { resolveGroqApiKey, resolveOpenAiApiKey } from "@/lib/resolveAiKey.server";
+import { resolveGroqApiKey } from "@/lib/resolveAiKey.server";
 import { GROQ_BASE_URL } from "@/lib/groq-provider";
-import { OPENAI_BASE_URL, OPENAI_DEFAULT_MODEL } from "@/lib/openai-provider";
 import { getAiGatewayConfig } from "@/lib/ai-gateway";
 
 export type ProviderName = "groq" | "openai" | "gateway";
@@ -121,14 +121,13 @@ export function groqExtras(model: string): Record<string, unknown> {
 
 export async function buildProviderChain(settingsIn?: AiSettings): Promise<ProviderAttempt[]> {
   const settings = settingsIn ?? (await loadAiSettings());
-  const p = settings.provider;
-  const [groqKey, openaiKey] = await Promise.all([resolveGroqApiKey(), resolveOpenAiApiKey()]);
+  // Nur kostenlose Anbieter: OpenAI (kostenpflichtig) ist bewusst nie Teil
+  // der Kaskade — ein Alt-Wert provider = "openai" verhält sich wie "auto".
+  const p = settings.provider === "openai" ? "auto" : settings.provider;
+  const groqKey = await resolveGroqApiKey();
   const gateway = getAiGatewayConfig();
   const out: ProviderAttempt[] = [];
 
-  // Groq bleibt auch bei festem Anbieter "openai"/"gateway" außen vor; bei
-  // "groq" werden OpenAI/Gateway trotzdem als Notfall-Fallback angehängt,
-  // damit Marleen erreichbar bleibt, sobald ein zweiter Key existiert.
   if ((p === "auto" || p === "groq") && groqKey) {
     const state = await loadGroqModels(groqKey);
     if (state.status !== "invalid") {
@@ -143,21 +142,28 @@ export async function buildProviderChain(settingsIn?: AiSettings): Promise<Provi
       }
     }
   }
-  if (openaiKey && p !== "gateway") {
-    const model = settings.model?.startsWith("gpt-") ? settings.model : OPENAI_DEFAULT_MODEL;
-    out.push({ provider: "openai", baseURL: OPENAI_BASE_URL, apiKey: openaiKey, model, extra: {} });
-  }
+  // Kostenloser Gemini-Fallback (bzw. eigener Gateway) — immer angehängt,
+  // damit Marleen auch bei Groq-Ausfall/Limit antwortet.
   if (gateway) {
-    out.push({
-      provider: "gateway",
-      baseURL: gateway.baseURL,
-      apiKey: gateway.apiKey,
-      model: gateway.model || settings.fallback_model,
-      extra: {},
-    });
+    // Im Admin gewähltes Gemini-Fallbackmodell zuerst, dann die Standardkette.
+    const preferred =
+      gateway.isGemini && settings.fallback_model?.startsWith("gemini-")
+        ? [settings.fallback_model]
+        : [];
+    const models = [...new Set([...preferred, ...gateway.models])].slice(0, 4);
+    if (models.length === 0 && settings.fallback_model) models.push(settings.fallback_model);
+    for (const model of models) {
+      out.push({
+        provider: "gateway",
+        baseURL: gateway.baseURL,
+        apiKey: gateway.apiKey,
+        model,
+        extra: {},
+      });
+    }
   }
   // Fester Anbieter zuerst.
-  if (p === "openai" || p === "gateway") {
+  if (p === "gateway") {
     out.sort((a, b) => Number(b.provider === p) - Number(a.provider === p));
   }
   return out;

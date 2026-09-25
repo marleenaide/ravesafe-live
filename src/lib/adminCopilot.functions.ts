@@ -623,12 +623,11 @@ export const copilotSelfCheck = createServerFn({ method: "GET" }).handler(
     }
 
     const attempts = await buildAttempts();
-    const { resolveGroqApiKey, resolveOpenAiApiKey } = await import("@/lib/resolveAiKey.server");
+    const { resolveGroqApiKey } = await import("@/lib/resolveAiKey.server");
     const { hasAiGateway } = await import("@/lib/ai-gateway");
     const groqKey = !!(await resolveGroqApiKey());
-    const openaiKey = !!(await resolveOpenAiApiKey());
     const gatewayKey = hasAiGateway();
-    const fallbackKey = openaiKey || gatewayKey;
+    const fallbackKey = gatewayKey;
     out.push({
       id: "provider",
       label: "KI-Anbieter",
@@ -640,7 +639,7 @@ export const copilotSelfCheck = createServerFn({ method: "GET" }).handler(
         ? {}
         : {
             fix: groqKey
-              ? "Groq antwortet nicht. ChatGPT-Schlüssel hinterlegen, Provider im KI-Tab wechseln oder Key erneuern."
+              ? "Groq antwortet nicht. GEMINI_API_KEY prüfen (kostenloser Fallback) oder Groq-Key erneuern."
               : "Im KI-Tab einen Anbieter hinterlegen.",
           }),
     });
@@ -650,7 +649,7 @@ export const copilotSelfCheck = createServerFn({ method: "GET" }).handler(
       label: "Fallback",
       status: fallbackKey ? "ok" : "warn",
       detail: fallbackKey
-        ? `Fallback hinterlegt: ${[openaiKey && "ChatGPT (OpenAI)", gatewayKey && "KI-Gateway"].filter(Boolean).join(", ")}.`
+        ? `Kostenloser Fallback aktiv: Google Gemini (${attempts.filter((a) => a.provider === "gateway").length} Modelle).`
         : `Kein zweiter Anbieter — Groq-Modellkaskade mit ${attempts.filter((a) => a.provider === "groq").length} Modellen aktiv; bei komplettem Groq-Ausfall bleibt nur die Offline-Nachricht.`,
     });
 

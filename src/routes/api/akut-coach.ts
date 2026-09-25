@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { SAFETY_RULES_BLOCK, dangerousMixBlock } from "@/lib/safetyRules";
 import { guardRequestPersistent } from "@/lib/apiGuard";
-import { resolveGroqApiKey, resolveOpenAiApiKey } from "@/lib/resolveAiKey.server";
+import { resolveGroqApiKey } from "@/lib/resolveAiKey.server";
 import { getAiGatewayConfig } from "@/lib/ai-gateway";
 import {
   AllProvidersFailedError,
@@ -97,9 +98,8 @@ export const Route = createFileRoute("/api/akut-coach")({
         try {
           const body = (await request.json()) as Body;
           const groqKey = await resolveGroqApiKey();
-          const openaiKey = await resolveOpenAiApiKey();
           const gateway = getAiGatewayConfig();
-          if (!groqKey && !openaiKey && !gateway) {
+          if (!groqKey && !gateway) {
             return new Response("Missing AI provider key", { status: 500 });
           }
 
@@ -132,7 +132,7 @@ export const Route = createFileRoute("/api/akut-coach")({
                 ? "\n\nAntwort-Tiefe = MEHR: Mechanismus / Setting-Effekt darf in 'deeper' kurz erklärt werden."
                 : "\n\nAntwort-Tiefe = EXPERTE: 'deeper' darf pharmakologisch / physiologisch konkret werden (Rezeptoren, Vagus, Sympathikus, Halbwertszeit).";
 
-          // Kaskade über alle verfügbaren Groq-Modelle, dann OpenAI/Gateway.
+          // Kaskade über alle verfügbaren Groq-Modelle, dann Gemini (alles kostenlos).
           const attempts = await buildProviderChain();
           if (attempts.length === 0) {
             return new Response(JSON.stringify({ error: "unavailable" }), {
@@ -150,7 +150,11 @@ export const Route = createFileRoute("/api/akut-coach")({
             const r = await chatCompletionWithFallback(
               {
                 messages: [
-                  { role: "system", content: SYSTEM_PROMPT + modeHint },
+                  {
+                    role: "system",
+                    content:
+                      SYSTEM_PROMPT + SAFETY_RULES_BLOCK + dangerousMixBlock(userPrompt) + modeHint,
+                  },
                   { role: "user", content: userPrompt },
                 ],
                 tools: [TOOL],

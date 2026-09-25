@@ -69,6 +69,20 @@ export const FREE_GROQ_MODELS: Array<{ id: string; label: string; hint: string }
   },
 ];
 
+/**
+ * Kostenlose Google-Gemini-Chatmodelle (Free Tier) für den Fallback hinter
+ * Groq, in Fallback-Reihenfolge. Jedes Modell hat eigene Minuten-/Tages-
+ * kontingente. Die 2.x-Modelle stehen neuen API-Keys nicht mehr zur
+ * Verfügung (404) und fehlen deshalb bewusst.
+ */
+export const GEMINI_FREE_CHAT_MODELS: string[] = [
+  "gemini-3.5-flash-lite",
+  "gemini-flash-lite-latest",
+  "gemini-3.1-flash-lite",
+  "gemini-3.5-flash",
+  "gemini-flash-latest",
+];
+
 export function normalizeAiSettings(row: Partial<AiSettings> | null | undefined): AiSettings {
   const s = { ...DEFAULT_AI_SETTINGS, ...(row ?? {}) } as AiSettings;
   return {
