@@ -41,6 +41,23 @@ async function streamChatReply(
   const splitter = new SentenceSplitter();
   let buffer = "";
   let full = "";
+  // Erster Satz sofort (geringe Latenz), danach Sätze bündeln: weniger
+  // TTS-Anfragen schonen das kostenlose Gemini-Limit.
+  let sentCount = 0;
+  let pending = "";
+  const emit = (clean: string) => {
+    if (sentCount === 0) {
+      sentCount++;
+      onSentence(clean);
+      return;
+    }
+    pending = pending ? `${pending} ${clean}` : clean;
+    if (pending.length >= 240) {
+      sentCount++;
+      onSentence(pending);
+      pending = "";
+    }
+  };
 
   const handleLine = (line: string) => {
     const trimmed = line.trim();
@@ -53,7 +70,7 @@ async function streamChatReply(
         full += evt.delta;
         for (const sentence of splitter.feed(evt.delta)) {
           const clean = speakable(sentence);
-          if (clean) onSentence(clean);
+          if (clean) emit(clean);
         }
       }
     } catch {
@@ -74,8 +91,9 @@ async function streamChatReply(
   const rest = splitter.flush();
   if (rest) {
     const clean = speakable(rest);
-    if (clean) onSentence(clean);
+    if (clean) emit(clean);
   }
+  if (pending) onSentence(pending);
 
   const cleanFull = speakable(full);
   if (!cleanFull) throw new Error("Keine Antwort erhalten.");

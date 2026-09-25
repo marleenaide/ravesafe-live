@@ -415,7 +415,7 @@ function AdminPage() {
       </header>
 
       <nav
-        className="sticky top-14 z-20 border border-border bg-background/95 backdrop-blur-md"
+        className="sticky top-14 z-20 max-h-[calc(100dvh-4rem)] overflow-y-auto border border-border bg-background/95 backdrop-blur-md sm:static sm:max-h-none sm:overflow-visible"
         aria-label="Admin-Bereiche"
       >
         <button

@@ -655,14 +655,20 @@ export const copilotSelfCheck = createServerFn({ method: "GET" }).handler(
 
     try {
       const settings = await loadAiSettings();
+      const groqModels = attempts.filter((a) => a.provider === "groq").map((a) => a.model);
+      const modelSkipped = groqModels.length > 0 && !groqModels.includes(settings.model);
       out.push({
         id: "marleen",
         label: "Marleen aktiv",
-        status: settings.enabled ? "ok" : "warn",
+        status: !settings.enabled ? "warn" : modelSkipped ? "warn" : "ok",
         detail: settings.enabled
-          ? `Modell ${settings.model}, Temperatur ${settings.temperature}, Stil ${settings.answer_style}`
+          ? `Modell ${settings.model}${modelSkipped ? ` (bei Groq derzeit nicht verfügbar — automatisch ${groqModels[0]})` : ""}, Temperatur ${settings.temperature}, Stil ${settings.answer_style}`
           : "Chat ist derzeit deaktiviert.",
-        ...(settings.enabled ? {} : { fix: "Im KI-Tab „Marleen aktiv“ einschalten." }),
+        ...(!settings.enabled
+          ? { fix: "Im KI-Tab „Marleen aktiv“ einschalten." }
+          : modelSkipped
+            ? { fix: "Im KI-Tab ein verfügbares Groq-Modell wählen und speichern." }
+            : {}),
       });
     } catch {
       out.push({
