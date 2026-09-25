@@ -440,6 +440,9 @@ export const adminGetActiveSessions = createServerFn({ method: "GET" }).handler(
     .from("page_views")
     .select("path,country,session_id,created_at,referrer")
     .gte("created_at", fiveMinAgo)
+    // Nur echte Besucher: keine Admin-/Test-/Preview-Zugriffe und keine Bots.
+    .eq("is_internal", false)
+    .eq("is_bot", false)
     .order("created_at", { ascending: false })
     .limit(2000);
 

@@ -287,6 +287,7 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
   const start = useCallback(async () => {
     setError(null);
     setConnecting(true);
+    void import("@/lib/analytics").then((m) => m.trackEvent("voice_start"));
     try {
       if (!navigator.mediaDevices?.getUserMedia) {
         throw new Error("Sprachgespräche werden von diesem Browser nicht unterstützt.");

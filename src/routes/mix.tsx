@@ -91,6 +91,19 @@ function MixPage() {
   const mix = useMemo(() => evaluateMix(selected), [selected]);
   const pairs = mix.pairs;
   const grade: RiskGrade = selected.length >= 2 ? mix.grade : "low";
+
+  // Statistik: ein Mix-Check pro neuer Kombination (nur Risikostufe, keine Substanznamen).
+  const trackedMixes = useRef(new Set<string>());
+  useEffect(() => {
+    if (selected.length < 2) return;
+    const key = [...selected].sort().join("+");
+    if (trackedMixes.current.has(key)) return;
+    const t = setTimeout(() => {
+      trackedMixes.current.add(key);
+      void import("@/lib/analytics").then((m) => m.trackEvent("mix_check", grade));
+    }, 1200);
+    return () => clearTimeout(t);
+  }, [selected, grade]);
   const gradeMeta = RISK_GRADE_META[grade];
   const overall = overallRisk(selected);
 

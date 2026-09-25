@@ -142,13 +142,17 @@ function DatenschutzPage() {
           <li>
             <strong>Eigene Besuchsstatistik:</strong> Bei jedem Seitenaufruf werden der Pfad (ohne
             Suchparameter), das aus der IP-Adresse abgeleitete Land (nur Ländercode), die Domain der
-            verweisenden Seite (ohne vollständige Adresse) und der Zeitpunkt gespeichert. Zusätzlich
-            zählen wir wenige Ereignisse ohne Inhalt, etwa „Akut-Coach genutzt“ oder „App
-            installiert“. Um Besuche eines Tages zusammenzufassen, bildet unser Server aus
-            IP-Adresse, User-Agent und einem geheimen, <strong>täglich wechselnden</strong>{" "}
-            Schlüssel eine anonyme Kennung. Diese Kennung lässt sich nicht auf dich zurückführen und
-            nicht über mehrere Tage verknüpfen. In deinem Browser wird dafür nichts gespeichert oder
-            ausgelesen.
+            verweisenden Seite (ohne vollständige Adresse), eine grobe Geräteklasse (Handy, Tablet
+            oder Desktop – der User-Agent selbst wird nicht gespeichert) und der Zeitpunkt
+            gespeichert. Automatisierte Zugriffe (Bots, Tests) und Aufrufe durch uns selbst werden
+            dabei markiert und nicht mitgezählt. Zusätzlich zählen wir wenige Ereignisse ohne
+            Inhalt, etwa „Akut-Coach genutzt“, „Nachricht an Marleen gesendet“, „Mix-Check
+            durchgeführt“ (nur die Risikostufe, keine Substanzen), „Sprachmodus gestartet“ oder „App
+            installiert“. Nachrichteninhalte werden für die Statistik nicht gespeichert. Um Besuche
+            eines Tages zusammenzufassen, bildet unser Server aus IP-Adresse, User-Agent und einem
+            geheimen, <strong>täglich wechselnden</strong> Schlüssel eine anonyme Kennung. Diese
+            Kennung lässt sich nicht auf dich zurückführen und nicht über mehrere Tage verknüpfen.
+            In deinem Browser wird dafür nichts gespeichert oder ausgelesen.
           </li>
           <li>
             <strong>Vercel Web Analytics und Speed Insights:</strong> Diese Dienste von Vercel

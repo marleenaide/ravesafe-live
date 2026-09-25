@@ -387,6 +387,7 @@ function ChatPage() {
     }
 
     sendMessage({ text });
+    void import("@/lib/analytics").then((m) => m.trackEvent("marleen_chat", "chat"));
     setInput("");
     setAttachments([]);
   }

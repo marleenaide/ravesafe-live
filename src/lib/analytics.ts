@@ -41,6 +41,21 @@ function send(body: Record<string, unknown>): void {
 
 let lastPath = "";
 
+const INTERNAL_KEY = "rs_internal";
+
+/** Admin-Browser und automatisierte Browser markieren (für saubere Statistik). */
+function flags(path?: string): { int?: boolean; wd?: boolean } {
+  const f: { int?: boolean; wd?: boolean } = {};
+  try {
+    if (path && path.startsWith("/admin")) window.localStorage.setItem(INTERNAL_KEY, "1");
+    if (window.localStorage.getItem(INTERNAL_KEY) === "1") f.int = true;
+  } catch {
+    /* ignore */
+  }
+  if (typeof navigator !== "undefined" && navigator.webdriver) f.wd = true;
+  return f;
+}
+
 /** Nur die Herkunfts-Domain externer Verweise, keine vollständige URL. */
 function referrerHost(): string {
   if (typeof document === "undefined" || !document.referrer) return "";
@@ -57,10 +72,10 @@ export function trackPageView(path: string): void {
   lastPath = path;
   // Strip query/hash so analytics stays compact.
   const clean = path.split("?")[0].split("#")[0];
-  send({ type: "pageview", path: clean, ref: referrerHost() });
+  send({ type: "pageview", path: clean, ref: referrerHost(), ...flags(clean) });
 }
 
 export function trackEvent(event: string, detail?: string): void {
   if (!event) return;
-  send({ type: "event", event, detail });
+  send({ type: "event", event, detail, ...flags() });
 }

@@ -482,6 +482,7 @@ function AiPanel({
       setEmergencyWarn(true);
     }
     sendMessage({ text: t });
+    void import("@/lib/analytics").then((m) => m.trackEvent("marleen_chat", "quick"));
     setInput("");
   }
 
