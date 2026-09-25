@@ -32,47 +32,20 @@ export function invalidateAiSettingsCache() {
 }
 
 /**
- * Prüft (mit 5-Minuten-Cache), ob der kostenfreie Groq-Zugang gerade
- * funktioniert. So kann der Chat bei ungültigem/abgelaufenem Key automatisch
- * auf den Fallback-Anbieter wechseln, statt eine Fehlermeldung zu streamen.
+ * Prüft (mit Cache), ob der Groq-Schlüssel akzeptiert wird. Netzwerkfehler
+ * zählen NICHT als "kaputt" — nur ein abgelehnter Schlüssel (401/403).
+ * Die eigentliche Modell-Kaskade liegt in `aiProviders.server.ts`.
  */
-const HEALTH_TTL_MS = 5 * 60_000;
-let groqModels: { at: number; key: string; ok: boolean; ids: string[] } | null = null;
-
-async function loadGroqModels(apiKey: string) {
-  if (groqModels && groqModels.key === apiKey && Date.now() - groqModels.at < HEALTH_TTL_MS) {
-    return groqModels;
-  }
-  let ok = false;
-  let ids: string[] = [];
-  try {
-    const res = await fetch("https://api.groq.com/openai/v1/models", {
-      headers: { Authorization: `Bearer ${apiKey}` },
-    });
-    ok = res.ok;
-    if (ok) {
-      const json = (await res.json()) as { data?: { id?: string; active?: boolean }[] };
-      ids = (json.data ?? [])
-        .filter((m) => m.id && m.active !== false)
-        .map((m) => m.id as string);
-    }
-  } catch {
-    ok = false;
-  }
-  groqModels = { at: Date.now(), key: apiKey, ok, ids };
-  return groqModels;
-}
-
 export async function isGroqHealthy(apiKey: string): Promise<boolean> {
   if (!apiKey) return false;
-  return (await loadGroqModels(apiKey)).ok;
+  const { loadGroqModels } = await import("@/lib/aiProviders.server");
+  return (await loadGroqModels(apiKey)).status !== "invalid";
 }
 
-/** Wunschmodell, falls verfügbar — sonst bestes verfügbares Free-Modell. */
+/** Wunschmodell, falls verfügbar — sonst bestes verfügbares Groq-Modell. */
 export async function resolveGroqModel(apiKey: string, preferred: string): Promise<string> {
   const fallback = preferred || FREE_GROQ_MODELS[0].id;
   if (!apiKey) return fallback;
-  const { ok, ids } = await loadGroqModels(apiKey);
-  if (!ok || ids.length === 0 || ids.includes(fallback)) return fallback;
-  return FREE_GROQ_MODELS.find((m) => ids.includes(m.id))?.id ?? fallback;
+  const { loadGroqModels, groqModelChain } = await import("@/lib/aiProviders.server");
+  return groqModelChain(preferred, await loadGroqModels(apiKey))[0] ?? fallback;
 }

@@ -23,8 +23,8 @@ export type AiSettings = {
 export const DEFAULT_AI_SETTINGS: AiSettings = {
   enabled: true,
   provider: "auto",
-  model: "llama-3.3-70b-versatile",
-  fallback_model: "google/gemini-2.5-flash",
+  model: "openai/gpt-oss-120b",
+  fallback_model: "openai/gpt-oss-20b",
   temperature: 0.6,
   max_messages: 60,
   rate_limit_per_min: 20,
@@ -35,37 +35,37 @@ export const DEFAULT_AI_SETTINGS: AiSettings = {
     "Marleen ist gerade offline. Die Infos in der App bleiben verfügbar — bei akuter Gefahr: 112.",
 };
 
-/** Kostenfrei nutzbare Groq-Modelle (Free-Tier, keine Credits nötig). */
+/**
+ * Kostenfrei nutzbare Groq-Modelle (Free-Tier, keine Credits nötig).
+ * Das gewählte Modell ist nur der erste Versuch: Bei Überlastung (429),
+ * Timeout oder wenn Groq ein Modell abschaltet, probiert Marleen automatisch
+ * die weiteren verfügbaren Modelle (siehe aiProviders.server.ts).
+ */
 export const FREE_GROQ_MODELS: Array<{ id: string; label: string; hint: string }> = [
   {
-    id: "llama-3.3-70b-versatile",
-    label: "Llama 3.3 70B (Standard)",
-    hint: "Bestes Verhältnis aus Qualität und Tempo — Empfehlung.",
-  },
-  {
-    id: "llama-3.1-8b-instant",
-    label: "Llama 3.1 8B Instant",
-    hint: "Sehr schnell, höhere Limits, etwas flacher in der Tiefe.",
-  },
-  {
     id: "openai/gpt-oss-120b",
-    label: "GPT-OSS 120B",
-    hint: "Stärkstes freies Modell, etwas langsamer.",
+    label: "GPT-OSS 120B (Standard)",
+    hint: "Stärkstes freies Modell — Empfehlung.",
   },
   {
     id: "openai/gpt-oss-20b",
     label: "GPT-OSS 20B",
-    hint: "Kompakt und schnell.",
+    hint: "Kompakt und sehr schnell.",
   },
   {
-    id: "meta-llama/llama-4-scout-17b-16e-instruct",
-    label: "Llama 4 Scout 17B",
-    hint: "Neuer, guter Allrounder.",
+    id: "qwen/qwen3.8-27b",
+    label: "Qwen 3.8 27B",
+    hint: "Schnelle Alternative, eigenes Minutenlimit.",
   },
   {
     id: "qwen/qwen3-32b",
     label: "Qwen3 32B",
-    hint: "Alternative, wenn Llama gedrosselt ist.",
+    hint: "Alternative (falls bei Groq verfügbar).",
+  },
+  {
+    id: "llama-3.3-70b-versatile",
+    label: "Llama 3.3 70B",
+    hint: "Nur falls bei Groq wieder verfügbar.",
   },
 ];
 

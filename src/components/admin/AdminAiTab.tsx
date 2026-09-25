@@ -29,7 +29,7 @@ const AI_PRESETS: {
     label: "Handy & Tablet",
     hint: "Schnell, kurz, sehr zuverlässig",
     values: {
-      model: "llama-3.1-8b-instant",
+      model: "openai/gpt-oss-20b",
       temperature: 0.35,
       answer_style: "einfach",
       max_messages: 24,
@@ -41,7 +41,7 @@ const AI_PRESETS: {
     label: "Ausgewogen",
     hint: "Standard für Desktop & Mobil",
     values: {
-      model: "llama-3.3-70b-versatile",
+      model: "openai/gpt-oss-120b",
       temperature: 0.5,
       answer_style: "normal",
       max_messages: 40,
@@ -61,7 +61,6 @@ const AI_PRESETS: {
     },
   },
 ];
-
 
 export function AdminAiTab() {
   const [s, setS] = useState<AiSettings>(DEFAULT_AI_SETTINGS);
@@ -167,7 +166,6 @@ export function AdminAiTab() {
     setMsg(`Profil „${p.label}“ übernommen — noch nicht gespeichert.`);
   }
 
-
   if (loading) {
     return <p className="text-sm text-muted-foreground">Lade KI-Einstellungen…</p>;
   }
@@ -220,7 +218,6 @@ export function AdminAiTab() {
           ))}
         </div>
       </section>
-
 
       <section className="glass rounded-2xl p-4 space-y-3">
         <label className="flex items-center justify-between gap-3">

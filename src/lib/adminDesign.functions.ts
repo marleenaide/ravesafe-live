@@ -2,9 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { requireAdminSession } from "@/lib/adminSession.server";
-import { loadAiSettings, isGroqHealthy, resolveGroqModel } from "@/lib/aiSettings.server";
 import { resolveGroqApiKey } from "@/lib/resolveAiKey.server";
-import { GROQ_BASE_URL, GROQ_DEFAULT_MODEL } from "@/lib/groq-provider";
 import {
   getRepoFile,
   createWorkBranch,
@@ -71,28 +69,34 @@ export const designStudioPropose = createServerFn({ method: "POST" })
     await requireAdmin();
     if (!isAllowedPath(data.path)) throw new Error("Datei nicht erlaubt.");
     const file = await getRepoFile(data.path);
-    const settings = await loadAiSettings();
-    const apiKey = await resolveGroqApiKey();
-    if (!apiKey) throw new Error("Kein Groq-API-Key hinterlegt.");
-    if (!(await isGroqHealthy(apiKey))) throw new Error("Groq ist gerade nicht erreichbar.");
-
-    const res = await fetch(`${GROQ_BASE_URL}/chat/completions`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: await resolveGroqModel(apiKey, settings.model || GROQ_DEFAULT_MODEL),
-        temperature: 0.2,
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          {
-            role: "user",
-            content: `Datei: ${file.path}\nAuftrag: ${data.prompt}\n\nAktueller Inhalt:\n${file.content}`,
-          },
-        ],
-      }),
-    });
-    if (!res.ok) throw new Error(`Groq-Fehler ${res.status}`);
-    const json = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
+    const { chatCompletionWithFallback, AllProvidersFailedError } =
+      await import("@/lib/aiProviders.server");
+    let json: { choices?: Array<{ message?: { content?: string | null } }> };
+    try {
+      ({ json } = await chatCompletionWithFallback(
+        {
+          temperature: 0.2,
+          max_tokens: 6000,
+          messages: [
+            { role: "system", content: SYSTEM_PROMPT },
+            {
+              role: "user",
+              content: `Datei: ${file.path}\nAuftrag: ${data.prompt}\n\nAktueller Inhalt:\n${file.content}`,
+            },
+          ],
+        },
+        {
+          timeoutMs: 45_000,
+          tag: "design-studio",
+          accept: (j) => !!(j.choices?.[0]?.message?.content ?? "").trim(),
+        },
+      ));
+    } catch (e) {
+      if (e instanceof AllProvidersFailedError) {
+        throw new Error(`KI gerade nicht verfügbar: ${e.message} Bitte gleich erneut versuchen.`);
+      }
+      throw e;
+    }
     const parsed = parseJsonObject(json.choices?.[0]?.message?.content ?? "");
     if (!parsed.content || parsed.path !== file.path) {
       throw new Error("AI-Vorschlag ist ungültig oder betrifft die falsche Datei.");
@@ -135,9 +139,9 @@ export const designStudioPush = createServerFn({ method: "POST" })
         target: data.path,
         summary: data.prompt ?? data.message,
         new_value: result.sha ?? null,
-          category: "code",
-          risk: "medium",
-          reason: `Arbeitsbranch ${result.branch}; Freigabe über GitHub-Vergleich erforderlich.`,
+        category: "code",
+        risk: "medium",
+        reason: `Arbeitsbranch ${result.branch}; Freigabe über GitHub-Vergleich erforderlich.`,
       });
       return result;
     } catch (error) {

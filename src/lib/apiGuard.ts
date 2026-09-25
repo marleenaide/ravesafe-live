@@ -9,10 +9,13 @@ const MAX_KEYS = 5000;
 
 export function clientIp(request: Request): string {
   const h = request.headers;
+  // Vercel setzt x-vercel-forwarded-for / x-real-ip selbst (nicht vom Client
+  // fälschbar). cf-connecting-ip nur als letzter Ausweg (anderes Hosting).
   return (
-    h.get("cf-connecting-ip") ||
+    (h.get("x-vercel-forwarded-for") || "").split(",")[0].trim() ||
     h.get("x-real-ip") ||
     (h.get("x-forwarded-for") || "").split(",")[0].trim() ||
+    h.get("cf-connecting-ip") ||
     "unknown"
   );
 }
@@ -67,23 +70,26 @@ export function guardRequest(request: Request, opts: GuardOptions): Response | n
     return new Response("Forbidden", { status: 403 });
   }
   const ip = clientIp(request);
-  const ok = rateLimit(`${opts.name}:${ip}`, opts.limit, opts.windowMs);
+  // Ohne erkennbare IP keine gemeinsame "unknown"-Sperre für alle — dann
+  // greifen nur die globalen Limits.
+  const ok = ip === "unknown" || rateLimit(`${opts.name}:${ip}`, opts.limit, opts.windowMs);
   if (!ok) {
     return new Response("Too many requests", {
       status: 429,
       headers: { "Retry-After": String(Math.ceil(opts.windowMs / 1000)) },
     });
   }
-  if (opts.dailyLimit && !rateLimit(`${opts.name}:day:${ip}`, opts.dailyLimit, DAY_MS)) {
+  if (
+    opts.dailyLimit &&
+    ip !== "unknown" &&
+    !rateLimit(`${opts.name}:day:${ip}`, opts.dailyLimit, DAY_MS)
+  ) {
     return new Response("Daily limit reached", {
       status: 429,
       headers: { "Retry-After": "3600" },
     });
   }
-  if (
-    opts.globalDailyLimit &&
-    !rateLimit(`${opts.name}:day:all`, opts.globalDailyLimit, DAY_MS)
-  ) {
+  if (opts.globalDailyLimit && !rateLimit(`${opts.name}:day:all`, opts.globalDailyLimit, DAY_MS)) {
     return new Response("Service budget reached, please try again later", {
       status: 429,
       headers: { "Retry-After": "3600" },
@@ -110,7 +116,7 @@ export async function guardRequestPersistent(
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const ip = clientIp(request);
-    if (opts.dailyLimit) {
+    if (opts.dailyLimit && ip !== "unknown") {
       const { data, error } = await supabaseAdmin.rpc("api_rate_hit", {
         p_bucket: `${opts.name}:${ip}`,
       });
