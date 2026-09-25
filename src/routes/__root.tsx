@@ -20,7 +20,7 @@ import logo128Webp from "@/assets/brand/logo-128.webp";
 import { OG_IMAGE } from "@/lib/seo";
 import { Nav, Footer } from "../components/Nav";
 import { EmergencyButton } from "../components/EmergencyButton";
-import { AiAskButton } from "../components/AiAskButton";
+import { AiAskButtonLazy } from "../components/AiAskButtonLazy";
 import { WelcomeOnboarding } from "../components/WelcomeOnboarding";
 import { SplashGreeting } from "../components/SplashGreeting";
 import { BottomNav } from "../components/BottomNav";
@@ -304,7 +304,7 @@ function RootComponent() {
         </main>
         <Footer />
         <EmergencyButton />
-        <AiAskButton />
+        <AiAskButtonLazy />
         <BottomNav />
         {!isAdminRoute && <WelcomeOnboarding />}
         {!isAdminRoute && <SplashGreeting />}

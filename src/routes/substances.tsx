@@ -314,7 +314,7 @@ function SubstancesPage() {
         <h2 id="az-index" className="text-sm font-semibold">
           Alle Substanzprofile A–Z
         </h2>
-        <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+        <ul className="flex flex-wrap gap-x-1 gap-y-0.5 text-xs">
           {allSubstanceSlugs()
             .slice()
             .sort((a, b) => a.name.localeCompare(b.name, "de"))
@@ -323,7 +323,7 @@ function SubstancesPage() {
                 <Link
                   to="/substances/$slug"
                   params={{ slug: x.slug }}
-                  className="text-muted-foreground hover:text-foreground hover:underline"
+                  className="inline-flex min-h-6 items-center px-1 text-muted-foreground hover:text-foreground hover:underline"
                 >
                   {x.name}
                 </Link>
@@ -775,7 +775,7 @@ function SuperChip({
       <span className="flex-1 text-left truncate font-medium">{label}</span>
       <span
         className={`tabular-nums text-xs rounded-full px-1.5 py-0.5 ${
-          active ? "bg-primary-foreground/20" : "bg-muted/60"
+          active ? "ring-1 ring-primary-foreground/40" : "bg-muted/60"
         }`}
       >
         {count}
