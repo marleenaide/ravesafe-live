@@ -7,6 +7,8 @@ import { AdminPasskeyCard } from "@/components/admin/AdminPasskeyCard";
 import { AdminRecoveryCard } from "@/components/admin/AdminRecoveryCard";
 import { AdminPasscodeCard } from "@/components/admin/AdminPasscodeCard";
 import { AdminDeviceLinksCard } from "@/components/admin/AdminDeviceLinksCard";
+import { AdminGroqKeyCard } from "@/components/admin/AdminGroqKeyCard";
+import { AdminOpenAiKeyCard } from "@/components/admin/AdminOpenAiKeyCard";
 
 type Row = {
   name: string;
@@ -110,6 +112,9 @@ export function AdminKeysTab() {
       </section>
 
       <AdminGithubTokenCard />
+
+      <AdminGroqKeyCard />
+      <AdminOpenAiKeyCard />
 
       <AdminAiKeyCard />
     </div>
