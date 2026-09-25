@@ -236,7 +236,7 @@ export async function chatCompletionWithFallback(
   for (let pass = 0; pass < 2; pass++) {
     let rateLimitedOnly = true;
     let waitMs: number | null = null;
-    for (const a of attempts) {
+    for (const a of usableAttempts(attempts)) {
       if (deadProviders.has(a.provider)) continue;
       lastProvider = a.provider;
       tried.push(`${a.provider}:${a.model}`);
@@ -257,6 +257,7 @@ export async function chatCompletionWithFallback(
           if (res.status === 401 || res.status === 403) deadProviders.add(a.provider);
           if (res.status === 429) {
             const w = retryAfterMs(res.headers);
+            noteCooldown(a, w);
             if (w != null) waitMs = waitMs == null ? w : Math.min(waitMs, w);
           } else rateLimitedOnly = false;
           if (res.status === 413 && opts.shrink) {
@@ -287,6 +288,7 @@ export async function chatCompletionWithFallback(
     }
     // Alle Modelle nur kurz am Minutenlimit: einmal kurz warten und erneut versuchen.
     const wait = Math.min(SECOND_PASS_MAX_MS, Math.max(SECOND_PASS_MIN_MS, waitMs ?? 4000));
+    if (waitMs != null && waitMs > 10_000) break; // Tageslimit o. ä.: Warten hilft nicht
     if (pass > 0 || !rateLimitedOnly || Date.now() - started + wait > (opts.timeoutMs ?? 25_000))
       break;
     console.warn(`[ai${opts.tag ? `:${opts.tag}` : ""}] all rate-limited, retrying in ${wait} ms`);
@@ -319,6 +321,24 @@ function retryAfterMs(headers: Record<string, string> | Headers | undefined | nu
     if (ms > 0) return ms;
   }
   return null;
+}
+
+/**
+ * Modelle mit langer Sperre (z. B. Tageslimit erreicht, Retry-After > 10 s)
+ * werden pro Server-Instanz für diese Dauer übersprungen — außer es gibt
+ * gar nichts anderes mehr.
+ */
+const cooldownUntil = new Map<string, number>();
+const attemptKey = (a: ProviderAttempt) => `${a.provider}:${a.model}`;
+function noteCooldown(a: ProviderAttempt, ms: number | null) {
+  if (ms != null && ms > 10_000) {
+    cooldownUntil.set(attemptKey(a), Date.now() + Math.min(ms, 15 * 60_000));
+  }
+}
+function usableAttempts(attempts: ProviderAttempt[]): ProviderAttempt[] {
+  const now = Date.now();
+  const ok = attempts.filter((a) => (cooldownUntil.get(attemptKey(a)) ?? 0) <= now);
+  return ok.length > 0 ? ok : attempts;
 }
 
 /** Zweiter Durchlauf nur, wenn alles "nur" am Minutenlimit hing. */
@@ -396,7 +416,7 @@ export function createFallbackModel(
 
     async doGenerate(options: LanguageModelV3CallOptions) {
       let lastErr: unknown = new Error("Kein KI-Anbieter verfügbar.");
-      for (const a of attempts) {
+      for (const a of usableAttempts(attempts)) {
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), firstTimeout + 20_000);
         const onAbort = () => ctrl.abort();
@@ -425,15 +445,16 @@ export function createFallbackModel(
       for (let pass = 0; pass < 2; pass++) {
         let rateLimitedOnly = true;
         let waitMs: number | null = null;
-        const note = (e: unknown) => {
+        const note = (e: unknown, a: ProviderAttempt) => {
           if (statusOf(e) === 429) {
             const w = retryAfterMs(
               (e as { responseHeaders?: Record<string, string> })?.responseHeaders,
             );
+            noteCooldown(a, w);
             if (w != null) waitMs = waitMs == null ? w : Math.min(waitMs, w);
           } else rateLimitedOnly = false;
         };
-        for (const a of attempts) {
+        for (const a of usableAttempts(attempts)) {
           if (dead.has(a.provider)) continue;
           if (options.abortSignal?.aborted) break;
           const ctrl = new AbortController();
@@ -472,7 +493,7 @@ export function createFallbackModel(
               );
               const st = statusOf(failed);
               if (st === 401 || st === 403) dead.add(a.provider);
-              note(failed);
+              note(failed, a);
               continue;
             }
             clearTimeout(timer);
@@ -506,7 +527,7 @@ export function createFallbackModel(
               `[ai:${tag}] ${a.provider}:${a.model} failed (${st ?? (ctrl.signal.aborted ? "timeout" : (e as Error)?.message)})`,
             );
             if (st === 401 || st === 403) dead.add(a.provider);
-            note(e);
+            note(e, a);
           } finally {
             clearTimeout(timer);
           }
@@ -514,6 +535,7 @@ export function createFallbackModel(
         }
         const wait = Math.min(SECOND_PASS_MAX_MS, Math.max(SECOND_PASS_MIN_MS, waitMs ?? 4000));
         if (pass > 0 || !rateLimitedOnly || options.abortSignal?.aborted) break;
+        if (waitMs != null && waitMs > 10_000) break; // Tageslimit o. ä.: Warten hilft nicht
         if (Date.now() - started + wait > 20_000) break;
         console.warn(`[ai:${tag}] all rate-limited, retrying in ${wait} ms`);
         await sleep(wait);
