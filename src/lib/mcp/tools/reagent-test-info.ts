@@ -1,4 +1,4 @@
-import { defineTool } from "@lovable.dev/mcp-js";
+import { defineTool } from "../sdk";
 import { z } from "zod";
 import { REAGENT_DATA, REAGENT_INTRO, REAGENT_LABEL, getReagents } from "@/lib/reagents";
 

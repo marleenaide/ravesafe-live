@@ -7,6 +7,9 @@ node_modules/
 dist/
 build/
 .cache/
+.output/
+.nitro/
+.tanstack/
 .vite/
 
 # local environment files

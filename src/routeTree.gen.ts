@@ -35,7 +35,6 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StatsRouteImport } from './routes/stats'
 import { Route as SubstancesRouteImport } from './routes/substances'
 import { Route as ToleranceRouteImport } from './routes/tolerance'
-import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAiKeysRouteImport } from './routes/admin.ai-keys'
@@ -47,9 +46,8 @@ import { Route as Blog3MonatsRegelRouteImport } from './routes/blog/3-monats-reg
 import { Route as ErfahrungenIndexRouteImport } from './routes/erfahrungen.index'
 import { Route as ErfahrungenSlugRouteImport } from './routes/erfahrungen.$slug'
 import { Route as ErfahrungenEinsendenRouteImport } from './routes/erfahrungen.einsenden'
+import { Route as OauthConsentRouteImport } from './routes/oauth.consent'
 import { Route as SessionActiveRouteImport } from './routes/session.active'
-import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
-import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as ApiPublicTrackRouteImport } from './routes/api/public/track'
 
 const IndexRoute = IndexRouteImport.update({
@@ -182,12 +180,6 @@ const ToleranceRoute = ToleranceRouteImport.update({
   path: '/tolerance',
   getParentRoute: () => rootRouteImport,
 } as any)
-const Char91DotmcpChar93ListToolsRoute =
-  Char91DotmcpChar93ListToolsRouteImport.update({
-    id: '/.mcp/list-tools',
-    path: '/.mcp/list-tools',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const Char91DotwellKnownChar93OauthProtectedResourceRoute =
   Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
     id: '/.well-known/oauth-protected-resource',
@@ -244,22 +236,16 @@ const ErfahrungenEinsendenRoute = ErfahrungenEinsendenRouteImport.update({
   path: '/erfahrungen/einsenden',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OauthConsentRoute = OauthConsentRouteImport.update({
+  id: '/oauth/consent',
+  path: '/oauth/consent',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SessionActiveRoute = SessionActiveRouteImport.update({
   id: '/session/active',
   path: '/session/active',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
-  id: '/.lovable/oauth/consent',
-  path: '/.lovable/oauth/consent',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const Char91DotmcpChar93InvokeToolToolRoute =
-  Char91DotmcpChar93InvokeToolToolRouteImport.update({
-    id: '/.mcp/invoke-tool/$tool',
-    path: '/.mcp/invoke-tool/$tool',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const ApiPublicTrackRoute = ApiPublicTrackRouteImport.update({
   id: '/api/public/track',
   path: '/api/public/track',
@@ -293,7 +279,6 @@ export interface FileRoutesByFullPath {
   '/stats': typeof StatsRoute
   '/substances': typeof SubstancesRoute
   '/tolerance': typeof ToleranceRoute
-  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin/ai-keys': typeof AdminAiKeysRoute
   '/api/akut-coach': typeof ApiAkutCoachRoute
@@ -303,11 +288,10 @@ export interface FileRoutesByFullPath {
   '/blog/3-monats-regel': typeof Blog3MonatsRegelRoute
   '/erfahrungen/$slug': typeof ErfahrungenSlugRoute
   '/erfahrungen/einsenden': typeof ErfahrungenEinsendenRoute
+  '/oauth/consent': typeof OauthConsentRoute
   '/session/active': typeof SessionActiveRoute
   '/admin/': typeof AdminIndexRoute
   '/erfahrungen/': typeof ErfahrungenIndexRoute
-  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
-  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/api/public/track': typeof ApiPublicTrackRoute
 }
 export interface FileRoutesByTo {
@@ -336,7 +320,6 @@ export interface FileRoutesByTo {
   '/stats': typeof StatsRoute
   '/substances': typeof SubstancesRoute
   '/tolerance': typeof ToleranceRoute
-  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin/ai-keys': typeof AdminAiKeysRoute
   '/api/akut-coach': typeof ApiAkutCoachRoute
@@ -346,11 +329,10 @@ export interface FileRoutesByTo {
   '/blog/3-monats-regel': typeof Blog3MonatsRegelRoute
   '/erfahrungen/$slug': typeof ErfahrungenSlugRoute
   '/erfahrungen/einsenden': typeof ErfahrungenEinsendenRoute
+  '/oauth/consent': typeof OauthConsentRoute
   '/session/active': typeof SessionActiveRoute
   '/admin': typeof AdminIndexRoute
   '/erfahrungen': typeof ErfahrungenIndexRoute
-  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
-  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/api/public/track': typeof ApiPublicTrackRoute
 }
 export interface FileRoutesById {
@@ -381,7 +363,6 @@ export interface FileRoutesById {
   '/stats': typeof StatsRoute
   '/substances': typeof SubstancesRoute
   '/tolerance': typeof ToleranceRoute
-  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin/ai-keys': typeof AdminAiKeysRoute
   '/api/akut-coach': typeof ApiAkutCoachRoute
@@ -391,11 +372,10 @@ export interface FileRoutesById {
   '/blog/3-monats-regel': typeof Blog3MonatsRegelRoute
   '/erfahrungen/$slug': typeof ErfahrungenSlugRoute
   '/erfahrungen/einsenden': typeof ErfahrungenEinsendenRoute
+  '/oauth/consent': typeof OauthConsentRoute
   '/session/active': typeof SessionActiveRoute
   '/admin/': typeof AdminIndexRoute
   '/erfahrungen/': typeof ErfahrungenIndexRoute
-  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
-  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/api/public/track': typeof ApiPublicTrackRoute
 }
 export interface FileRouteTypes {
@@ -427,7 +407,6 @@ export interface FileRouteTypes {
     | '/stats'
     | '/substances'
     | '/tolerance'
-    | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/admin/ai-keys'
     | '/api/akut-coach'
@@ -437,11 +416,10 @@ export interface FileRouteTypes {
     | '/blog/3-monats-regel'
     | '/erfahrungen/$slug'
     | '/erfahrungen/einsenden'
+    | '/oauth/consent'
     | '/session/active'
     | '/admin/'
     | '/erfahrungen/'
-    | '/.lovable/oauth/consent'
-    | '/.mcp/invoke-tool/$tool'
     | '/api/public/track'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -470,7 +448,6 @@ export interface FileRouteTypes {
     | '/stats'
     | '/substances'
     | '/tolerance'
-    | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/admin/ai-keys'
     | '/api/akut-coach'
@@ -480,11 +457,10 @@ export interface FileRouteTypes {
     | '/blog/3-monats-regel'
     | '/erfahrungen/$slug'
     | '/erfahrungen/einsenden'
+    | '/oauth/consent'
     | '/session/active'
     | '/admin'
     | '/erfahrungen'
-    | '/.lovable/oauth/consent'
-    | '/.mcp/invoke-tool/$tool'
     | '/api/public/track'
   id:
     | '__root__'
@@ -514,7 +490,6 @@ export interface FileRouteTypes {
     | '/stats'
     | '/substances'
     | '/tolerance'
-    | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/admin/ai-keys'
     | '/api/akut-coach'
@@ -524,11 +499,10 @@ export interface FileRouteTypes {
     | '/blog/3-monats-regel'
     | '/erfahrungen/$slug'
     | '/erfahrungen/einsenden'
+    | '/oauth/consent'
     | '/session/active'
     | '/admin/'
     | '/erfahrungen/'
-    | '/.lovable/oauth/consent'
-    | '/.mcp/invoke-tool/$tool'
     | '/api/public/track'
   fileRoutesById: FileRoutesById
 }
@@ -559,7 +533,6 @@ export interface RootRouteChildren {
   StatsRoute: typeof StatsRoute
   SubstancesRoute: typeof SubstancesRoute
   ToleranceRoute: typeof ToleranceRoute
-  Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   ApiAkutCoachRoute: typeof ApiAkutCoachRoute
   ApiChatRoute: typeof ApiChatRoute
@@ -568,10 +541,9 @@ export interface RootRouteChildren {
   Blog3MonatsRegelRoute: typeof Blog3MonatsRegelRoute
   ErfahrungenSlugRoute: typeof ErfahrungenSlugRoute
   ErfahrungenEinsendenRoute: typeof ErfahrungenEinsendenRoute
+  OauthConsentRoute: typeof OauthConsentRoute
   SessionActiveRoute: typeof SessionActiveRoute
   ErfahrungenIndexRoute: typeof ErfahrungenIndexRoute
-  DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
-  Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
   ApiPublicTrackRoute: typeof ApiPublicTrackRoute
 }
 
@@ -759,13 +731,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToleranceRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/.mcp/list-tools': {
-      id: '/.mcp/list-tools'
-      path: '/.mcp/list-tools'
-      fullPath: '/.mcp/list-tools'
-      preLoaderRoute: typeof Char91DotmcpChar93ListToolsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/.well-known/oauth-protected-resource': {
       id: '/.well-known/oauth-protected-resource'
       path: '/.well-known/oauth-protected-resource'
@@ -843,25 +808,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ErfahrungenEinsendenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/oauth/consent': {
+      id: '/oauth/consent'
+      path: '/oauth/consent'
+      fullPath: '/oauth/consent'
+      preLoaderRoute: typeof OauthConsentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/session/active': {
       id: '/session/active'
       path: '/session/active'
       fullPath: '/session/active'
       preLoaderRoute: typeof SessionActiveRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/.lovable/oauth/consent': {
-      id: '/.lovable/oauth/consent'
-      path: '/.lovable/oauth/consent'
-      fullPath: '/.lovable/oauth/consent'
-      preLoaderRoute: typeof DotlovableOauthConsentRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/.mcp/invoke-tool/$tool': {
-      id: '/.mcp/invoke-tool/$tool'
-      path: '/.mcp/invoke-tool/$tool'
-      fullPath: '/.mcp/invoke-tool/$tool'
-      preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/track': {
@@ -913,7 +871,6 @@ const rootRouteChildren: RootRouteChildren = {
   StatsRoute: StatsRoute,
   SubstancesRoute: SubstancesRoute,
   ToleranceRoute: ToleranceRoute,
-  Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   ApiAkutCoachRoute: ApiAkutCoachRoute,
@@ -923,10 +880,9 @@ const rootRouteChildren: RootRouteChildren = {
   Blog3MonatsRegelRoute: Blog3MonatsRegelRoute,
   ErfahrungenSlugRoute: ErfahrungenSlugRoute,
   ErfahrungenEinsendenRoute: ErfahrungenEinsendenRoute,
+  OauthConsentRoute: OauthConsentRoute,
   SessionActiveRoute: SessionActiveRoute,
   ErfahrungenIndexRoute: ErfahrungenIndexRoute,
-  DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
-  Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
   ApiPublicTrackRoute: ApiPublicTrackRoute,
 }
 export const routeTree = rootRouteImport

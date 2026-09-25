@@ -1,4 +1,4 @@
-import { defineTool } from "@lovable.dev/mcp-js";
+import { defineTool } from "../sdk";
 import { z } from "zod";
 import { CATEGORY_LABEL, SUBSTANCES } from "@/lib/substances";
 

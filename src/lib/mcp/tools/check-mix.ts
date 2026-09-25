@@ -1,4 +1,4 @@
-import { defineTool, ToolError } from "@lovable.dev/mcp-js";
+import { defineTool, ToolError } from "../sdk";
 import { z } from "zod";
 import { HARM_REDUCTION, RISK_META, SUBSTANCES, assessPair, overallRisk } from "@/lib/substances";
 
