@@ -8,6 +8,7 @@ import {
   resolveSecret,
   writeStoredSecret,
 } from "@/lib/adminSecrets.server";
+import { repositorySettings } from "@/lib/githubPush.server";
 
 const nameSchema = z.object({ name: z.string().min(3).max(64) });
 
@@ -56,7 +57,8 @@ export const adminSecretTest = createServerFn({ method: "POST" }).handler(async 
   await requireAdminSession();
   const value = await resolveSecret("GITHUB_TOKEN");
   if (!value) return { ok: false, message: "Kein Token hinterlegt." };
-  const res = await fetch("https://api.github.com/repos/justinspoden2912LBL/ravesave", {
+  const repo = await repositorySettings();
+  const res = await fetch(`https://api.github.com/repos/${repo.owner}/${repo.repository}`, {
     headers: {
       Accept: "application/vnd.github+json",
       Authorization: `Bearer ${value}`,

@@ -2,8 +2,8 @@ import { resolveSecret } from "@/lib/adminSecrets.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 const FALLBACK_REPO = {
-  owner: "justinspoden2912LBL",
-  repository: "ravesave",
+  owner: "marleenaide",
+  repository: "ravesafe-live",
   default_branch: "main",
   work_branch_prefix: "marleen",
 };
@@ -56,7 +56,7 @@ async function github<T>(url: string, init?: RequestInit): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-async function repositorySettings() {
+export async function repositorySettings() {
   const { data } = await supabaseAdmin
     .from("admin_repository_settings")
     .select("owner, repository, default_branch, work_branch_prefix")
