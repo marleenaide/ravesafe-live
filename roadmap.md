@@ -15,3 +15,5 @@
 - [ ] Verify critical public and admin flows
 - [ ] Complete focused visual polish
 - [ ] Pass final release checks
+- [ ] Fix lov_finding_2fa78fa8a438668b (unverified email → admin) — code done, verify + mark fixed
+- [ ] Fix spend-money findings (5 endpoints): 0438f307f602d39c_54ecd75c, 0438f307f602d39c_5bba5cab, 951e47290b05b45c, c2b0806f02f6b865, 09b0dcf281b51fb9
