@@ -91,3 +91,49 @@ export function guardRequest(request: Request, opts: GuardOptions): Response | n
   }
   return null;
 }
+
+/**
+ * Dauerhafte Tageslimits, serverseitig in der Datenbank gezählt.
+ * Hält auch bei mehreren parallelen Server-Prozessen und Neustarts stand,
+ * sodass die Kostenbremse nicht durch IP-Wechsel oder Isolate-Resets fällt.
+ * Läuft NACH dem schnellen In-Memory-Check; bei Datenbankstörung greifen
+ * weiterhin die In-Memory-Limits (fail-open gegenüber Ausfällen, nicht
+ * gegenüber Missbrauch).
+ */
+export async function guardRequestPersistent(
+  request: Request,
+  opts: GuardOptions,
+): Promise<Response | null> {
+  const quick = guardRequest(request, opts);
+  if (quick) return quick;
+  if (!opts.dailyLimit && !opts.globalDailyLimit) return null;
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const ip = clientIp(request);
+    if (opts.dailyLimit) {
+      const { data, error } = await supabaseAdmin.rpc("api_rate_hit", {
+        p_bucket: `${opts.name}:${ip}`,
+      });
+      if (!error && typeof data === "number" && data > opts.dailyLimit) {
+        return new Response("Daily limit reached", {
+          status: 429,
+          headers: { "Retry-After": "3600" },
+        });
+      }
+    }
+    if (opts.globalDailyLimit) {
+      const { data, error } = await supabaseAdmin.rpc("api_rate_hit", {
+        p_bucket: `${opts.name}:all`,
+      });
+      if (!error && typeof data === "number" && data > opts.globalDailyLimit) {
+        return new Response("Service budget reached, please try again later", {
+          status: 429,
+          headers: { "Retry-After": "3600" },
+        });
+      }
+    }
+  } catch {
+    // Datenbank nicht erreichbar — die In-Memory-Limits bleiben aktiv.
+  }
+  return null;
+}
