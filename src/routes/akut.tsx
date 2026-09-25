@@ -145,8 +145,9 @@ function AkutPage() {
           <div className="min-w-0">
             <h2 className="font-semibold leading-tight">Marleen-Coach</h2>
             <p className="text-sm text-muted-foreground">
-              Was ist gerade los? Tippe ein Szenario oder schreib's frei — Antwort bleibt lokal in
-              deinem Browser.
+              Was ist gerade los? Tippe ein Szenario oder schreib's frei. Deine Eingabe geht zur
+              Beantwortung an unseren Server und den KI-Dienst Groq; die Antwort ist KI-generiert
+              und kein Ersatz für medizinischen Rat.
             </p>
           </div>
         </header>

@@ -327,8 +327,8 @@ function LogPage() {
             <div className="mx-auto h-12 w-12 rounded-full bg-aurora animate-aurora glow" />
             <h3 className="text-base font-semibold">Noch keine Einträge</h3>
             <p className="text-sm text-muted-foreground">
-              Halte fest, was du wann genommen hast. Alles bleibt lokal auf deinem Gerät und hilft
-              dir, riskante Kombinationen früh zu erkennen.
+              Halte fest, was du wann genommen hast. Das Protokoll wird nur in deinem Browser
+              gespeichert und hilft dir, riskante Kombinationen früh zu erkennen.
             </p>
             <button
               onClick={() => {
@@ -358,9 +358,7 @@ function LogPage() {
                     <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
                       <Clock className="h-3 w-3" />
                       {d.toLocaleString("de-DE", { dateStyle: "medium", timeStyle: "short" })}
-                      <span className="ml-2">
-                        {["⛈", "🌧", "🌤", "☀️", "✨"][(e.mood ?? 3) - 1]}
-                      </span>
+                      <span className="ml-2">{["⛈", "🌧", "🌤", "☀️", "✨"][(e.mood ?? 3) - 1]}</span>
                     </div>
                     {e.notes && <p className="mt-2 text-sm whitespace-pre-wrap">{e.notes}</p>}
                   </div>

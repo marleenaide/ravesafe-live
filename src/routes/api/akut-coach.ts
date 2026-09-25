@@ -87,6 +87,7 @@ export const Route = createFileRoute("/api/akut-coach")({
       POST: async ({ request }: { request: Request }) => {
         const blocked = await guardRequestPersistent(request, {
           name: "akut-coach",
+          maxBytes: 16_000,
           limit: 10,
           windowMs: 60_000,
           dailyLimit: 120,

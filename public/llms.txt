@@ -1,6 +1,6 @@
 # Rave Safe, have Fun
 
-> Harm-Reduction-Begleiter: Konsum protokollieren, Mischkonsum-Risiken prüfen und evidenzbasierte Substanz-Infos abrufen. Alle Daten bleiben lokal im Browser.
+> Harm-Reduction-Begleiter: Konsum protokollieren, Mischkonsum-Risiken prüfen und evidenzbasierte Substanz-Infos abrufen. Protokoll und Profil bleiben im Browser; KI-Chat-Anfragen werden serverseitig verarbeitet (siehe /datenschutz).
 
 ## Pages
 
@@ -13,3 +13,7 @@
 - [KI-Chat](/chat): Fragen zur Studienlage und zu Substanzen stellen.
 - [Statistik](/stats): Muster und Trends aus dem eigenen Protokoll.
 - [Über](/about): Hintergrund und Motivation des Entwicklers.
+- [Blog](/blog): Artikel und Erfahrungsberichte.
+- [Substanzprofile](/substances/lsd): Eine Seite pro Substanz, z. B. /substances/ketamin.
+- [Mischkonsum-Kombinationen](/mix/alkohol-ketamin): Eine Seite pro Kombination.
+- [Datenschutz](/datenschutz): Datenschutzerklärung.

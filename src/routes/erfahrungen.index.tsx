@@ -28,7 +28,7 @@ export const Route = createFileRoute("/erfahrungen/")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Blog",
-          name: "Meine Erfahrungen — Ravesave",
+          name: "Meine Erfahrungen — RaveSafe",
           description:
             "Persönliche Erfahrungsberichte, Reflexionen und Safer-Use-Notizen von Justin.",
           url: "https://ravesafe.app/erfahrungen",

@@ -164,15 +164,20 @@ export function AdminStatsTab() {
             />
           </div>
 
+          <p className="text-[11px] text-muted-foreground">
+            Datensparsame Statistik: Besuche werden pro Tag über eine anonyme, täglich wechselnde
+            Kennung gezählt (keine Cookies, keine dauerhafte ID). Wiederkehrende Besucher über
+            mehrere Tage sind deshalb bewusst nicht mehr erkennbar.
+          </p>
           <div className="grid grid-cols-2 gap-2">
             <Card
               icon={<Users className="h-4 w-4" />}
-              label="Neue Besucher"
+              label="Besuche (Tages-IDs)"
               value={stats.totals.newSessions}
             />
             <Card
               icon={<Repeat className="h-4 w-4" />}
-              label="Wiederkehrend"
+              label="Wiederkehrend (nur Altdaten)"
               value={stats.totals.returningSessions}
               hint={fmtPct(stats.totals.returningRate)}
             />

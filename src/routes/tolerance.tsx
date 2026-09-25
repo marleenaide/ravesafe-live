@@ -69,10 +69,7 @@ function TolerancePage() {
                   Empfohlen ≥ {status.cooldown.minDays} Tage · ideal {status.cooldown.idealDays} ·{" "}
                   {status.cooldown.reason}{" "}
                   {status.cooldown.idealDays >= 90 && (
-                    <Link
-                      to="/blog/3-monats-regel"
-                      className="underline text-secondary not-italic"
-                    >
+                    <Link to="/blog/3-monats-regel" className="underline text-secondary not-italic">
                       Warum 3 Monate?
                     </Link>
                   )}

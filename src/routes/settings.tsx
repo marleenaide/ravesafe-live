@@ -31,6 +31,7 @@ export const Route = createFileRoute("/settings")({
   component: SettingsPage,
   head: () => ({
     meta: [
+      { name: "robots", content: "noindex, nofollow" },
       { title: "Einstellungen — RaveSafe" },
       {
         name: "description",

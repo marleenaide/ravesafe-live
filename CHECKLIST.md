@@ -15,7 +15,7 @@
 
 ## Testing
 
-- [ ] Can access https://ravesave.de/admin/login
+- [ ] Can access https://ravesafe.app/admin/login
 - [ ] Can login with credentials
 - [ ] Redirected to /admin after login
 - [ ] Can access all admin pages

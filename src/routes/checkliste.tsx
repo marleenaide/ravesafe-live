@@ -185,8 +185,8 @@ function ChecklistePage() {
             <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Pre-Rave-Checkliste</h1>
           </div>
           <p className="mt-2 text-sm text-muted-foreground max-w-prose">
-            Zwei Minuten, einmal durchklicken. Wird lokal in deinem Browser gespeichert — verlässt
-            dein Gerät nicht.
+            Zwei Minuten, einmal durchklicken. Wird nur in deinem Browser gespeichert und nicht an
+            unseren Server gesendet.
           </p>
         </div>
         <DetailLevelSwitch size="sm" />

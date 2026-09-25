@@ -61,7 +61,8 @@ function emptyStats(days: number, authRequired = false) {
 function normalizeReferrer(raw: string | null | undefined): string {
   if (!raw) return "(direkt)";
   try {
-    const u = new URL(raw);
+    // Seit der datensparsamen Statistik wird nur noch der Host gespeichert.
+    const u = new URL(/^[a-z]+:\/\//i.test(raw) ? raw : `https://${raw}`);
     return u.hostname.replace(/^www\./, "");
   } catch {
     return "(direkt)";
@@ -677,7 +678,8 @@ export const adminImportSnapshot = createServerFn({ method: "POST" })
         const conflictKey = t === "posts" ? "id" : t === "substance_overrides" ? "slug" : "key";
         // Nur erlaubte Spalten übernehmen – fremde Felder werden verworfen.
         const safeRows = pickAllowedColumns(t, rows as Array<Record<string, unknown>>).filter(
-          (r) => Object.keys(r).length > 0 && r[conflictKey] !== undefined && r[conflictKey] !== null,
+          (r) =>
+            Object.keys(r).length > 0 && r[conflictKey] !== undefined && r[conflictKey] !== null,
         );
         if (safeRows.length === 0) {
           counts[t] = 0;
@@ -934,10 +936,7 @@ export const adminDeleteInteractionOverride = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
     if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
-    const { error } = await supabaseAdmin
-      .from("interaction_overrides")
-      .delete()
-      .eq("id", data.id);
+    const { error } = await supabaseAdmin.from("interaction_overrides").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
   });

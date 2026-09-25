@@ -149,6 +149,7 @@ export const Route = createFileRoute("/api/chat")({
         const settings = await loadAiSettings();
         const blocked = await guardRequestPersistent(request, {
           name: "chat",
+          maxBytes: 1_000_000,
           limit: settings.rate_limit_per_min,
           windowMs: 60_000,
           // Großzügig wegen geteilter IPs (Festival-WLAN, Mobilfunk-CGNAT).

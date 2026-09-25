@@ -1,4 +1,4 @@
-# Ravesave Setup Guide 🚀
+# RaveSafe Setup Guide 🚀
 
 ## Quick Start
 
@@ -22,7 +22,7 @@ Go to **Settings → API** in Supabase and copy:
 ### 3. Configure Vercel
 
 1. Go to https://vercel.com/dashboard
-2. Select your ravesave project
+2. Select your ravesafe project
 3. Go to **Settings → Environment Variables**
 4. Add these variables:
 
@@ -44,7 +44,7 @@ git push origin main
 
 ### 5. Test Admin Login
 
-1. Go to: https://ravesave.de/admin/login
+1. Go to: https://ravesafe.app/admin/login
 2. Login with:
    - Email: `justin.spoden2912@gmail.com`
    - Password: (your Supabase password)
@@ -52,14 +52,14 @@ git push origin main
 
 ## Admin URLs
 
-| Page      | URL                                |
-| --------- | ---------------------------------- |
-| Login     | https://ravesave.de/admin/login    |
-| Dashboard | https://ravesave.de/admin          |
-| AI Chat   | https://ravesave.de/admin/chat     |
-| Settings  | https://ravesave.de/admin/settings |
-| API Keys  | https://ravesave.de/admin-key      |
-| Design    | https://ravesave.de/admin-design   |
+| Page      | URL                                 |
+| --------- | ----------------------------------- |
+| Login     | https://ravesafe.app/admin/login    |
+| Dashboard | https://ravesafe.app/admin          |
+| AI Chat   | https://ravesafe.app/admin/chat     |
+| Settings  | https://ravesafe.app/admin/settings |
+| API Keys  | https://ravesafe.app/admin-key      |
+| Design    | https://ravesafe.app/admin-design   |
 
 ## Security Notes
 

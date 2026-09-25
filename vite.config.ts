@@ -8,6 +8,54 @@ import viteReact from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import tsConfigPaths from "vite-tsconfig-paths";
 
+// Sicherheits-Header für alle Antworten (SSR, API und statische Dateien).
+// CSP: alles, was die Seite tatsächlich lädt — eigene Assets, Supabase (REST/Auth/
+// Realtime), ElevenLabs-Sprachmodus (API + WebRTC/LiveKit), Vercel Analytics/Speed
+// Insights (same-origin /_vercel/*). 'unsafe-inline' für Skripte ist nötig, weil
+// TanStack Start die SSR-Hydration-Daten als Inline-Skript ausliefert.
+const SUPABASE_HOST = "kgwefsnmprekxcxyxrdn.supabase.co";
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data:",
+  [
+    "connect-src 'self'",
+    `https://${SUPABASE_HOST}`,
+    `wss://${SUPABASE_HOST}`,
+    "https://*.supabase.co",
+    "wss://*.supabase.co",
+    "https://api.elevenlabs.io",
+    "https://*.elevenlabs.io",
+    "wss://*.elevenlabs.io",
+    "https://*.livekit.cloud",
+    "wss://*.livekit.cloud",
+    "https://vitals.vercel-insights.com",
+  ].join(" "),
+  "media-src 'self' blob: data: https://*.elevenlabs.io",
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+  "frame-src 'self'",
+  "frame-ancestors 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "upgrade-insecure-requests",
+].join("; ");
+
+const SECURITY_HEADERS: Record<string, string> = {
+  "Content-Security-Policy": CSP,
+  "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
+  "X-Frame-Options": "SAMEORIGIN",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  // Mikrofon bleibt für den Sprachmodus (nur eigene Seite) erlaubt.
+  "Permissions-Policy":
+    "microphone=(self), camera=(), geolocation=(), payment=(), usb=(), interest-cohort=(), browsing-topics=()",
+  "Cross-Origin-Opener-Policy": "same-origin",
+};
+
 export default defineConfig(({ command, mode }) => {
   // Vite exposes VITE_* from .env files and process.env automatically. As a convenience we
   // also accept the unprefixed server names (SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY) for the
@@ -67,7 +115,21 @@ export default defineConfig(({ command, mode }) => {
           client: { files: ["**/server/**"], specifiers: ["server-only"] },
         },
       }),
-      ...(command === "build" ? [nitro(nitroPreset ? { preset: nitroPreset } : {})] : []),
+      ...(command === "build"
+        ? [
+            nitro({
+              ...(nitroPreset ? { preset: nitroPreset } : {}),
+              // Serverfunktionen in Frankfurt (nahe an Supabase eu-central-1, EU-Verarbeitung).
+              vercel: { functions: { regions: ["fra1"] } },
+              routeRules: {
+                "/**": { headers: SECURITY_HEADERS },
+                "/fonts/**": {
+                  headers: { "Cache-Control": "public, max-age=31536000, immutable" },
+                },
+              },
+            }),
+          ]
+        : []),
       viteReact(),
     ],
   };

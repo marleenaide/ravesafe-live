@@ -31,6 +31,7 @@ async function adminDependencies() {
 
 export const studioLoadWorkspace = createServerFn({ method: "GET" }).handler(async () => {
   const db = await adminDependencies();
+  // eslint-disable-next-line prefer-const -- `conversation` wird unten neu zugewiesen
   let { data: conversation, error } = await db
     .from("admin_ai_conversations")
     .select("id, title, status, created_at, updated_at")
@@ -44,7 +45,8 @@ export const studioLoadWorkspace = createServerFn({ method: "GET" }).handler(asy
       .insert({ title: "RaveSafe Arbeitschat", status: "active" })
       .select("id, title, status, created_at, updated_at")
       .single();
-    if (created.error || !created.data) throw new Error("Der Arbeitschat konnte nicht erstellt werden.");
+    if (created.error || !created.data)
+      throw new Error("Der Arbeitschat konnte nicht erstellt werden.");
     conversation = created.data;
   }
 
@@ -74,7 +76,13 @@ export const studioLoadWorkspace = createServerFn({ method: "GET" }).handler(asy
         .maybeSingle(),
     ]);
 
-  return { conversation, messages: (messages ?? []) as StudioMessage[], changeSets: changeSets ?? [], prompts: prompts ?? [], repository };
+  return {
+    conversation,
+    messages: (messages ?? []) as StudioMessage[],
+    changeSets: changeSets ?? [],
+    prompts: prompts ?? [],
+    repository,
+  };
 });
 
 export const studioAppendMessage = createServerFn({ method: "POST" })
@@ -94,7 +102,8 @@ export const studioAppendMessage = createServerFn({ method: "POST" })
       })
       .select("id, role, content, model, provider, created_at")
       .single();
-    if (insert.error || !insert.data) throw new Error("Nachricht konnte nicht sicher gespeichert werden.");
+    if (insert.error || !insert.data)
+      throw new Error("Nachricht konnte nicht sicher gespeichert werden.");
     await db
       .from("admin_ai_conversations")
       .update({ updated_at: new Date().toISOString() })
@@ -103,7 +112,9 @@ export const studioAppendMessage = createServerFn({ method: "POST" })
   });
 
 export const studioNewConversation = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({ title: z.string().trim().min(1).max(100).optional() }).parse(input ?? {}))
+  .inputValidator((input: unknown) =>
+    z.object({ title: z.string().trim().min(1).max(100).optional() }).parse(input ?? {}),
+  )
   .handler(async ({ data }) => {
     const db = await adminDependencies();
     const now = new Date().toISOString();
@@ -116,7 +127,8 @@ export const studioNewConversation = createServerFn({ method: "POST" })
       .insert({ title: data.title ?? "RaveSafe Arbeitschat", status: "active" })
       .select("id, title, status, created_at, updated_at")
       .single();
-    if (created.error || !created.data) throw new Error("Neuer Arbeitschat konnte nicht erstellt werden.");
+    if (created.error || !created.data)
+      throw new Error("Neuer Arbeitschat konnte nicht erstellt werden.");
     return created.data;
   });
 
@@ -124,7 +136,14 @@ const PromptScope = z.enum(["coding", "design", "content", "quality"]);
 
 export const studioCreatePromptVersion = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) =>
-    z.object({ scope: PromptScope, name: z.string().trim().min(2).max(100), prompt: z.string().trim().min(20).max(12_000), activate: z.boolean() }).parse(input),
+    z
+      .object({
+        scope: PromptScope,
+        name: z.string().trim().min(2).max(100),
+        prompt: z.string().trim().min(20).max(12_000),
+        activate: z.boolean(),
+      })
+      .parse(input),
   )
   .handler(async ({ data }) => {
     const db = await adminDependencies();
@@ -140,10 +159,17 @@ export const studioCreatePromptVersion = createServerFn({ method: "POST" })
     }
     const created = await db
       .from("admin_ai_prompt_versions")
-      .insert({ scope: data.scope, version: (latest?.version ?? 0) + 1, name: data.name, prompt: data.prompt, active: data.activate })
+      .insert({
+        scope: data.scope,
+        version: (latest?.version ?? 0) + 1,
+        name: data.name,
+        prompt: data.prompt,
+        active: data.activate,
+      })
       .select("id, scope, version, name, prompt, active, created_at")
       .single();
-    if (created.error || !created.data) throw new Error("Prompt-Version konnte nicht gespeichert werden.");
+    if (created.error || !created.data)
+      throw new Error("Prompt-Version konnte nicht gespeichert werden.");
     return created.data;
   });
 

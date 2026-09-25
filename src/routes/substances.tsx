@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
   ChevronRight,
@@ -30,6 +30,14 @@ import {
 import { useRegisterAiContext } from "@/lib/aiContext";
 import { useDetailLevel } from "@/lib/detailLevel";
 import { DetailLevelSwitch } from "@/components/DetailLevelSwitch";
+import {
+  allSubstanceSlugs,
+  findBaseSubstance,
+  substanceSlug,
+  SUBSTANCES_DATA_DATE,
+} from "@/lib/seoIndex";
+
+const DATA_DATE_DE = SUBSTANCES_DATA_DATE.split("-").reverse().join(".");
 
 export const Route = createFileRoute("/substances")({
   component: SubstancesPage,
@@ -302,6 +310,28 @@ function SubstancesPage() {
         )}
       </div>
 
+      <nav aria-labelledby="az-index" className="border border-border/60 bg-card/50 p-4 space-y-2">
+        <h2 id="az-index" className="text-sm font-semibold">
+          Alle Substanzprofile A–Z
+        </h2>
+        <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+          {allSubstanceSlugs()
+            .slice()
+            .sort((a, b) => a.name.localeCompare(b.name, "de"))
+            .map((x) => (
+              <li key={x.id}>
+                <Link
+                  to="/substances/$slug"
+                  params={{ slug: x.slug }}
+                  className="text-muted-foreground hover:text-foreground hover:underline"
+                >
+                  {x.name}
+                </Link>
+              </li>
+            ))}
+        </ul>
+      </nav>
+
       <footer className="border border-border/60 bg-card/50 p-4 flex items-center justify-between gap-3 flex-wrap text-sm">
         <div className="flex items-center gap-2 text-muted-foreground">
           <Mail className="h-4 w-4 text-secondary" />
@@ -518,6 +548,46 @@ function DoseTab({ s, d, depth }: { s: Substance; d?: DoseRange; depth: Depth })
         <ExpertBlock>
           <Row label="Bioverfügbarkeit">{s.expert.bioavailability}</Row>
         </ExpertBlock>
+      )}
+      <DoseSourceNote s={s} />
+    </div>
+  );
+}
+
+/** Stand der Angaben + Quellen (nur die tatsächlich hinterlegten) unter den Dosisdaten. */
+function DoseSourceNote({ s }: { s: Substance }) {
+  const base = findBaseSubstance(s.id);
+  return (
+    <div className="border-t border-border/40 pt-2 text-[10px] text-muted-foreground space-y-1">
+      <p>
+        Stand: {DATA_DATE_DE}
+        {s.evidence.length > 0 && (
+          <>
+            {" · Quellen: "}
+            {s.evidence.map((e, i) => (
+              <span key={e.url}>
+                {i > 0 && ", "}
+                <a
+                  href={e.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-secondary hover:underline"
+                >
+                  {e.label}
+                </a>
+              </span>
+            ))}
+          </>
+        )}
+      </p>
+      {base && (
+        <Link
+          to="/substances/$slug"
+          params={{ slug: substanceSlug(base.id) }}
+          className="inline-flex items-center gap-1 text-secondary hover:underline"
+        >
+          Alle Infos zu {s.name} auf einer Seite <ChevronRight className="h-3 w-3" />
+        </Link>
       )}
     </div>
   );

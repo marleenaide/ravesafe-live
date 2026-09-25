@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Sparkles, X, ArrowRight, ShieldAlert } from "lucide-react";
-import ravesafeLogoUrl from "@/assets/ravesafe-logo.png";
+import ravesafeLogoUrl from "@/assets/brand/logo-64.webp";
 
 /**
  * Erst-Onboarding-Modal — erscheint einmal beim ersten App-Start.
@@ -102,7 +102,8 @@ export function WelcomeOnboarding() {
           <>
             <p className="text-sm text-muted-foreground leading-relaxed">
               Ich kann dich kurz durch die App führen und dir helfen, ein einfaches
-              Sicherheitsprofil einzurichten. Alles bleibt zunächst lokal auf deinem Gerät.
+              Sicherheitsprofil einzurichten. Profil und Protokoll werden nur in deinem Browser
+              gespeichert; nur wenn du Marleen (KI) fragst, geht deine Frage an einen Server.
             </p>
 
             <div className="border-l-2 border-secondary/60 bg-muted/20 p-3 text-[11px] text-muted-foreground flex gap-2 leading-relaxed">

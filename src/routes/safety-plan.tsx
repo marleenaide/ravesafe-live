@@ -32,7 +32,7 @@ export const Route = createFileRoute("/safety-plan")({
       {
         name: "description",
         content:
-          "Persönlicher Party-Safety-Plan: Vorsätze, Heimweg, Begleitung. Lokal gespeichert, Marleen kennt ihn.",
+          "Persönlicher Party-Safety-Plan: Vorsätze, Heimweg, Begleitung. Nur im Browser gespeichert; Marleen bekommt ihn nur, wenn du es erlaubst.",
       },
       { property: "og:title", content: "Safety-Plan — RaveSafe" },
       {
@@ -205,7 +205,8 @@ function SafetyPlanPage() {
       )}
 
       <p className="text-[11px] text-muted-foreground">
-        Alle Daten liegen lokal in deinem Browser. Du kannst sie jederzeit in den{" "}
+        Alle Daten liegen nur in deinem Browser (an Marleen gehen sie nur, wenn du die
+        Profil-Übergabe im Chat aktivierst). Du kannst sie jederzeit in den{" "}
         <Link to="/settings" className="underline">
           Einstellungen
         </Link>{" "}

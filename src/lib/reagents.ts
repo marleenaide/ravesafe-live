@@ -5,14 +5,7 @@
  */
 
 export type Reagent =
-  | "marquis"
-  | "mecke"
-  | "mandelin"
-  | "simons"
-  | "folin"
-  | "liebermann"
-  | "morris"
-  | "ehrlich";
+  "marquis" | "mecke" | "mandelin" | "simons" | "folin" | "liebermann" | "morris" | "ehrlich";
 
 export interface ReagentReaction {
   reagent: Reagent;

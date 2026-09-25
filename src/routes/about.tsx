@@ -103,8 +103,8 @@ function AboutPage() {
         </div>
         <h1 className="text-4xl font-bold tracking-tight">Hi, ich bin Justin.</h1>
         <p className="text-lg text-muted-foreground">
-          RaveSafe ist aus persönlicher Erfahrung entstanden — und aus dem Wunsch, dass
-          andere möglichst sicher durch ihre eigene reisen.
+          RaveSafe ist aus persönlicher Erfahrung entstanden — und aus dem Wunsch, dass andere
+          möglichst sicher durch ihre eigene reisen.
         </p>
       </header>
 

@@ -3,7 +3,7 @@
 // Check if Supabase environment variables are set
 const requiredEnvVars = ["VITE_SUPABASE_URL", "VITE_SUPABASE_PUBLISHABLE_KEY"];
 
-console.log("🔍 Checking Ravesave Setup...\n");
+console.log("🔍 Checking RaveSafe Setup...\n");
 
 let allGood = true;
 
@@ -22,7 +22,7 @@ console.log("");
 if (allGood) {
   console.log("✅ All environment variables are set!");
   console.log("🚀 Ready to deploy to Vercel");
-  console.log("🔐 Admin login: https://ravesave.de/admin/login");
+  console.log("🔐 Admin login: https://ravesafe.app/admin/login");
 } else {
   console.log("⚠️  Missing environment variables!");
   console.log("");

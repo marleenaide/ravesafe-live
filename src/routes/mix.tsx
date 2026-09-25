@@ -35,6 +35,7 @@ import { loadRecents, pushRecent, clearRecents } from "@/lib/mixRecents";
 import { useRegisterAiContext } from "@/lib/aiContext";
 import { DetailGate } from "@/components/DetailGate";
 import { DetailLevelSwitch } from "@/components/DetailLevelSwitch";
+import { findBaseSubstance, indexedMixPairs } from "@/lib/seoIndex";
 
 export const Route = createFileRoute("/mix")({
   component: MixPage,
@@ -456,7 +457,34 @@ function MixPage() {
           ))}
         </ul>
       </div>
+
+      <MixPairIndex />
     </div>
+  );
+}
+
+/** Crawlbare Liste aller Kombinationsseiten (/mix/a-b). */
+function MixPairIndex() {
+  const pairs = indexedMixPairs();
+  return (
+    <details className="border border-border/60 bg-card/50 p-5">
+      <summary className="cursor-pointer font-semibold">
+        Alle {pairs.length} Kombinationen im Detail
+      </summary>
+      <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+        {pairs.map((p) => (
+          <li key={p.slug}>
+            <Link
+              to="/mix/$pair"
+              params={{ pair: p.slug }}
+              className="text-muted-foreground hover:text-foreground hover:underline"
+            >
+              {findBaseSubstance(p.a)?.name} + {findBaseSubstance(p.b)?.name}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
 

@@ -27,30 +27,40 @@ import { SUBSTANCES } from "@/lib/substances";
 import { loadProfile, isDismissed, dismissOnboarding } from "@/lib/profile";
 import { DetailLevelSwitch } from "@/components/DetailLevelSwitch";
 import { useText } from "@/lib/i18n";
-import heroImage from "@/assets/hero-rave.jpg";
+import hero640 from "@/assets/hero-rave-640.webp";
+import hero960 from "@/assets/hero-rave-960.webp";
+import hero1280 from "@/assets/hero-rave-1280.webp";
+import hero1600 from "@/assets/hero-rave-1600.webp";
+import { pageMeta } from "@/lib/seo";
+
+const HERO_SRCSET = `${hero640} 640w, ${hero960} 960w, ${hero1280} 1280w, ${hero1600} 1600w`;
+// Hero ist max. 64rem breit (max-w-5xl minus Padding).
+const HERO_SIZES = "(min-width: 1056px) 1024px, calc(100vw - 2rem)";
 
 export const Route = createFileRoute("/")({
   component: Home,
-  head: () => ({
-    meta: [
-      { title: "RaveSafe — Harm-Reduction-Companion" },
-      {
-        name: "description",
-        content:
-          "Dein Harm-Reduction-Companion: Substanz-Wissen, Mix-Check, akute Hilfe und KI-Coach. Start low, go slow. Teste, was du nimmst. Sei nicht allein.",
-      },
-      { property: "og:title", content: "RaveSafe — Harm-Reduction-Companion" },
-      {
-        property: "og:description",
-        content:
-          "Substanz-Wissen, Mix-Check, akute Hilfe und KI-Coach — evidenzbasiert, lokal, ohne Belehrung.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:url", content: "https://ravesafe.app/" },
-    ],
-    links: [{ rel: "canonical", href: "https://ravesafe.app/" }],
-  }),
+  head: () => {
+    const base = pageMeta({
+      title: "RaveSafe — Harm-Reduction-Companion",
+      description:
+        "Dein Harm-Reduction-Companion: Substanz-Wissen, Mix-Check, akute Hilfe und KI-Coach. Start low, go slow. Teste, was du nimmst. Sei nicht allein.",
+      path: "/",
+    });
+    return {
+      meta: base.meta,
+      links: [
+        ...base.links,
+        {
+          rel: "preload",
+          as: "image",
+          href: hero960,
+          imageSrcSet: HERO_SRCSET,
+          imageSizes: HERO_SIZES,
+          fetchPriority: "high",
+        },
+      ],
+    };
+  },
 });
 
 type Tone = "primary" | "secondary" | "accent" | "emergency";
@@ -147,12 +157,18 @@ function Home() {
   return (
     <div className="mx-auto max-w-5xl px-4 pb-12">
       {showPrompt && (
-        <div className="mt-4 border-l-2 border-primary/60 bg-muted/15 px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3">
+        // Schwebend statt im Seitenfluss: erscheint erst nach dem Laden (localStorage)
+        // und würde sonst den ganzen Inhalt nach unten schieben (CLS).
+        <div
+          role="region"
+          aria-label="Profil einrichten"
+          className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom,0px)+5.5rem)] md:bottom-6 md:left-6 md:right-auto md:max-w-md z-30 border-l-2 border-primary/60 bg-background/95 backdrop-blur-md shadow-lg px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3"
+        >
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold leading-snug">Profil einrichten — ca. 2 Minuten.</p>
             <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
-              Damit Dosis-Hinweise, Mischkonsum-Checks und KI-Antworten zu dir passen. Komplett
-              lokal.
+              Damit Dosis-Hinweise, Mischkonsum-Checks und KI-Antworten zu dir passen. Das Profil
+              wird nur in deinem Browser gespeichert.
             </p>
           </div>
           <div className="flex items-center gap-1 shrink-0">
@@ -180,7 +196,11 @@ function Home() {
       <header className="mt-5">
         <div className="gloss-edge relative overflow-hidden border border-border">
           <img
-            src={heroImage}
+            src={hero960}
+            srcSet={HERO_SRCSET}
+            sizes={HERO_SIZES}
+            fetchPriority="high"
+            decoding="async"
             alt="Dunkle Crowd auf einem Rave, Lichtstrahl im Nebel"
             width={1600}
             height={1104}
@@ -207,13 +227,16 @@ function Home() {
         </div>
 
         <p className="mt-4 max-w-xl text-sm sm:text-base text-muted-foreground leading-relaxed">
-          Safer-Use-Wissen, akute Hilfe und Substanzprofile an einem Ort — evidenzbasiert, lokal
-          gespeichert und ohne Belehrung.
+          Safer-Use-Wissen, akute Hilfe und Substanzprofile an einem Ort — evidenzbasiert und ohne
+          Belehrung. Protokoll und Profil bleiben in deinem Browser.
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-          <span className="inline-flex items-center gap-1.5 text-xs text-secondary">
-            <Shield className="h-3.5 w-3.5" /> 100 % lokal
-          </span>
+          <Link
+            to="/datenschutz"
+            className="inline-flex items-center gap-1.5 text-xs text-secondary hover:underline"
+          >
+            <Shield className="h-3.5 w-3.5" /> Ohne Konto · Protokoll bleibt im Browser
+          </Link>
           <span className="text-border" aria-hidden="true">
             ·
           </span>

@@ -46,7 +46,7 @@ export function applyBackup(
   mode: ImportMode = "merge",
 ): { imported: number } {
   if (typeof window === "undefined") return { imported: 0 };
-  if (bundle.app !== "ravesave") throw new Error("Datei stammt nicht aus Ravesave.");
+  if (bundle.app !== "ravesave") throw new Error("Datei stammt nicht aus RaveSafe.");
   if (mode === "replace") {
     const toRemove: string[] = [];
     for (let i = 0; i < localStorage.length; i++) {

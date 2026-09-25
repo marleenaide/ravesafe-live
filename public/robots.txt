@@ -1,6 +1,16 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /admin-design
+Disallow: /admin-notfall
 Disallow: /api/
+Disallow: /_serverFn/
+Disallow: /mcp
+Disallow: /oauth/
+Disallow: /settings
+Disallow: /reset-password
+Disallow: /onboarding
+Disallow: /session/
+Disallow: /stats
 
 Sitemap: https://ravesafe.app/sitemap.xml

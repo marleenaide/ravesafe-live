@@ -49,6 +49,7 @@ export const Route = createFileRoute("/onboarding")({
   component: Onboarding,
   head: () => ({
     meta: [
+      { name: "robots", content: "noindex, nofollow" },
       { title: "Dein Profil — RaveSafe" },
       {
         name: "description",
@@ -183,7 +184,8 @@ function Onboarding() {
         {step === 0 && (
           <div className="space-y-5">
             <div className="inline-flex items-center gap-2 rounded-full glass px-3 py-1 text-xs">
-              <Sparkles className="h-3.5 w-3.5 text-secondary" /> ~2 Minuten · komplett lokal
+              <Sparkles className="h-3.5 w-3.5 text-secondary" /> ~2 Minuten · nur im Browser
+              gespeichert
             </div>
             <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
               Hey.{" "}
@@ -191,10 +193,9 @@ function Onboarding() {
               kurz von dir.
             </h1>
             <p className="text-muted-foreground leading-relaxed">
-              Damit RaveSafe dir relevantere Hinweise geben kann — bessere
-              Dosis-Bereiche, präzisere Wechselwirkungs-Checks, eine KI, die weiß, wovon du
-              sprichst. Es geht nicht um Bewertung. Du entscheidest, was du teilst, alles bleibt auf
-              deinem Gerät.
+              Damit RaveSafe dir relevantere Hinweise geben kann — bessere Dosis-Bereiche, präzisere
+              Wechselwirkungs-Checks, eine KI, die weiß, wovon du sprichst. Es geht nicht um
+              Bewertung. Du entscheidest, was du teilst, alles bleibt auf deinem Gerät.
             </p>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li className="flex gap-2">
@@ -461,8 +462,9 @@ function Onboarding() {
           <div className="space-y-5">
             <h2 className="text-2xl font-bold">Fertig.</h2>
             <p className="text-muted-foreground">
-              Dein Profil wird ausschließlich lokal in deinem Browser gespeichert. Du kannst es
-              jederzeit ändern oder löschen unter{" "}
+              Dein Profil wird nur in deinem Browser gespeichert. An Marleen (KI-Chat) geht es nur,
+              wenn du das dort ausdrücklich einschaltest. Du kannst es jederzeit ändern oder löschen
+              unter{" "}
               <Link to="/settings" className="underline">
                 Einstellungen
               </Link>

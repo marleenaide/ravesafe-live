@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useText } from "@/lib/i18n";
-import ravesafeLogoUrl from "@/assets/ravesafe-logo.png";
+import ravesafeLogoUrl from "@/assets/brand/logo-256.webp";
 
 /**
  * Kurze Begrüßungs-Animation beim App-Start (einmal pro Browser-Session).

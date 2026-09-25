@@ -14,6 +14,9 @@ import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 
 import appCss from "../styles.css?url";
+import logo64Webp from "@/assets/brand/logo-64.webp";
+import logo128Webp from "@/assets/brand/logo-128.webp";
+import { OG_IMAGE } from "@/lib/seo";
 import { Nav, Footer } from "../components/Nav";
 import { EmergencyButton } from "../components/EmergencyButton";
 import { AiAskButton } from "../components/AiAskButton";
@@ -117,15 +120,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "mobile-web-app-capable", content: "yes" },
       { property: "og:site_name", content: "RaveSafe" },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { property: "og:locale", content: "de_DE" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:image", content: OG_IMAGE },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
       {
-        property: "og:image",
-        content: "https://ravesafe.app/icon-512.png",
+        property: "og:image:alt",
+        content: "RaveSafe – Harm Reduction: Substanz-Wiki, Mix-Check, Notfallhilfe",
       },
-      {
-        name: "twitter:image",
-        content: "https://ravesafe.app/icon-512.png",
-      },
+      { name: "twitter:image", content: OG_IMAGE },
       { property: "og:title", content: "RaveSafe — Safer Use, Substanz-Wiki & Mix-Check" },
       { name: "twitter:title", content: "RaveSafe — Safer Use, Substanz-Wiki & Mix-Check" },
       {
@@ -144,17 +148,33 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      // Selbst gehostete Schriften (latin-Subset) früh laden — keine Google-Fonts-Anfragen.
       {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700&display=swap",
+        rel: "preload",
+        href: "/fonts/manrope-latin-v20.woff2",
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        href: "/fonts/archivo-latin-v25.woff2",
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        href: logo64Webp,
+        as: "image",
+        type: "image/webp",
+        imageSrcSet: `${logo64Webp} 1x, ${logo128Webp} 2x`,
       },
 
       { rel: "manifest", href: "/manifest.webmanifest" },
-      { rel: "icon", type: "image/png", sizes: "192x192", href: "/icon-192.png" },
-      { rel: "icon", type: "image/png", sizes: "512x512", href: "/icon-512.png" },
+      { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
       { rel: "icon", type: "image/png", sizes: "64x64", href: "/favicon.png" },
+      { rel: "icon", type: "image/png", sizes: "192x192", href: "/icon-192.png" },
       { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
     ],
     scripts: [
@@ -169,13 +189,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
               url: "https://ravesafe.app",
               inLanguage: "de",
               description:
-                "Harm-Reduction-Begleiter: Konsum protokollieren, Mischkonsum prüfen, Substanzen verstehen — alles lokal im Browser.",
+                "Harm-Reduction-Begleiter: Substanz-Wiki, Mix-Check, Notfallhilfe und KI-Coach. Protokoll und Profil bleiben im Browser gespeichert.",
             },
             {
               "@type": "Organization",
               name: "RaveSafe",
               url: "https://ravesafe.app",
               logo: "https://ravesafe.app/icon-512.png",
+              image: OG_IMAGE,
             },
           ],
         }),

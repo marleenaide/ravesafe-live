@@ -85,9 +85,8 @@ function RisksPage() {
   }, [query]);
 
   const substanceTree = useMemo(() => {
-    const tree: Partial<
-      Record<SuperCategory, Partial<Record<SubstanceCategory, Substance[]>>>
-    > = {};
+    const tree: Partial<Record<SuperCategory, Partial<Record<SubstanceCategory, Substance[]>>>> =
+      {};
     for (const substance of substanceList) {
       const superCategory = CATEGORY_TO_SUPER[substance.category];
       const superBucket = (tree[superCategory] ??= {});
@@ -185,7 +184,6 @@ function RisksPage() {
       <div className="grid min-w-0 gap-6 xl:grid-cols-[320px_1fr]">
         {/* Substanz-Picker */}
         <aside className="min-w-0 rounded-2xl glass p-4 sm:p-5 border border-border/40 space-y-3 xl:sticky xl:top-20 xl:self-start xl:max-h-[calc(100vh-6rem)] xl:overflow-auto">
-
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <input
@@ -198,8 +196,11 @@ function RisksPage() {
           </div>
           <div className="min-w-0 xl:hidden">
             <div className="edge-fade-x -mx-1 w-auto overflow-x-auto px-1 pb-2 scrollbar-hide">
-
-              <div className="flex w-max gap-2" role="tablist" aria-label="Substanzkategorie wählen">
+              <div
+                className="flex w-max gap-2"
+                role="tablist"
+                aria-label="Substanzkategorie wählen"
+              >
                 <FilterChip active={mobileSuper === "all"} onClick={() => setMobileSuper("all")}>
                   Alle
                 </FilterChip>
@@ -252,7 +253,10 @@ function RisksPage() {
               );
               const superOpen = searching || !!openSuper[superCategory];
               return (
-                <div key={superCategory} className="overflow-hidden rounded-lg border border-border/50 bg-background/25">
+                <div
+                  key={superCategory}
+                  className="overflow-hidden rounded-lg border border-border/50 bg-background/25"
+                >
                   <button
                     type="button"
                     onClick={() =>
@@ -280,7 +284,10 @@ function RisksPage() {
                         ([category, substances]) => {
                           const categoryOpen = searching || !!openCat[category];
                           return (
-                            <div key={category} className="overflow-hidden rounded-md bg-background/40">
+                            <div
+                              key={category}
+                              className="overflow-hidden rounded-md bg-background/40"
+                            >
                               <button
                                 type="button"
                                 onClick={() =>
@@ -312,14 +319,16 @@ function RisksPage() {
                                       <li key={substance.id}>
                                         <button
                                           type="button"
-                                           onClick={() => selectSubstance(substance.id)}
+                                          onClick={() => selectSubstance(substance.id)}
                                           className={`w-full rounded-md px-2.5 py-1.5 text-left text-xs transition ${
                                             active
                                               ? "bg-aurora text-primary-foreground glow"
                                               : "text-muted-foreground hover:bg-muted/40 hover:text-foreground"
                                           }`}
                                         >
-                                          <span className="block truncate font-medium">{substance.name}</span>
+                                          <span className="block truncate font-medium">
+                                            {substance.name}
+                                          </span>
                                         </button>
                                       </li>
                                     );
@@ -369,38 +378,38 @@ function RisksPage() {
                 {/* Risiko-Counts */}
                 <div className="edge-fade-x -mx-1 mt-4 w-[calc(100%+0.5rem)] max-w-[calc(100%+0.5rem)] overflow-x-auto px-1 pb-1 scrollbar-hide">
                   <div className="grid min-w-[570px] grid-cols-6 gap-2">
-                  {RISK_ORDER.map((lvl) => (
-                    <button
-                      key={lvl}
-                      onClick={() => setRiskFilter(riskFilter === lvl ? "all" : lvl)}
-                      className={`rounded-lg border px-2 py-2 text-left transition ${RISK_META[lvl].bg} ${
-                        riskFilter === lvl ? "ring-2 ring-foreground/30" : ""
-                      }`}
-                    >
-                      <div className={`text-lg font-bold ${RISK_META[lvl].color}`}>
-                        {counts[lvl]}
-                      </div>
-                      <div
-                        className={`text-[10px] uppercase tracking-wider ${RISK_META[lvl].color}`}
+                    {RISK_ORDER.map((lvl) => (
+                      <button
+                        key={lvl}
+                        onClick={() => setRiskFilter(riskFilter === lvl ? "all" : lvl)}
+                        className={`rounded-lg border px-2 py-2 text-left transition ${RISK_META[lvl].bg} ${
+                          riskFilter === lvl ? "ring-2 ring-foreground/30" : ""
+                        }`}
                       >
-                        {RISK_META[lvl].short}
-                      </div>
-                    </button>
-                  ))}
+                        <div className={`text-lg font-bold ${RISK_META[lvl].color}`}>
+                          {counts[lvl]}
+                        </div>
+                        <div
+                          className={`text-[10px] uppercase tracking-wider ${RISK_META[lvl].color}`}
+                        >
+                          {RISK_META[lvl].short}
+                        </div>
+                      </button>
+                    ))}
                   </div>
                 </div>
 
                 {/* Kategorie-Filter */}
                 <div className="edge-fade-x -mx-1 mt-4 w-[calc(100%+0.5rem)] max-w-[calc(100%+0.5rem)] overflow-x-auto px-1 pb-1 scrollbar-hide">
                   <div className="flex w-max gap-1.5">
-                  <FilterChip active={catFilter === "all"} onClick={() => setCatFilter("all")}>
-                    Alle Kategorien
-                  </FilterChip>
-                  {cats.map((c) => (
-                    <FilterChip key={c} active={catFilter === c} onClick={() => setCatFilter(c)}>
-                      {CATEGORY_LABEL[c]}
+                    <FilterChip active={catFilter === "all"} onClick={() => setCatFilter("all")}>
+                      Alle Kategorien
                     </FilterChip>
-                  ))}
+                    {cats.map((c) => (
+                      <FilterChip key={c} active={catFilter === c} onClick={() => setCatFilter(c)}>
+                        {CATEGORY_LABEL[c]}
+                      </FilterChip>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -439,7 +448,7 @@ function RisksPage() {
                           other={other}
                           risk={risk}
                           detail={detail}
-                           onSelectOther={() => selectSubstance(other.id, true)}
+                          onSelectOther={() => selectSubstance(other.id, true)}
                         />
                       ))}
                     </ul>

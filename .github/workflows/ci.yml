@@ -18,6 +18,9 @@ jobs:
     name: Lint, Typecheck & Build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # Der Vite/Nitro-Build braucht mehr als die Standard-2-GB-Heap von Node.
+      NODE_OPTIONS: --max-old-space-size=6144
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -52,8 +55,12 @@ jobs:
         with:
           bun-version: latest
 
-      - name: Fail on binary lockfile
+      - name: Fail on binary or foreign lockfile
         run: |
+          if [ -f package-lock.json ] || [ -f yarn.lock ] || [ -f pnpm-lock.yaml ]; then
+            echo "::error::This repo uses bun (bun.lock). Remove package-lock.json / yarn.lock / pnpm-lock.yaml."
+            exit 1
+          fi
           if [ -f bun.lockb ]; then
             echo "::error::bun.lockb (binary) found. Regenerate a text lockfile: bun install --save-text-lockfile"
             exit 1

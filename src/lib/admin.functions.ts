@@ -134,10 +134,12 @@ export const adminSetAccessKey = createServerFn({ method: "POST" })
     const s = await useAdminSessionGate();
     if (!s) throw new Error("Nicht angemeldet");
     const hash = createHash("sha256").update(data.key).digest("hex");
-    await supabaseAdmin.from("admin_secrets").upsert(
-      { name: ACCESS_KEY_SECRET, value: hash, updated_at: new Date().toISOString() },
-      { onConflict: "name" },
-    );
+    await supabaseAdmin
+      .from("admin_secrets")
+      .upsert(
+        { name: ACCESS_KEY_SECRET, value: hash, updated_at: new Date().toISOString() },
+        { onConflict: "name" },
+      );
     return { ok: true };
   });
 

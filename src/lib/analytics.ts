@@ -1,33 +1,27 @@
 /**
- * Lightweight client-side analytics + offline cache.
- * - Page views: fires on every route change.
- * - Events: small named counters (akut_coach, chat_message, voice_session…).
- * - Anonymous: a per-browser session id (localStorage), no PII.
+ * Datensparsame Nutzungsstatistik (ohne Cookies, ohne dauerhafte ID).
+ * - Seitenaufrufe und wenige benannte Ereignisse (akut_coach, pwa_installed …).
+ * - Der Browser speichert KEINE Kennung. Der Server bildet pro Tag eine
+ *   anonyme Besuchs-Kennung aus einem geheimen, täglich wechselnden Schlüssel,
+ *   IP-Adresse und User-Agent (gehasht, die IP selbst wird nicht gespeichert).
+ *   Besuche lassen sich dadurch nicht über Tage hinweg verknüpfen.
  */
 
-const SID_KEY = "rs_sid";
+const LEGACY_SID_KEY = "rs_sid";
 
-function getSessionId(): string {
-  if (typeof window === "undefined") return "";
+// Früher gesetzte dauerhafte Kennung entfernen.
+if (typeof window !== "undefined") {
   try {
-    let sid = localStorage.getItem(SID_KEY);
-    if (!sid) {
-      sid =
-        typeof crypto !== "undefined" && "randomUUID" in crypto
-          ? crypto.randomUUID()
-          : Math.random().toString(36).slice(2) + Date.now().toString(36);
-      localStorage.setItem(SID_KEY, sid);
-    }
-    return sid;
+    window.localStorage.removeItem(LEGACY_SID_KEY);
   } catch {
-    return "";
+    /* ignore */
   }
 }
 
 function send(body: Record<string, unknown>): void {
   if (typeof window === "undefined") return;
   try {
-    const payload = JSON.stringify({ ...body, sid: getSessionId() });
+    const payload = JSON.stringify(body);
     const url = "/api/public/track";
     if (navigator.sendBeacon) {
       const blob = new Blob([payload], { type: "application/json" });
@@ -47,16 +41,23 @@ function send(body: Record<string, unknown>): void {
 
 let lastPath = "";
 
+/** Nur die Herkunfts-Domain externer Verweise, keine vollständige URL. */
+function referrerHost(): string {
+  if (typeof document === "undefined" || !document.referrer) return "";
+  try {
+    const u = new URL(document.referrer);
+    return u.host === window.location.host ? "" : u.host;
+  } catch {
+    return "";
+  }
+}
+
 export function trackPageView(path: string): void {
   if (!path || path === lastPath) return;
   lastPath = path;
   // Strip query/hash so analytics stays compact.
   const clean = path.split("?")[0].split("#")[0];
-  send({
-    type: "pageview",
-    path: clean,
-    ref: typeof document !== "undefined" ? document.referrer || "" : "",
-  });
+  send({ type: "pageview", path: clean, ref: referrerHost() });
 }
 
 export function trackEvent(event: string, detail?: string): void {
