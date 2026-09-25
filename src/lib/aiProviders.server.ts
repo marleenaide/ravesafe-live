@@ -236,7 +236,10 @@ export async function chatCompletionWithFallback(
   for (let pass = 0; pass < 2; pass++) {
     let rateLimitedOnly = true;
     let waitMs: number | null = null;
+    let dailyCount = 0;
+    let tries = 0;
     for (const a of usableAttempts(attempts)) {
+      tries++;
       if (deadProviders.has(a.provider)) continue;
       lastProvider = a.provider;
       tried.push(`${a.provider}:${a.model}`);
@@ -257,8 +260,8 @@ export async function chatCompletionWithFallback(
           if (res.status === 401 || res.status === 403) deadProviders.add(a.provider);
           if (res.status === 429) {
             const w = retryAfterMs(res.headers);
-            noteCooldown(a, w);
-            if (w != null) waitMs = waitMs == null ? w : Math.min(waitMs, w);
+            if (noteCooldown(a, w, text)) dailyCount++;
+            else if (w != null) waitMs = waitMs == null ? w : Math.min(waitMs, w);
           } else rateLimitedOnly = false;
           if (res.status === 413 && opts.shrink) {
             const smaller = opts.shrink(current);
@@ -288,7 +291,7 @@ export async function chatCompletionWithFallback(
     }
     // Alle Modelle nur kurz am Minutenlimit: einmal kurz warten und erneut versuchen.
     const wait = Math.min(SECOND_PASS_MAX_MS, Math.max(SECOND_PASS_MIN_MS, waitMs ?? 4000));
-    if (waitMs != null && waitMs > 10_000) break; // Tageslimit o. ä.: Warten hilft nicht
+    if (dailyCount >= tries) break; // nur Tageslimits: Warten hilft nicht
     if (pass > 0 || !rateLimitedOnly || Date.now() - started + wait > (opts.timeoutMs ?? 25_000))
       break;
     console.warn(`[ai${opts.tag ? `:${opts.tag}` : ""}] all rate-limited, retrying in ${wait} ms`);
@@ -330,10 +333,14 @@ function retryAfterMs(headers: Record<string, string> | Headers | undefined | nu
  */
 const cooldownUntil = new Map<string, number>();
 const attemptKey = (a: ProviderAttempt) => `${a.provider}:${a.model}`;
-function noteCooldown(a: ProviderAttempt, ms: number | null) {
-  if (ms != null && ms > 10_000) {
-    cooldownUntil.set(attemptKey(a), Date.now() + Math.min(ms, 15 * 60_000));
-  }
+/** Tages-/Kontingentlimit (nicht das Minutenlimit) laut Fehlermeldung des Anbieters. */
+function isDailyLimit(body: unknown): boolean {
+  return typeof body === "string" && /per day|\(TPD\)|\(RPD\)|daily/i.test(body);
+}
+function noteCooldown(a: ProviderAttempt, ms: number | null, body: unknown): boolean {
+  if (!isDailyLimit(body)) return false;
+  cooldownUntil.set(attemptKey(a), Date.now() + Math.min(Math.max(ms ?? 0, 60_000), 30 * 60_000));
+  return true;
 }
 function usableAttempts(attempts: ProviderAttempt[]): ProviderAttempt[] {
   const now = Date.now();
@@ -445,16 +452,18 @@ export function createFallbackModel(
       for (let pass = 0; pass < 2; pass++) {
         let rateLimitedOnly = true;
         let waitMs: number | null = null;
+        let dailyCount = 0;
+        let tries = 0;
         const note = (e: unknown, a: ProviderAttempt) => {
           if (statusOf(e) === 429) {
-            const w = retryAfterMs(
-              (e as { responseHeaders?: Record<string, string> })?.responseHeaders,
-            );
-            noteCooldown(a, w);
-            if (w != null) waitMs = waitMs == null ? w : Math.min(waitMs, w);
+            const err = e as { responseHeaders?: Record<string, string>; responseBody?: string };
+            const w = retryAfterMs(err?.responseHeaders);
+            if (noteCooldown(a, w, err?.responseBody)) dailyCount++;
+            else if (w != null) waitMs = waitMs == null ? w : Math.min(waitMs, w);
           } else rateLimitedOnly = false;
         };
         for (const a of usableAttempts(attempts)) {
+          tries++;
           if (dead.has(a.provider)) continue;
           if (options.abortSignal?.aborted) break;
           const ctrl = new AbortController();
@@ -535,7 +544,7 @@ export function createFallbackModel(
         }
         const wait = Math.min(SECOND_PASS_MAX_MS, Math.max(SECOND_PASS_MIN_MS, waitMs ?? 4000));
         if (pass > 0 || !rateLimitedOnly || options.abortSignal?.aborted) break;
-        if (waitMs != null && waitMs > 10_000) break; // Tageslimit o. ä.: Warten hilft nicht
+        if (dailyCount >= tries) break; // nur Tageslimits: Warten hilft nicht
         if (Date.now() - started + wait > 20_000) break;
         console.warn(`[ai:${tag}] all rate-limited, retrying in ${wait} ms`);
         await sleep(wait);
