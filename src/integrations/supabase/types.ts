@@ -559,6 +559,24 @@ export type Database = {
         }
         Relationships: []
       }
+      api_rate_counters: {
+        Row: {
+          bucket: string
+          day: string
+          hits: number
+        }
+        Insert: {
+          bucket: string
+          day?: string
+          hits?: number
+        }
+        Update: {
+          bucket?: string
+          day?: string
+          hits?: number
+        }
+        Relationships: []
+      }
       error_events: {
         Row: {
           context: Json | null
@@ -930,6 +948,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      api_rate_hit: { Args: { p_bucket: string }; Returns: number }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

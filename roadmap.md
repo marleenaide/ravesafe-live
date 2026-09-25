@@ -15,3 +15,5 @@
 - [ ] Verify critical public and admin flows
 - [ ] Complete focused visual polish
 - [ ] Pass final release checks
+- [x] Fix lov_finding_2fa78fa8a438668b (verified email + admin role required)
+- [x] Spend-money findings: persistent DB-backed daily limits on all AI endpoints

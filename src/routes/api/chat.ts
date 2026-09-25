@@ -6,7 +6,7 @@ import { createGroqProvider, GROQ_DEFAULT_MODEL } from "@/lib/groq-provider";
 import { createOpenAiProvider, OPENAI_DEFAULT_MODEL } from "@/lib/openai-provider";
 import { SUBSTANCES, CATEGORY_LABEL } from "@/lib/substances";
 import { AI_MODEL, AI_PERSONA_BLOCK } from "@/lib/ai-config";
-import { guardRequest } from "@/lib/apiGuard";
+import { guardRequestPersistent } from "@/lib/apiGuard";
 import { loadAiSettings, isGroqHealthy, resolveGroqModel } from "@/lib/aiSettings.server";
 import { resolveGroqApiKey, resolveOpenAiApiKey } from "@/lib/resolveAiKey.server";
 import { knowledgeBlock } from "@/lib/aiTraining.server";
@@ -85,7 +85,7 @@ export const Route = createFileRoute("/api/chat")({
     handlers: {
       POST: async ({ request }: { request: Request }) => {
         const settings = await loadAiSettings();
-        const blocked = guardRequest(request, {
+        const blocked = await guardRequestPersistent(request, {
           name: "chat",
           limit: settings.rate_limit_per_min,
           windowMs: 60_000,
