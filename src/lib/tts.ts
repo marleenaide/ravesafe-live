@@ -197,6 +197,10 @@ export interface SpeakOptions {
  * Sprich `text` aus. Promise resolved, sobald die Wiedergabe fertig ist.
  * Wirft bei fatalen Fehlern; HTTP-Backends fallen automatisch auf Browser zurück.
  */
+// Nach einem Server-TTS-Fehler (z. B. Free-Tier-Limit) eine Weile direkt die
+// Browser-Stimme nutzen: kein Stimmenwechsel mitten in der Antwort, weniger Last.
+let serverTtsCooldownUntil = 0;
+
 export async function speak(text: string, opts: SpeakOptions = {}): Promise<void> {
   const clean = text.trim();
   if (!clean) return;
@@ -206,7 +210,13 @@ export async function speak(text: string, opts: SpeakOptions = {}): Promise<void
   try {
     if (provider === "server" || provider === "elevenlabs") {
       // /api/tts: kostenlose Gemini-Stimme; bei 503 unten Browser-Stimme.
-      return await speakHttp("/api/tts", clean, opts.signal);
+      if (Date.now() < serverTtsCooldownUntil) return await speakBrowser(clean, voiceId);
+      try {
+        return await speakHttp("/api/tts", clean, opts.signal);
+      } catch (e) {
+        if ((e as Error)?.name !== "AbortError") serverTtsCooldownUntil = Date.now() + 60_000;
+        throw e;
+      }
     }
     if (provider === "custom") {
       if (!CUSTOM_TTS_URL) throw new Error("VITE_CUSTOM_TTS_URL nicht gesetzt");
