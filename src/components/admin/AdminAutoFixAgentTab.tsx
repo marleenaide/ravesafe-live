@@ -339,6 +339,19 @@ export function AdminAutoFixAgentTab() {
           <h3 className="text-sm font-semibold">Diagnoseplan</h3>
           <p className="text-xs text-muted-foreground">{plan.goal}</p>
           {plan.interpretation && <p className="text-xs">Interpretation: {plan.interpretation}</p>}
+          {plan.confidence && (
+            <p className="text-xs">
+              Evidenzgrad: <strong>{plan.confidence.toUpperCase()}</strong>
+            </p>
+          )}
+          {plan.evidence?.length ? (
+            <div className="space-y-1 text-xs text-muted-foreground">
+              <span className="font-medium text-foreground">Evidenz</span>
+              <ul className="ml-4 list-disc space-y-1">
+                {plan.evidence.map((item, index) => <li key={index}>{item}</li>)}
+              </ul>
+            </div>
+          ) : null}
           {plan.steps?.length ? (
             <ol className="ml-4 list-decimal space-y-1 text-xs text-muted-foreground">
               {plan.steps.map((step, index) => (
