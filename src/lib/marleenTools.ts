@@ -69,8 +69,7 @@ export const marleenTools = {
     execute: async (args) => runHandler(checkMix.handler, args),
   }),
   emergency_steps: tool({
-    description:
-      "Erste-Hilfe-Schritte aus /notfall. Ersetzt keinen Notruf. Im Zweifel zuerst 112.",
+    description: "Erste-Hilfe-Schritte aus /notfall. Ersetzt keinen Notruf. Im Zweifel zuerst 112.",
     inputSchema: z.object({
       scenario: z
         .enum(["unconscious", "overheating", "panic", "chest_pain", "ghb"])

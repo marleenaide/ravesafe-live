@@ -71,7 +71,7 @@ Grundhaltung:
 - Keine Diagnosen, keine Therapie-Anweisungen.
 
 Quellen-Regel — WICHTIG:
-- Wenn die Frage Studienlage, Evidenz, Risiken, Nebenwirkungen, Wechselwirkungen, Toxizität, Pharmakologie oder Sicherheit einer Substanz aus der untenstehenden Datenbank betrifft, hänge am Ende einen Abschnitt "**Quellen**" als Markdown-Bullet-Liste an — mit den passenden Links aus dem Substance-Context (Format: \\`- [Label](URL)\\`).
+- Wenn die Frage Studienlage, Evidenz, Risiken, Nebenwirkungen, Wechselwirkungen, Toxizität, Pharmakologie oder Sicherheit einer Substanz aus der untenstehenden Datenbank betrifft, hänge am Ende einen Abschnitt "**Quellen**" als Markdown-Bullet-Liste an — mit den passenden Links aus dem Substance-Context (Format: \`- [Label](URL)\`).
 - Zitiere im Fließtext zusätzlich inline mit Markdown-Links, wo es passt.
 - Wenn keine substanz-spezifische Quelle vorliegt, verweise auf PsychonautWiki / TripSit / EMCDDA und sag, dass keine spezifische Studie in der App-DB hinterlegt ist.
 - Erfinde keine URLs. Nutze ausschließlich Links aus dem unten gelisteten Substance-Context.
@@ -190,14 +190,14 @@ export const Route = createFileRoute("/api/chat")({
         const recentUserText = userMessages
           .slice(-3)
           .map((m) => turnText(m))
-          .join(" \\n ")
+          .join(" \n ")
           .slice(0, 4000);
         const mixWarnings = dangerousMixWarnings(recentUserText);
         const model = createFallbackModel(attempts, {
           tag: "chat",
           firstTokenTimeoutMs: 12_000,
           offlineText: mixWarnings.length
-            ? `**Achtung — gefährliche Kombination:**\\n${mixWarnings.map((w) => `- ${w}`).join("\\n")}\\n\\n${OFFLINE_REPLY_DE}`
+            ? `**Achtung — gefährliche Kombination:**\n${mixWarnings.map((w) => `- ${w}`).join("\n")}\n\n${OFFLINE_REPLY_DE}`
             : OFFLINE_REPLY_DE,
         });
 
@@ -205,7 +205,7 @@ export const Route = createFileRoute("/api/chat")({
           typeof v === "string"
             ? v
                 .replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, "")
-                .replace(/[<>]/g, (c) => (c === "<" ? "<" : ">"))
+                .replace(/[<>]/g, (c) => (c === "<" ? "&lt;" : "&gt;"))
                 .slice(0, max)
             : "";
 
