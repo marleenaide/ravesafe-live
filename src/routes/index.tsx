@@ -156,42 +156,6 @@ function Home() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 pb-12">
-      {showPrompt && (
-        // Schwebend statt im Seitenfluss: erscheint erst nach dem Laden (localStorage)
-        // und würde sonst den ganzen Inhalt nach unten schieben (CLS).
-        <div
-          role="region"
-          aria-label="Profil einrichten"
-          className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom,0px)+5.5rem)] md:bottom-6 md:left-6 md:right-auto md:max-w-md z-30 border-l-2 border-primary/60 bg-background/95 backdrop-blur-md shadow-lg px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3"
-        >
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold leading-snug">Profil einrichten — ca. 2 Minuten.</p>
-            <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
-              Damit Dosis-Hinweise, Mischkonsum-Checks und KI-Antworten zu dir passen. Das Profil
-              wird nur in deinem Browser gespeichert.
-            </p>
-          </div>
-          <div className="flex items-center gap-1 shrink-0">
-            <button
-              onClick={() => navigate({ to: "/onboarding" })}
-              className="gloss-chip gloss-sweep inline-flex min-h-10 items-center gap-2 px-4 text-xs font-semibold uppercase tracking-[0.1em] hover:brightness-110 transition-all"
-            >
-              <Sparkles className="h-3.5 w-3.5" /> Starten
-            </button>
-            <button
-              onClick={() => {
-                dismissOnboarding();
-                setShowPrompt(false);
-              }}
-              className="inline-flex items-center justify-center min-h-10 min-w-10 text-muted-foreground hover:text-foreground transition-colors"
-              aria-label="Onboarding-Hinweis schließen"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-      )}
-
       {/* Hero — Foto + Editorial-Typo */}
       <header className="mt-5">
         <div className="gloss-edge relative overflow-hidden border border-border">
@@ -243,6 +207,40 @@ function Home() {
           <DetailLevelSwitch size="sm" />
         </div>
       </header>
+
+      {showPrompt && (
+        <div
+          role="region"
+          aria-label="Profil einrichten"
+          className="mt-6 border-l-2 border-primary/60 bg-muted/20 px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3"
+        >
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold leading-snug">Profil einrichten — ca. 2 Minuten.</p>
+            <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
+              Damit Dosis-Hinweise, Mischkonsum-Checks und KI-Antworten zu dir passen. Das Profil
+              wird nur in deinem Browser gespeichert.
+            </p>
+          </div>
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              onClick={() => navigate({ to: "/onboarding" })}
+              className="gloss-chip gloss-sweep inline-flex min-h-10 items-center gap-2 px-4 text-xs font-semibold uppercase tracking-[0.1em] hover:brightness-110 transition-all"
+            >
+              <Sparkles className="h-3.5 w-3.5" /> Starten
+            </button>
+            <button
+              onClick={() => {
+                dismissOnboarding();
+                setShowPrompt(false);
+              }}
+              className="inline-flex items-center justify-center min-h-10 min-w-10 text-muted-foreground hover:text-foreground transition-colors"
+              aria-label="Onboarding-Hinweis schließen"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Akute Hilfe — wichtigste Handlungsangebote zuerst */}
       <section className="mt-10 grid gap-px bg-border sm:grid-cols-2" aria-label="Sofort-Hilfe">
