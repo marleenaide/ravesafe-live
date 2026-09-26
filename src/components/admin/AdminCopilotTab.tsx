@@ -660,7 +660,10 @@ export function AdminCopilotTab() {
                 ["Code aufräumen", "Finde sichere Refactorings ohne Verhaltensänderung"],
                 ["Was würdest du verbessern?", "Gib konkrete priorisierte Verbesserungsvorschläge"],
                 ["Letzte Änderung erklären", "Erkläre die letzte Änderung in einfachen Worten"],
-                ["Letzte Änderung zurücksetzen", "Öffne den Verlauf und bereite den letzten sicheren Revert vor"],
+                [
+                  "Letzte Änderung zurücksetzen",
+                  "Öffne den Verlauf und bereite den letzten sicheren Revert vor",
+                ],
               ].map(([label, value]) => (
                 <button
                   key={label}
@@ -965,8 +968,9 @@ export function AdminCopilotTab() {
               disabled={busy || chosen.length === 0}
               className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50"
             >
-              <Check className="h-4 w-4" /> {needsConfirmation ? "Bestätigt übernehmen: " : ""}{chosen.length} Änderung
-              {chosen.length === 1 ? "" : "en"} übernehmen
+              <Check className="h-4 w-4" />
+              {needsConfirmation ? "Bestätigt übernehmen: " : ""}
+              {chosen.length} Änderung{chosen.length === 1 ? "" : "en"} übernehmen
             </button>
             <button
               onClick={previewProposals}
