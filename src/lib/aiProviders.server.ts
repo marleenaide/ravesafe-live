@@ -235,7 +235,9 @@ export async function chatCompletionWithFallback(
 
       const status = res.status || undefined;
       lastStatus = status;
-      lastMessage = json ? statusMessage(status) : `KI-Anbieter antwortet mit ungültigem JSON (Status ${status ?? "unbekannt"}).`;
+      lastMessage = json
+        ? statusMessage(status)
+        : `KI-Anbieter antwortet mit ungültigem JSON (Status ${status ?? "unbekannt"}).`;
 
       if (status === 413 && !shrunk && opts.shrink) {
         requestBody = opts.shrink(requestBody);
