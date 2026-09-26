@@ -506,8 +506,11 @@ export const copilotApply = createServerFn({ method: "POST" })
     const results: { target: string; ok: boolean; error?: string }[] = [];
 
     if (data.approval === "auto-low") {
-      const unsafe = data.proposals.find((p) => p.risk !== "low");
-      if (unsafe) {
+      const hasUnsafeProposal = data.proposals.some((p) => {
+        const issues = checkProposal(p);
+        return hasBlocker(issues) || assessRisk(p, issues).risk !== "low";
+      });
+      if (hasUnsafeProposal) {
         throw new Error(
           "Der Auto-Modus ist nur für Änderungen mit geringem Risiko erlaubt.",
         );
@@ -522,6 +525,18 @@ export const copilotApply = createServerFn({ method: "POST" })
       }
       // Sicherheits-Check erneut serverseitig — Blocker werden nie ausgeführt.
       const issues = checkProposal(p);
+      const effectiveRisk = assessRisk(p, issues, {
+        totalProposals: data.proposals.length,
+        affectedCategories: new Set(data.proposals.map((item) => categoryOf(item.target))).size,
+      }).risk;
+      if (data.approval === "auto-low" && effectiveRisk !== "low") {
+        results.push({
+          target: p.target,
+          ok: false,
+          error: "Für den Auto-Modus ist diese Änderung zu riskant.",
+        });
+        continue;
+      }
       if (hasBlocker(issues)) {
         results.push({
           target: p.target,
@@ -560,7 +575,7 @@ export const copilotApply = createServerFn({ method: "POST" })
           summary: p.summary,
           prompt: data.prompt ?? null,
           category: categoryOf(res.target),
-          risk: p.risk ?? null,
+          risk: effectiveRisk,
           reason: p.reason ?? null,
         });
         results.push({ target: p.target, ok: true });
