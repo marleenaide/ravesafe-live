@@ -368,7 +368,10 @@ export function AdminAutoFixAgentTab() {
                       </div>
                       <p className="mt-1 text-[11px] text-muted-foreground">{proposal.summary}</p>
                       {proposal.issues.map((issue, issueIndex) => (
-                        <p key={issueIndex} className={`mt-1 text-[11px] ${issue.level === "block" ? "text-destructive" : "text-amber-400"}`}>
+                        <p
+                          key={issueIndex}
+                          className={`mt-1 text-[11px] ${issue.level === "block" ? "text-destructive" : "text-amber-400"}`}
+                        >
                           {issue.message}
                         </p>
                       ))}
