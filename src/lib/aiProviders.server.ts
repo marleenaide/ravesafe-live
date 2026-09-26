@@ -115,6 +115,7 @@ export async function buildProviderChain(settingsIn?: AiSettings): Promise<Provi
     }
   }
 
+  const gatewayAttempts: ProviderAttempt[] = [];
   if (gateway) {
     const preferred =
       gateway.isGemini && settings.fallback_model?.startsWith("gemini-")
@@ -123,7 +124,7 @@ export async function buildProviderChain(settingsIn?: AiSettings): Promise<Provi
     const models = [...new Set([...preferred, ...gateway.models])].slice(0, 4);
     if (models.length === 0 && settings.fallback_model) models.push(settings.fallback_model);
     for (const model of models) {
-      out.push({
+      gatewayAttempts.push({
         provider: "gateway",
         baseURL: gateway.baseURL,
         apiKey: gateway.apiKey,
@@ -133,10 +134,17 @@ export async function buildProviderChain(settingsIn?: AiSettings): Promise<Provi
     }
   }
 
-  if (p === "gateway") {
-    out.sort((a, b) => Number(b.provider === p) - Number(a.provider === p));
-  }
-  return out;
+  // Provider diversity first: after one Groq attempt, immediately give the
+  // independent gateway a chance. If Groq hits an org-wide TPM limit, trying
+  // three more Groq models only wastes latency and produces the same failure.
+  const groqAttempts = out.splice(0, out.length);
+  if (p === "gateway") return [...gatewayAttempts, ...groqAttempts];
+  if (p === "groq") return [...groqAttempts, ...gatewayAttempts];
+  return [
+    ...(groqAttempts.length ? [groqAttempts[0]] : []),
+    ...gatewayAttempts,
+    ...groqAttempts.slice(1),
+  ];
 }
 
 export const OFFLINE_REPLY_DE =
@@ -146,6 +154,11 @@ export const OFFLINE_REPLY_DE =
 
 export type ChatCompletionResult = {
   json: {
+    usage?: {
+      prompt_tokens?: number;
+      completion_tokens?: number;
+      total_tokens?: number;
+    };
     choices?: {
       message?: { content?: string | null; tool_calls?: unknown[] };
       finish_reason?: string;
@@ -171,6 +184,11 @@ export class AllProvidersFailedError extends Error {
 }
 
 export type ChatCompletionJson = {
+  usage?: {
+    prompt_tokens?: number;
+    completion_tokens?: number;
+    total_tokens?: number;
+  };
   choices?: {
     message?: { content?: string | null; tool_calls?: unknown[] };
     finish_reason?: string;
@@ -205,8 +223,10 @@ export async function chatCompletionWithFallback(
   let lastMessage = "KI-Anbieter nicht erreichbar.";
 
   for (const a of attempts) {
+    if ((providerCooldownUntil.get(a.provider) ?? 0) > Date.now()) continue;
     const key = attemptKey(a);
     tried.push(key);
+    const startedAt = Date.now();
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), opts.timeoutMs ?? 25_000);
 
@@ -230,6 +250,19 @@ export async function chatCompletionWithFallback(
       }
 
       if (res.ok && json && (!opts.accept || opts.accept(json))) {
+        const latencyMs = Date.now() - startedAt;
+        console.info(
+          JSON.stringify({
+            event: "ai_completion",
+            tag: opts.tag ?? "chat",
+            provider: a.provider,
+            model: a.model,
+            latency_ms: latencyMs,
+            input_tokens: json.usage?.prompt_tokens ?? null,
+            output_tokens: json.usage?.completion_tokens ?? null,
+            total_tokens: json.usage?.total_tokens ?? null,
+          }),
+        );
         return { json, provider: a.provider, model: a.model };
       }
 
@@ -247,11 +280,36 @@ export async function chatCompletionWithFallback(
 
       if (status === 429) {
         const retryMs = retryAfterMs(res.headers);
+        console.warn(
+          JSON.stringify({
+            event: "ai_provider_failure",
+            tag: opts.tag ?? "chat",
+            provider: a.provider,
+            model: a.model,
+            status,
+            latency_ms: Date.now() - startedAt,
+            retry_after_ms: retryMs,
+          }),
+        );
         noteCooldown(a, retryMs, raw);
+        // Groq TPM is shared across the organisation/model family. Cool down
+        // the whole provider so routing can fail over to an independent one.
+        const delay = Math.min(Math.max(retryMs ?? 5_000, 2_000), 60_000);
+        providerCooldownUntil.set(a.provider, Date.now() + delay);
       }
       continue;
     } catch (e) {
       lastStatus = statusOf(e);
+      console.warn(
+        JSON.stringify({
+          event: "ai_provider_exception",
+          tag: opts.tag ?? "chat",
+          provider: a.provider,
+          model: a.model,
+          status: lastStatus ?? null,
+          latency_ms: Date.now() - startedAt,
+        }),
+      );
       lastMessage = (e as Error)?.message || "KI-Anbieter nicht erreichbar.";
       if (controller.signal.aborted) lastMessage = "Zeitüberschreitung beim KI-Anbieter.";
     } finally {
@@ -294,6 +352,7 @@ function retryAfterMs(headers: Record<string, string> | Headers | undefined | nu
 }
 
 const cooldownUntil = new Map<string, number>();
+const providerCooldownUntil = new Map<ProviderName, number>();
 const attemptKey = (a: ProviderAttempt) => `${a.provider}:${a.model}`;
 function isDailyLimit(body: unknown): boolean {
   return typeof body === "string" && /per day|\(TPD\)|\(RPD\)|daily/i.test(body);
@@ -305,7 +364,11 @@ function noteCooldown(a: ProviderAttempt, ms: number | null, body: unknown): boo
 }
 function usableAttempts(attempts: ProviderAttempt[]): ProviderAttempt[] {
   const now = Date.now();
-  const ok = attempts.filter((a) => (cooldownUntil.get(attemptKey(a)) ?? 0) <= now);
+  const ok = attempts.filter(
+    (a) =>
+      (cooldownUntil.get(attemptKey(a)) ?? 0) <= now &&
+      (providerCooldownUntil.get(a.provider) ?? 0) <= now,
+  );
   return ok.length > 0 ? ok : attempts;
 }
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
