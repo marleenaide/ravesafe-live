@@ -223,6 +223,7 @@ export async function chatCompletionWithFallback(
   let lastMessage = "KI-Anbieter nicht erreichbar.";
 
   for (const a of attempts) {
+    if ((providerCooldownUntil.get(a.provider) ?? 0) > Date.now()) continue;
     const key = attemptKey(a);
     tried.push(key);
     const startedAt = Date.now();
