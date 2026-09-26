@@ -170,6 +170,101 @@ export class AllProvidersFailedError extends Error {
   }
 }
 
+export type ChatCompletionJson = {
+  choices?: {
+    message?: { content?: string | null; tool_calls?: unknown[] };
+    finish_reason?: string;
+  }[];
+};
+
+type ChatCompletionBody = Record<string, unknown>;
+
+export async function chatCompletionWithFallback(
+  body: ChatCompletionBody,
+  opts: {
+    attempts?: ProviderAttempt[];
+    timeoutMs?: number;
+    tag?: string;
+    accept?: (json: ChatCompletionJson) => boolean;
+    shrink?: (body: ChatCompletionBody) => ChatCompletionBody;
+  } = {},
+): Promise<{ json: ChatCompletionJson; provider: ProviderName; model: string }> {
+  const attempts = usableAttempts(opts.attempts ?? (await buildProviderChain()));
+  if (attempts.length === 0) {
+    throw new AllProvidersFailedError("Kein KI-Anbieter verfügbar.", {
+      provider: "keiner",
+      attempts: 0,
+      tried: [],
+    });
+  }
+
+  let requestBody = body;
+  let shrunk = false;
+  const tried: string[] = [];
+  let lastStatus: number | undefined;
+  let lastMessage = "KI-Anbieter nicht erreichbar.";
+
+  for (const a of attempts) {
+    const key = attemptKey(a);
+    tried.push(key);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), opts.timeoutMs ?? 25_000);
+
+    try {
+      const res = await fetch(`${a.baseURL.replace(/\/$/, "")}/chat/completions`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${a.apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ ...requestBody, model: a.model, ...a.extra }),
+        signal: controller.signal,
+      });
+
+      const raw = await res.text();
+      let json: ChatCompletionJson | null = null;
+      try {
+        json = JSON.parse(raw) as ChatCompletionJson;
+      } catch {
+        json = null;
+      }
+
+      if (res.ok && json && (!opts.accept || opts.accept(json))) {
+        return { json, provider: a.provider, model: a.model };
+      }
+
+      const status = res.status || undefined;
+      lastStatus = status;
+      lastMessage = json ? statusMessage(status) : `KI-Anbieter antwortet mit ungültigem JSON (Status ${status ?? "unbekannt"}).`;
+
+      if (status === 413 && !shrunk && opts.shrink) {
+        requestBody = opts.shrink(requestBody);
+        shrunk = true;
+        continue;
+      }
+
+      if (status === 429) {
+        const retryMs = retryAfterMs(res.headers);
+        noteCooldown(a, retryMs, raw);
+      }
+      continue;
+    } catch (e) {
+      lastStatus = statusOf(e);
+      lastMessage = (e as Error)?.message || "KI-Anbieter nicht erreichbar.";
+      if (controller.signal.aborted) lastMessage = "Zeitüberschreitung beim KI-Anbieter.";
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  throw new AllProvidersFailedError(lastMessage, {
+    provider: attempts[attempts.length - 1]?.provider ?? "keiner",
+    status: lastStatus,
+    attempts: tried.length,
+    tried,
+  });
+}
+
 function statusMessage(status: number | undefined): string {
   if (status === 429) return "Zu viele Anfragen an den KI-Anbieter — bitte kurz warten.";
   if (status === 413) return "Die Anfrage ist für das Minutenlimit des KI-Anbieters zu groß.";
