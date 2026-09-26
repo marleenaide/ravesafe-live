@@ -341,7 +341,9 @@ export function AdminAutoFixAgentTab() {
           {plan.interpretation && <p className="text-xs">Interpretation: {plan.interpretation}</p>}
           {plan.steps?.length ? (
             <ol className="ml-4 list-decimal space-y-1 text-xs text-muted-foreground">
-              {plan.steps.map((step, index) => <li key={index}>{step}</li>)}
+              {plan.steps.map((step, index) => (
+                <li key={index}>{step}</li>
+              ))}
             </ol>
           ) : null}
           {plan.risks && <p className="text-xs text-amber-400">Risiko: {plan.risks}</p>}
