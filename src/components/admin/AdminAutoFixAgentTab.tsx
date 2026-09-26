@@ -114,7 +114,10 @@ export function AdminAutoFixAgentTab() {
 
       const hardFailures = initial.filter((check) => check.status === "fail");
       if (hardFailures.length) {
-        log(`Autonomie pausiert · ${hardFailures.length} harte Fehler zuerst manuell prüfen`, "warn");
+        log(
+          `Autonomie pausiert · ${hardFailures.length} harte Fehler zuerst manuell prüfen`,
+          "warn",
+        );
         return;
       }
 
@@ -452,7 +455,7 @@ export function AdminAutoFixAgentTab() {
             <div className="space-y-1 text-xs text-muted-foreground">
               <span className="font-medium text-foreground">Evidenz</span>
               <ul className="ml-4 list-disc space-y-1">
-                {plan.evidence.map((item, index) => <li key={index}>{item}</li>)}
+                {plan.evidence.map((item, index) => (\n                  <li key={index}>{item}</li>\n                ))}
               </ul>
             </div>
           ) : null}
