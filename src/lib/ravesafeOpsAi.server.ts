@@ -5,10 +5,7 @@
  * module. Ops uses the same provider infrastructure/secrets but a separate
  * application role, prompt, toolset and audit surface.
  */
-import {
-  buildProviderChain,
-  chatCompletionWithFallback,
-} from "@/lib/aiProviders.server";
+import { buildProviderChain, chatCompletionWithFallback } from "@/lib/aiProviders.server";
 import { OPS_CHANGE_TOOLS, OPENAI_TOOLS } from "@/lib/copilotTools.server";
 
 export async function buildOpsProviderChain() {
@@ -26,14 +23,11 @@ export async function opsChatCompletion(
     shrink?: (body: Record<string, unknown>) => Record<string, unknown>;
   } = {},
 ) {
-  return chatCompletionWithFallback(
-    body,
-    {
-      ...opts,
-      attempts: opts.attempts,
-      tag: "ops",
-    },
-  );
+  return chatCompletionWithFallback(body, {
+    ...opts,
+    attempts: opts.attempts,
+    tag: "ops",
+  });
 }
 
 export const OPS_OPENAI_TOOLS = OPENAI_TOOLS;
