@@ -52,8 +52,7 @@ const HISTORY_MAX_MESSAGES = 10;
 const HISTORY_MSG_MAX_CHARS = 1_200;
 const LAST_MSG_MAX_CHARS = 3_000;
 
-const cut = (t: string, n: number) =>
-  t.length > n ? `${t.slice(0, n)} … [gekürzt]` : t;
+const cut = (t: string, n: number) => (t.length > n ? `${t.slice(0, n)} … [gekürzt]` : t);
 
 export function fitToBudget(messages: Msg[], budget: number): Msg[] {
   if (messages.length === 0) return messages;
