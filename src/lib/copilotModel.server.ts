@@ -87,7 +87,7 @@ export function fitToBudget(messages: Msg[], budget: number): Msg[] {
 
   // Final hard clamp. This makes the budget a property of the complete request,
   // not only of the conversation history.
-  let result = [...lead, ...history, ...(tailMsg ? [tailMsg] : [])];
+  const result = [...lead, ...history, ...(tailMsg ? [tailMsg] : [])];
   while (result.length > 0 && approxTokens(result) > Math.floor(budget / 3.2)) {
     const idx = result.findIndex((m) => m.role !== "system");
     if (idx >= 0) result.splice(idx, 1);
