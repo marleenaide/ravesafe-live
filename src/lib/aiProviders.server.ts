@@ -60,9 +60,7 @@ export async function loadGroqModels(apiKey: string): Promise<GroqModelsState> {
     });
     if (res.ok) {
       const json = (await res.json()) as { data?: { id?: string; active?: boolean }[] };
-      ids = (json.data ?? [])
-        .filter((m) => m.id && m.active !== false)
-        .map((m) => m.id as string);
+      ids = (json.data ?? []).filter((m) => m.id && m.active !== false).map((m) => m.id as string);
       status = "ok";
     } else if (res.status === 401 || res.status === 403) {
       status = "invalid";
@@ -80,9 +78,7 @@ export function groqModelChain(preferred: string, state: GroqModelsState | null)
   if (state?.status === "ok" && state.ids.length > 0) {
     const avail = new Set(state.ids);
     const extras = state.ids.filter((id) => !NON_CHAT.test(id)).sort();
-    chain = [...wanted, ...extras].filter(
-      (id) => avail.has(id) && !NON_CHAT.test(id),
-    );
+    chain = [...wanted, ...extras].filter((id) => avail.has(id) && !NON_CHAT.test(id));
   } else {
     chain = wanted.filter((id) => !NON_CHAT.test(id));
   }
@@ -209,10 +205,7 @@ function isDailyLimit(body: unknown): boolean {
 }
 function noteCooldown(a: ProviderAttempt, ms: number | null, body: unknown): boolean {
   if (!isDailyLimit(body)) return false;
-  cooldownUntil.set(
-    attemptKey(a),
-    Date.now() + Math.min(Math.max(ms ?? 0, 60_000), 30 * 60_000),
-  );
+  cooldownUntil.set(attemptKey(a), Date.now() + Math.min(Math.max(ms ?? 0, 60_000), 30 * 60_000));
   return true;
 }
 function usableAttempts(attempts: ProviderAttempt[]): ProviderAttempt[] {
