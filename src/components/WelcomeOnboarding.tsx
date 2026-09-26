@@ -15,8 +15,6 @@ const SEEN_KEY = "ravesave_welcome_seen";
 export function WelcomeOnboarding() {
   const router = useRouterState();
   const path = router.location.pathname;
-  // Nur auf der Startseite: Wer direkt auf /notfall, /mix o. Ä. landet (oft in
-  // Stress), bekommt kein Modal vor den Inhalt geschoben.
   const hidden = path !== "/";
 
   const [open, setOpen] = useState(false);
@@ -28,7 +26,6 @@ export function WelcomeOnboarding() {
     if (typeof window === "undefined") return;
     try {
       if (window.localStorage.getItem(SEEN_KEY) !== "1") {
-        // Warten, bis die Splash-Animation durch ist — sonst überlagern sich beide
         let delay = 600;
         try {
           if (sessionStorage.getItem("rs_splash_shown_v1") !== "1") delay = 2300;
@@ -52,7 +49,6 @@ export function WelcomeOnboarding() {
     setOpen(false);
   }, []);
 
-  // Escape schließt den Dialog
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -66,7 +62,6 @@ export function WelcomeOnboarding() {
 
   return (
     <>
-      {/* Über dem Modal: Notruf darf nie hinter dem Overlay liegen */}
       <a
         href="tel:112"
         className="fixed top-2 left-1/2 z-[100] -translate-x-1/2 inline-flex items-center gap-2 min-h-11 px-4 border border-destructive/70 bg-background text-destructive text-xs font-bold uppercase tracking-[0.14em] print:hidden"
@@ -130,7 +125,7 @@ export function WelcomeOnboarding() {
                   className="press w-full inline-flex items-center justify-between gap-2 border border-destructive/60 px-4 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-destructive hover:bg-destructive/10 min-h-11"
                 >
                   <span className="flex items-center gap-2">
-                    <ShieldAlert className="h-4 w-4" /> Akuthilfe &amp; 112
+                    <ShieldAlert className="h-4 w-4" /> Akuthilfe und 112
                   </span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -196,7 +191,6 @@ function Tour({ idx, onNext, onDone }: { idx: number; onNext: () => void; onDone
   const step = TOUR_STEPS[idx];
   const isLast = idx === TOUR_STEPS.length - 1;
 
-  // Kein setState während des Renderns — schließen erst nach dem Commit
   useEffect(() => {
     if (!step) onDone();
   }, [step, onDone]);
