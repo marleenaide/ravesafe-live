@@ -37,6 +37,9 @@ jobs:
       - name: Security check (dependencies, lockfile, secrets)
         run: bash scripts/security-check.sh
 
+      - name: Lint
+        run: bun run lint
+
       - name: Typecheck
         run: bun run typecheck
 
