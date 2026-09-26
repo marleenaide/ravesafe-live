@@ -321,7 +321,7 @@ export function createFallbackModel(
               console.warn(`[ai:${tag}] ${a.provider}:${a.model} stream failed before content (${statusOf(failed) ?? "err"})`);
               const st = statusOf(failed);
               if (st === 401 || st === 403) dead.add(a.provider);
-              if (st === 429 || st === 413) rateLimitedOnly = rateLimitedOnly && true;
+              if (st === 429) rateLimitedOnly = rateLimitedOnly && true;
               else rateLimitedOnly = false;
               continue;
             }
@@ -355,7 +355,7 @@ export function createFallbackModel(
             const st = statusOf(e);
             console.warn(`[ai:${tag}] ${a.provider}:${a.model} failed (${st ?? (ctrl.signal.aborted ? "timeout" : (e as Error)?.message)})`);
             if (st === 401 || st === 403) dead.add(a.provider);
-            if (st === 429 || st === 413) rateLimitedOnly = rateLimitedOnly && true;
+            if (st === 429) rateLimitedOnly = rateLimitedOnly && true;
             else rateLimitedOnly = false;
             if (st === 429) {
               const err = e as { responseHeaders?: Record<string, string>; responseBody?: string };
