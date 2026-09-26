@@ -379,7 +379,7 @@ export function AdminAutoFixAgentTab() {
               disabled={busy}
               className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50"
             >
-              <Bot className="h-4 w-4" /> Ops-Zyklus starten
+              <Bot className="h-4 w-4" /> Ops-Zyklus starten · Low-Risk
             </button>
             <button
               type="button"
