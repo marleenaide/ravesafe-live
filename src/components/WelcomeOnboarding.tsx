@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Sparkles, X, ArrowRight, ShieldAlert } from "lucide-react";
+import { Sparkles, X, ArrowRight, ShieldAlert, Phone } from "lucide-react";
 import ravesafeLogoUrl from "@/assets/brand/logo-64.webp";
 
 /**
  * Erst-Onboarding-Modal — erscheint einmal beim ersten App-Start.
- * Bietet drei Wege: KI-geführtes Profil, App-Rundgang, oder später.
+ * Bietet drei Wege: App nutzen, Rundgang, KI-Profil.
  * Erscheint nur auf der Startseite (nie über Notfall- oder Tool-Seiten).
+ * 112 bleibt über dem Overlay klickbar — Modal darf den Notruf nicht verdecken.
  */
 
 const SEEN_KEY = "ravesave_welcome_seen";
@@ -64,94 +65,111 @@ export function WelcomeOnboarding() {
   if (hidden || !open) return null;
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Willkommen bei RaveSafe"
-      className="fixed inset-0 z-[95] print:hidden flex items-end sm:items-center justify-center"
-    >
+    <>
+      {/* Über dem Modal: Notruf darf nie hinter dem Overlay liegen */}
+      <a
+        href="tel:112"
+        className="fixed top-2 left-1/2 z-[100] -translate-x-1/2 inline-flex items-center gap-2 min-h-11 px-4 border border-destructive/70 bg-background text-destructive text-xs font-bold uppercase tracking-[0.14em] print:hidden"
+      >
+        <Phone className="h-4 w-4" aria-hidden="true" />
+        Notfall 112 anrufen
+      </a>
+
       <div
-        className="absolute inset-0 bg-background/85 backdrop-blur-sm anim-overlay-in"
-        aria-hidden="true"
-        onClick={dismiss}
-      />
-      <div className="relative w-full sm:max-w-md sm:m-4 max-h-[88dvh] overflow-y-auto border border-border bg-card p-5 space-y-4 anim-sheet-in sm:anim-modal-in">
-        <div className="flex items-start justify-between gap-2">
-          <h2 className="text-lg font-bold flex items-center gap-2">
-            <img
-              src={ravesafeLogoUrl}
-              alt=""
-              width={28}
-              height={28}
-              className="h-7 w-7 rounded-md object-cover"
-            />
-            Willkommen bei RaveSafe
-          </h2>
-          <button
-            type="button"
-            onClick={dismiss}
-            aria-label="Schließen"
-            className="press p-1.5 text-muted-foreground hover:text-foreground min-h-9 min-w-9 inline-flex items-center justify-center"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
+        role="dialog"
+        aria-modal="true"
+        aria-label="Willkommen bei RaveSafe"
+        className="fixed inset-0 z-[95] print:hidden flex items-end sm:items-center justify-center pt-16"
+      >
+        <div
+          className="absolute inset-0 bg-background/85 backdrop-blur-sm anim-overlay-in"
+          aria-hidden="true"
+          onClick={dismiss}
+        />
+        <div className="relative w-full sm:max-w-md sm:m-4 max-h-[80dvh] overflow-y-auto border border-border bg-card p-5 space-y-4 anim-sheet-in sm:anim-modal-in">
+          <div className="flex items-start justify-between gap-2">
+            <h2 className="text-lg font-bold flex items-center gap-2">
+              <img
+                src={ravesafeLogoUrl}
+                alt=""
+                width={28}
+                height={28}
+                className="h-7 w-7 rounded-md object-cover"
+              />
+              Willkommen bei RaveSafe
+            </h2>
+            <button
+              type="button"
+              onClick={dismiss}
+              aria-label="Schließen"
+              className="press p-1.5 text-muted-foreground hover:text-foreground min-h-9 min-w-9 inline-flex items-center justify-center"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
 
-        {step === "intro" && (
-          <>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              Ich kann dich kurz durch die App führen und dir helfen, ein einfaches
-              Sicherheitsprofil einzurichten. Profil und Protokoll werden nur in deinem Browser
-              gespeichert; nur wenn du Marleen (KI) fragst, geht deine Frage an einen Server.
-            </p>
-
-            <div className="border-l-2 border-secondary/60 bg-muted/20 p-3 text-[11px] text-muted-foreground flex gap-2 leading-relaxed">
-              <ShieldAlert className="h-3.5 w-3.5 mt-0.5 shrink-0 text-secondary" />
-              <p>
-                Wenn du später die KI nutzt, werden deine Eingaben zur Antwort an einen externen
-                KI-Anbieter gesendet. Profil- und Protokolldaten werden nur einbezogen, wenn du das
-                ausdrücklich aktivierst.
+          {step === "intro" && (
+            <>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Harm-Reduction-Infos, Akuthilfe und Substanzprofile. Profil und Protokoll bleiben im
+                Browser. Im Notfall zuerst 112 — die App ersetzt keinen Rettungsdienst.
               </p>
-            </div>
 
-            <div className="space-y-2">
-              <Link
-                to="/onboarding"
-                onClick={dismiss}
-                className="press group w-full inline-flex items-center justify-between gap-2 bg-primary px-4 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-primary-foreground hover:bg-primary/85 min-h-11"
-              >
-                <span className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4" /> Profil mit KI-Fragen anlegen
-                </span>
-                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-              </Link>
-              <button
-                type="button"
-                onClick={() => {
-                  setStep("tour");
-                  setTourIdx(0);
-                }}
-                className="press w-full border border-border px-4 py-2.5 text-sm hover:bg-muted/25 transition-colors min-h-11"
-              >
-                Nur kurzer App-Rundgang
-              </button>
+              <div className="border-l-2 border-secondary/60 bg-muted/20 p-3 text-[11px] text-muted-foreground flex gap-2 leading-relaxed">
+                <ShieldAlert className="h-3.5 w-3.5 mt-0.5 shrink-0 text-secondary" />
+                <p>
+                  Wenn du später die KI nutzt, gehen deine Eingaben an einen externen Anbieter.
+                  Profil- und Protokolldaten nur, wenn du das ausdrücklich aktivierst.
+                </p>
+              </div>
 
-              <button
-                type="button"
-                onClick={dismiss}
-                className="w-full text-xs text-muted-foreground hover:text-foreground min-h-9"
-              >
-                Später
-              </button>
-            </div>
-          </>
-        )}
+              <div className="space-y-2">
+                <Link
+                  to="/notfall"
+                  onClick={dismiss}
+                  className="press w-full inline-flex items-center justify-between gap-2 border border-destructive/60 px-4 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-destructive hover:bg-destructive/10 min-h-11"
+                >
+                  <span className="flex items-center gap-2">
+                    <ShieldAlert className="h-4 w-4" /> Akuthilfe &amp; 112
+                  </span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={dismiss}
+                  className="press w-full bg-primary px-4 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-primary-foreground hover:bg-primary/85 min-h-11"
+                >
+                  App nutzen — später
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStep("tour");
+                    setTourIdx(0);
+                  }}
+                  className="press w-full border border-border px-4 py-2.5 text-sm hover:bg-muted/25 transition-colors min-h-11"
+                >
+                  Nur kurzer App-Rundgang
+                </button>
 
-        {step === "tour" && (
-          <Tour idx={tourIdx} onNext={() => setTourIdx((i) => i + 1)} onDone={dismiss} />
-        )}
+                <Link
+                  to="/onboarding"
+                  onClick={dismiss}
+                  className="press group w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-xs text-muted-foreground hover:text-foreground min-h-9"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Profil mit KI-Fragen anlegen
+                </Link>
+              </div>
+            </>
+          )}
+
+          {step === "tour" && (
+            <Tour idx={tourIdx} onNext={() => setTourIdx((i) => i + 1)} onDone={dismiss} />
+          )}
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 
