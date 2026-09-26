@@ -60,7 +60,9 @@ export async function loadGroqModels(apiKey: string): Promise<GroqModelsState> {
     });
     if (res.ok) {
       const json = (await res.json()) as { data?: { id?: string; active?: boolean }[] };
-      ids = (json.data ?? []).filter((m) => m.id && m.active !== false).map((m) => m.id as string);
+      ids = (json.data ?? [])
+        .filter((m) => m.id && m.active !== false)
+        .map((m) => m.id as string);
       status = "ok";
     } else if (res.status === 401 || res.status === 403) {
       status = "invalid";
@@ -78,7 +80,9 @@ export function groqModelChain(preferred: string, state: GroqModelsState | null)
   if (state?.status === "ok" && state.ids.length > 0) {
     const avail = new Set(state.ids);
     const extras = state.ids.filter((id) => !NON_CHAT.test(id)).sort();
-    chain = [...wanted, ...extras].filter((id) => avail.has(id) && !NON_CHAT.test(id));
+    chain = [...wanted, ...extras].filter(
+      (id) => avail.has(id) && !NON_CHAT.test(id),
+    );
   } else {
     chain = wanted.filter((id) => !NON_CHAT.test(id));
   }
@@ -104,18 +108,32 @@ export async function buildProviderChain(settingsIn?: AiSettings): Promise<Provi
     const state = await loadGroqModels(groqKey);
     if (state.status !== "invalid") {
       for (const model of groqModelChain(settings.model, state)) {
-        out.push({ provider: "groq", baseURL: GROQ_BASE_URL, apiKey: groqKey, model, extra: groqExtras(model) });
+        out.push({
+          provider: "groq",
+          baseURL: GROQ_BASE_URL,
+          apiKey: groqKey,
+          model,
+          extra: groqExtras(model),
+        });
       }
     }
   }
 
   if (gateway) {
     const preferred =
-      gateway.isGemini && settings.fallback_model?.startsWith("gemini-") ? [settings.fallback_model] : [];
+      gateway.isGemini && settings.fallback_model?.startsWith("gemini-")
+        ? [settings.fallback_model]
+        : [];
     const models = [...new Set([...preferred, ...gateway.models])].slice(0, 4);
     if (models.length === 0 && settings.fallback_model) models.push(settings.fallback_model);
     for (const model of models) {
-      out.push({ provider: "gateway", baseURL: gateway.baseURL, apiKey: gateway.apiKey, model, extra: {} });
+      out.push({
+        provider: "gateway",
+        baseURL: gateway.baseURL,
+        apiKey: gateway.apiKey,
+        model,
+        extra: {},
+      });
     }
   }
 
@@ -144,7 +162,12 @@ export type ChatCompletionResult = {
 export class AllProvidersFailedError extends Error {
   constructor(
     message: string,
-    readonly detail: { provider: string; status?: number; attempts: number; tried: string[] },
+    readonly detail: {
+      provider: string;
+      status?: number;
+      attempts: number;
+      tried: string[];
+    },
   ) {
     super(message);
     this.name = "AllProvidersFailedError";
@@ -162,7 +185,10 @@ function statusMessage(status: number | undefined): string {
 
 function retryAfterMs(headers: Record<string, string> | Headers | undefined | null): number | null {
   if (!headers) return null;
-  const get = (k: string) => (headers instanceof Headers ? headers.get(k) : (headers[k] ?? headers[k.toLowerCase()]));
+  const get = (k: string) =>
+    headers instanceof Headers
+      ? headers.get(k)
+      : (headers[k] ?? headers[k.toLowerCase()]);
   const ra = Number(get("retry-after"));
   if (Number.isFinite(ra) && ra > 0) return ra * 1000;
   const reset = get("x-ratelimit-reset-tokens");
@@ -183,7 +209,10 @@ function isDailyLimit(body: unknown): boolean {
 }
 function noteCooldown(a: ProviderAttempt, ms: number | null, body: unknown): boolean {
   if (!isDailyLimit(body)) return false;
-  cooldownUntil.set(attemptKey(a), Date.now() + Math.min(Math.max(ms ?? 0, 60_000), 30 * 60_000));
+  cooldownUntil.set(
+    attemptKey(a),
+    Date.now() + Math.min(Math.max(ms ?? 0, 60_000), 30 * 60_000),
+  );
   return true;
 }
 function usableAttempts(attempts: ProviderAttempt[]): ProviderAttempt[] {
@@ -247,7 +276,6 @@ export function createFallbackModel(
     lastUsed: () => used,
 
     async doGenerate(options: LanguageModelV3CallOptions) {
-      let lastErr: unknown = new Error("Kein KI-Anbieter verfügbar.");
       for (const a of usableAttempts(attempts)) {
         const ctrl = new AbortController();
         const onAbort = () => ctrl.abort();
@@ -258,8 +286,9 @@ export function createFallbackModel(
           used = `${a.provider}:${a.model}`;
           return r;
         } catch (e) {
-          lastErr = e;
-          console.warn(`[ai:${tag}] ${a.provider}:${a.model} generate failed (${statusOf(e) ?? "err"})`);
+          console.warn(
+            `[ai:${tag}] ${a.provider}:${a.model} generate failed (${statusOf(e) ?? "err"})`,
+          );
           if (options.abortSignal?.aborted) throw e;
         } finally {
           clearTimeout(timer);
@@ -318,7 +347,9 @@ export function createFallbackModel(
 
             if (!committed) {
               await reader.cancel().catch(() => {});
-              console.warn(`[ai:${tag}] ${a.provider}:${a.model} stream failed before content (${statusOf(failed) ?? "err"})`);
+              console.warn(
+                `[ai:${tag}] ${a.provider}:${a.model} stream failed before content (${statusOf(failed) ?? "err"})`,
+              );
               const st = statusOf(failed);
               if (st === 401 || st === 403) dead.add(a.provider);
               if (st === 429) rateLimitedOnly = rateLimitedOnly && true;
@@ -339,7 +370,9 @@ export function createFallbackModel(
                   if (done) {
                     options.abortSignal?.removeEventListener("abort", onAbort);
                     controller.close();
-                  } else controller.enqueue(value);
+                  } else {
+                    controller.enqueue(value);
+                  }
                 } catch (e) {
                   controller.error(e);
                 }
@@ -353,12 +386,17 @@ export function createFallbackModel(
           } catch (e) {
             reader?.cancel().catch(() => {});
             const st = statusOf(e);
-            console.warn(`[ai:${tag}] ${a.provider}:${a.model} failed (${st ?? (ctrl.signal.aborted ? "timeout" : (e as Error)?.message)})`);
+            console.warn(
+              `[ai:${tag}] ${a.provider}:${a.model} failed (${st ?? (ctrl.signal.aborted ? "timeout" : (e as Error)?.message)})`,
+            );
             if (st === 401 || st === 403) dead.add(a.provider);
             if (st === 429) rateLimitedOnly = rateLimitedOnly && true;
             else rateLimitedOnly = false;
             if (st === 429) {
-              const err = e as { responseHeaders?: Record<string, string>; responseBody?: string };
+              const err = e as {
+                responseHeaders?: Record<string, string>;
+                responseBody?: string;
+              };
               const w = retryAfterMs(err.responseHeaders);
               if (noteCooldown(a, w, err.responseBody)) dailyCount++;
               else if (w != null) waitMs = waitMs == null ? w : Math.min(waitMs, w);
@@ -380,6 +418,7 @@ export function createFallbackModel(
       return { stream: syntheticTextStream(opts.offlineText ?? OFFLINE_REPLY_DE) };
     },
   };
+
   return model;
 }
 
