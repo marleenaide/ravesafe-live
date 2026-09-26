@@ -110,7 +110,7 @@ export const Route = createFileRoute("/admin/")({
       {
         name: "description",
         content:
-          "Geschützter RaveSafe-Adminbereich mit getrennten Public-Mar­leen- und RaveSafe-Ops-Funktionen.",
+          "Geschützter RaveSafe-Adminbereich mit getrennten Public-Marleen- und RaveSafe-Ops-Funktionen.",
       },
       { name: "robots", content: "noindex,nofollow" },
       { property: "og:title", content: "RaveSafe Admin & Ops" },
