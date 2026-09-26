@@ -511,9 +511,7 @@ export const copilotApply = createServerFn({ method: "POST" })
         return hasBlocker(issues) || assessRisk(p, issues).risk !== "low";
       });
       if (hasUnsafeProposal) {
-        throw new Error(
-          "Der Auto-Modus ist nur für Änderungen mit geringem Risiko erlaubt.",
-        );
+        throw new Error("Der Auto-Modus ist nur für Änderungen mit geringem Risiko erlaubt.");
       }
     }
 
