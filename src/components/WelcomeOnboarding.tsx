@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Sparkles, X, ArrowRight, ShieldAlert } from "lucide-react";
+import { Sparkles, X, ArrowRight, ShieldAlert, Phone } from "lucide-react";
 import ravesafeLogoUrl from "@/assets/brand/logo-64.webp";
 
 /**
  * Erst-Onboarding-Modal — erscheint einmal beim ersten App-Start.
- * Bietet drei Wege: KI-geführtes Profil, App-Rundgang, oder später.
+ * Bietet drei Wege: App nutzen, Rundgang, oder KI-Profil.
  * Erscheint nur auf der Startseite (nie über Notfall- oder Tool-Seiten).
+ * 112 bleibt im Modal erreichbar — kein Notruf hinter der Primäraktion.
  */
 
 const SEEN_KEY = "ravesave_welcome_seen";
@@ -99,6 +100,24 @@ export function WelcomeOnboarding() {
 
         {step === "intro" && (
           <>
+            <a
+              href="tel:112"
+              className="press flex items-center justify-between gap-3 border border-destructive/50 bg-destructive/10 px-3 py-2.5 min-h-11 text-destructive"
+            >
+              <span className="inline-flex items-center gap-2 text-sm font-semibold">
+                <Phone className="h-4 w-4" />
+                Notfall — 112 anrufen
+              </span>
+              <span className="text-[11px] uppercase tracking-[0.12em] font-bold">Jetzt</span>
+            </a>
+            <p className="text-[11px] text-muted-foreground -mt-2">
+              Oder{" "}
+              <Link to="/notfall" onClick={dismiss} className="underline text-destructive">
+                Erste-Hilfe-Schritte öffnen
+              </Link>
+              . Das Modal blockiert den Notruf nicht.
+            </p>
+
             <p className="text-sm text-muted-foreground leading-relaxed">
               Ich kann dich kurz durch die App führen und dir helfen, ein einfaches
               Sicherheitsprofil einzurichten. Profil und Protokoll werden nur in deinem Browser
@@ -115,16 +134,13 @@ export function WelcomeOnboarding() {
             </div>
 
             <div className="space-y-2">
-              <Link
-                to="/onboarding"
+              <button
+                type="button"
                 onClick={dismiss}
-                className="press group w-full inline-flex items-center justify-between gap-2 bg-primary px-4 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-primary-foreground hover:bg-primary/85 min-h-11"
+                className="press w-full inline-flex items-center justify-center gap-2 bg-primary px-4 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-primary-foreground hover:bg-primary/85 min-h-11"
               >
-                <span className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4" /> Profil mit KI-Fragen anlegen
-                </span>
-                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-              </Link>
+                App nutzen
+              </button>
               <button
                 type="button"
                 onClick={() => {
@@ -136,13 +152,15 @@ export function WelcomeOnboarding() {
                 Nur kurzer App-Rundgang
               </button>
 
-              <button
-                type="button"
+              <Link
+                to="/onboarding"
                 onClick={dismiss}
-                className="w-full text-xs text-muted-foreground hover:text-foreground min-h-9"
+                className="press group w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-xs text-muted-foreground hover:text-foreground min-h-9"
               >
-                Später
-              </button>
+                <Sparkles className="h-3.5 w-3.5" />
+                Optional: Profil mit KI-Fragen
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
           </>
         )}

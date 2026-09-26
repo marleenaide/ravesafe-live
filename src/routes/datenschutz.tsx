@@ -13,7 +13,7 @@ export const Route = createFileRoute("/datenschutz")({
     }),
 });
 
-const STAND = "25. September 2026";
+const STAND = "26. September 2026";
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
@@ -97,11 +97,20 @@ function DatenschutzPage() {
 
       <Section id="verantwortlicher" title="2. Verantwortlicher">
         <p>Verantwortlich im Sinne der DSGVO ist:</p>
-        <p className="border-l-2 border-destructive/70 bg-destructive/10 p-3 font-semibold text-foreground">
-          [Name und Anschrift des Verantwortlichen – bitte ergänzen]
+        <address className="not-italic border-l-2 border-secondary/60 bg-muted/20 p-3 text-foreground">
+          <strong>RaveSafe</strong>
           <br />
-          [E-Mail-Adresse für Datenschutzanfragen – bitte ergänzen]
-        </p>
+          Justin
+          <br />
+          E-Mail:{" "}
+          <a href="mailto:Ravesafe.live@gmail.com" className="underline text-secondary">
+            Ravesafe.live@gmail.com
+          </a>
+          <br />
+          <span className="text-muted-foreground font-normal">
+            Eine Postanschrift teilen wir auf Anfrage über diese E-Mail mit.
+          </span>
+        </address>
         <p>
           Ein Datenschutzbeauftragter ist nicht benannt, da die gesetzlichen Voraussetzungen dafür
           nicht vorliegen. Für alle Fragen zum Datenschutz und zur Ausübung deiner Rechte kannst du
@@ -383,11 +392,7 @@ function DatenschutzPage() {
         <p>
           Du hast das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren (Art. 77
           DSGVO), insbesondere in dem Mitgliedstaat deines Aufenthaltsorts, deines Arbeitsplatzes
-          oder des mutmaßlichen Verstoßes. Zuständig für uns ist die Aufsichtsbehörde des
-          Bundeslandes, in dem der Verantwortliche seinen Sitz hat:
-        </p>
-        <p className="border-l-2 border-destructive/70 bg-destructive/10 p-3 font-semibold text-foreground">
-          [Zuständige Landesdatenschutzbehörde – bitte je nach Sitz des Verantwortlichen ergänzen]
+          oder des mutmaßlichen Verstoßes.
         </p>
         <p>
           Eine Übersicht aller Aufsichtsbehörden in Deutschland findest du bei der{" "}

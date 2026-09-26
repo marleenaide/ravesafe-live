@@ -51,6 +51,7 @@ type NavItem = { to: string; label: string; icon: LucideIcon; desc?: string };
 type NavGroup = {
   id: string;
   label: string;
+  shortLabel?: string;
   icon: LucideIcon;
   tone: Tone;
   /** Direkt-Ziel beim Klick auf die Gruppe */
@@ -62,6 +63,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   {
     id: "akut",
     label: "Akute Hilfe",
+    shortLabel: "Akut",
     icon: HeartPulse,
     tone: "danger",
     to: "/akut",
@@ -79,6 +81,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   {
     id: "vorher",
     label: "Vor dem Rave",
+    shortLabel: "Vorher",
     icon: ListChecks,
     tone: "accent",
     to: "/checkliste",
@@ -146,6 +149,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   {
     id: "andere",
     label: "Für andere",
+    shortLabel: "Andere",
     icon: Users,
     tone: "danger",
     to: "/notfall",
@@ -290,7 +294,8 @@ export function Nav() {
                   }`}
                 >
                   <g.icon className={`h-4 w-4 ${isOpen ? "text-primary" : t.iconIdle}`} />
-                  {g.label}
+                  <span className="sm:hidden">{g.shortLabel ?? g.label}</span>
+                  <span className="hidden sm:inline">{g.label}</span>
                 </button>
               </li>
             );
