@@ -317,6 +317,8 @@ export const META_TOOL_SCHEMAS = {
     production: z.boolean().optional(),
     test: z.string().max(600),
     expected: z.string().max(400).optional(),
+    confidence: z.enum(["confirmed", "likely", "possible"]).optional(),
+    evidence: z.array(z.string().max(300)).max(8).optional(),
   }),
   ask_admin: z.object({
     question: z.string().max(300),
