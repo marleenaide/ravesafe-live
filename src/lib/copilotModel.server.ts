@@ -6,10 +6,12 @@
  * bleiben ausschließlich serverseitig.
  */
 import { OPENAI_TOOLS } from "@/lib/copilotTools.server";
-import { OPS_CHANGE_TOOLSET, buildOpsProviderChain, opsChatCompletion } from "@/lib/ravesafeOpsAi.server";
 import {
-  AllProvidersFailedError,
-} from "@/lib/aiProviders.server";
+  OPS_CHANGE_TOOLSET,
+  buildOpsProviderChain,
+  opsChatCompletion,
+} from "@/lib/ravesafeOpsAi.server";
+import { AllProvidersFailedError } from "@/lib/aiProviders.server";
 
 export type ToolCall = {
   id?: string;
