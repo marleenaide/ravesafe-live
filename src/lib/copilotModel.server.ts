@@ -5,11 +5,10 @@
  * OpenAI-kompatiblen Gateway) -> verständlicher Offline-Fehler. Secrets
  * bleiben ausschließlich serverseitig.
  */
-import { CHANGE_TOOLS, OPENAI_TOOLS } from "@/lib/copilotTools.server";
+import { OPENAI_TOOLS } from "@/lib/copilotTools.server";
+import { OPS_CHANGE_TOOLSET, buildOpsProviderChain, opsChatCompletion } from "@/lib/ravesafeOpsAi.server";
 import {
   AllProvidersFailedError,
-  buildProviderChain,
-  chatCompletionWithFallback,
 } from "@/lib/aiProviders.server";
 
 export type ToolCall = {
@@ -33,7 +32,7 @@ export class CopilotProviderError extends Error {
 }
 
 export async function buildAttempts(): Promise<ModelAttempt[]> {
-  return (await buildProviderChain()).map((a) => ({ provider: a.provider, model: a.model }));
+  return (await buildOpsProviderChain()).map((a) => ({ provider: a.provider, model: a.model }));
 }
 
 export type ModelResult = {
@@ -106,7 +105,7 @@ export async function callModel(
     toolMode?: "auto" | "change";
   } = {},
 ): Promise<ModelResult> {
-  const attempts = await buildProviderChain();
+  const attempts = await buildOpsProviderChain();
   if (attempts.length === 0) {
     throw new CopilotProviderError(
       "Kein KI-Anbieter verfügbar. Manuelle Regler und Editoren funktionieren weiterhin.",
@@ -119,11 +118,11 @@ export async function callModel(
   const toolPart = !withTools
     ? {}
     : opts.toolMode === "change"
-      ? { tools: CHANGE_TOOLS, tool_choice: "required" }
+      ? { tools: OPS_CHANGE_TOOLSET, tool_choice: "required" }
       : { tools: OPENAI_TOOLS, tool_choice: "auto" };
 
   try {
-    const r = await chatCompletionWithFallback(
+    const r = await opsChatCompletion(
       {
         messages: fitToBudget(messages, budget),
         ...toolPart,
@@ -133,7 +132,6 @@ export async function callModel(
       {
         attempts,
         timeoutMs: 25_000,
-        tag: "studio",
         accept: (json) => {
           const msg = json.choices?.[0]?.message;
           return !!(msg && ((msg.content ?? "").trim() || (msg.tool_calls ?? []).length));
@@ -166,7 +164,7 @@ export async function callModel(
   }
 }
 
-export const COPILOT_SYSTEM = `Du bist Marleen Studio, die technische Co-Pilotin für das RaveSafe-Projekt.
+export const COPILOT_SYSTEM = `Du bist RaveSafe Ops, die interne technische KI für das RaveSafe-Projekt.
 
 DEINE ROLLE
 Du bist Entwickler, Debugger, Tester, technischer Projektmanager, Release-Assistent, Erklärer und Sicherheitswächter.
