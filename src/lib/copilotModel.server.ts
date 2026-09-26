@@ -46,57 +46,54 @@ export type ModelResult = {
 
 type Msg = { role: string; content: string };
 
+// Groq TPM is a hard server-side limit. Keep the entire request (system +
+// context + history + user message) comfortably below it. Character budgets
+// are deliberately conservative because JSON/token overhead and non-ASCII
+// text make chars/tokens an estimate rather than a guarantee.
 export const STUDIO_BUDGET_CHARS = 12_000;
-const STUDIO_BUDGET_WITH_TOOLS = 9_500;
-const CONTEXT_MAX_CHARS = 5_000;
-const HISTORY_MAX_MESSAGES = 10;
-const HISTORY_MSG_MAX_CHARS = 1_200;
-const LAST_MSG_MAX_CHARS = 3_000;
+const STUDIO_BUDGET_WITH_TOOLS = 8_000;
+const SYSTEM_MAX_CHARS = 4_000;
+const CONTEXT_MAX_CHARS = 2_800;
+const HISTORY_MAX_MESSAGES = 6;
+const HISTORY_MSG_MAX_CHARS = 650;
+const LAST_MSG_MAX_CHARS = 1_800;
 
 const cut = (t: string, n: number) => (t.length > n ? `${t.slice(0, n)} … [gekürzt]` : t);
+const approxTokens = (messages: Msg[]) =>
+  Math.ceil(messages.reduce((n, m) => n + m.content.length + 12, 0) / 3.2);
 
 export function fitToBudget(messages: Msg[], budget: number): Msg[] {
   if (messages.length === 0) return messages;
-  const lead: Msg[] = [];
-  let i = 0;
 
-  while (i < messages.length && messages[i].role === "system") {
-    const m = messages[i];
-    lead.push(
-      lead.length === 0
-        ? m
-        : {
-            ...m,
-            content: cut(
-              m.content,
-              Math.min(CONTEXT_MAX_CHARS, Math.max(1500, Math.floor(budget * 0.4))),
-            ),
-          },
-    );
-    i++;
-  }
+  const lead = messages
+    .filter((m) => m.role === "system")
+    .slice(0, 2)
+    .map((m, index) => ({
+      ...m,
+      content: cut(m.content, index === 0 ? SYSTEM_MAX_CHARS : CONTEXT_MAX_CHARS),
+    }));
 
-  const rest = messages.slice(i);
-  if (rest.length === 0) return lead;
-  const last = rest[rest.length - 1];
-  const tailMsg = { ...last, content: cut(last.content, LAST_MSG_MAX_CHARS) };
-  let history = rest
+  const nonSystem = messages.filter((m) => m.role !== "system");
+  const last = nonSystem[nonSystem.length - 1];
+  const tailMsg = last ? { ...last, content: cut(last.content, LAST_MSG_MAX_CHARS) } : null;
+  let history = nonSystem
     .slice(0, -1)
     .slice(-HISTORY_MAX_MESSAGES)
     .map((m) => ({ ...m, content: cut(m.content, HISTORY_MSG_MAX_CHARS) }));
-  const size = (arr: Msg[]) => arr.reduce((n, m) => n + m.content.length + 16, 0);
-  const fixed = size(lead) + size([tailMsg]);
-  while (history.length > 0 && fixed + size(history) > budget) history = history.slice(1);
 
-  while (
-    history.length > 0 &&
-    history[0].role === "assistant" &&
-    history.length > 1 &&
-    history[1].role !== "user"
-  ) {
-    history = history.slice(1);
+  const size = (arr: Msg[]) => arr.reduce((n, m) => n + m.content.length + 16, 0);
+  const base = [...lead, ...(tailMsg ? [tailMsg] : [])];
+  while (history.length > 0 && size([...base, ...history]) > budget) history = history.slice(1);
+
+  // Final hard clamp. This makes the budget a property of the complete request,
+  // not only of the conversation history.
+  let result = [...lead, ...history, ...(tailMsg ? [tailMsg] : [])];
+  while (result.length > 0 && approxTokens(result) > Math.floor(budget / 3.2)) {
+    const idx = result.findIndex((m) => m.role !== "system");
+    if (idx >= 0) result.splice(idx, 1);
+    else break;
   }
-  return [...lead, ...history, tailMsg];
+  return result;
 }
 
 export async function callModel(
@@ -129,7 +126,7 @@ export async function callModel(
         messages: fitToBudget(messages, budget),
         ...toolPart,
         temperature: opts.temperature ?? 0.2,
-        max_tokens: 1600,
+        max_tokens: 900,
       },
       {
         attempts,
