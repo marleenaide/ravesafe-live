@@ -181,7 +181,10 @@ function statusMessage(status: number | undefined): string {
 
 function retryAfterMs(headers: Record<string, string> | Headers | undefined | null): number | null {
   if (!headers) return null;
-  const get = (k: string) => headers instanceof Headers ? headers.get(k) : (headers[k] ?? headers[k.toLowerCase()]);
+  const get = (k: string) =>
+    headers instanceof Headers
+      ? headers.get(k)
+      : (headers[k] ?? headers[k.toLowerCase()]);
   const ra = Number(get("retry-after"));
   if (Number.isFinite(ra) && ra > 0) return ra * 1000;
   const reset = get("x-ratelimit-reset-tokens");
