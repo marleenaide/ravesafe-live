@@ -95,6 +95,100 @@ export function AdminAutoFixAgentTab() {
     }
   }
 
+  async function runAutonomousCycle() {
+    setBusy(true);
+    setError(null);
+    setProposals([]);
+    setSelected({});
+    setPlan(null);
+    log("Autonomer Ops-Zyklus gestartet…");
+
+    try {
+      const initial = await copilotSelfCheck();
+      if (initial === null) {
+        setSessionOk(false);
+        throw new Error("Admin-Sitzung abgelaufen.");
+      }
+      setSessionOk(true);
+      setChecks(initial);
+
+      const hardFailures = initial.filter((check) => check.status === "fail");
+      if (hardFailures.length) {
+        log(`Autonomie pausiert · ${hardFailures.length} harte Fehler zuerst manuell prüfen`, "warn");
+        return;
+      }
+
+      log("Health Check sauber genug · Diagnose wird erstellt…");
+      const result = await copilotPlan({ data: { prompt: prompt.trim() || DEFAULT_PROMPT } });
+      if (result === null) {
+        setSessionOk(false);
+        throw new Error("Admin-Sitzung abgelaufen.");
+      }
+      setPlan(result.plan);
+      setProposals(result.proposals);
+
+      const lowRisk = result.proposals.filter(
+        (proposal) => proposal.risk === "low" && !hasBlocker(proposal.issues),
+      );
+      if (!lowRisk.length) {
+        log(
+          result.proposals.length
+            ? "Keine sichere Low-Risk-Änderung gefunden · manuelle Freigabe nötig"
+            : "Keine Änderung erforderlich.",
+          result.proposals.length ? "warn" : "ok",
+        );
+        return;
+      }
+
+      log(`${lowRisk.length} Low-Risk-Fix(s) sicher genug · wende automatisch an…`, "ok");
+      const applied = await copilotApply({
+        data: {
+          prompt: prompt.trim() || DEFAULT_PROMPT,
+          approval: "auto-low",
+          proposals: lowRisk.map((proposal) => ({
+            tool: proposal.tool,
+            target: proposal.target,
+            old_value: proposal.old_value,
+            new_value: proposal.new_value,
+            summary: proposal.summary,
+            reason: proposal.reason,
+            risk: proposal.risk,
+          })),
+        },
+      });
+      const failed = applied.results.filter((item) => !item.ok);
+      log(
+        failed.length
+          ? `Autofix: ${applied.results.length - failed.length} erfolgreich · ${failed.length} fehlgeschlagen`
+          : `Autofix: ${applied.results.length} Low-Risk-Fix(s) angewendet`,
+        failed.length ? "warn" : "ok",
+      );
+
+      log("Retest und Verifikation laufen…");
+      const retest = await copilotSelfCheck();
+      if (retest === null) {
+        setSessionOk(false);
+        throw new Error("Admin-Sitzung während des Retests abgelaufen.");
+      }
+      setChecks(retest);
+      const remaining = retest.filter((check) => check.status === "fail").length;
+      log(
+        remaining
+          ? `Retest: ${remaining} harte Fehler weiterhin vorhanden`
+          : "Retest: keine harten Fehler erkannt",
+        remaining ? "warn" : "ok",
+      );
+      setProposals([]);
+      setSelected({});
+    } catch (e) {
+      const message = e instanceof Error ? e.message : "Autonomer Ops-Zyklus fehlgeschlagen.";
+      setError(message);
+      log(message, "error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function prepareFixes() {
     const text = prompt.trim() || DEFAULT_PROMPT;
     setBusy(true);
@@ -278,14 +372,24 @@ export function AdminAutoFixAgentTab() {
             placeholder="Was soll der Agent prüfen oder verbessern?"
             aria-label="AutoFix Auftrag"
           />
-          <button
-            type="button"
-            onClick={() => void prepareFixes()}
-            disabled={busy}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50"
-          >
-            <Bot className="h-4 w-4" /> Analysieren + Fixes vorbereiten
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => void runAutonomousCycle()}
+              disabled={busy}
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50"
+            >
+              <Bot className="h-4 w-4" /> Ops-Zyklus starten
+            </button>
+            <button
+              type="button"
+              onClick={() => void prepareFixes()}
+              disabled={busy}
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl glass px-4 text-sm disabled:opacity-50"
+            >
+              <ShieldCheck className="h-4 w-4" /> Nur analysieren
+            </button>
+          </div>
         </div>
 
         <div className="glass rounded-2xl p-4 space-y-3">
