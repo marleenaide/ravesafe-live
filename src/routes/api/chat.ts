@@ -116,8 +116,8 @@ function messagesSize(msgs: unknown[]): number {
 // Token-Budget: Groq free erlaubt ~8k Tokens/Minute pro Modell. System-Prompt
 // + Antwort brauchen ~3-4k, daher bleiben für Nutzer-Turns max. ~9k Zeichen
 // (≈2.5k Tokens). Neueste Fragen haben Vorrang; ältere fallen weg.
-const USER_TURNS_BUDGET_CHARS = 9_000;
-const LAST_TURN_MAX_CHARS = 6_000;
+const USER_TURNS_BUDGET_CHARS = 6_000;
+const LAST_TURN_MAX_CHARS = 4_000;
 
 function turnText(m: unknown): string {
   return ((m as { parts?: { type?: string; text?: string }[] })?.parts ?? [])
@@ -304,7 +304,7 @@ export const Route = createFileRoute("/api/chat")({
             model,
             // Retries übernimmt die Kaskade (nächstes Modell statt Warten).
             maxRetries: 0,
-            maxOutputTokens: voiceMode ? 400 : 2000,
+            maxOutputTokens: voiceMode ? 300 : 1200,
             onFinish: ({ usage }) => {
               console.log(
                 `[ai:chat] via ${model.lastUsed()} in=${usage.inputTokens ?? "?"} out=${usage.outputTokens ?? "?"}`,
