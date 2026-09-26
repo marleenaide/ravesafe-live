@@ -50,8 +50,8 @@ export const CATEGORY_META: Record<string, { label: string; icon: string }> = {
   content: { label: "Inhalte", icon: "📄" },
   flag: { label: "Funktionen", icon: "⚙️" },
   substanz: { label: "Substanzen", icon: "🧪" },
-  ki: { label: "Marleen (KI)", icon: "🧠" },
-  kiopt: { label: "KI-Betrieb", icon: "🧠" },
+  ki: { label: "Public Marleen", icon: "🧠" },
+  kiopt: { label: "Marleen-Betrieb", icon: "🧠" },
 };
 
 export function categoryOf(target: string): string {

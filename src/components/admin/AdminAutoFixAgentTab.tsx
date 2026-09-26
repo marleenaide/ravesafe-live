@@ -21,7 +21,7 @@ import {
 import { hasBlocker, RISK_LABEL, type RiskLevel } from "@/lib/copilotChecks";
 
 const DEFAULT_PROMPT =
-  "Prüfe RaveSafe auf erkennbare Probleme, bewerte das Risiko und schlage sichere reparierbare Verbesserungen vor.";
+  "Führe einen präzisen RaveSafe Health Check durch. Belege jedes Problem mit betroffenem Systembereich, Ursache, Risiko und konkretem Fix. Nichts behaupten, was nicht aus dem verfügbaren Systemzustand ableitbar ist.";
 
 const STATUS_CLASS: Record<CheckResult["status"], string> = {
   ok: "bg-primary/15 text-primary",
@@ -44,6 +44,7 @@ type LogEntry = {
 export function AdminAutoFixAgentTab() {
   const [checks, setChecks] = useState<CheckResult[]>([]);
   const [proposals, setProposals] = useState<PlannedProposal[]>([]);
+  const [plan, setPlan] = useState<PlanResult["plan"]>(null);
   const [selected, setSelected] = useState<Record<number, boolean>>({});
   const [prompt, setPrompt] = useState(DEFAULT_PROMPT);
   const [logs, setLogs] = useState<LogEntry[]>([]);
@@ -100,6 +101,7 @@ export function AdminAutoFixAgentTab() {
     setError(null);
     setProposals([]);
     setSelected({});
+    setPlan(null);
     log("Systemzustand und Risiken werden analysiert…");
     try {
       const result = await copilotPlan({
@@ -110,6 +112,7 @@ export function AdminAutoFixAgentTab() {
         throw new Error("Admin-Sitzung abgelaufen.");
       }
       setSessionOk(true);
+      setPlan(result.plan);
       setProposals(result.proposals);
       const next: Record<number, boolean> = {};
       result.proposals.forEach((proposal, index) => {
@@ -221,9 +224,9 @@ export function AdminAutoFixAgentTab() {
               <Bot className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-base font-semibold">RaveSafe AutoFix Agent</h2>
+              <h2 className="text-base font-semibold">RaveSafe Ops · AutoFix Agent</h2>
               <p className="text-xs text-muted-foreground">
-                Native RaveSafe-Agent. Kein Floot-iframe und kein externer Agent-Server
+                Interner RaveSafe-Ops-Agent. Kein Floot-iframe und kein externer Agent-Server
                 erforderlich. Die sicheren Admin-Funktionen und KI-Zugänge bleiben innerhalb der
                 RaveSafe-Infrastruktur.
               </p>
@@ -330,6 +333,23 @@ export function AdminAutoFixAgentTab() {
           <p className="text-xs text-muted-foreground">Noch kein Lauf gestartet.</p>
         )}
       </section>
+
+      {plan && (
+        <section className="glass rounded-2xl p-4 space-y-3">
+          <h3 className="text-sm font-semibold">Diagnoseplan</h3>
+          <p className="text-xs text-muted-foreground">{plan.goal}</p>
+          {plan.interpretation && <p className="text-xs">Interpretation: {plan.interpretation}</p>}
+          {plan.steps?.length ? (
+            <ol className="ml-4 list-decimal space-y-1 text-xs text-muted-foreground">
+              {plan.steps.map((step, index) => (
+                <li key={index}>{step}</li>
+              ))}
+            </ol>
+          ) : null}
+          {plan.risks && <p className="text-xs text-amber-400">Risiko: {plan.risks}</p>}
+          {plan.test && <p className="text-xs text-primary">Test: {plan.test}</p>}
+        </section>
+      )}
 
       {proposals.length > 0 && (
         <section className="glass rounded-2xl p-4 space-y-3">

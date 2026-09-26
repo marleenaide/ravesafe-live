@@ -518,13 +518,13 @@ export function AdminCopilotTab() {
           <div className="flex items-center gap-3">
             <img
               src={ravesafeLogoUrl}
-              alt="Marleen Studio"
+              alt="RaveSafe Ops"
               width={512}
               height={512}
               className="h-12 w-12 rounded-xl object-cover"
             />
             <div>
-              <h2 className="text-base font-semibold">Marleen Studio</h2>
+              <h2 className="text-base font-semibold">RaveSafe Ops</h2>
               <p className="text-xs text-muted-foreground">
                 Deine Coding-, Design- und Release-Unterstützung. Änderungen brauchen immer deine
                 Freigabe.
@@ -725,7 +725,7 @@ export function AdminCopilotTab() {
               ))}
             </div>
 
-            {busy && <p className="text-xs text-muted-foreground">Der Copilot denkt nach…</p>}
+            {busy && <p className="text-xs text-muted-foreground">RaveSafe Ops analysiert…</p>}
             {err && (
               <div className="rounded-xl bg-destructive/10 p-3 text-xs text-destructive">
                 <p className="font-medium">Das hat nicht geklappt.</p>
@@ -1191,7 +1191,7 @@ export function AdminCopilotTab() {
               <option value="flag">Funktionen</option>
               <option value="substanz">Substanzen</option>
               <option value="ki">Marleen</option>
-              <option value="kiopt">KI-Betrieb</option>
+              <option value="kiopt">Marleen-Betrieb</option>
             </select>
             <select
               aria-label="Status"

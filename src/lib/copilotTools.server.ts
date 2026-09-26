@@ -287,6 +287,24 @@ export const CHANGE_TOOLS = OPENAI_TOOLS.filter(
   (t) => !["propose_plan", "ask_admin", "navigate_admin"].includes(t.function.name),
 );
 
+/**
+ * Tools available to RaveSafe Ops. Public Marleen configuration and safety
+ * knowledge overrides are deliberately excluded from the autonomous Ops agent.
+ * Those remain explicit, separate admin functions.
+ */
+export const OPS_CHANGE_TOOLS = OPENAI_TOOLS.filter(
+  (t) =>
+    ![
+      "propose_plan",
+      "ask_admin",
+      "navigate_admin",
+      "update_ai_rules",
+      "set_ai_setting",
+      "set_substance_override",
+      "set_interaction_override",
+    ].includes(t.function.name),
+);
+
 /** Meta-Tools: erzeugen keine Änderung, sondern steuern die Copilot-UI. */
 export const META_TOOL_SCHEMAS = {
   propose_plan: z.object({
