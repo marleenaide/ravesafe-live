@@ -6,10 +6,10 @@ import { AI_MODEL, AI_PERSONA_BLOCK } from "@/lib/ai-config";
 import { guardRequestPersistent } from "@/lib/apiGuard";
 import { loadAiSettings } from "@/lib/aiSettings.server";
 import {
-  buildProviderChain,
+  buildPublicMarleenAttempts,
   createFallbackModel,
   OFFLINE_REPLY_DE,
-} from "@/lib/aiProviders.server";
+} from "@/lib/publicMarleen.server";
 import { knowledgeBlock } from "@/lib/aiTraining.server";
 import { SAFETY_RULES_BLOCK, dangerousMixBlock, dangerousMixWarnings } from "@/lib/safetyRules";
 
@@ -203,7 +203,7 @@ export const Route = createFileRoute("/api/chat")({
         // Kaskade: Groq-Wunschmodell -> weitere Groq-Modelle (eigene
         // Minutenkontingente) -> Gemini Free Tier (mehrere Modelle). Schlägt alles fehl, streamt
         // das Modell eine freundliche Offline-Antwort statt eines Fehlers.
-        const attempts = await buildProviderChain(settings);
+        const attempts = await buildPublicMarleenAttempts();
         // Feste Mischkonsum-Warnungen: auch in der Offline-Antwort enthalten.
         const recentUserText = userMessages
           .slice(-3)
