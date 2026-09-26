@@ -154,6 +154,11 @@ export const OFFLINE_REPLY_DE =
 
 export type ChatCompletionResult = {
   json: {
+    usage?: {
+      prompt_tokens?: number;
+      completion_tokens?: number;
+      total_tokens?: number;
+    };
     choices?: {
       message?: { content?: string | null; tool_calls?: unknown[] };
       finish_reason?: string;
@@ -179,6 +184,11 @@ export class AllProvidersFailedError extends Error {
 }
 
 export type ChatCompletionJson = {
+  usage?: {
+    prompt_tokens?: number;
+    completion_tokens?: number;
+    total_tokens?: number;
+  };
   choices?: {
     message?: { content?: string | null; tool_calls?: unknown[] };
     finish_reason?: string;
@@ -215,6 +225,7 @@ export async function chatCompletionWithFallback(
   for (const a of attempts) {
     const key = attemptKey(a);
     tried.push(key);
+    const startedAt = Date.now();
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), opts.timeoutMs ?? 25_000);
 
@@ -238,6 +249,19 @@ export async function chatCompletionWithFallback(
       }
 
       if (res.ok && json && (!opts.accept || opts.accept(json))) {
+        const latencyMs = Date.now() - startedAt;
+        console.info(
+          JSON.stringify({
+            event: "ai_completion",
+            tag: opts.tag ?? "chat",
+            provider: a.provider,
+            model: a.model,
+            latency_ms: latencyMs,
+            input_tokens: json.usage?.prompt_tokens ?? null,
+            output_tokens: json.usage?.completion_tokens ?? null,
+            total_tokens: json.usage?.total_tokens ?? null,
+          }),
+        );
         return { json, provider: a.provider, model: a.model };
       }
 
@@ -255,6 +279,17 @@ export async function chatCompletionWithFallback(
 
       if (status === 429) {
         const retryMs = retryAfterMs(res.headers);
+        console.warn(
+          JSON.stringify({
+            event: "ai_provider_failure",
+            tag: opts.tag ?? "chat",
+            provider: a.provider,
+            model: a.model,
+            status,
+            latency_ms: Date.now() - startedAt,
+            retry_after_ms: retryMs,
+          }),
+        );
         noteCooldown(a, retryMs, raw);
         // Groq TPM is shared across the organisation/model family. Cool down
         // the whole provider so routing can fail over to an independent one.
@@ -264,6 +299,16 @@ export async function chatCompletionWithFallback(
       continue;
     } catch (e) {
       lastStatus = statusOf(e);
+      console.warn(
+        JSON.stringify({
+          event: "ai_provider_exception",
+          tag: opts.tag ?? "chat",
+          provider: a.provider,
+          model: a.model,
+          status: lastStatus ?? null,
+          latency_ms: Date.now() - startedAt,
+        }),
+      );
       lastMessage = (e as Error)?.message || "KI-Anbieter nicht erreichbar.";
       if (controller.signal.aborted) lastMessage = "Zeitüberschreitung beim KI-Anbieter.";
     } finally {
