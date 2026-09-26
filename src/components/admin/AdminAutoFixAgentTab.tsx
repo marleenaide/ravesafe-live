@@ -52,17 +52,17 @@ export function AdminAutoFixAgentTab() {
   const [error, setError] = useState<string | null>(null);
 
   const chosen = useMemo(
-    () => proposals.filter((_, index) => selected[index] && !hasBlocker(proposals[index]?.issues ?? [])),
+    () =>
+      proposals.filter(
+        (_, index) => selected[index] && !hasBlocker(proposals[index]?.issues ?? []),
+      ),
     [proposals, selected],
   );
   const needsConfirmation = chosen.some((p) => p.risk !== "low");
   const hasHighRisk = chosen.some((p) => p.risk === "high");
 
   function log(text: string, tone: LogEntry["tone"] = "normal") {
-    setLogs((prev) => [
-      ...prev.slice(-19),
-      { id: crypto.randomUUID(), text, tone },
-    ]);
+    setLogs((prev) => [...prev.slice(-19), { id: crypto.randomUUID(), text, tone }]);
   }
 
   async function runChecks() {
@@ -200,6 +200,8 @@ export function AdminAutoFixAgentTab() {
 
   useEffect(() => {
     void runChecks();
+    // Initialer Check bewusst nur beim Öffnen des Tabs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (!sessionOk) {
@@ -221,8 +223,9 @@ export function AdminAutoFixAgentTab() {
             <div>
               <h2 className="text-base font-semibold">RaveSafe AutoFix Agent</h2>
               <p className="text-xs text-muted-foreground">
-                Native RaveSafe-Agent. Kein Floot-iframe und kein externer Agent-Server erforderlich.
-                Die sicheren Admin-Funktionen und KI-Zugänge bleiben innerhalb der RaveSafe-Infrastruktur.
+                Native RaveSafe-Agent. Kein Floot-iframe und kein externer Agent-Server
+                erforderlich. Die sicheren Admin-Funktionen und KI-Zugänge bleiben innerhalb der
+                RaveSafe-Infrastruktur.
               </p>
             </div>
           </div>
@@ -232,10 +235,22 @@ export function AdminAutoFixAgentTab() {
         </div>
 
         <div className="grid gap-2 sm:grid-cols-4 text-[11px]">
-          <div className="rounded-xl bg-background/50 p-3"><Play className="mb-1 h-4 w-4 text-primary" />Checks laden</div>
-          <div className="rounded-xl bg-background/50 p-3"><ShieldCheck className="mb-1 h-4 w-4 text-primary" />Risiko bewerten</div>
-          <div className="rounded-xl bg-background/50 p-3"><Bot className="mb-1 h-4 w-4 text-primary" />Fix + Retest</div>
-          <div className="rounded-xl bg-background/50 p-3"><AlertTriangle className="mb-1 h-4 w-4 text-amber-500" />Production nur nach Freigabe</div>
+          <div className="rounded-xl bg-background/50 p-3">
+            <Play className="mb-1 h-4 w-4 text-primary" />
+            Checks laden
+          </div>
+          <div className="rounded-xl bg-background/50 p-3">
+            <ShieldCheck className="mb-1 h-4 w-4 text-primary" />
+            Risiko bewerten
+          </div>
+          <div className="rounded-xl bg-background/50 p-3">
+            <Bot className="mb-1 h-4 w-4 text-primary" />
+            Fix + Retest
+          </div>
+          <div className="rounded-xl bg-background/50 p-3">
+            <AlertTriangle className="mb-1 h-4 w-4 text-amber-500" />
+            Production nur nach Freigabe
+          </div>
         </div>
       </section>
 
@@ -274,7 +289,10 @@ export function AdminAutoFixAgentTab() {
           <h3 className="text-sm font-semibold">Systemstatus</h3>
           <div className="grid gap-1.5">
             {checks.map((check) => (
-              <div key={check.id} className="flex items-center justify-between gap-2 rounded-lg bg-background/50 px-2.5 py-2 text-[11px]">
+              <div
+                key={check.id}
+                className="flex items-center justify-between gap-2 rounded-lg bg-background/50 px-2.5 py-2 text-[11px]"
+              >
                 <span className="truncate">{check.label}</span>
                 <span className={`shrink-0 rounded-full px-2 py-0.5 ${STATUS_CLASS[check.status]}`}>
                   {check.status === "ok" ? "OK" : check.status === "warn" ? "Hinweis" : "Fehler"}
@@ -292,7 +310,18 @@ export function AdminAutoFixAgentTab() {
         {logs.length ? (
           <div className="space-y-1 rounded-xl bg-background/50 p-3 font-mono text-[11px]">
             {logs.map((entry) => (
-              <div key={entry.id} className={entry.tone === "error" ? "text-destructive" : entry.tone === "warn" ? "text-amber-400" : entry.tone === "ok" ? "text-primary" : "text-muted-foreground"}>
+              <div
+                key={entry.id}
+                className={
+                  entry.tone === "error"
+                    ? "text-destructive"
+                    : entry.tone === "warn"
+                      ? "text-amber-400"
+                      : entry.tone === "ok"
+                        ? "text-primary"
+                        : "text-muted-foreground"
+                }
+              >
                 › {entry.text}
               </div>
             ))}
@@ -313,26 +342,31 @@ export function AdminAutoFixAgentTab() {
             {proposals.map((proposal, index) => {
               const blocked = hasBlocker(proposal.issues);
               return (
-                <label key={`${proposal.target}-${index}`} className="block rounded-xl bg-background/50 p-3">
+                <label
+                  key={`${proposal.target}-${index}`}
+                  className="block rounded-xl bg-background/50 p-3"
+                >
                   <div className="flex items-start gap-2">
                     <input
                       type="checkbox"
                       checked={!!selected[index] && !blocked}
                       disabled={blocked}
-                      onChange={(event) => setSelected((prev) => ({ ...prev, [index]: event.target.checked }))}
+                      onChange={(event) =>
+                        setSelected((prev) => ({ ...prev, [index]: event.target.checked }))
+                      }
                       className="mt-1 h-4 w-4"
                       aria-label={`${proposal.target} auswählen`}
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-xs font-semibold">{proposal.target}</span>
-                        <span className={`rounded-full px-2 py-0.5 text-[10px] ${RISK_CLASS[proposal.risk]}`}>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] ${RISK_CLASS[proposal.risk]}`}
+                        >
                           {RISK_LABEL[proposal.risk]}
                         </span>
                       </div>
-                      <p className="mt-1 text-[11px] text-muted-foreground">
-                        {proposal.summary}
-                      </p>
+                      <p className="mt-1 text-[11px] text-muted-foreground">{proposal.summary}</p>
                       {proposal.issues.map((issue, issueIndex) => (
                         <p key={issueIndex} className={`mt-1 text-[11px] ${issue.level === "block" ? "text-destructive" : "text-amber-400"}`}>
                           {issue.message}
