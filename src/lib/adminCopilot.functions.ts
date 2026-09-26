@@ -481,6 +481,7 @@ export const copilotSystemOverview = createServerFn({ method: "GET" }).handler(a
 const ApplyInput = z.object({
   prompt: z.string().max(1000).optional(),
   changeSetId: z.string().uuid().optional(),
+  approval: z.enum(["auto-low", "confirmed"]).default("confirmed"),
   proposals: z
     .array(
       z.object({
@@ -504,6 +505,16 @@ export const copilotApply = createServerFn({ method: "POST" })
     await requireCopilotAdmin();
     const results: { target: string; ok: boolean; error?: string }[] = [];
 
+    if (data.approval === "auto-low") {
+      const hasUnsafeProposal = data.proposals.some((p) => {
+        const issues = checkProposal(p);
+        return hasBlocker(issues) || assessRisk(p, issues).risk !== "low";
+      });
+      if (hasUnsafeProposal) {
+        throw new Error("Der Auto-Modus ist nur für Änderungen mit geringem Risiko erlaubt.");
+      }
+    }
+
     for (const p of data.proposals) {
       const name = p.tool as ToolName;
       if (!(name in TOOL_SCHEMAS)) {
@@ -512,6 +523,18 @@ export const copilotApply = createServerFn({ method: "POST" })
       }
       // Sicherheits-Check erneut serverseitig — Blocker werden nie ausgeführt.
       const issues = checkProposal(p);
+      const effectiveRisk = assessRisk(p, issues, {
+        totalProposals: data.proposals.length,
+        affectedCategories: new Set(data.proposals.map((item) => categoryOf(item.target))).size,
+      }).risk;
+      if (data.approval === "auto-low" && effectiveRisk !== "low") {
+        results.push({
+          target: p.target,
+          ok: false,
+          error: "Für den Auto-Modus ist diese Änderung zu riskant.",
+        });
+        continue;
+      }
       if (hasBlocker(issues)) {
         results.push({
           target: p.target,
@@ -550,7 +573,7 @@ export const copilotApply = createServerFn({ method: "POST" })
           summary: p.summary,
           prompt: data.prompt ?? null,
           category: categoryOf(res.target),
-          risk: p.risk ?? null,
+          risk: effectiveRisk,
           reason: p.reason ?? null,
         });
         results.push({ target: p.target, ok: true });

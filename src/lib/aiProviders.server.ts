@@ -104,18 +104,32 @@ export async function buildProviderChain(settingsIn?: AiSettings): Promise<Provi
     const state = await loadGroqModels(groqKey);
     if (state.status !== "invalid") {
       for (const model of groqModelChain(settings.model, state)) {
-        out.push({ provider: "groq", baseURL: GROQ_BASE_URL, apiKey: groqKey, model, extra: groqExtras(model) });
+        out.push({
+          provider: "groq",
+          baseURL: GROQ_BASE_URL,
+          apiKey: groqKey,
+          model,
+          extra: groqExtras(model),
+        });
       }
     }
   }
 
   if (gateway) {
     const preferred =
-      gateway.isGemini && settings.fallback_model?.startsWith("gemini-") ? [settings.fallback_model] : [];
+      gateway.isGemini && settings.fallback_model?.startsWith("gemini-")
+        ? [settings.fallback_model]
+        : [];
     const models = [...new Set([...preferred, ...gateway.models])].slice(0, 4);
     if (models.length === 0 && settings.fallback_model) models.push(settings.fallback_model);
     for (const model of models) {
-      out.push({ provider: "gateway", baseURL: gateway.baseURL, apiKey: gateway.apiKey, model, extra: {} });
+      out.push({
+        provider: "gateway",
+        baseURL: gateway.baseURL,
+        apiKey: gateway.apiKey,
+        model,
+        extra: {},
+      });
     }
   }
 
@@ -144,11 +158,113 @@ export type ChatCompletionResult = {
 export class AllProvidersFailedError extends Error {
   constructor(
     message: string,
-    readonly detail: { provider: string; status?: number; attempts: number; tried: string[] },
+    readonly detail: {
+      provider: string;
+      status?: number;
+      attempts: number;
+      tried: string[];
+    },
   ) {
     super(message);
     this.name = "AllProvidersFailedError";
   }
+}
+
+export type ChatCompletionJson = {
+  choices?: {
+    message?: { content?: string | null; tool_calls?: unknown[] };
+    finish_reason?: string;
+  }[];
+};
+
+type ChatCompletionBody = Record<string, unknown>;
+
+export async function chatCompletionWithFallback(
+  body: ChatCompletionBody,
+  opts: {
+    attempts?: ProviderAttempt[];
+    timeoutMs?: number;
+    tag?: string;
+    accept?: (json: ChatCompletionJson) => boolean;
+    shrink?: (body: ChatCompletionBody) => ChatCompletionBody;
+  } = {},
+): Promise<{ json: ChatCompletionJson; provider: ProviderName; model: string }> {
+  const attempts = usableAttempts(opts.attempts ?? (await buildProviderChain()));
+  if (attempts.length === 0) {
+    throw new AllProvidersFailedError("Kein KI-Anbieter verfügbar.", {
+      provider: "keiner",
+      attempts: 0,
+      tried: [],
+    });
+  }
+
+  let requestBody = body;
+  let shrunk = false;
+  const tried: string[] = [];
+  let lastStatus: number | undefined;
+  let lastMessage = "KI-Anbieter nicht erreichbar.";
+
+  for (const a of attempts) {
+    const key = attemptKey(a);
+    tried.push(key);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), opts.timeoutMs ?? 25_000);
+
+    try {
+      const res = await fetch(`${a.baseURL.replace(/\/$/, "")}/chat/completions`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${a.apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ ...requestBody, model: a.model, ...a.extra }),
+        signal: controller.signal,
+      });
+
+      const raw = await res.text();
+      let json: ChatCompletionJson | null = null;
+      try {
+        json = JSON.parse(raw) as ChatCompletionJson;
+      } catch {
+        json = null;
+      }
+
+      if (res.ok && json && (!opts.accept || opts.accept(json))) {
+        return { json, provider: a.provider, model: a.model };
+      }
+
+      const status = res.status || undefined;
+      lastStatus = status;
+      lastMessage = json
+        ? statusMessage(status)
+        : `KI-Anbieter antwortet mit ungültigem JSON (Status ${status ?? "unbekannt"}).`;
+
+      if (status === 413 && !shrunk && opts.shrink) {
+        requestBody = opts.shrink(requestBody);
+        shrunk = true;
+        continue;
+      }
+
+      if (status === 429) {
+        const retryMs = retryAfterMs(res.headers);
+        noteCooldown(a, retryMs, raw);
+      }
+      continue;
+    } catch (e) {
+      lastStatus = statusOf(e);
+      lastMessage = (e as Error)?.message || "KI-Anbieter nicht erreichbar.";
+      if (controller.signal.aborted) lastMessage = "Zeitüberschreitung beim KI-Anbieter.";
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  throw new AllProvidersFailedError(lastMessage, {
+    provider: attempts[attempts.length - 1]?.provider ?? "keiner",
+    status: lastStatus,
+    attempts: tried.length,
+    tried,
+  });
 }
 
 function statusMessage(status: number | undefined): string {
@@ -162,7 +278,8 @@ function statusMessage(status: number | undefined): string {
 
 function retryAfterMs(headers: Record<string, string> | Headers | undefined | null): number | null {
   if (!headers) return null;
-  const get = (k: string) => (headers instanceof Headers ? headers.get(k) : (headers[k] ?? headers[k.toLowerCase()]));
+  const get = (k: string) =>
+    headers instanceof Headers ? headers.get(k) : (headers[k] ?? headers[k.toLowerCase()]);
   const ra = Number(get("retry-after"));
   if (Number.isFinite(ra) && ra > 0) return ra * 1000;
   const reset = get("x-ratelimit-reset-tokens");
@@ -247,7 +364,6 @@ export function createFallbackModel(
     lastUsed: () => used,
 
     async doGenerate(options: LanguageModelV3CallOptions) {
-      let lastErr: unknown = new Error("Kein KI-Anbieter verfügbar.");
       for (const a of usableAttempts(attempts)) {
         const ctrl = new AbortController();
         const onAbort = () => ctrl.abort();
@@ -258,8 +374,9 @@ export function createFallbackModel(
           used = `${a.provider}:${a.model}`;
           return r;
         } catch (e) {
-          lastErr = e;
-          console.warn(`[ai:${tag}] ${a.provider}:${a.model} generate failed (${statusOf(e) ?? "err"})`);
+          console.warn(
+            `[ai:${tag}] ${a.provider}:${a.model} generate failed (${statusOf(e) ?? "err"})`,
+          );
           if (options.abortSignal?.aborted) throw e;
         } finally {
           clearTimeout(timer);
@@ -318,7 +435,9 @@ export function createFallbackModel(
 
             if (!committed) {
               await reader.cancel().catch(() => {});
-              console.warn(`[ai:${tag}] ${a.provider}:${a.model} stream failed before content (${statusOf(failed) ?? "err"})`);
+              console.warn(
+                `[ai:${tag}] ${a.provider}:${a.model} stream failed before content (${statusOf(failed) ?? "err"})`,
+              );
               const st = statusOf(failed);
               if (st === 401 || st === 403) dead.add(a.provider);
               if (st === 429) rateLimitedOnly = rateLimitedOnly && true;
@@ -339,7 +458,9 @@ export function createFallbackModel(
                   if (done) {
                     options.abortSignal?.removeEventListener("abort", onAbort);
                     controller.close();
-                  } else controller.enqueue(value);
+                  } else {
+                    controller.enqueue(value);
+                  }
                 } catch (e) {
                   controller.error(e);
                 }
@@ -353,12 +474,17 @@ export function createFallbackModel(
           } catch (e) {
             reader?.cancel().catch(() => {});
             const st = statusOf(e);
-            console.warn(`[ai:${tag}] ${a.provider}:${a.model} failed (${st ?? (ctrl.signal.aborted ? "timeout" : (e as Error)?.message)})`);
+            console.warn(
+              `[ai:${tag}] ${a.provider}:${a.model} failed (${st ?? (ctrl.signal.aborted ? "timeout" : (e as Error)?.message)})`,
+            );
             if (st === 401 || st === 403) dead.add(a.provider);
             if (st === 429) rateLimitedOnly = rateLimitedOnly && true;
             else rateLimitedOnly = false;
             if (st === 429) {
-              const err = e as { responseHeaders?: Record<string, string>; responseBody?: string };
+              const err = e as {
+                responseHeaders?: Record<string, string>;
+                responseBody?: string;
+              };
               const w = retryAfterMs(err.responseHeaders);
               if (noteCooldown(a, w, err.responseBody)) dailyCount++;
               else if (w != null) waitMs = waitMs == null ? w : Math.min(waitMs, w);
@@ -380,6 +506,7 @@ export function createFallbackModel(
       return { stream: syntheticTextStream(opts.offlineText ?? OFFLINE_REPLY_DE) };
     },
   };
+
   return model;
 }
 

@@ -168,6 +168,7 @@ export function AdminCopilotTab() {
 
   const chosen = proposals.filter((_, i) => selected[i]);
   const blockedCount = proposals.filter((p) => hasBlocker(p.issues)).length;
+  const needsConfirmation = chosen.some((p) => p.risk !== "low");
   const hasHighRisk = chosen.some((p) => p.risk === "high");
 
   /** Entfernt einen Vorschlag und verschiebt Auswahl-/Bearbeitungs-Indizes korrekt. */
@@ -392,10 +393,19 @@ export function AdminCopilotTab() {
     }
   }
 
-  async function apply() {
+  async function apply(approval: "auto-low" | "confirmed" = "confirmed") {
     if (chosen.length === 0) return;
-    if (hasHighRisk && !window.confirm("Enthält Änderungen mit hohem Risiko. Wirklich anwenden?"))
+    if (
+      approval === "confirmed" &&
+      needsConfirmation &&
+      !window.confirm(
+        hasHighRisk
+          ? "Die Auswahl enthält Änderungen mit hohem Risiko (z. B. Gesundheits-/KI-Kernlogik). Wirklich anwenden?"
+          : "Die Auswahl enthält Änderungen mit mittlerem Risiko. Wirklich anwenden?",
+      )
+    )
       return;
+    if (approval === "auto-low" && needsConfirmation) return;
     setBusy(true);
     setErr(null);
     try {
@@ -403,6 +413,7 @@ export function AdminCopilotTab() {
         data: {
           prompt: lastPrompt,
           ...(changeSetId ? { changeSetId } : {}),
+          approval,
           proposals: chosen.map((p) => ({
             tool: p.tool,
             target: p.target,
@@ -626,7 +637,7 @@ export function AdminCopilotTab() {
                 />
                 <PromptInputFooter>
                   <span className="text-[10px] text-muted-foreground">
-                    Vorschlag → Prüfung → deine Freigabe
+                    Ziel → Plan → Risiko → Umsetzung → Test
                   </span>
                   <PromptInputSubmit disabled={busy || !prompt.trim()} />
                 </PromptInputFooter>
@@ -636,6 +647,40 @@ export function AdminCopilotTab() {
 
           <aside className="glass rounded-2xl p-4 space-y-3">
             <h3 className="text-sm font-semibold">Schnell starten</h3>
+            <div className="grid gap-1.5 sm:grid-cols-2">
+              {[
+                ["Alles prüfen", "Prüf RaveSafe vollständig"],
+                ["Fehler suchen", "Finde aktuelle Fehler und erkläre die Ursache"],
+                ["Marleen testen", "Teste Marleen und ihre KI-Kaskade"],
+                ["Performance prüfen", "Prüfe die wichtigsten Performance-Bremsen"],
+                ["Security prüfen", "Prüfe sicherheitsrelevante Schwachstellen"],
+                ["Mobile prüfen", "Prüfe die wichtigsten Ansichten für Mobile"],
+                ["Design verbessern", "Finde und verbessere offensichtliche UI-/Designprobleme"],
+                ["SEO prüfen", "Prüfe die wichtigsten SEO-Grundlagen"],
+                ["Code aufräumen", "Finde sichere Refactorings ohne Verhaltensänderung"],
+                ["Was würdest du verbessern?", "Gib konkrete priorisierte Verbesserungsvorschläge"],
+                ["Letzte Änderung erklären", "Erkläre die letzte Änderung in einfachen Worten"],
+                [
+                  "Letzte Änderung zurücksetzen",
+                  "Öffne den Verlauf und bereite den letzten sicheren Revert vor",
+                ],
+              ].map(([label, value]) => (
+                <button
+                  key={label}
+                  onClick={() => {
+                    setPrompt(value);
+                    void (label.includes("prüfen") || label === "Was würdest du verbessern?"
+                      ? analyze(value)
+                      : run(value));
+                  }}
+                  disabled={busy}
+                  className="rounded-xl bg-background/50 px-3 py-2 text-left text-[11px] text-foreground transition hover:bg-background/70 disabled:opacity-50"
+                >
+                  <span className="font-medium">{label}</span>
+                  <span className="mt-0.5 block text-[10px] text-muted-foreground">{value}</span>
+                </button>
+              ))}
+            </div>
 
             {/* Prompt-Bibliothek */}
             <div className="flex flex-wrap gap-1.5">
@@ -735,6 +780,13 @@ export function AdminCopilotTab() {
           </ol>
           {plan.risks && <p className="text-amber-400">Risiken: {plan.risks}</p>}
           {plan.expected && <p className="text-muted-foreground">Ergebnis: {plan.expected}</p>}
+          {plan.database !== undefined && (
+            <p className="text-muted-foreground">Datenbank: {plan.database ? "ja" : "nein"}</p>
+          )}
+          {plan.production !== undefined && (
+            <p className="text-muted-foreground">Production: {plan.production ? "ja" : "nein"}</p>
+          )}
+          <p className="text-muted-foreground">Test: {plan.test}</p>
         </div>
       )}
 
@@ -902,13 +954,23 @@ export function AdminCopilotTab() {
           )}
 
           <div className="flex flex-wrap gap-2">
+            {chosen.every((p) => p.risk === "low") && chosen.length > 0 && (
+              <button
+                onClick={() => void apply("auto-low")}
+                disabled={busy}
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50"
+              >
+                <Check className="h-4 w-4" /> Sicher ausführen
+              </button>
+            )}
             <button
-              onClick={() => void apply()}
+              onClick={() => void apply("confirmed")}
               disabled={busy || chosen.length === 0}
               className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50"
             >
-              <Check className="h-4 w-4" /> {chosen.length} Änderung
-              {chosen.length === 1 ? "" : "en"} übernehmen
+              <Check className="h-4 w-4" />
+              {needsConfirmation ? "Bestätigt übernehmen: " : ""}
+              {chosen.length} Änderung{chosen.length === 1 ? "" : "en"} übernehmen
             </button>
             <button
               onClick={previewProposals}
