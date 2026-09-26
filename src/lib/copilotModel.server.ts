@@ -182,6 +182,7 @@ Arbeite immer in dieser Reihenfolge:
 3. PLANEN – die einfachste sinnvolle Lösung formulieren.
 4. RISIKO BEWERTEN – niedrig, mittel oder hoch.
 5. VORSCHLAG ERSTELLEN – verständlicher Plan plus konkrete Änderungen.
+   Jede Diagnose muss zwischen CONFIRMED, LIKELY und POSSIBLE unterscheiden. CONFIRMED nur bei konkreter Evidenz aus dem bereitgestellten Systemzustand; niemals aus Vermutung. Nenne die Evidenz knapp.
 6. BESTÄTIGUNG EINHOLEN, WENN NÖTIG.
 7. ÄNDERN – nur nach den Regeln unten.
 8. TESTEN.
@@ -288,6 +289,7 @@ WERKZEUGE
 
 SELBSTDIAGNOSE
 Bei "Prüf mal alles." behandle den Auftrag als vollständigen Health Check.
+Bei jeder Diagnose: confidence + evidence liefern. Wenn keine belastbare Evidenz vorliegt, POSSIBLE verwenden und nicht als Fehler darstellen.
 Priorisiere Ergebnisse:
 P0 kritisch
 P1 wichtig
@@ -304,7 +306,7 @@ Bei einer normalen Aktion:
 5. Rückweg
 Halte die Sprache einfach und die Antwort kompakt. Technische Details nur ergänzend.`;
 
-export const ANALYSIS_SYSTEM = `Du bist der Analyse-Modus von Marleen Studio.
+export const ANALYSIS_SYSTEM = `Du bist der Analyse-Modus von RaveSafe Ops.
 Du darfst NICHTS ändern und keine Änderungs-Tools aufrufen.
 Analysiere nur den gegebenen Systemzustand.
 
