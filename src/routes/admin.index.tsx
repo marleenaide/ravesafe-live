@@ -106,17 +106,17 @@ export const Route = createFileRoute("/admin/")({
   component: AdminPage,
   head: () => ({
     meta: [
-      { title: "Marleen Studio & Admin — RaveSafe" },
+      { title: "RaveSafe Admin & Ops — RaveSafe" },
       {
         name: "description",
         content:
-          "Geschützter RaveSafe-Adminbereich mit Marleen Studio für Inhalte, Design und Qualität.",
+          "Geschützter RaveSafe-Adminbereich mit getrennten Public-Mar­leen- und RaveSafe-Ops-Funktionen.",
       },
       { name: "robots", content: "noindex,nofollow" },
-      { property: "og:title", content: "Marleen Studio & Admin — RaveSafe" },
+      { property: "og:title", content: "RaveSafe Admin & Ops" },
       {
         property: "og:description",
-        content: "Geschützter RaveSafe-Adminbereich mit Marleen Studio.",
+        content: "Geschützter RaveSafe-Adminbereich mit Public Marleen und RaveSafe Ops.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -210,24 +210,24 @@ const TAB_GROUPS: { group: string; hint: string; items: TabItem[] }[] = [
     items: [
       {
         id: "copilot",
-        label: "Marleen Studio",
-        desc: "Code, Design, Inhalte und Release",
+        label: "RaveSafe Ops",
+        desc: "Interne KI für Diagnose, Änderungen, Tests und Release",
         icon: Sparkles,
-        keywords: "ki änderungen coding design qualität release prompt",
+        keywords: "ops ki änderungen coding design qualität release prompt diagnose fix agent",
       },
       {
         id: "autofix",
-        label: "AutoFix Agent",
-        desc: "Prüfen, fixen, retesten und protokollieren",
+        label: "Ops AutoFix",
+        desc: "Diagnose, Fix, Retest und Protokoll",
         icon: Wrench,
         keywords: "autofix test fehler fix retest agent bot diagnose deployment",
       },
       {
         id: "ai",
-        label: "KI (Marleen)",
-        desc: "Modell, Ton und Regeln",
+        label: "Public Marleen",
+        desc: "Öffentliche KI: Modell, Ton und Sicherheitsregeln",
         icon: Bot,
-        keywords: "provider groq modell persona",
+        keywords: "public marleen provider groq modell persona sicherheit",
       },
     ],
   },
