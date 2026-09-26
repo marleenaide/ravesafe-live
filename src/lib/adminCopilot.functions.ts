@@ -481,6 +481,7 @@ export const copilotSystemOverview = createServerFn({ method: "GET" }).handler(a
 const ApplyInput = z.object({
   prompt: z.string().max(1000).optional(),
   changeSetId: z.string().uuid().optional(),
+  approval: z.enum(["auto-low", "confirmed"]).default("confirmed"),
   proposals: z
     .array(
       z.object({
@@ -503,6 +504,15 @@ export const copilotApply = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await requireCopilotAdmin();
     const results: { target: string; ok: boolean; error?: string }[] = [];
+
+    if (data.approval === "auto-low") {
+      const unsafe = data.proposals.find((p) => p.risk !== "low");
+      if (unsafe) {
+        throw new Error(
+          "Der Auto-Modus ist nur für Änderungen mit geringem Risiko erlaubt.",
+        );
+      }
+    }
 
     for (const p of data.proposals) {
       const name = p.tool as ToolName;
