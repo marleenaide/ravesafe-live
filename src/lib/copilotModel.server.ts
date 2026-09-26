@@ -52,8 +52,8 @@ type Msg = { role: string; content: string };
 // text make chars/tokens an estimate rather than a guarantee.
 export const STUDIO_BUDGET_CHARS = 12_000;
 const STUDIO_BUDGET_WITH_TOOLS = 8_000;
-const SYSTEM_MAX_CHARS = 4_000;
-const CONTEXT_MAX_CHARS = 2_800;
+const SYSTEM_MAX_CHARS = 3_000;
+const CONTEXT_MAX_CHARS = 2_200;
 const HISTORY_MAX_MESSAGES = 6;
 const HISTORY_MSG_MAX_CHARS = 650;
 const LAST_MSG_MAX_CHARS = 1_800;
