@@ -79,3 +79,7 @@ Optional: `AI_GATEWAY_BASE_URL` + `AI_GATEWAY_API_KEY` (+ `AI_GATEWAY_MODEL`), `
   ```
 
 See `SECURITY.md` for credential handling and vulnerability reporting guidance.
+
+## Release notes
+
+- Phase 3: controlled autonomous RaveSafe Ops cycle is merged to `main`. The cycle performs health check → diagnosis → low-risk fix → retest, with server-side risk revalidation and explicit approval for medium/high-risk changes.
