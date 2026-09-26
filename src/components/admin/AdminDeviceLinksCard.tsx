@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { Copy, Check, Smartphone, Trash2, Ban, Loader2 } from "lucide-react";
+import { Copy, Check, Smartphone, Trash2, Ban, Loader2, RefreshCw } from "lucide-react";
 import {
   adminListDeviceTokens,
   adminCreateDeviceToken,
   adminRevokeDeviceToken,
   adminDeleteDeviceToken,
+  adminRotateReleaseLink,
 } from "@/lib/adminDevice.functions";
 
 type Row = {
@@ -60,6 +61,22 @@ export function AdminDeviceLinksCard() {
     }
   }
 
+  async function rotateRelease() {
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await adminRotateReleaseLink();
+      const origin = typeof window !== "undefined" ? window.location.origin : "";
+      setLink(`${origin}/admin?dt=${r.token}`);
+      setCopied(false);
+      await load();
+    } catch {
+      setError("Release-Link konnte nicht rotiert werden.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function copy() {
     if (!link) return;
     try {
@@ -77,9 +94,9 @@ export function AdminDeviceLinksCard() {
         <h3 className="text-lg font-medium">Gerätelinks (Dauer-Login)</h3>
       </div>
       <p className="text-sm text-muted-foreground">
-        Erzeuge einen persönlichen Link für ein Gerät (z. B. dein Admin-Tablet). Beim Öffnen meldet
-        sich das Gerät automatisch an – dauerhaft, ohne Code-Eingabe. Der Link wird nur einmal
-        angezeigt; teile ihn mit niemandem und widerrufe ihn bei Verlust des Geräts.
+        Persönliche Gerätelinks und ein gesonderter <strong>Release-Link</strong>. Nach jedem
+        erfolgreichen Production-Deploy wird der Release-Link neu erzeugt, der vorherige gelöscht.
+        Öffnen von <code className="text-xs">/admin?dt=…</code> meldet dich direkt an.
       </p>
 
       <div className="flex flex-wrap items-end gap-3">
@@ -111,6 +128,14 @@ export function AdminDeviceLinksCard() {
         >
           {busy ? "Erstelle…" : "Link erstellen"}
         </button>
+        <button
+          onClick={rotateRelease}
+          disabled={busy}
+          className="inline-flex items-center gap-1.5 border border-border px-4 py-2 text-sm disabled:opacity-50"
+        >
+          <RefreshCw size={14} />
+          Release-Link jetzt rotieren
+        </button>
       </div>
 
       {error && <p className="text-sm text-destructive">{error}</p>}
@@ -118,7 +143,7 @@ export function AdminDeviceLinksCard() {
       {link && (
         <div className="space-y-2 border border-primary/40 p-3">
           <p className="text-xs text-muted-foreground">
-            Einmalig sichtbar – jetzt auf dem Tablet öffnen und zum Homebildschirm hinzufügen:
+            Einmalig sichtbar — jetzt öffnen. Alter Release-Link ist ungültig.
           </p>
           <code className="block break-all text-xs text-foreground">{link}</code>
           <button

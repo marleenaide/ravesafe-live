@@ -2,6 +2,8 @@ import { createHash, randomBytes } from "crypto";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { getAdminSession, requireAdminSession } from "./adminSession.server";
 
+export const RELEASE_DEVICE_LABEL = "Release-Link";
+
 function hashDeviceToken(token: string) {
   return createHash("sha256").update(token.trim()).digest("hex");
 }
@@ -44,6 +46,26 @@ export async function deleteDeviceToken(id: string) {
   const { error } = await supabaseAdmin.from("admin_device_tokens").delete().eq("id", id);
   if (error) throw new Error(error.message);
   return { ok: true as const };
+}
+
+/** Löscht alle bisherigen Release-Links und legt genau einen neuen an. */
+export async function rotateReleaseDeviceToken(days = 90) {
+  await requireAdminSession();
+  const { error: delError } = await supabaseAdmin
+    .from("admin_device_tokens")
+    .delete()
+    .eq("label", RELEASE_DEVICE_LABEL);
+  if (delError) throw new Error(delError.message);
+
+  const token = randomBytes(32).toString("base64url");
+  const expiresAt = days > 0 ? new Date(Date.now() + days * 86_400_000).toISOString() : null;
+  const { error } = await supabaseAdmin.from("admin_device_tokens").insert({
+    label: RELEASE_DEVICE_LABEL,
+    token_hash: hashDeviceToken(token),
+    expires_at: expiresAt,
+  });
+  if (error) throw new Error(error.message);
+  return { ok: true as const, token, expiresAt };
 }
 
 export async function loginWithDeviceToken(token: string) {
