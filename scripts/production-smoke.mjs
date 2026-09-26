@@ -29,13 +29,15 @@ async function check(path) {
     });
     const latency = Date.now() - started;
     const ok = res.status >= 200 && res.status < 400;
-    console.log(JSON.stringify({
-      check: "route",
-      path,
-      status: res.status,
-      latency_ms: latency,
-      ok,
-    }));
+    console.log(
+      JSON.stringify({
+        check: "route",
+        path,
+        status: res.status,
+        latency_ms: latency,
+        ok,
+      }),
+    );
     if (!ok) failures.push({ path, status: res.status });
   } catch (error) {
     failures.push({ path, error: error instanceof Error ? error.message : String(error) });
