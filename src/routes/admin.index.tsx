@@ -63,6 +63,7 @@ import { AdminSubmissionsTab } from "@/components/admin/AdminSubmissionsTab";
 import { AdminAiTab } from "@/components/admin/AdminAiTab";
 import AdminQualityTab from "@/components/admin/AdminQualityTab";
 import { AdminCopilotTab } from "@/components/admin/AdminCopilotTab";
+import { AdminAutoFixAgentTab } from "@/components/admin/AdminAutoFixAgentTab";
 import { AdminKeysTab } from "@/components/admin/AdminKeysTab";
 import { supabase } from "@/integrations/supabase/client";
 import { adminMagicExchange } from "@/lib/adminMagic.functions";
@@ -128,6 +129,7 @@ type Mode = { type: "list" } | { type: "edit"; post: Post } | { type: "new" };
 type Tab =
   | "pages"
   | "copilot"
+  | "autofix"
   | "info"
   | "sessions"
   | "stats"
@@ -212,6 +214,13 @@ const TAB_GROUPS: { group: string; hint: string; items: TabItem[] }[] = [
         desc: "Code, Design, Inhalte und Release",
         icon: Sparkles,
         keywords: "ki änderungen coding design qualität release prompt",
+      },
+      {
+        id: "autofix",
+        label: "AutoFix Agent",
+        desc: "Prüfen, fixen, retesten und protokollieren",
+        icon: Wrench,
+        keywords: "autofix test fehler fix retest agent bot diagnose deployment",
       },
       {
         id: "ai",
@@ -512,6 +521,7 @@ function AdminPage() {
 
         {tab === "pages" && <AdminPagesTab />}
         {tab === "copilot" && <AdminCopilotTab />}
+        {tab === "autofix" && <AdminAutoFixAgentTab />}
         {tab === "info" && <AdminSiteContentTab />}
         {tab === "ai" && <AdminAiTab />}
         {tab === "quality" && <AdminQualityTab />}
