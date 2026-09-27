@@ -36,6 +36,8 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StatsRouteImport } from './routes/stats'
 import { Route as SubstancesRouteImport } from './routes/substances'
 import { Route as ToleranceRouteImport } from './routes/tolerance'
+import { Route as WissenRouteImport } from './routes/wissen'
+import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAiKeysRouteImport } from './routes/admin.ai-keys'
@@ -186,6 +188,16 @@ const SubstancesRoute = SubstancesRouteImport.update({
   path: '/substances',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WissenRoute = WissenRouteImport.update({
+  id: '/wissen',
+  path: '/wissen',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/admin/login',
+  path: '/login',
+  getParentRoute: () => AdminRoute,
+} as any)
 const ToleranceRoute = ToleranceRouteImport.update({
   id: '/tolerance',
   path: '/tolerance',
@@ -316,8 +328,10 @@ export interface FileRoutesByFullPath {
   '/stats': typeof StatsRoute
   '/substances': typeof SubstancesRoute
   '/tolerance': typeof ToleranceRoute
+  '/wissen': typeof WissenRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin/ai-keys': typeof AdminAiKeysRoute
+  '/admin/login': typeof AdminLoginRoute
   '/api/akut-coach': typeof ApiAkutCoachRoute
   '/api/chat': typeof ApiChatRoute
   '/api/stt': typeof ApiSttRoute
@@ -809,6 +823,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SubstancesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/wissen': {
+      id: '/wissen'
+      path: '/wissen'
+      fullPath: '/wissen'
+      preLoaderRoute: typeof WissenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tolerance': {
       id: '/tolerance'
       path: '/tolerance'
@@ -828,6 +849,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/login': {
+      id: '/admin/login'
+      path: '/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/ai-keys': {
@@ -959,6 +987,7 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAiKeysRoute: AdminAiKeysRoute,
+  AdminLoginRoute: AdminLoginRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 
@@ -992,9 +1021,12 @@ const rootRouteChildren: RootRouteChildren = {
   StatsRoute: StatsRoute,
   SubstancesRoute: SubstancesRoute,
   ToleranceRoute: ToleranceRoute,
+  WissenRoute: WissenRoute,
+  WissenRoute: WissenRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   ApiAkutCoachRoute: ApiAkutCoachRoute,
+  AdminLoginRoute: AdminLoginRoute,
   ApiChatRoute: ApiChatRoute,
   ApiSttRoute: ApiSttRoute,
   ApiTtsRoute: ApiTtsRoute,
