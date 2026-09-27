@@ -83,6 +83,8 @@ type ChatBody = {
   voice?: unknown;
 };
 
+type UserTurn = { parts?: { type?: string; text?: string }[] };
+
 const VOICE_BLOCK = `
 
 SPRACHMODUS AKTIV: Deine Antwort wird vorgelesen.
@@ -244,7 +246,7 @@ export const Route = createFileRoute("/api/chat")({
             : "");
 
         const messageText = (m: unknown) =>
-          ((m as { parts?: { type?: string; text?: string }[] })?.parts ?? [])
+          ((m as UserTurn)?.parts ?? [])
             .filter((p) => p?.type === "text" && typeof p.text === "string")
             .map((p) => p!.text as string)
             .join(" ");
@@ -259,7 +261,7 @@ export const Route = createFileRoute("/api/chat")({
 
         const lastUser = [...safeMessages]
           .reverse()
-          .find((m) => (m as { role?: string }).role === "user") as { parts?: { type?: string; text?: string }[] } | undefined;
+          .find((m) => (m as { role?: string }).role === "user") as UserTurn | undefined;
         const lastText = (lastUser?.parts ?? [])
           .filter((p) => p?.type === "text" && typeof p.text === "string")
           .map((p) => p.text as string)
