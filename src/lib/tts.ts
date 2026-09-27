@@ -5,18 +5,6 @@
  * - kostenlose Standard-Lösung (Web Speech API, läuft lokal im Browser)
  * - swappable Backends (Gemini TTS über /api/tts heute, lokaler Open-Source-Server morgen)
  * - deutsche, weibliche, warm/freundlich klingende Default-Stimme
- *
- * Eigenes Backend einbinden:
- *   1. Container starten, der eine HTTP-POST-Route bereitstellt:
- *        POST /tts  { text, voice? }  →  audio/mpeg
- *      Beispiele für freie Stacks:
- *        - Coqui-TTS / VITS (Docker: ghcr.io/coqui-ai/tts)
- *        - Piper (rhasspy/piper, sehr schnell, deutsche Stimmen verfügbar)
- *        - KittenTTS / Kokoro
- *   2. URL hier als Provider "custom" hinterlegen (siehe CUSTOM_TTS_URL).
- *   3. In den Settings (oder via setTTSProvider) auf "custom" umstellen.
- *
- * Eine docker-compose-Vorlage liegt unter docs/tts-selfhost.md.
  */
 
 export type TTSProviderId = "server" | "browser" | "elevenlabs" | "custom";
@@ -31,18 +19,27 @@ export interface TTSVoice {
 const KEY_PROVIDER = "ravesave.tts.provider.v1";
 const KEY_VOICE = "ravesave.tts.voice.v1";
 
-/** Optional: URL eines selbst gehosteten TTS-Servers (POST {text} → audio). */
 const CUSTOM_TTS_URL =
   (typeof import.meta !== "undefined" && (import.meta as any).env?.VITE_CUSTOM_TTS_URL) || "";
 
-// ---------- State ----------
+let currentHttpAudio: HTMLAudioElement | null = null;
+
+function stopHttpAudio() {
+  if (!currentHttpAudio) return;
+  try {
+    currentHttpAudio.pause();
+    currentHttpAudio.removeAttribute("src");
+    currentHttpAudio.load();
+  } catch {
+    /* ignore */
+  }
+  currentHttpAudio = null;
+}
 
 export function getTTSProvider(): TTSProviderId {
   if (typeof window === "undefined") return "server";
   const v = window.localStorage.getItem(KEY_PROVIDER);
   if (v === "server" || v === "custom" || v === "browser") return v;
-  // Alt-Wert "elevenlabs" (nicht mehr genutzt) -> Server-Stimme (Gemini).
-  // Legacy-Wert "lovable" (alte Server-Stimme) und unbekannte Werte -> Server-Stimme.
   return "server";
 }
 
@@ -68,12 +65,7 @@ export function setPreferredVoiceId(id: string | null) {
   }
 }
 
-// ---------- Browser (Web Speech API) ----------
-
-/**
- * Wartet bis voiceslist geladen ist (Chrome lädt asynchron).
- */
-function waitForVoices(timeout = 1500): Promise<SpeechSynthesisVoice[]> {
+function waitForVoices(timeout = 800): Promise<SpeechSynthesisVoice[]> {
   return new Promise((resolve) => {
     const synth = window.speechSynthesis;
     const existing = synth.getVoices();
@@ -90,12 +82,10 @@ function waitForVoices(timeout = 1500): Promise<SpeechSynthesisVoice[]> {
   });
 }
 
-/** Heuristik: deutsch + weiblich, freundlich. */
 function pickGermanFemaleVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
   const de = voices.filter((v) => v.lang?.toLowerCase().startsWith("de"));
   if (de.length === 0) return voices[0] ?? null;
 
-  // bekannte freundliche, weibliche deutsche Stimmen
   const preferred = [
     "Anna",
     "Petra",
@@ -111,7 +101,6 @@ function pickGermanFemaleVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisV
     const hit = de.find((v) => v.name.toLowerCase().includes(name.toLowerCase()));
     if (hit) return hit;
   }
-  // fallback: weiblich klingende Namen-Heuristik
   const female = de.find((v) => /a|e|ie/i.test(v.name.slice(-2)));
   return female ?? de[0];
 }
@@ -146,8 +135,7 @@ async function speakBrowser(text: string, voiceId?: string | null): Promise<void
     const u = new SpeechSynthesisUtterance(text);
     u.lang = chosen?.lang || "de-DE";
     if (chosen) u.voice = chosen;
-    // warm, leicht lächelnd, locker → minimal höher als neutral, normales Tempo
-    u.rate = 1.0;
+    u.rate = 1.05;
     u.pitch = 1.05;
     u.volume = 1;
     u.onend = () => resolve();
@@ -156,9 +144,8 @@ async function speakBrowser(text: string, voiceId?: string | null): Promise<void
   });
 }
 
-// ---------- HTTP-Backends (Server-Stimme / custom) ----------
-
 async function speakHttp(url: string, text: string, signal?: AbortSignal): Promise<void> {
+  stopHttpAudio();
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -168,37 +155,44 @@ async function speakHttp(url: string, text: string, signal?: AbortSignal): Promi
   if (!res.ok) throw new Error(`TTS-Server ${res.status}`);
   const blob = await res.blob();
   const audioUrl = URL.createObjectURL(blob);
-  const audio = new Audio(audioUrl);
+  const audio = new Audio();
+  audio.preload = "auto";
+  audio.src = audioUrl;
+  currentHttpAudio = audio;
   await new Promise<void>((resolve, reject) => {
-    audio.onended = () => {
+    const done = () => {
       URL.revokeObjectURL(audioUrl);
+      if (currentHttpAudio === audio) currentHttpAudio = null;
       resolve();
     };
+    audio.onended = done;
     audio.onerror = () => {
       URL.revokeObjectURL(audioUrl);
+      if (currentHttpAudio === audio) currentHttpAudio = null;
       reject(new Error("Audio-Wiedergabe fehlgeschlagen"));
     };
+    if (signal) {
+      const onAbort = () => {
+        stopHttpAudio();
+        URL.revokeObjectURL(audioUrl);
+        resolve();
+      };
+      if (signal.aborted) {
+        onAbort();
+        return;
+      }
+      signal.addEventListener("abort", onAbort, { once: true });
+    }
     audio.play().catch(reject);
   });
 }
 
-// ---------- öffentliches API ----------
-
 export interface SpeakOptions {
-  /** Provider-Override; sonst aus localStorage */
   provider?: TTSProviderId;
-  /** Voice-ID-Override */
   voiceId?: string | null;
-  /** Abbruch-Signal */
   signal?: AbortSignal;
 }
 
-/**
- * Sprich `text` aus. Promise resolved, sobald die Wiedergabe fertig ist.
- * Wirft bei fatalen Fehlern; HTTP-Backends fallen automatisch auf Browser zurück.
- */
-// Nach einem Server-TTS-Fehler (z. B. Free-Tier-Limit) eine Weile direkt die
-// Browser-Stimme nutzen: kein Stimmenwechsel mitten in der Antwort, weniger Last.
 let serverTtsCooldownUntil = 0;
 
 export async function speak(text: string, opts: SpeakOptions = {}): Promise<void> {
@@ -209,7 +203,6 @@ export async function speak(text: string, opts: SpeakOptions = {}): Promise<void
 
   try {
     if (provider === "server" || provider === "elevenlabs") {
-      // /api/tts: kostenlose Gemini-Stimme; bei 503 unten Browser-Stimme.
       if (Date.now() < serverTtsCooldownUntil) return await speakBrowser(clean, voiceId);
       try {
         return await speakHttp("/api/tts", clean, opts.signal);
@@ -224,7 +217,6 @@ export async function speak(text: string, opts: SpeakOptions = {}): Promise<void
     }
     return await speakBrowser(clean, voiceId);
   } catch (e) {
-    // Fallback auf Browser-TTS, damit "Vorlesen" zumindest etwas tut
     if (provider !== "browser") {
       console.warn("[tts] fallback to browser TTS:", e);
       return speakBrowser(clean, voiceId);
@@ -234,6 +226,7 @@ export async function speak(text: string, opts: SpeakOptions = {}): Promise<void
 }
 
 export function cancelSpeech() {
+  stopHttpAudio();
   try {
     if (typeof window !== "undefined" && window.speechSynthesis) {
       window.speechSynthesis.cancel();

@@ -33,6 +33,11 @@ export type LiveCallbacks = {
 const IN_RATE = 16_000;
 const OUT_RATE = 24_000;
 
+/** SDK vorladen, sobald der Sprachdialog aufgeht — spart Wartezeit beim Start. */
+export function prefetchGeminiLiveSdk() {
+  void import("@google/genai");
+}
+
 function bytesToB64(bytes: Uint8Array): string {
   let bin = "";
   const chunk = 0x8000;
@@ -86,16 +91,18 @@ export class GeminiLiveVoice {
   /** Verbindet mit Modell `attempt` der Kette; wirft bei Fehlschlag. */
   async connect(stream: MediaStream, attempt = 0): Promise<void> {
     this.cb.onStatus?.("connecting");
-    const res = await fetch("/api/voice-token", {
+    const tokenReq = fetch("/api/voice-token", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ attempt }),
     });
+    const sdkReq = import("@google/genai");
+    const [res, sdk] = await Promise.all([tokenReq, sdkReq]);
     if (!res.ok) throw Object.assign(new Error("token"), { status: res.status });
     const { token, model } = (await res.json()) as { token: string; model: string };
     this.model = model;
 
-    const { GoogleGenAI, Modality } = await import("@google/genai");
+    const { GoogleGenAI, Modality } = sdk;
     const ai = new GoogleGenAI({ apiKey: token, httpOptions: { apiVersion: "v1alpha" } });
 
     // AudioContexts im Klick-Kontext anlegen (Autoplay-Regeln).
