@@ -264,9 +264,7 @@ export const Route = createFileRoute("/api/chat")({
 
         const lastUser = [...safeMessages]
           .reverse()
-          .find((m) => (m as { role?: string }).role === "user") as
-          | { parts?: { type?: string; text?: string }[] }
-          | undefined;
+          .find((m) => (m as { role?: string }).role === "user") as { parts?: { type?: string; text?: string }[] } | undefined;
         const lastText = (lastUser?.parts ?? [])
           .filter((p) => p?.type === "text" && typeof p.text === "string")
           .map((p) => p.text as string)
