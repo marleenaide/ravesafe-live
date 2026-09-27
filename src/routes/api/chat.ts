@@ -193,14 +193,15 @@ export const Route = createFileRoute("/api/chat")({
           .join(" \n ")
           .slice(0, 4000);
         const mixWarnings = dangerousMixWarnings(recentUserText);
+        const offlineText = mixWarnings.length
+          ? `**Achtung — gefährliche Kombination:**\n${mixWarnings
+              .map((w) => `- ${w}`)
+              .join("\n")}\n\n${OFFLINE_REPLY_DE}`
+          : OFFLINE_REPLY_DE;
         const model = createFallbackModel(attempts, {
           tag: "chat",
           firstTokenTimeoutMs: 12_000,
-          offlineText: mixWarnings.length
-            ? `**Achtung — gefährliche Kombination:**\n${mixWarnings
-                .map((w) => `- ${w}`)
-                .join("\n")}\n\n${OFFLINE_REPLY_DE}`
-            : OFFLINE_REPLY_DE,
+          offlineText,
         });
 
         const sanitize = (v: unknown, max: number) =>
