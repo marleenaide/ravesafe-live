@@ -14,11 +14,6 @@ import { knowledgeBlock } from "@/lib/aiTraining.server";
 import { SAFETY_RULES_BLOCK, dangerousMixBlock, dangerousMixWarnings } from "@/lib/safetyRules";
 import { marleenTools, MARLEEN_TOOLS_BLOCK } from "@/lib/marleenTools";
 
-// Kompakter Index: nur Name + Kategorie. Details (1-Zeiler, Onset, Dauer)
-// kommen nur für Substanzen, die in der Frage vorkommen — sonst sprengt der
-// System-Prompt die TPM-Limits (Groq free = 8k TPM pro Request/Minute).
-// Nach Kategorie gruppiert und kommagetrennt: ~40 % weniger Tokens als eine
-// Zeile pro Substanz (wichtig für das Minutenlimit des Gratis-Tarifs).
 const substanceIndex = Object.entries(
   SUBSTANCES.reduce<Record<string, string[]>>((acc, s) => {
     const label = CATEGORY_LABEL[s.category];
@@ -36,7 +31,6 @@ function escapeRe(v: string) {
   return v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** Detail-Zeilen für die in der Frage genannten Substanzen (max. 8). */
 function relevantSubstanceBlock(text: string): string {
   const q = text.toLowerCase();
   if (!q.trim()) return "";
@@ -89,7 +83,6 @@ type ChatBody = {
   voice?: unknown;
 };
 
-// Gesprochener Modus: kurze, direkt sprechbare Antworten ohne Markdown.
 const VOICE_BLOCK = `
 
 SPRACHMODUS AKTIV: Deine Antwort wird vorgelesen.
@@ -195,10 +188,7 @@ export const Route = createFileRoute("/api/chat")({
         const mixWarnings = dangerousMixWarnings(recentUserText);
         const mixWarningList = mixWarnings.map((w) => `- ${w}`).join("\n");
         const offlineText = mixWarnings.length
-          ? "**Achtung — gefährliche Kombination:**\n" +
-            mixWarningList +
-            "\n\n" +
-            OFFLINE_REPLY_DE
+          ? "**Achtung — gefährliche Kombination:**\n" + mixWarningList + "\n\n" + OFFLINE_REPLY_DE
           : OFFLINE_REPLY_DE;
         const model = createFallbackModel(attempts, {
           tag: "chat",
@@ -269,9 +259,7 @@ export const Route = createFileRoute("/api/chat")({
 
         const lastUser = [...safeMessages]
           .reverse()
-          .find((m) => (m as { role?: string }).role === "user") as
-          | { parts?: { type?: string; text?: string }[] }
-          | undefined;
+          .find((m) => (m as { role?: string }).role === "user") as { parts?: { type?: string; text?: string }[] } | undefined;
         const lastText = (lastUser?.parts ?? [])
           .filter((p) => p?.type === "text" && typeof p.text === "string")
           .map((p) => p.text as string)
