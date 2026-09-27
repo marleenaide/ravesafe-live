@@ -42,3 +42,17 @@ jobs:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: vercel deploy --prod --yes --token="$VERCEL_TOKEN" --scope="$VERCEL_ORG_ID"
+
+      - name: Rotate release admin link
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          vercel env pull /tmp/rs-prod.env --environment production --yes --token="$VERCEL_TOKEN" --scope="$VERCEL_ORG_ID"
+          set -a
+          # shellcheck disable=SC1091
+          . /tmp/rs-prod.env
+          set +a
+          rm -f /tmp/rs-prod.env
+          node scripts/rotate-release-admin-link.mjs

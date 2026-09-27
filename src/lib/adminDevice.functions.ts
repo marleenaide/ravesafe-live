@@ -20,6 +20,11 @@ export const adminCreateDeviceToken = createServerFn({ method: "POST" })
     return createDeviceToken(data.label, data.days);
   });
 
+export const adminRotateReleaseLink = createServerFn({ method: "POST" }).handler(async () => {
+  const { rotateReleaseDeviceToken } = await import("./adminDevice.server");
+  return rotateReleaseDeviceToken(90);
+});
+
 export const adminRevokeDeviceToken = createServerFn({ method: "POST" })
   .inputValidator((d: { id: string }) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
