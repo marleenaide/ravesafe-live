@@ -1,62 +1,7 @@
-name: Deploy to Vercel
+name: Vercel Deploy (disabled)
 
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
 
-permissions:
-  contents: read
-
-jobs:
-  deploy:
-    name: Production Deploy
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      # Gleicher Heap wie CI / Deploy Gate. Ohne das stirbt Nitro am Standard-2-GB-Limit.
-      NODE_OPTIONS: --max-old-space-size=6144
-      NITRO_PRESET: vercel
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-
-      - name: Lint
-        run: bun run lint
-
-      - name: Typecheck
-        run: bun run typecheck
-
-      - name: Build
-        run: bun run build
-
-      - name: Install Vercel CLI
-        run: npm install --global vercel@latest
-
-      - name: Deploy to Production
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-        run: vercel deploy --prod --yes --token="$VERCEL_TOKEN" --scope="$VERCEL_ORG_ID"
-
-      - name: Rotate release admin link
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-        run: |
-          vercel env pull /tmp/rs-prod.env --environment production --yes --token="$VERCEL_TOKEN" --scope="$VERCEL_ORG_ID"
-          set -a
-          # shellcheck disable=SC1091
-          . /tmp/rs-prod.env
-          set +a
-          rm -f /tmp/rs-prod.env
-          node scripts/rotate-release-admin-link.mjs
+# Production deployments are handled by Vercel's Git integration.
+# Keep this workflow manual-only so missing Vercel GitHub Action secrets cannot break main.
