@@ -197,7 +197,9 @@ export const Route = createFileRoute("/api/chat")({
           tag: "chat",
           firstTokenTimeoutMs: 12_000,
           offlineText: mixWarnings.length
-            ? `**Achtung — gefährliche Kombination:**\n${mixWarnings.map((w) => `- ${w}`).join("\n")}\n\n${OFFLINE_REPLY_DE}`
+            ? `**Achtung — gefährliche Kombination:**\n${mixWarnings
+                .map((w) => `- ${w}`)
+                .join("\n")}\n\n${OFFLINE_REPLY_DE}`
             : OFFLINE_REPLY_DE,
         });
 
@@ -205,7 +207,7 @@ export const Route = createFileRoute("/api/chat")({
           typeof v === "string"
             ? v
                 .replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, "")
-                .replace(/[<>]/g, (c) => (c === "<" ? "&lt;" : "&gt;"))
+                .replace(/[<>]/g, (c) => (c === "<" ? "<" : ">"))
                 .slice(0, max)
             : "";
 
