@@ -19,8 +19,7 @@ if (!SUPABASE_URL || !SERVICE_KEY) {
 
 const token = randomBytes(32).toString("base64url");
 const tokenHash = createHash("sha256").update(token).digest("hex");
-const expiresAt =
-  DAYS > 0 ? new Date(Date.now() + DAYS * 86_400_000).toISOString() : null;
+const expiresAt = DAYS > 0 ? new Date(Date.now() + DAYS * 86_400_000).toISOString() : null;
 const url = `${ORIGIN.replace(/\/$/, "")}/admin?dt=${token}`;
 
 if (process.env.GITHUB_ACTIONS === "true") {
