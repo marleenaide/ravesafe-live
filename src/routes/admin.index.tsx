@@ -85,6 +85,7 @@ import {
 import { adminLoginWithRecoveryCode } from "@/lib/adminRecovery.functions";
 import { RecoveryRenewal } from "@/components/admin/RecoveryRenewal";
 import { adminDeviceLogin } from "@/lib/adminDevice.functions";
+import { ADMIN_ROLE_LABEL, type AdminRole } from "@/lib/adminRoles";
 
 const DEVICE_TOKEN_KEY = "ravesafe_admin_device_token";
 
@@ -310,6 +311,8 @@ function AdminPage() {
   );
   const [modeNotice, setModeNotice] = useState("");
   const [standardWorkflowPreset, setStandardWorkflowPreset] = useState<GuidedPresetId>("text");
+  const [standardWorkflowTask, setStandardWorkflowTask] = useState("");
+  const [adminRole, setAdminRole] = useState<AdminRole>("ceo");
 
   const effectiveTab = viewMode === "standard" && !STANDARD_ALLOWED_TABS.has(tab) ? "copilot" : tab;
   const active = ALL_TABS.find((t) => t.id === effectiveTab) ?? ALL_TABS[0]!;
@@ -341,8 +344,9 @@ function AdminPage() {
     setQuery("");
   }
 
-  function openStandardWorkflow(preset: GuidedPresetId) {
+  function openStandardWorkflow(preset: GuidedPresetId, task = "") {
     setStandardWorkflowPreset(preset);
+    setStandardWorkflowTask(task);
     selectTab("copilot");
   }
 
@@ -376,6 +380,14 @@ function AdminPage() {
       selectTab("copilot");
     }
   }
+
+  useEffect(() => {
+    if (authState === "in") {
+      void adminWhoami()
+        .then((identity) => setAdminRole(identity.role))
+        .catch(() => setAdminRole("ceo"));
+    }
+  }, [authState]);
 
   useEffect(() => {
     if (viewMode === "standard" && !STANDARD_ALLOWED_TABS.has(tab)) {
@@ -488,6 +500,9 @@ function AdminPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
+          <span className="inline-flex min-h-10 items-center border border-border px-2.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+            {ADMIN_ROLE_LABEL[adminRole]}
+          </span>
           <div
             className="inline-flex min-h-10 items-center border border-border bg-background"
             role="group"
@@ -712,8 +727,9 @@ function AdminPage() {
         {effectiveTab === "copilot" &&
           (viewMode === "standard" ? (
             <AdminGuidedWorkflow
-              key={standardWorkflowPreset}
+              key={`${standardWorkflowPreset}:${standardWorkflowTask}`}
               initialPreset={standardWorkflowPreset}
+              initialTask={standardWorkflowTask}
               onOpenPro={() => switchViewMode("pro")}
               onNavigate={(target) => selectTab(target)}
             />

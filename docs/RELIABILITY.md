@@ -41,7 +41,13 @@ Authenticated admin E2E coverage must use a dedicated test credential and a real
 10. statistics/session/user views
 11. MCP OAuth discovery and rejected/accepted bearer requests
 
-No production test backdoor is added to enable this suite. Device links or personal admin credentials must never be committed to CI. A future authenticated browser suite should use a dedicated, revocable test credential with the minimum required scope.
+No production test backdoor is added to enable this suite. Device links or personal admin credentials must never be committed to CI. The repository now includes a Playwright browser workflow. Public checks always run; the authenticated smoke is skipped unless a dedicated, revocable `RAVESAFE_E2E_DEVICE_TOKEN` GitHub secret is configured.
+
+## Operations telemetry
+
+The Admin Control Center can optionally query Vercel from the server when `VERCEL_API_TOKEN` or `VERCEL_TOKEN` is configured. The token is never returned to the client. The read-only panel exposes sanitized deployment history, READY rollback candidates and aggregated runtime signals. Structured `ai_completion` / provider-failure log events are used for token, latency and failure counts; no prompt content or API key is exposed.
+
+If the Vercel token is absent or the API is unavailable, the panel degrades to an explicit “telemetry not connected” state and does not block the rest of the admin.
 
 ## Rollback
 

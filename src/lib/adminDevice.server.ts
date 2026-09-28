@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "crypto";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { getAdminSession, requireAdminSession } from "./adminSession.server";
+import { getAdminSession, requireAdminRole, requireAdminSession } from "./adminSession.server";
 
 export const RELEASE_DEVICE_LABEL = "Release-Link";
 
@@ -19,7 +19,7 @@ export async function listDeviceTokens() {
 }
 
 export async function createDeviceToken(label: string, days: number) {
-  await requireAdminSession();
+  await requireAdminRole("ceo");
   const token = randomBytes(32).toString("base64url");
   const expiresAt = days > 0 ? new Date(Date.now() + days * 86_400_000).toISOString() : null;
   const { error } = await supabaseAdmin.from("admin_device_tokens").insert({
@@ -32,7 +32,7 @@ export async function createDeviceToken(label: string, days: number) {
 }
 
 export async function revokeDeviceToken(id: string) {
-  await requireAdminSession();
+  await requireAdminRole("ceo");
   const { error } = await supabaseAdmin
     .from("admin_device_tokens")
     .update({ revoked: true })
@@ -42,7 +42,7 @@ export async function revokeDeviceToken(id: string) {
 }
 
 export async function deleteDeviceToken(id: string) {
-  await requireAdminSession();
+  await requireAdminRole("ceo");
   const { error } = await supabaseAdmin.from("admin_device_tokens").delete().eq("id", id);
   if (error) throw new Error(error.message);
   return { ok: true as const };
@@ -50,7 +50,7 @@ export async function deleteDeviceToken(id: string) {
 
 /** Löscht alle bisherigen Release-Links und legt genau einen neuen an. */
 export async function rotateReleaseDeviceToken(days = 90) {
-  await requireAdminSession();
+  await requireAdminRole("ceo");
   const { error: delError } = await supabaseAdmin
     .from("admin_device_tokens")
     .delete()
@@ -88,6 +88,6 @@ export async function loginWithDeviceToken(token: string) {
   if (updateError) throw new Error("Gerätezugang konnte nicht aktualisiert werden.");
 
   const session = await getAdminSession();
-  await session.update({ admin: true, loginAt: Date.now(), deviceTokenId: row.id });
+  await session.update({ admin: true, loginAt: Date.now(), deviceTokenId: row.id, role: "ceo" });
   return { ok: true as const };
 }

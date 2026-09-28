@@ -78,15 +78,17 @@ function shortValue(value: string | null, max = 260) {
 
 export function AdminGuidedWorkflow({
   initialPreset = "text",
+  initialTask = "",
   onOpenPro,
   onNavigate,
 }: {
   initialPreset?: GuidedPresetId;
+  initialTask?: string;
   onOpenPro: () => void;
   onNavigate: (target: "stats") => void;
 }) {
   const [presetId, setPresetId] = useState<GuidedPresetId>(initialPreset);
-  const [task, setTask] = useState("");
+  const [task, setTask] = useState(initialTask);
   const [planResult, setPlanResult] = useState<PlanResult | null>(null);
   const [selected, setSelected] = useState<Record<number, boolean>>({});
   const [lastPrompt, setLastPrompt] = useState("");

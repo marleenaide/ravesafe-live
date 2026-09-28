@@ -1,0 +1,32 @@
+name: Admin browser E2E
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: admin-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      RAVESAFE_E2E_URL: ${{ vars.RAVESAFE_E2E_URL || 'https://ravesafe.app' }}
+      RAVESAFE_E2E_DEVICE_TOKEN: ${{ secrets.RAVESAFE_E2E_DEVICE_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install ephemeral Playwright runner
+        run: |
+          npm install --no-save --package-lock=false @playwright/test@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Browser E2E
+        run: npx playwright test

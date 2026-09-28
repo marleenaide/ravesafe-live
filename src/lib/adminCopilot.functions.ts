@@ -504,6 +504,8 @@ export const copilotApply = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => ApplyInput.parse(d))
   .handler(async ({ data }) => {
     await requireCopilotAdmin();
+    const { requireAdminRole } = await import("@/lib/adminSession.server");
+    await requireAdminRole("ceo", "tech");
     const results: { target: string; ok: boolean; error?: string }[] = [];
 
     if (data.approval === "auto-low") {

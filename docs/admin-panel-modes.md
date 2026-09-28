@@ -162,22 +162,77 @@ Umgesetzt:
 - vertiefter 7-Tage-Audit-Verlauf mit Risiko- und Rollback-Status
 - handlungsorientierte Hinweise ohne automatische Veröffentlichung
 
-Noch offen für Teil 2:
-- Vercel Deployment-Historie direkt im Admin
-- Runtime-Fehler direkt im Admin
-- Kosten-/Tokenübersicht
-- explizite Code-Rollback-Punkte
+Zusätzlich vorbereitet:
+- serverseitige Vercel-Deployment-Historie, sobald ein optionaler Vercel-API-Token vorhanden ist
+- Runtime-Signal-Auswertung aus Vercel-Logs
+- AI-Token- und Latenz-Telemetrie aus bereits strukturierten Runtime-Events
+- explizite read-only Code-Rollback-Kandidaten aus früheren READY-Deployments
 
-Die bisherige Ausbaustufe ist bewusst read-only. Sie sammelt vorhandene Daten, führt aber keine Änderung oder Deployment-Aktion automatisch aus. Feature-Flags und Audit-Details werden aus bereits vorhandenen Admin-Daten gelesen; dafür sind keine zusätzlichen Secrets nötig.
+Noch bewusst nicht automatisiert:
+- Production-Rollback per Knopfdruck
+- Euro-Kostenrechnung über Providergrenzen hinweg
+
+Die Operations-Erweiterung ist read-only. Ohne Vercel-Token fällt nur die externe Telemetrie weg; der übrige Admin bleibt vollständig nutzbar.
 
 ### Phase 5 — Rollen statt nur Ansichten
-Status: später
+Status: **Rollenbasis umgesetzt; Mehrbenutzer-Zuweisung noch nicht freigeschaltet**
 
-Falls mehrere Betreiber hinzukommen:
+- Rollenmodell: CEO, Technik, Redaktion, Nur lesen
+- aktuelle Sitzung zeigt ihre Rolle im Admin an
+- bestehende Sitzungen bleiben kompatibel und werden als CEO behandelt
+- Zugriffscode- und Gerätelink-Verwaltung sind serverseitig CEO-gebunden
+- tatsächliches Anwenden von Ops-Änderungen ist serverseitig auf CEO/Technik vorbereitet
+- Standard/Profi bleibt weiterhin nur Darstellungsstufe
 
-- CEO
-- Redaktion
-- Technik
-- Read-only
+Mehrbenutzer-Rollen werden erst freigeschaltet, wenn alle verbleibenden Legacy-Mutationsendpunkte ebenfalls Capability-Gates verwenden. Dadurch entsteht keine falsche Sicherheit nur durch ausgeblendete Buttons.
 
-Die Rolle steuert Berechtigung; Standard/Profi bleibt weiterhin nur die Darstellungsstufe.
+### Phase 6 — Admin-E2E
+Status: **Browser-Gate umgesetzt; authentifizierter Teil optional**
+
+- eigener GitHub-Workflow `Admin browser E2E`
+- Chromium + Mobile-Browser
+- /admin, /, /notfall und /chat werden real im Browser geladen
+- 112-Inhalt und noindex-Schutz werden geprüft
+- authentifizierter Admin-Smoke läuft nur mit dediziertem, widerrufbarem `RAVESAFE_E2E_DEVICE_TOKEN`
+- kein persönlicher Dauerlink und kein Test-Backdoor im Repository
+
+### Phase 7 — Autonomer Ops-Agent
+Status: **bestehender AutoFix als sichere Basis aktiv**
+
+- Self-Check → Plan → Risikoanalyse → Apply → Retest → Change-Log
+- nur Low-Risk darf im Auto-Modus automatisch angewendet werden
+- Gelb/Rot benötigt weiterhin Freigabe
+- CEO-Automation routet Diagnoseaufträge in denselben kontrollierten Pfad
+- Notfall-/Akut-Leitplanken bleiben unverändert
+
+### Phase 8 — Observability & Incident Center
+Status: **Operations-Lagebild umgesetzt, externe Telemetrie optional**
+
+- Deployment-Zustand und Historie
+- Runtime-Fehler-Signale aus Vercel-Events
+- AI-Antworten, Provider-Fehler, Tokenmenge und mittlere Latenz
+- bestehende interne System-, DB-, Marleen-, Feature-Flag- und Änderungsdaten bleiben Teil derselben Lage
+- Vercel-Zugriff bleibt ausschließlich serverseitig
+
+### Phase 9 — Release & Rollback
+Status: **read-only Release- und Rollback-Punkte umgesetzt**
+
+- aktuelle Production-Version und Commit
+- letzte Production-Deployments
+- frühere READY-Deployments werden ausdrücklich als Rollback-Kandidaten gezeigt
+- keine automatische Rückschaltung ohne separate explizite Freigabe
+- Content-/Konfigurations-Rollback bleibt weiterhin über `admin_change_log`
+
+### Phase 10 — CEO-Automation
+Status: **im Standardmodus umgesetzt**
+
+Der Standardmodus bietet jetzt aufgabenorientierte CEO-Rezepte:
+
+- RaveSafe prüfen
+- Problem beheben
+- Release prüfen
+- Marleen prüfen
+- Inhalt ändern
+- Verbesserung planen
+
+Ein Rezept startet keinen unkontrollierten Schreibvorgang. Es öffnet den vorhandenen geführten Ablauf bereits mit Ziel und Kontext: **Auftrag → Plan → Vorschlag → Risiko → Freigabe → Ergebnis → Rückgängig**.

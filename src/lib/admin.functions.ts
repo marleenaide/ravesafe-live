@@ -121,7 +121,7 @@ export const adminLogin = createServerFn({ method: "POST" })
     }
     recordSuccess(ckey);
     const s = await getAdminSession();
-    await s.update({ admin: true, loginAt: Date.now() });
+    await s.update({ admin: true, loginAt: Date.now(), role: "ceo" });
     return { ok: true };
   });
 
@@ -133,6 +133,8 @@ export const adminSetAccessKey = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const s = await useAdminSessionGate();
     if (!s) throw new Error("Nicht angemeldet");
+    const { requireAdminRole } = await import("@/lib/adminSession.server");
+    await requireAdminRole("ceo");
     const hash = createHash("sha256").update(data.key).digest("hex");
     await supabaseAdmin
       .from("admin_secrets")
@@ -147,6 +149,8 @@ export const adminSetAccessKey = createServerFn({ method: "POST" })
 export const adminResetAccessKey = createServerFn({ method: "POST" }).handler(async () => {
   const s = await useAdminSessionGate();
   if (!s) throw new Error("Nicht angemeldet");
+  const { requireAdminRole } = await import("@/lib/adminSession.server");
+  await requireAdminRole("ceo");
   await supabaseAdmin.from("admin_secrets").delete().eq("name", ACCESS_KEY_SECRET);
   return { ok: true, hasEnvKey: !!process.env.ADMIN_ACCESS_KEY?.trim() };
 });
@@ -170,7 +174,8 @@ export const adminWhoami = createServerFn({ method: "GET" }).handler(async () =>
   const s = await getAdminSession();
   const isAdmin =
     !!s.data.admin && (!s.data.loginAt || Date.now() - s.data.loginAt <= SESSION_MAX_AGE * 1000);
-  return { isAdmin, loginAt: s.data.loginAt ?? null };
+  const { normalizeAdminRole } = await import("@/lib/adminRoles");
+  return { isAdmin, loginAt: s.data.loginAt ?? null, role: normalizeAdminRole(s.data.role) };
 });
 
 export const adminListPosts = createServerFn({ method: "GET" }).handler(async () => {
