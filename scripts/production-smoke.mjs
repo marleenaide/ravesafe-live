@@ -12,7 +12,7 @@ const routes = [
   { path: "/safety-plan" },
   { path: "/tolerance" },
   { path: "/stats" },
-  { path: "/chat", mustInclude: ["Marleen"] },
+  { path: "/chat", mustInclude: ["Marleen", "Marleen 2.0", "Situationsabhängig"] },
   {
     path: "/admin",
     mustInclude: ["Prüfe Admin-Sitzung", "noindex,nofollow"],
