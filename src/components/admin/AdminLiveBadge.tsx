@@ -1,10 +1,7 @@
 import { useEffect, useState } from "react";
 import { adminGetActiveSessions } from "@/lib/adminContent.functions";
+import { AdminHubRelabel } from "@/components/admin/AdminHubRelabel";
 
-/**
- * Kompakter Live-Status im Admin-Header: zeigt, ob gerade Besucher online
- * sind und wie viele Accounts eingeloggt sind. Aktualisiert sich alle 30s.
- */
 export function AdminLiveBadge({ onShowSessions }: { onShowSessions?: () => void }) {
   const [live, setLive] = useState<number | null>(null);
   const [users, setUsers] = useState<number>(0);
@@ -32,23 +29,26 @@ export function AdminLiveBadge({ onShowSessions }: { onShowSessions?: () => void
   const online = (live ?? 0) > 0 || users > 0;
 
   return (
-    <button
-      type="button"
-      onClick={onShowSessions}
-      className="inline-flex items-center gap-2 border border-border px-3 py-2 text-xs transition-colors hover:border-primary/50"
-      title="Live-Sessions anzeigen"
-    >
-      <span
-        className={`h-2 w-2 rounded-full ${online ? "bg-green-500 animate-pulse" : "bg-muted-foreground/40"}`}
-        aria-hidden="true"
-      />
-      {live === null ? (
-        <span className="text-muted-foreground">Live-Status…</span>
-      ) : (
-        <span className="tabular-nums">
-          {live} online · {users} eingeloggt
-        </span>
-      )}
-    </button>
+    <>
+      <AdminHubRelabel />
+      <button
+        type="button"
+        onClick={onShowSessions}
+        className="inline-flex items-center gap-2 border border-border px-3 py-2 text-xs transition-colors hover:border-primary/50"
+        title="Gerade online anzeigen"
+      >
+        <span
+          className={`h-2 w-2 rounded-full ${online ? "bg-green-500 animate-pulse" : "bg-muted-foreground/40"}`}
+          aria-hidden="true"
+        />
+        {live === null ? (
+          <span className="text-muted-foreground">Live-Status…</span>
+        ) : (
+          <span className="tabular-nums">
+            {live} online · {users} eingeloggt
+          </span>
+        )}
+      </button>
+    </>
   );
 }
