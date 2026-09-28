@@ -111,6 +111,12 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     to: "/session/active",
     items: [
       {
+        to: "/festival",
+        label: "Festival-Modus",
+        icon: Activity,
+        desc: "Große Tasten für unterwegs",
+      },
+      {
         to: "/session/active",
         label: "Aktive Session",
         icon: Activity,
