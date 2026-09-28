@@ -31,6 +31,7 @@ import {
   Wrench,
   ShieldCheck,
   SlidersHorizontal,
+  Activity,
   type LucideIcon,
 } from "lucide-react";
 
@@ -69,6 +70,10 @@ import { AdminGuidedWorkflow, type GuidedPresetId } from "@/components/admin/Adm
 import { AdminAutoFixAgentTab } from "@/components/admin/AdminAutoFixAgentTab";
 import { AdminKeysTab } from "@/components/admin/AdminKeysTab";
 import { AdminStandardDashboard } from "@/components/admin/AdminStandardDashboard";
+import {
+  AdminCeoControlCenter,
+  type AdminControlAction,
+} from "@/components/admin/AdminCeoControlCenter";
 import { supabase } from "@/integrations/supabase/client";
 import { adminMagicExchange } from "@/lib/adminMagic.functions";
 import { ADMIN_MAGIC_EMAIL } from "@/lib/adminMagic.constants";
@@ -132,6 +137,7 @@ export const Route = createFileRoute("/admin/")({
 type Mode = { type: "list" } | { type: "edit"; post: Post } | { type: "new" };
 
 type Tab =
+  | "system"
   | "pages"
   | "copilot"
   | "autofix"
@@ -154,7 +160,7 @@ const VIEW_MODE_KEY = "ravesave_admin_view_mode";
 
 type AdminViewMode = "standard" | "pro";
 
-const PRIMARY_TAB_IDS: Tab[] = ["info", "ai", "copilot"];
+const PRIMARY_TAB_IDS: Tab[] = ["system", "ai", "copilot"];
 const STANDARD_SECONDARY_TABS: Tab[] = ["posts", "submissions", "stats", "sessions"];
 const STANDARD_ALLOWED_TABS = new Set<Tab>(["copilot", ...STANDARD_SECONDARY_TABS]);
 
@@ -248,6 +254,13 @@ const TAB_GROUPS: { group: string; hint: string; items: TabItem[] }[] = [
     hint: "Zahlen, Zugänge, Technik",
     items: [
       {
+        id: "system",
+        label: "Systemlage",
+        desc: "Release, Marleen, Datenbank und offene Arbeit",
+        icon: Activity,
+        keywords: "status release deployment runtime provider health lage ceo",
+      },
+      {
         id: "stats",
         label: "Statistik",
         desc: "Besuche, Routen, Ereignisse",
@@ -331,6 +344,12 @@ function AdminPage() {
   function openStandardWorkflow(preset: GuidedPresetId) {
     setStandardWorkflowPreset(preset);
     selectTab("copilot");
+  }
+
+  function handleControlAction(action: AdminControlAction) {
+    if (action === "marleen") selectTab("ai");
+    else if (action === "submissions" || action === "stats" || action === "keys") selectTab(action);
+    else if (action === "pro") switchViewMode("pro");
   }
 
   function switchViewMode(next: AdminViewMode) {
@@ -558,7 +577,7 @@ function AdminPage() {
         <div className="grid gap-2 p-3 sm:grid-cols-4">
           {(
             [
-              ["info", "Seite ändern", "Texte und Inhalte für Besucher", FileText],
+              ["system", "Systemlage", "Release, Marleen und offene Arbeit", Activity],
               ["ai", "Marleen", "Öffentliche Besucher-KI", Bot],
               [
                 "copilot",
@@ -686,6 +705,9 @@ function AdminPage() {
           </div>
         </div>
 
+        {effectiveTab === "system" && (
+          <AdminCeoControlCenter variant="full" onAction={handleControlAction} />
+        )}
         {effectiveTab === "pages" && <AdminPagesTab />}
         {effectiveTab === "copilot" &&
           (viewMode === "standard" ? (

@@ -1,5 +1,6 @@
 import { BarChart3, FileText, Inbox, Sparkles, Stethoscope, type LucideIcon } from "lucide-react";
 import { AdminLastChangeBar } from "@/components/admin/AdminLastChangeBar";
+import { AdminCeoControlCenter } from "@/components/admin/AdminCeoControlCenter";
 import type { GuidedPresetId } from "@/components/admin/AdminGuidedWorkflow";
 
 type StandardTarget = "submissions" | "stats" | "posts" | "sessions";
@@ -67,8 +68,17 @@ export function AdminStandardDashboard({
   onOpenPro: () => void;
 }) {
   return (
-    <section className="space-y-3" aria-labelledby="standard-dashboard-title">
-      <div className="flex flex-wrap items-end justify-between gap-2">
+    <section className="space-y-4" aria-labelledby="standard-dashboard-title">
+      <AdminCeoControlCenter
+        variant="compact"
+        onAction={(action) => {
+          if (action === "marleen") onWorkflow("marleen");
+          else if (action === "submissions" || action === "stats") onSelect(action);
+          else onOpenPro();
+        }}
+      />
+
+      <div className="flex flex-wrap items-end justify-between gap-2 border-t border-border pt-4">
         <div>
           <p className="tag-label">Schnellstart</p>
           <h2 id="standard-dashboard-title" className="text-lg font-semibold">

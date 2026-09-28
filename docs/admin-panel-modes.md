@@ -147,16 +147,28 @@ Der Standardmodus nutzt dafür dieselben serverseitigen Copilot-Gates wie der Pr
 - Für Diagnose-/Code-Aufträge ohne sicheren Standardpfad wird in den Profi-Modus weitergeleitet.
 
 ### Phase 4 — Profi-Control-Center
-Status: geplant
+Status: **Teil 1 umgesetzt — read-only CEO-/Systemlage**
 
-- Systemzustand
-- Vercel Deployments
-- Runtime-Fehler
-- AI-Provider und Fallbacks
+Umgesetzt:
+- kompaktes CEO-Lagebild im Standardmodus
+- ausführliche „Systemlage“ im Profi-Modus
+- Release-Metadaten aus der laufenden Vercel-Umgebung (Branch/Commit/Environment, keine Secrets)
+- interner Datenbank-Erreichbarkeitscheck
+- Marleen-Status inkl. verfügbarer Provider
+- neue / in Prüfung befindliche Einsendungen
+- 7-Tage-Nutzungskennzahlen
+- 7-Tage-Änderungs-/Rollback-Zusammenfassung
+- handlungsorientierte Hinweise ohne automatische Veröffentlichung
+
+Noch offen für Teil 2:
+- Vercel Deployment-Historie direkt im Admin
+- Runtime-Fehler direkt im Admin
 - Kosten-/Tokenübersicht
-- Feature Flags
-- Audit-Log
-- Rollback-Punkte
+- Feature-Flag-Übersicht
+- vertiefter Audit-Log
+- explizite Code-Rollback-Punkte
+
+Die erste Ausbaustufe ist bewusst read-only. Sie sammelt vorhandene Daten, führt aber keine Änderung oder Deployment-Aktion automatisch aus.
 
 ### Phase 5 — Rollen statt nur Ansichten
 Status: später
