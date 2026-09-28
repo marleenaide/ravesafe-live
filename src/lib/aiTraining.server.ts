@@ -603,10 +603,7 @@ export async function knowledgeContext(
 
     if (curated.length > 0) {
       const body = curated
-        .map(
-          (h) =>
-            `### ${h.title}\n[Quelle: RaveSafe · ${sourceLabel(h.source)}]\n${h.content}`,
-        )
+        .map((h) => `### ${h.title}\n[Quelle: RaveSafe · ${sourceLabel(h.source)}]\n${h.content}`)
         .join("\n\n")
         .slice(0, 3200);
       sections.push(
@@ -628,9 +625,7 @@ export async function knowledgeContext(
     }
 
     return {
-      block: sections.length
-        ? `\n\nRaveSafe Retrieval-Kontext:\n${sections.join("\n\n")}`
-        : "",
+      block: sections.length ? `\n\nRaveSafe Retrieval-Kontext:\n${sections.join("\n\n")}` : "",
       curatedCount: curated.length,
       anecdotalCount: anecdotal.length,
       sources: [...new Set(good.map((h) => h.source))],
