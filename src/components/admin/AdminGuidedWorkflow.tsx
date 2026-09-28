@@ -16,7 +16,7 @@ import {
 import { categoryLabel, hasBlocker, RISK_LABEL } from "@/lib/copilotChecks";
 import { checkPathForTarget } from "@/lib/adminChangePolicy";
 
-type GuidedPresetId = "text" | "publish" | "marleen" | "repair" | "design";
+export type GuidedPresetId = "text" | "publish" | "marleen" | "repair" | "design";
 
 type GuidedPreset = {
   id: GuidedPresetId;
@@ -77,13 +77,15 @@ function shortValue(value: string | null, max = 260) {
 }
 
 export function AdminGuidedWorkflow({
+  initialPreset = "text",
   onOpenPro,
   onNavigate,
 }: {
+  initialPreset?: GuidedPresetId;
   onOpenPro: () => void;
-  onNavigate: (target: "ai" | "pages" | "stats") => void;
+  onNavigate: (target: "stats") => void;
 }) {
-  const [presetId, setPresetId] = useState<GuidedPresetId>("text");
+  const [presetId, setPresetId] = useState<GuidedPresetId>(initialPreset);
   const [task, setTask] = useState("");
   const [planResult, setPlanResult] = useState<PlanResult | null>(null);
   const [selected, setSelected] = useState<Record<number, boolean>>({});
@@ -132,7 +134,7 @@ export function AdminGuidedWorkflow({
       });
       const defaults: Record<number, boolean> = {};
       result.proposals.forEach((proposal, index) => {
-        defaults[index] = !hasBlocker(proposal.issues);
+        defaults[index] = !hasBlocker(proposal.issues) && proposal.risk !== "high";
       });
       setSelected(defaults);
       setPlanResult(result);
@@ -146,14 +148,15 @@ export function AdminGuidedWorkflow({
 
   async function apply() {
     if (!planResult || chosen.length === 0) return;
-    const high = highestRisk === "high";
+    if (chosen.some((proposal) => proposal.risk === "high")) {
+      setError("Änderungen mit hohem Risiko können im Standardmodus nicht veröffentlicht werden. Öffne dafür den Profi-Modus.");
+      return;
+    }
     const medium = highestRisk === "medium";
     const confirmed = window.confirm(
-      high
-        ? `Die Auswahl enthält Änderungen mit hohem Risiko. ${chosen.length} Änderung(en) jetzt veröffentlichen?`
-        : medium
-          ? `Die Auswahl enthält Änderungen mit mittlerem Risiko. ${chosen.length} Änderung(en) jetzt veröffentlichen?`
-          : `${chosen.length} geprüfte Änderung(en) jetzt veröffentlichen?`,
+      medium
+        ? `Die Auswahl enthält Änderungen mit mittlerem Risiko. ${chosen.length} Änderung(en) jetzt veröffentlichen?`
+        : `${chosen.length} geprüfte Änderung(en) jetzt veröffentlichen?`,
     );
     if (!confirmed) return;
 
@@ -314,15 +317,13 @@ export function AdminGuidedWorkflow({
               "Dieser Auftrag gehört in einen bestehenden Admin-Bereich."}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
-            {["ai", "pages", "stats"].includes(planResult.navigation.target) ? (
+            {planResult.navigation.target === "stats" ? (
               <button
                 type="button"
-                onClick={() =>
-                  onNavigate(planResult.navigation!.target as "ai" | "pages" | "stats")
-                }
+                onClick={() => onNavigate("stats")}
                 className="min-h-10 bg-primary px-3 text-xs font-semibold text-primary-foreground"
               >
-                Bereich öffnen
+                Statistik öffnen
               </button>
             ) : (
               <button
@@ -367,13 +368,16 @@ export function AdminGuidedWorkflow({
             <p className="tag-label">2 · Änderungsvorschau</p>
             <h3 className="text-sm font-semibold">Noch nicht gespeichert</h3>
             <p className="mt-1 text-xs text-muted-foreground">
-              Prüfe Vorher/Nachher. Blockierte Vorschläge können nicht ausgewählt werden.
+              Prüfe Vorher/Nachher. Blockierte und hohe Risiken können im Standardmodus nicht
+              veröffentlicht werden.
             </p>
           </div>
 
           <div className="space-y-2">
             {planResult.proposals.map((proposal: PlannedProposal, index) => {
-              const blocked = hasBlocker(proposal.issues);
+              const hasSafetyBlocker = hasBlocker(proposal.issues);
+              const requiresPro = proposal.risk === "high";
+              const blocked = hasSafetyBlocker || requiresPro;
               const checked = Boolean(selected[index]);
               const path = checkPathForTarget(proposal.target);
               return (
@@ -422,6 +426,23 @@ export function AdminGuidedWorkflow({
                           </p>
                         </div>
                       </div>
+                      {requiresPro ? (
+                        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border border-amber-500/30 bg-amber-500/10 p-2">
+                          <p className="text-[11px] text-amber-400">
+                            Hohes Risiko: Im Standardmodus nur prüfen, nicht veröffentlichen.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={(event) => {
+                              event.preventDefault();
+                              onOpenPro();
+                            }}
+                            className="min-h-9 border border-amber-500/40 px-2 text-[11px] font-semibold text-amber-300"
+                          >
+                            In Profi prüfen
+                          </button>
+                        </div>
+                      ) : null}
                       {proposal.issues.map((issue, issueIndex) => (
                         <p
                           key={`${issue.stage ?? "issue"}-${issueIndex}`}
