@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, Save, RefreshCw, Power, FileText, ExternalLink } from "lucide-react";
+import { ChevronDown, ChevronRight, Save, RefreshCw, Power, FileText, ExternalLink, Search } from "lucide-react";
 import {
   adminListFeatureFlags,
   adminToggleFeatureFlag,
@@ -31,6 +31,12 @@ function pageHref(page: string) {
   return `/${page}`;
 }
 
+function humanLabel(key: string, description: string | null) {
+  if (description && description.trim().length > 2) return description.trim();
+  const last = key.split(".").pop() ?? key;
+  return last.replace(/[-_]/g, " ");
+}
+
 export function AdminPagesTab() {
   const [flags, setFlags] = useState<Flag[]>([]);
   const [texts, setTexts] = useState<TextRow[]>([]);
@@ -38,6 +44,8 @@ export function AdminPagesTab() {
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
   const [openPage, setOpenPage] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [previewTick, setPreviewTick] = useState(0);
 
   async function load() {
     setLoading(true);
@@ -58,71 +66,110 @@ export function AdminPagesTab() {
   }, []);
 
   async function toggle(flag: Flag) {
+    const next = !flag.enabled;
+    if (
+      flag.enabled &&
+      !confirm(`„${flag.label}“ für alle Besucher sperren? Die Seite ist dann nicht mehr erreichbar.`)
+    ) {
+      return;
+    }
     try {
-      await adminToggleFeatureFlag({ data: { key: flag.key, enabled: !flag.enabled } });
-      setFlags((arr) => arr.map((f) => (f.key === flag.key ? { ...f, enabled: !f.enabled } : f)));
+      await adminToggleFeatureFlag({ data: { key: flag.key, enabled: next } });
+      setFlags((arr) => arr.map((f) => (f.key === flag.key ? { ...f, enabled: next } : f)));
       void refreshFeatureFlags();
     } catch (e: unknown) {
       alert(e instanceof Error ? e.message : "Fehler");
     }
   }
 
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return flags;
+    return flags.filter((f) =>
+      `${f.label} ${f.page} ${f.description ?? ""}`.toLowerCase().includes(q),
+    );
+  }, [flags, query]);
+
+  const openFlag = flags.find((f) => f.page === openPage) ?? null;
+
   return (
     <div className="space-y-3">
-      <div className="rounded-2xl glass p-4 space-y-2">
-        <p className="text-sm">
-          <strong>Hier verwaltest du jede Seite zentral.</strong> Pro Seite kannst du:
-        </p>
-        <ul className="text-xs text-muted-foreground space-y-1 list-disc pl-5">
-          <li>
-            <strong>An/Aus</strong> – die Seite wird für alle Besucher gesperrt oder freigeschaltet.
-          </li>
-          <li>
-            <strong>Texte bearbeiten</strong> – Defaults stehen bereit. Speichern wirkt live.
-          </li>
-          <li>
-            <strong>Ansehen</strong> – öffnet die öffentliche Seite in einem neuen Tab.
-          </li>
-        </ul>
+      <div className="border border-border bg-muted/10 p-3 sm:p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="text-sm font-semibold leading-tight">Seiten</p>
+            <p className="text-xs text-muted-foreground">
+              An/Aus für Besucher, Kurztexte bearbeiten, Vorschau daneben.
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-secondary">
+            <span className="h-1.5 w-1.5 rounded-full bg-secondary" /> Live
+          </span>
+        </div>
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Seite suchen … Mix, About, Notfall"
+            className="w-full border border-border bg-background py-2 pl-9 pr-3 text-sm outline-none focus:border-primary"
+          />
+        </div>
         <button
-          onClick={() => load()}
-          className="inline-flex items-center gap-1.5 rounded-full glass px-3 py-1.5 text-xs"
+          type="button"
+          onClick={() => void load()}
+          className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
         >
           <RefreshCw className="h-3.5 w-3.5" /> Neu laden
         </button>
       </div>
 
       {err && (
-        <div className="rounded-2xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
-          {err}
-        </div>
+        <div className="border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{err}</div>
       )}
 
       {loading ? (
-        <div className="rounded-2xl glass p-8 text-center text-sm text-muted-foreground">Lade…</div>
-      ) : flags.length === 0 ? (
-        <div className="rounded-2xl glass p-8 text-center text-sm text-muted-foreground">
-          Keine Seiten gefunden.
-        </div>
+        <div className="border border-border p-8 text-center text-sm text-muted-foreground">Lade…</div>
+      ) : filtered.length === 0 ? (
+        <div className="border border-border p-8 text-center text-sm text-muted-foreground">Keine Seite gefunden.</div>
       ) : (
-        <ul className="space-y-2">
-          {flags.map((flag) => (
-            <PageCard
-              key={flag.key}
-              flag={flag}
-              isOpen={openPage === flag.page}
-              onToggleOpen={() => setOpenPage(openPage === flag.page ? null : flag.page)}
-              onToggle={() => toggle(flag)}
-              texts={texts}
-              seen={seen}
-              reloadTexts={async () => {
-                const t = await adminListTexts();
-                setTexts(t as TextRow[]);
-                await refreshI18n();
-              }}
-            />
-          ))}
-        </ul>
+        <div className={`grid gap-3 ${openFlag ? "lg:grid-cols-2" : ""}`}>
+          <ul className="space-y-2">
+            {filtered.map((flag) => (
+              <PageCard
+                key={flag.key}
+                flag={flag}
+                isOpen={openPage === flag.page}
+                onToggleOpen={() => setOpenPage(openPage === flag.page ? null : flag.page)}
+                onToggle={() => void toggle(flag)}
+                texts={texts}
+                seen={seen}
+                reloadTexts={async () => {
+                  const t = await adminListTexts();
+                  setTexts(t as TextRow[]);
+                  await refreshI18n();
+                  setPreviewTick((n) => n + 1);
+                }}
+              />
+            ))}
+          </ul>
+          {openFlag && (
+            <div className="border border-border bg-background min-h-[24rem] overflow-hidden">
+              <div className="flex items-center justify-between border-b border-border px-3 py-2 text-[11px] text-muted-foreground">
+                <span className="font-mono">
+                  {pageHref(openFlag.page) === "/" ? "ravesafe.app" : `ravesafe.app${pageHref(openFlag.page)}`}
+                </span>
+                <span>{openFlag.enabled ? "sichtbar" : "gesperrt"}</span>
+              </div>
+              <iframe
+                key={`${openFlag.page}-${previewTick}`}
+                title={`Vorschau ${openFlag.label}`}
+                src={pageHref(openFlag.page)}
+                className="h-[32rem] w-full bg-background"
+              />
+            </div>
+          )}
+        </div>
       )}
     </div>
   );
@@ -186,9 +233,9 @@ function PageCard({
   }, [texts, seen, prefix, flag.page]);
 
   return (
-    <li className={`rounded-2xl glass p-3 transition-opacity ${flag.enabled ? "" : "opacity-70"}`}>
+    <li className={`border border-border p-3 ${flag.enabled ? "" : "opacity-70"}`}>
       <div className="flex items-center gap-3 flex-wrap">
-        <button onClick={onToggleOpen} className="flex items-center gap-2 flex-1 min-w-0 text-left">
+        <button type="button" onClick={onToggleOpen} className="flex items-center gap-2 flex-1 min-w-0 text-left">
           {isOpen ? (
             <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
           ) : (
@@ -198,53 +245,45 @@ function PageCard({
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-semibold">{flag.label}</span>
               <span
-                className={`text-[10px] uppercase tracking-wider rounded-full px-2 py-0.5 ${
-                  flag.enabled
-                    ? "bg-secondary/20 text-secondary"
-                    : "bg-destructive/20 text-destructive"
+                className={`text-[10px] uppercase tracking-wider px-2 py-0.5 ${
+                  flag.enabled ? "bg-secondary/20 text-secondary" : "bg-destructive/20 text-destructive"
                 }`}
               >
-                {flag.enabled ? "aktiv" : "gesperrt"}
-              </span>
-              <span className="text-[10px] rounded-full bg-muted/40 text-muted-foreground px-2 py-0.5">
-                /{flag.page}
+                {flag.enabled ? "sichtbar" : "gesperrt"}
               </span>
               <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
-                <FileText className="h-3 w-3" /> {merged.length} Texte
+                <FileText className="h-3 w-3" /> {merged.length}
               </span>
             </div>
-            {flag.description && (
-              <p className="text-xs text-muted-foreground mt-0.5">{flag.description}</p>
-            )}
+            {flag.description && <p className="text-xs text-muted-foreground mt-0.5">{flag.description}</p>}
           </div>
         </button>
         <a
           href={pageHref(flag.page)}
           target="_blank"
           rel="noreferrer"
-          className="shrink-0 inline-flex items-center gap-1.5 rounded-full glass px-3 py-1.5 text-xs"
+          className="shrink-0 inline-flex items-center gap-1.5 border border-border px-3 py-1.5 text-xs"
         >
-          <ExternalLink className="h-3.5 w-3.5" /> Ansehen
+          <ExternalLink className="h-3.5 w-3.5" /> Öffnen
         </a>
         <button
+          type="button"
           onClick={onToggle}
-          className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium ${
+          className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium ${
             flag.enabled
-              ? "bg-destructive/15 text-destructive hover:bg-destructive/25"
-              : "bg-secondary/15 text-secondary hover:bg-secondary/25"
+              ? "bg-destructive/15 text-destructive"
+              : "bg-secondary/15 text-secondary"
           }`}
         >
           <Power className="h-3.5 w-3.5" />
-          {flag.enabled ? "Sperren" : "Aktivieren"}
+          {flag.enabled ? "Sperren" : "Freischalten"}
         </button>
       </div>
 
       {isOpen && (
         <div className="mt-3 pt-3 border-t border-border/40 space-y-2">
           {merged.length === 0 ? (
-            <p className="text-xs text-muted-foreground italic">
-              Für diese Seite liegen noch keine Katalog-Texte vor.
-            </p>
+            <p className="text-xs text-muted-foreground">Keine Kurztexte für diese Seite. Lange Texte liegen unter Info-Texte.</p>
           ) : (
             <ul className="space-y-2">
               {merged.map((row) => (
@@ -277,6 +316,7 @@ function TextRowEditor({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(row.value || row.fallback);
   const [busy, setBusy] = useState(false);
+  const title = humanLabel(row.key, row.description);
 
   async function save() {
     setBusy(true);
@@ -299,7 +339,7 @@ function TextRowEditor({
   }
 
   async function reset() {
-    if (!confirm(`Override für "${row.key}" entfernen? Es gilt wieder der Default-Text.`)) return;
+    if (!confirm(`„${title}“ zurücksetzen? Es gilt wieder der Standardtext.`)) return;
     try {
       await adminDeleteText({ data: { key: row.key } });
       await reload();
@@ -309,45 +349,37 @@ function TextRowEditor({
   }
 
   return (
-    <li className="rounded-xl bg-muted/20 p-2.5">
+    <li className="bg-muted/20 p-2.5">
       <div className="flex items-start justify-between gap-2 flex-wrap">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-mono text-[11px]">{row.key}</span>
+            <span className="text-sm font-medium">{title}</span>
             {row.isOverride && (
-              <span className="text-[10px] uppercase tracking-wider rounded-full bg-secondary/20 text-secondary px-2 py-0.5">
-                überschrieben
+              <span className="text-[10px] uppercase tracking-wider bg-secondary/20 text-secondary px-2 py-0.5">
+                geändert
               </span>
             )}
           </div>
-          {row.fallback && !editing && (
-            <p className="mt-1 text-[11px] text-muted-foreground line-clamp-2">
-              <span className="opacity-70">Default:</span> {row.fallback}
-            </p>
-          )}
-          {row.value && !editing && (
-            <p className="mt-1 text-xs text-foreground line-clamp-3">{row.value}</p>
+          {!editing && (
+            <p className="mt-1 text-xs text-foreground/90 line-clamp-3">{row.value || row.fallback}</p>
           )}
         </div>
         <div className="flex items-center gap-1 shrink-0">
           {!editing && (
             <button
+              type="button"
               onClick={() => {
                 setDraft(row.value || row.fallback);
                 setEditing(true);
               }}
-              className="rounded-full px-3 py-1 text-xs glass hover:bg-muted/40"
+              className="border border-border px-3 py-1 text-xs"
             >
               Bearbeiten
             </button>
           )}
           {row.isOverride && !editing && (
-            <button
-              onClick={reset}
-              className="rounded-full px-2 py-1 text-[11px] text-muted-foreground hover:text-destructive"
-              title="Override entfernen"
-            >
-              Reset
+            <button type="button" onClick={() => void reset()} className="px-2 py-1 text-[11px] text-muted-foreground hover:text-destructive">
+              Zurücksetzen
             </button>
           )}
         </div>
@@ -358,20 +390,18 @@ function TextRowEditor({
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             rows={Math.min(8, Math.max(2, draft.split("\n").length))}
-            className="w-full rounded-lg bg-input px-3 py-2 text-sm resize-y"
+            className="w-full border border-border bg-background px-3 py-2 text-sm resize-y outline-none focus:border-primary"
           />
           <div className="flex gap-2">
             <button
-              onClick={save}
+              type="button"
+              onClick={() => void save()}
               disabled={busy}
-              className="inline-flex items-center gap-1.5 rounded-full bg-primary text-primary-foreground px-3 py-1.5 text-xs disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 bg-primary px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.1em] text-primary-foreground disabled:opacity-50"
             >
-              <Save className="h-3.5 w-3.5" /> Speichern
+              <Save className="h-3.5 w-3.5" /> Veröffentlichen
             </button>
-            <button
-              onClick={() => setEditing(false)}
-              className="rounded-full glass px-3 py-1.5 text-xs"
-            >
+            <button type="button" onClick={() => setEditing(false)} className="border border-border px-3 py-1.5 text-xs">
               Abbrechen
             </button>
           </div>
