@@ -65,6 +65,7 @@ import { AdminSubmissionsTab } from "@/components/admin/AdminSubmissionsTab";
 import { AdminAiTab } from "@/components/admin/AdminAiTab";
 import AdminQualityTab from "@/components/admin/AdminQualityTab";
 import { AdminCopilotTab } from "@/components/admin/AdminCopilotTab";
+import { AdminGuidedWorkflow } from "@/components/admin/AdminGuidedWorkflow";
 import { AdminAutoFixAgentTab } from "@/components/admin/AdminAutoFixAgentTab";
 import { AdminKeysTab } from "@/components/admin/AdminKeysTab";
 import { AdminStandardDashboard } from "@/components/admin/AdminStandardDashboard";
@@ -673,7 +674,15 @@ function AdminPage() {
         </div>
 
         {tab === "pages" && <AdminPagesTab />}
-        {tab === "copilot" && <AdminCopilotTab />}
+        {tab === "copilot" &&
+          (viewMode === "standard" ? (
+            <AdminGuidedWorkflow
+              onOpenPro={() => switchViewMode("pro")}
+              onNavigate={(target) => selectTab(target)}
+            />
+          ) : (
+            <AdminCopilotTab />
+          ))}
         {tab === "autofix" && <AdminAutoFixAgentTab />}
         {tab === "info" && <AdminSiteContentTab />}
         {tab === "ai" && <AdminAiTab />}
