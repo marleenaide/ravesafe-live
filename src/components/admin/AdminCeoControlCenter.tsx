@@ -149,7 +149,9 @@ export function AdminCeoControlCenter({
     snapshot.analytics && !snapshot.analytics.authRequired ? snapshot.analytics.current : null;
   const providerCount =
     Number(Boolean(snapshot.ai?.providers.groq)) + Number(Boolean(snapshot.ai?.providers.gateway));
-  const newSubmissions = (snapshot.submissions ?? []).filter((item) => item.status === "new").length;
+  const newSubmissions = (snapshot.submissions ?? []).filter(
+    (item) => item.status === "new",
+  ).length;
   const reviewingSubmissions = (snapshot.submissions ?? []).filter(
     (item) => item.status === "reviewing",
   ).length;
@@ -231,11 +233,8 @@ export function AdminCeoControlCenter({
       });
     }
 
-    return items.sort(
-      (a, b) =>
-        ({ bad: 0, warn: 1, neutral: 2, ok: 3 })[a.tone] -
-        ({ bad: 0, warn: 1, neutral: 2, ok: 3 })[b.tone],
-    );
+    const priority: Record<Tone, number> = { bad: 0, warn: 1, neutral: 2, ok: 3 };
+    return items.sort((a, b) => priority[a.tone] - priority[b.tone]);
   }, [
     analytics,
     loadedOnce,
@@ -442,9 +441,15 @@ export function AdminCeoControlCenter({
             </div>
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
               <Metric label="Gesamt" value={snapshot.history ? nf(snapshot.history.length) : "—"} />
-              <Metric label="Aktiv" value={nf(activeChanges.length)} />
-              <Metric label="Zurückgenommen" value={nf(revertedChanges.length)} />
-              <Metric label="High-Risk protokolliert" value={nf(highRiskChanges.length)} />
+              <Metric label="Aktiv" value={snapshot.history ? nf(activeChanges.length) : "—"} />
+              <Metric
+                label="Zurückgenommen"
+                value={snapshot.history ? nf(revertedChanges.length) : "—"}
+              />
+              <Metric
+                label="High-Risk protokolliert"
+                value={snapshot.history ? nf(highRiskChanges.length) : "—"}
+              />
             </div>
           </section>
 
