@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, Save, RefreshCw, Power, FileText } from "lucide-react";
+import { ChevronDown, ChevronRight, Save, RefreshCw, Power, FileText, ExternalLink } from "lucide-react";
 import {
   adminListFeatureFlags,
   adminToggleFeatureFlag,
@@ -25,6 +25,11 @@ type TextRow = {
   category: string | null;
   updated_at: string;
 };
+
+function pageHref(page: string) {
+  if (!page || page === "index" || page === "home") return "/";
+  return `/${page}`;
+}
 
 export function AdminPagesTab() {
   const [flags, setFlags] = useState<Flag[]>([]);
@@ -73,8 +78,10 @@ export function AdminPagesTab() {
             <strong>An/Aus</strong> – die Seite wird für alle Besucher gesperrt oder freigeschaltet.
           </li>
           <li>
-            <strong>Texte bearbeiten</strong> – alle UI-Texte der Seite werden gelistet, sobald sie
-            einmal aufgerufen wurde.
+            <strong>Texte bearbeiten</strong> – Defaults stehen bereit. Speichern wirkt live.
+          </li>
+          <li>
+            <strong>Ansehen</strong> – öffnet die öffentliche Seite in einem neuen Tab.
           </li>
         </ul>
         <button
@@ -121,8 +128,6 @@ export function AdminPagesTab() {
   );
 }
 
-// ─────────────────────────────────────────────────────────────────────────
-
 function PageCard({
   flag,
   isOpen,
@@ -140,7 +145,6 @@ function PageCard({
   seen: Record<string, string>;
   reloadTexts: () => Promise<void>;
 }) {
-  // Filter texts that belong to this page: prefix `<page>.` or category `<page>`.
   const prefix = `${flag.page}.`;
   const merged = useMemo(() => {
     const map = new Map<
@@ -214,6 +218,14 @@ function PageCard({
             )}
           </div>
         </button>
+        <a
+          href={pageHref(flag.page)}
+          target="_blank"
+          rel="noreferrer"
+          className="shrink-0 inline-flex items-center gap-1.5 rounded-full glass px-3 py-1.5 text-xs"
+        >
+          <ExternalLink className="h-3.5 w-3.5" /> Ansehen
+        </a>
         <button
           onClick={onToggle}
           className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium ${
@@ -231,8 +243,7 @@ function PageCard({
         <div className="mt-3 pt-3 border-t border-border/40 space-y-2">
           {merged.length === 0 ? (
             <p className="text-xs text-muted-foreground italic">
-              Noch keine Texte registriert. Öffne die Seite einmal im Frontend, damit ihre
-              Default-Texte hier erscheinen.
+              Für diese Seite liegen noch keine Katalog-Texte vor.
             </p>
           ) : (
             <ul className="space-y-2">
