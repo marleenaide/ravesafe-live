@@ -55,10 +55,20 @@ export function AdminLastChangeBar() {
       <a href={path} target="_blank" rel="noreferrer" className="underline">
         Seite prüfen
       </a>
-      <a href="https://ravesafe-live.vercel.app" target="_blank" rel="noreferrer" className="underline">
+      <a
+        href="https://ravesafe-live.vercel.app"
+        target="_blank"
+        rel="noreferrer"
+        className="underline"
+      >
         Preview
       </a>
-      <button type="button" onClick={() => void undo()} disabled={busy} className="min-h-10 border border-border px-2 font-semibold disabled:opacity-50">
+      <button
+        type="button"
+        onClick={() => void undo()}
+        disabled={busy}
+        className="min-h-10 border border-border px-2 font-semibold disabled:opacity-50"
+      >
         {busy ? "…" : "Rückgängig"}
       </button>
     </div>

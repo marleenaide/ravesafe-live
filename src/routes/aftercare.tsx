@@ -69,7 +69,10 @@ function AftercarePage() {
   const lead = useSiteText("aftercare_lead", FALLBACK_LEAD);
   return (
     <div className="mx-auto max-w-4xl px-4 py-6 space-y-8">
-      <Link to="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+      <Link
+        to="/"
+        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+      >
         <ArrowLeft className="h-4 w-4" /> zur Startseite
       </Link>
       <div className="flex items-start justify-between gap-3 flex-wrap">
@@ -123,7 +126,9 @@ function AftercarePage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xs uppercase tracking-wider text-muted-foreground">Substanz-spezifisch</h2>
+        <h2 className="text-xs uppercase tracking-wider text-muted-foreground">
+          Substanz-spezifisch
+        </h2>
         <div className="space-y-4">
           {Object.entries(SUBSTANCE_AFTERCARE).map(([id, topics]) => {
             const sub = SUBSTANCES.find((s) => s.id === id);

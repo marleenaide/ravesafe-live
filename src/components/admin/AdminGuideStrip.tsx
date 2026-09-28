@@ -22,7 +22,11 @@ export function AdminGuideStrip() {
           <span className="text-foreground font-medium">Kaputt</span>
           {" → Fehler beheben"}
         </p>
-        <button type="button" onClick={() => setOpen((v) => !v)} className="ml-0 sm:ml-2 mt-1 sm:mt-0 underline text-foreground">
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          className="ml-0 sm:ml-2 mt-1 sm:mt-0 underline text-foreground"
+        >
           {open ? "weniger" : "Zonen, Form, Aufträge"}
         </button>
       </div>

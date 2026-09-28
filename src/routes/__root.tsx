@@ -46,14 +46,20 @@ function NotFoundComponent() {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <span className="tag-label">Fehler 404</span>
-        <h1 className="mt-3 text-5xl font-extrabold tracking-tight text-foreground">Seite nicht gefunden</h1>
+        <h1 className="mt-3 text-5xl font-extrabold tracking-tight text-foreground">
+          Seite nicht gefunden
+        </h1>
         <p className="mt-3 text-sm text-muted-foreground">
           Diese Seite existiert nicht (mehr) oder wurde verschoben. Im Notfall gilt immer:{" "}
           <strong className="text-foreground">112 anrufen</strong>.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           {links.map((l) => (
-            <Link key={l.to} to={l.to} className="inline-flex min-h-11 items-center justify-center border border-border px-4 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary">
+            <Link
+              key={l.to}
+              to={l.to}
+              className="inline-flex min-h-11 items-center justify-center border border-border px-4 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
+            >
               {l.label}
             </Link>
           ))}
@@ -69,11 +75,28 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">This page didn't load</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Something went wrong on our end. You can try refreshing or head back home.</p>
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">
+          This page didn't load
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Something went wrong on our end. You can try refreshing or head back home.
+        </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button onClick={() => { router.invalidate(); reset(); }} className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">Try again</button>
-          <a href="/" className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent">Go home</a>
+          <button
+            onClick={() => {
+              router.invalidate();
+              reset();
+            }}
+            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            Try again
+          </button>
+          <a
+            href="/"
+            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+          >
+            Go home
+          </a>
         </div>
       </div>
     </div>
@@ -86,7 +109,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { title: "RaveSafe — Safer Use, Substanz-Wiki & Mix-Check" },
-      { name: "description", content: "RaveSafe bündelt Substanz-Wiki, Mix-Check, Notfallhilfe und Aftercare — faktenbasierte Harm Reduction für Nächte, die sicher enden." },
+      {
+        name: "description",
+        content:
+          "RaveSafe bündelt Substanz-Wiki, Mix-Check, Notfallhilfe und Aftercare — faktenbasierte Harm Reduction für Nächte, die sicher enden.",
+      },
       { name: "author", content: "RaveSafe" },
       { name: "google-site-verification", content: "w7lClBKNJTXusB-dmHpSZ8x_yTNsxaAUzMzMzIjRRso" },
       { name: "theme-color", content: "#0c0a1c" },
@@ -101,18 +128,47 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:image", content: OG_IMAGE },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { property: "og:image:alt", content: "RaveSafe – Harm Reduction: Substanz-Wiki, Mix-Check, Notfallhilfe" },
+      {
+        property: "og:image:alt",
+        content: "RaveSafe – Harm Reduction: Substanz-Wiki, Mix-Check, Notfallhilfe",
+      },
       { name: "twitter:image", content: OG_IMAGE },
       { property: "og:title", content: "RaveSafe — Safer Use, Substanz-Wiki & Mix-Check" },
       { name: "twitter:title", content: "RaveSafe — Safer Use, Substanz-Wiki & Mix-Check" },
-      { property: "og:description", content: "RaveSafe bündelt Substanz-Wiki, Mix-Check, Notfallhilfe und Aftercare — faktenbasierte Harm Reduction für Nächte, die sicher enden." },
-      { name: "twitter:description", content: "RaveSafe bündelt Substanz-Wiki, Mix-Check, Notfallhilfe und Aftercare — faktenbasierte Harm Reduction für Nächte, die sicher enden." },
+      {
+        property: "og:description",
+        content:
+          "RaveSafe bündelt Substanz-Wiki, Mix-Check, Notfallhilfe und Aftercare — faktenbasierte Harm Reduction für Nächte, die sicher enden.",
+      },
+      {
+        name: "twitter:description",
+        content:
+          "RaveSafe bündelt Substanz-Wiki, Mix-Check, Notfallhilfe und Aftercare — faktenbasierte Harm Reduction für Nächte, die sicher enden.",
+      },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "preload", href: "/fonts/manrope-latin-v20.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
-      { rel: "preload", href: "/fonts/archivo-latin-v25.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
-      { rel: "preload", href: logo64Webp, as: "image", type: "image/webp", imageSrcSet: `${logo64Webp} 1x, ${logo128Webp} 2x` },
+      {
+        rel: "preload",
+        href: "/fonts/manrope-latin-v20.woff2",
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        href: "/fonts/archivo-latin-v25.woff2",
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        href: logo64Webp,
+        as: "image",
+        type: "image/webp",
+        imageSrcSet: `${logo64Webp} 1x, ${logo128Webp} 2x`,
+      },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
       { rel: "icon", type: "image/png", sizes: "64x64", href: "/favicon.png" },
@@ -125,8 +181,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@graph": [
-            { "@type": "WebSite", name: "RaveSafe", url: "https://ravesafe.app", inLanguage: "de", description: "Harm-Reduction-Begleiter: Substanz-Wiki, Mix-Check, Notfallhilfe und KI-Coach. Protokoll und Profil bleiben im Browser gespeichert." },
-            { "@type": "Organization", name: "RaveSafe", url: "https://ravesafe.app", logo: "https://ravesafe.app/icon-512.png", image: OG_IMAGE },
+            {
+              "@type": "WebSite",
+              name: "RaveSafe",
+              url: "https://ravesafe.app",
+              inLanguage: "de",
+              description:
+                "Harm-Reduction-Begleiter: Substanz-Wiki, Mix-Check, Notfallhilfe und KI-Coach. Protokoll und Profil bleiben im Browser gespeichert.",
+            },
+            {
+              "@type": "Organization",
+              name: "RaveSafe",
+              url: "https://ravesafe.app",
+              logo: "https://ravesafe.app/icon-512.png",
+              image: OG_IMAGE,
+            },
           ],
         }),
       },

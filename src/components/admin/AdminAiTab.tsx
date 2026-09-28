@@ -195,7 +195,11 @@ export function AdminAiTab() {
         {updatedAt ? ` · zuletzt ${new Date(updatedAt).toLocaleString("de-DE")}` : ""}
       </p>
 
-      {err && <p className="border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">{err}</p>}
+      {err && (
+        <p className="border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
+          {err}
+        </p>
+      )}
       {msg && <p className="border border-primary/30 bg-primary/10 p-3 text-xs">{msg}</p>}
 
       <section className="border border-border p-3 space-y-3">
@@ -245,7 +249,11 @@ export function AdminAiTab() {
 
       <section className="border border-border p-3 space-y-3">
         <h3 className="text-sm font-semibold">Modell</h3>
-        <select value={s.model} onChange={(e) => set("model", e.target.value)} className="w-full border border-border bg-background px-3 py-2 text-sm">
+        <select
+          value={s.model}
+          onChange={(e) => set("model", e.target.value)}
+          className="w-full border border-border bg-background px-3 py-2 text-sm"
+        >
           <optgroup label="Kostenfrei (Groq)">
             {FREE_GROQ_MODELS.map((m) => (
               <option key={m.id} value={m.id}>
@@ -259,7 +267,11 @@ export function AdminAiTab() {
         </p>
         <div>
           <label className="text-xs font-medium">Reserve, falls das erste Modell ausfällt</label>
-          <select value={s.fallback_model} onChange={(e) => set("fallback_model", e.target.value)} className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm">
+          <select
+            value={s.fallback_model}
+            onChange={(e) => set("fallback_model", e.target.value)}
+            className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm"
+          >
             {!GEMINI_FREE_CHAT_MODELS.includes(s.fallback_model) && (
               <option value={s.fallback_model}>Automatisch</option>
             )}
@@ -272,7 +284,11 @@ export function AdminAiTab() {
         </div>
         <div>
           <label className="text-xs font-medium">Reihenfolge</label>
-          <select value={s.provider} onChange={(e) => set("provider", e.target.value as AiSettings["provider"])} className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm">
+          <select
+            value={s.provider}
+            onChange={(e) => set("provider", e.target.value as AiSettings["provider"])}
+            className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm"
+          >
             <option value="auto">Automatisch</option>
             <option value="groq">Groq zuerst</option>
             <option value="gateway">Gemini zuerst</option>
@@ -284,47 +300,102 @@ export function AdminAiTab() {
         <h3 className="text-sm font-semibold">Ton und Grenzen</h3>
         <div>
           <label className="text-xs font-medium">Antworttiefe</label>
-          <select value={s.answer_style} onChange={(e) => set("answer_style", e.target.value as AiSettings["answer_style"])} className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm">
+          <select
+            value={s.answer_style}
+            onChange={(e) => set("answer_style", e.target.value as AiSettings["answer_style"])}
+            className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm"
+          >
             <option value="einfach">Kurz</option>
             <option value="normal">Normal</option>
             <option value="experte">Ausführlich</option>
           </select>
         </div>
         <div>
-          <label className="text-xs font-medium">Kreativität ({s.temperature.toFixed(2)}) — niedrig = nüchterner</label>
-          <input type="range" min={0} max={1.2} step={0.05} value={s.temperature} onChange={(e) => set("temperature", Number(e.target.value))} className="mt-1 w-full" />
+          <label className="text-xs font-medium">
+            Kreativität ({s.temperature.toFixed(2)}) — niedrig = nüchterner
+          </label>
+          <input
+            type="range"
+            min={0}
+            max={1.2}
+            step={0.05}
+            value={s.temperature}
+            onChange={(e) => set("temperature", Number(e.target.value))}
+            className="mt-1 w-full"
+          />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="text-xs font-medium">Nachrichten pro Chat</label>
-            <input type="number" min={2} max={200} value={s.max_messages} onChange={(e) => set("max_messages", Number(e.target.value))} className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm" />
+            <input
+              type="number"
+              min={2}
+              max={200}
+              value={s.max_messages}
+              onChange={(e) => set("max_messages", Number(e.target.value))}
+              className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm"
+            />
           </div>
           <div>
             <label className="text-xs font-medium">Anfragen pro Minute</label>
-            <input type="number" min={1} max={120} value={s.rate_limit_per_min} onChange={(e) => set("rate_limit_per_min", Number(e.target.value))} className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm" />
+            <input
+              type="number"
+              min={1}
+              max={120}
+              value={s.rate_limit_per_min}
+              onChange={(e) => set("rate_limit_per_min", Number(e.target.value))}
+              className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm"
+            />
           </div>
         </div>
         <div>
           <label className="text-xs font-medium">Eigene Regeln</label>
-          <textarea rows={4} placeholder="z. B. Immer auf den Mix-Check verlinken." value={s.extra_rules} onChange={(e) => set("extra_rules", e.target.value)} className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm" />
+          <textarea
+            rows={4}
+            placeholder="z. B. Immer auf den Mix-Check verlinken."
+            value={s.extra_rules}
+            onChange={(e) => set("extra_rules", e.target.value)}
+            className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm"
+          />
         </div>
         <div>
           <label className="text-xs font-medium">Gesperrte Themen (eine Zeile pro Thema)</label>
-          <textarea rows={3} placeholder={"Beschaffung / Bezugsquellen\nSynthese-Anleitungen\nRechtsberatung"} value={s.blocked_topics} onChange={(e) => set("blocked_topics", e.target.value)} className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm" />
+          <textarea
+            rows={3}
+            placeholder={"Beschaffung / Bezugsquellen\nSynthese-Anleitungen\nRechtsberatung"}
+            value={s.blocked_topics}
+            onChange={(e) => set("blocked_topics", e.target.value)}
+            className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm"
+          />
         </div>
       </section>
 
       <div className="flex flex-wrap gap-2">
-        <button onClick={() => void save()} disabled={busy} className="inline-flex items-center gap-2 bg-primary px-4 py-2 text-xs font-semibold uppercase tracking-[0.1em] text-primary-foreground disabled:opacity-50">
+        <button
+          onClick={() => void save()}
+          disabled={busy}
+          className="inline-flex items-center gap-2 bg-primary px-4 py-2 text-xs font-semibold uppercase tracking-[0.1em] text-primary-foreground disabled:opacity-50"
+        >
           <Save className="h-3.5 w-3.5" /> Veröffentlichen
         </button>
-        <button onClick={() => void test()} disabled={busy} className="inline-flex items-center gap-2 border border-border px-4 py-2 text-xs disabled:opacity-50">
+        <button
+          onClick={() => void test()}
+          disabled={busy}
+          className="inline-flex items-center gap-2 border border-border px-4 py-2 text-xs disabled:opacity-50"
+        >
           <Bot className="h-3.5 w-3.5" /> Testen
         </button>
-        <button onClick={() => void load()} className="inline-flex items-center gap-2 px-3 py-2 text-xs text-muted-foreground">
+        <button
+          onClick={() => void load()}
+          className="inline-flex items-center gap-2 px-3 py-2 text-xs text-muted-foreground"
+        >
           <RefreshCw className="h-3.5 w-3.5" /> Neu laden
         </button>
-        <button onClick={() => void reset()} disabled={busy} className="inline-flex items-center gap-2 px-3 py-2 text-xs text-muted-foreground disabled:opacity-50">
+        <button
+          onClick={() => void reset()}
+          disabled={busy}
+          className="inline-flex items-center gap-2 px-3 py-2 text-xs text-muted-foreground disabled:opacity-50"
+        >
           Zurücksetzen
         </button>
       </div>
