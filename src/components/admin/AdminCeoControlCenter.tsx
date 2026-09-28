@@ -328,26 +328,24 @@ export function AdminCeoControlCenter({
         ) : (
           <div className="mt-2 grid gap-2">
             {visibleAttention.slice(0, variant === "compact" ? 3 : 6).map((item, index) => (
-                <div
-                  key={`${item.text}-${index}`}
-                  className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2 first:border-t-0 first:pt-0"
-                >
-                  <div className="flex min-w-0 items-start gap-2 text-xs">
-                    <span
-                      className={`mt-1 h-2 w-2 shrink-0 rounded-full ${DOT_CLASS[item.tone]}`}
-                    />
-                    <span>{item.text}</span>
-                  </div>
-                  {item.action && item.actionLabel ? (
-                    <button
-                      type="button"
-                      onClick={() => onAction(item.action!)}
-                      className="min-h-9 border border-border px-2 text-[11px] font-semibold"
-                    >
-                      {item.actionLabel}
-                    </button>
-                  ) : null}
+              <div
+                key={`${item.text}-${index}`}
+                className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2 first:border-t-0 first:pt-0"
+              >
+                <div className="flex min-w-0 items-start gap-2 text-xs">
+                  <span className={`mt-1 h-2 w-2 shrink-0 rounded-full ${DOT_CLASS[item.tone]}`} />
+                  <span>{item.text}</span>
                 </div>
+                {item.action && item.actionLabel ? (
+                  <button
+                    type="button"
+                    onClick={() => onAction(item.action!)}
+                    className="min-h-9 border border-border px-2 text-[11px] font-semibold"
+                  >
+                    {item.actionLabel}
+                  </button>
+                ) : null}
+              </div>
               ))}
           </div>
         )}
