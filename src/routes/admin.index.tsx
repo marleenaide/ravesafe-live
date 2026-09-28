@@ -65,7 +65,10 @@ import { AdminSubmissionsTab } from "@/components/admin/AdminSubmissionsTab";
 import { AdminAiTab } from "@/components/admin/AdminAiTab";
 import AdminQualityTab from "@/components/admin/AdminQualityTab";
 import { AdminCopilotTab } from "@/components/admin/AdminCopilotTab";
-import { AdminGuidedWorkflow } from "@/components/admin/AdminGuidedWorkflow";
+import {
+  AdminGuidedWorkflow,
+  type GuidedPresetId,
+} from "@/components/admin/AdminGuidedWorkflow";
 import { AdminAutoFixAgentTab } from "@/components/admin/AdminAutoFixAgentTab";
 import { AdminKeysTab } from "@/components/admin/AdminKeysTab";
 import { AdminStandardDashboard } from "@/components/admin/AdminStandardDashboard";
@@ -155,8 +158,8 @@ const VIEW_MODE_KEY = "ravesave_admin_view_mode";
 type AdminViewMode = "standard" | "pro";
 
 const PRIMARY_TAB_IDS: Tab[] = ["info", "ai", "copilot"];
-const STANDARD_SECONDARY_TABS: Tab[] = ["pages", "posts", "submissions", "stats", "sessions"];
-const STANDARD_ALLOWED_TABS = new Set<Tab>([...PRIMARY_TAB_IDS, ...STANDARD_SECONDARY_TABS]);
+const STANDARD_SECONDARY_TABS: Tab[] = ["posts", "submissions", "stats", "sessions"];
+const STANDARD_ALLOWED_TABS = new Set<Tab>(["copilot", ...STANDARD_SECONDARY_TABS]);
 
 type TabItem = { id: Tab; label: string; desc: string; icon: LucideIcon; keywords?: string };
 
@@ -296,6 +299,8 @@ function AdminPage() {
     () => (readLs(VIEW_MODE_KEY) as AdminViewMode | null) ?? "standard",
   );
   const [modeNotice, setModeNotice] = useState("");
+  const [standardWorkflowPreset, setStandardWorkflowPreset] =
+    useState<GuidedPresetId>("text");
 
   const active = ALL_TABS.find((t) => t.id === tab) ?? ALL_TABS[0]!;
   const ActiveIcon = active.icon;
@@ -326,6 +331,11 @@ function AdminPage() {
     setQuery("");
   }
 
+  function openStandardWorkflow(preset: GuidedPresetId) {
+    setStandardWorkflowPreset(preset);
+    selectTab("copilot");
+  }
+
   function switchViewMode(next: AdminViewMode) {
     if (next === viewMode) return;
     if (
@@ -346,13 +356,15 @@ function AdminPage() {
     );
 
     if (next === "standard" && !STANDARD_ALLOWED_TABS.has(tab)) {
-      selectTab("info");
+      setStandardWorkflowPreset("text");
+      selectTab("copilot");
     }
   }
 
   useEffect(() => {
     if (viewMode === "standard" && !STANDARD_ALLOWED_TABS.has(tab)) {
-      selectTab("info");
+      setStandardWorkflowPreset("text");
+      selectTab("copilot");
     }
     // Normalisiert nur eine zuvor im Profi-Modus gespeicherte Registerkarte.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -532,7 +544,11 @@ function AdminPage() {
       </div>
 
       {viewMode === "standard" ? (
-        <AdminStandardDashboard onSelect={selectTab} onOpenPro={() => switchViewMode("pro")} />
+        <AdminStandardDashboard
+          onSelect={selectTab}
+          onWorkflow={openStandardWorkflow}
+          onOpenPro={() => switchViewMode("pro")}
+        />
       ) : null}
 
       <nav
@@ -677,6 +693,8 @@ function AdminPage() {
         {tab === "copilot" &&
           (viewMode === "standard" ? (
             <AdminGuidedWorkflow
+              key={standardWorkflowPreset}
+              initialPreset={standardWorkflowPreset}
               onOpenPro={() => switchViewMode("pro")}
               onNavigate={(target) => selectTab(target)}
             />
