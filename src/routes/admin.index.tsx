@@ -67,6 +67,7 @@ import AdminQualityTab from "@/components/admin/AdminQualityTab";
 import { AdminCopilotTab } from "@/components/admin/AdminCopilotTab";
 import { AdminAutoFixAgentTab } from "@/components/admin/AdminAutoFixAgentTab";
 import { AdminKeysTab } from "@/components/admin/AdminKeysTab";
+import { AdminStandardDashboard } from "@/components/admin/AdminStandardDashboard";
 import { supabase } from "@/integrations/supabase/client";
 import { adminMagicExchange } from "@/lib/adminMagic.functions";
 import { ADMIN_MAGIC_EMAIL } from "@/lib/adminMagic.constants";
@@ -528,6 +529,13 @@ function AdminPage() {
           {modeNotice ? <p className="mt-1 text-[11px] text-primary">{modeNotice}</p> : null}
         </div>
       </div>
+
+      {viewMode === "standard" ? (
+        <AdminStandardDashboard
+          onSelect={selectTab}
+          onOpenPro={() => switchViewMode("pro")}
+        />
+      ) : null}
 
       <nav
         className="relative z-40 overflow-visible border border-border bg-background/95 backdrop-blur-md"
