@@ -150,7 +150,10 @@ export function AdminDesignStudioTab() {
     setError(null);
     try {
       const pr = await designStudioOpenPr({
-        data: { branch: review.branch, title: proposal?.message || prompt.slice(0, 60) || "Admin-Auftrag" },
+        data: {
+          branch: review.branch,
+          title: proposal?.message || prompt.slice(0, 60) || "Admin-Auftrag",
+        },
       });
       setReview({ ...review, prNumber: pr.number, prUrl: pr.url });
       setOk(`Freigabe-PR #${pr.number} offen. Preview prüfen, dann Live.`);
@@ -209,8 +212,8 @@ export function AdminDesignStudioTab() {
       <header className="space-y-2 border border-border p-3">
         <h2 className="text-base font-semibold">Auftrag</h2>
         <p className="text-xs text-muted-foreground">
-          Satz schreiben → Vorschlag lesen → Vorschau-Branch → Freigabe → erst dann Live. Nie still auf
-          main.
+          Satz schreiben → Vorschlag lesen → Vorschau-Branch → Freigabe → erst dann Live. Nie still
+          auf main.
         </p>
         <div className="flex flex-wrap gap-2 text-[11px]">
           <span className={githubReady ? "text-secondary" : "text-amber-400"}>
@@ -224,7 +227,9 @@ export function AdminDesignStudioTab() {
 
       <div className="grid gap-3 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
         <aside className="border border-border p-3 space-y-2">
-          <p className="text-[11px] text-muted-foreground">Datei (Notfall und Akut sind gesperrt)</p>
+          <p className="text-[11px] text-muted-foreground">
+            Datei (Notfall und Akut sind gesperrt)
+          </p>
           <div className="flex flex-wrap gap-1.5">
             {START_PATHS.map((p) => (
               <button
@@ -259,7 +264,9 @@ export function AdminDesignStudioTab() {
 
         <section className="space-y-3">
           <div className="border border-border p-3 space-y-2">
-            <p className="text-[11px] text-muted-foreground">{selected || "Zuerst eine Datei wählen"}</p>
+            <p className="text-[11px] text-muted-foreground">
+              {selected || "Zuerst eine Datei wählen"}
+            </p>
             <textarea
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
@@ -292,7 +299,8 @@ export function AdminDesignStudioTab() {
                 <span className="font-semibold">Verstanden:</span> {prompt}
               </p>
               <p>
-                <span className="font-semibold">Vorschlag:</span> {proposal.path} — {proposal.reason}
+                <span className="font-semibold">Vorschlag:</span> {proposal.path} —{" "}
+                {proposal.reason}
               </p>
               <p className="text-amber-400">
                 <span className="font-semibold text-foreground">Du musst:</span> Diff lesen, dann
@@ -302,13 +310,19 @@ export function AdminDesignStudioTab() {
                 {changed.map((row, i) => (
                   <div
                     key={i}
-                    className={row.kind === "add" ? "bg-emerald-500/10 text-emerald-300" : "bg-red-500/10 text-red-300"}
+                    className={
+                      row.kind === "add"
+                        ? "bg-emerald-500/10 text-emerald-300"
+                        : "bg-red-500/10 text-red-300"
+                    }
                   >
                     {row.kind === "add" ? "+ " : "- "}
                     {row.text}
                   </div>
                 ))}
-                {changed.length === 0 && <p className="text-muted-foreground">Kein sichtbarer Diff.</p>}
+                {changed.length === 0 && (
+                  <p className="text-muted-foreground">Kein sichtbarer Diff.</p>
+                )}
               </div>
             </div>
           )}
@@ -320,7 +334,12 @@ export function AdminDesignStudioTab() {
                 <a href={review.compareUrl} target="_blank" rel="noreferrer" className="underline">
                   Diff auf GitHub
                 </a>
-                <a href="https://ravesafe-live.vercel.app" target="_blank" rel="noreferrer" className="underline">
+                <a
+                  href="https://ravesafe-live.vercel.app"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline"
+                >
                   Preview-Umgebung
                 </a>
                 {review.prUrl && (
@@ -365,12 +384,18 @@ export function AdminDesignStudioTab() {
             </div>
           )}
 
-          {error && <p className="border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
+          {error && (
+            <p className="border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+              {error}
+            </p>
+          )}
           {ok && <p className="border border-border p-3 text-sm">{ok}</p>}
 
           {source && (
             <details className="border border-border p-3">
-              <summary className="cursor-pointer text-xs text-muted-foreground">Aktuelle Datei</summary>
+              <summary className="cursor-pointer text-xs text-muted-foreground">
+                Aktuelle Datei
+              </summary>
               <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap text-[11px] text-muted-foreground">
                 {source}
               </pre>

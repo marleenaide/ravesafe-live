@@ -1,7 +1,7 @@
 import { useRouterState } from "@tanstack/react-router";
 import { useSiteOverride } from "@/lib/useSiteText";
 
-const MAP: Record<string, { lead: string; extra?: string } > = {
+const MAP: Record<string, { lead: string; extra?: string }> = {
   "/chat": { lead: "ai_info" },
   "/mix": { lead: "mix_lead", extra: "mix_warn" },
   "/notfall": { lead: "notfall_lead", extra: "notfall_extra" },

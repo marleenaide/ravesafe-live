@@ -283,6 +283,7 @@ function AdminPage() {
   const [query, setQuery] = useState("");
 
   const active = ALL_TABS.find((t) => t.id === tab) ?? ALL_TABS[0]!;
+  const ActiveIcon = active.icon;
 
   const visibleGroups = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -398,7 +399,9 @@ function AdminPage() {
       <header className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">RaveSafe Admin</h1>
-          <p className="text-xs text-muted-foreground">Seite ändern · Marleen · Fehler beheben + Auftrag</p>
+          <p className="text-xs text-muted-foreground">
+            Seite ändern · Marleen · Fehler beheben + Auftrag
+          </p>
         </div>
         <div className="flex items-center gap-2">
           <AdminLiveBadge onShowSessions={() => selectTab("sessions")} />
@@ -419,35 +422,115 @@ function AdminPage() {
         </div>
       </header>
 
-      <nav className="border border-border bg-background/95 backdrop-blur-md" aria-label="Admin-Hauptnavigation">
+      <nav
+        className="border border-border bg-background/95 backdrop-blur-md"
+        aria-label="Admin-Hauptnavigation"
+      >
         <div className="grid gap-2 p-3 sm:grid-cols-4">
-          {([
-            ["info", "Seite ändern", "Texte und Inhalte für Besucher", FileText],
-            ["ai", "Marleen", "Öffentliche Besucher-KI", Bot],
-            ["copilot", "Fehler beheben + Auftrag", "Prüfen, ändern, Preview und Release", Sparkles],
-          ] as [Tab, string, string, LucideIcon][]).map(([id, label, desc, Icon]) => (
-            <button key={id} type="button" onClick={() => selectTab(id)} aria-current={tab === id ? "page" : undefined}
-              className={"flex min-h-12 items-center gap-3 border p-3 text-left transition-colors sm:min-h-20 sm:flex-col sm:items-start sm:justify-center " + (tab === id ? "border-primary bg-primary/10" : "border-border hover:border-primary/50 hover:bg-muted/40")}>
-              <Icon className={"h-5 w-5 shrink-0 " + (tab === id ? "text-primary" : "text-muted-foreground")} />
-              <span className="min-w-0"><span className="block text-sm font-semibold">{label}</span><span className="block text-[11px] text-muted-foreground">{desc}</span></span>
+          {(
+            [
+              ["info", "Seite ändern", "Texte und Inhalte für Besucher", FileText],
+              ["ai", "Marleen", "Öffentliche Besucher-KI", Bot],
+              [
+                "copilot",
+                "Fehler beheben + Auftrag",
+                "Prüfen, ändern, Preview und Release",
+                Sparkles,
+              ],
+            ] as [Tab, string, string, LucideIcon][]
+          ).map(([id, label, desc, Icon]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => selectTab(id)}
+              aria-current={tab === id ? "page" : undefined}
+              className={
+                "flex min-h-12 items-center gap-3 border p-3 text-left transition-colors sm:min-h-20 sm:flex-col sm:items-start sm:justify-center " +
+                (tab === id
+                  ? "border-primary bg-primary/10"
+                  : "border-border hover:border-primary/50 hover:bg-muted/40")
+              }
+            >
+              <Icon
+                className={
+                  "h-5 w-5 shrink-0 " + (tab === id ? "text-primary" : "text-muted-foreground")
+                }
+              />
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold">{label}</span>
+                <span className="block text-[11px] text-muted-foreground">{desc}</span>
+              </span>
             </button>
           ))}
           <details className="border border-border">
-            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-3 text-sm font-semibold sm:min-h-20 sm:items-start sm:pt-4">Mehr<ChevronDown className="h-4 w-4 text-muted-foreground" /></summary>
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-3 text-sm font-semibold sm:min-h-20 sm:items-start sm:pt-4">
+              Mehr
+              <ChevronDown className="h-4 w-4 text-muted-foreground" />
+            </summary>
             <div className="border-t border-border p-2 sm:absolute sm:z-30 sm:w-64 sm:bg-background sm:shadow-xl">
               <div className="grid gap-1">
                 {ALL_TABS.filter((t) => !["info", "ai", "copilot"].includes(t.id)).map((t) => {
                   const Icon = t.icon;
-                  return <button key={t.id} type="button" onClick={() => selectTab(t.id)} className={"flex min-h-10 items-center gap-2 border px-2.5 text-left text-xs " + (tab === t.id ? "border-primary bg-primary/10 text-foreground" : "border-transparent text-muted-foreground hover:border-border hover:text-foreground")}><Icon className="h-3.5 w-3.5 shrink-0" /><span>{t.label}</span></button>;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => selectTab(t.id)}
+                      className={
+                        "flex min-h-10 items-center gap-2 border px-2.5 text-left text-xs " +
+                        (tab === t.id
+                          ? "border-primary bg-primary/10 text-foreground"
+                          : "border-transparent text-muted-foreground hover:border-border hover:text-foreground")
+                      }
+                    >
+                      <Icon className="h-3.5 w-3.5 shrink-0" />
+                      <span>{t.label}</span>
+                    </button>
+                  );
                 })}
               </div>
               <div className="mt-2 border-t border-border pt-2">
                 <div className="relative">
                   <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-                  <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Bereich suchen …" aria-label="Admin-Bereich suchen" className="min-h-10 w-full border border-border bg-background py-2 pl-8 pr-8 text-xs outline-none focus:border-primary" />
-                  {query ? <button type="button" onClick={() => setQuery("")} aria-label="Suche leeren" className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground"><X className="h-3.5 w-3.5" /></button> : null}
+                  <input
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Bereich suchen …"
+                    aria-label="Admin-Bereich suchen"
+                    className="min-h-10 w-full border border-border bg-background py-2 pl-8 pr-8 text-xs outline-none focus:border-primary"
+                  />
+                  {query ? (
+                    <button
+                      type="button"
+                      onClick={() => setQuery("")}
+                      aria-label="Suche leeren"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  ) : null}
                 </div>
-                {query ? <div className="mt-2 space-y-2">{visibleGroups.map((g) => <div key={g.group}><span className="tag-label">{g.group}</span><div className="grid gap-1">{g.items.map((t) => <button key={t.id} type="button" onClick={() => selectTab(t.id)} className="min-h-10 border border-border px-2 text-left text-xs hover:border-primary/50">{t.label}</button>)}</div></div>)}</div> : null}
+                {query ? (
+                  <div className="mt-2 space-y-2">
+                    {visibleGroups.map((g) => (
+                      <div key={g.group}>
+                        <span className="tag-label">{g.group}</span>
+                        <div className="grid gap-1">
+                          {g.items.map((t) => (
+                            <button
+                              key={t.id}
+                              type="button"
+                              onClick={() => selectTab(t.id)}
+                              className="min-h-10 border border-border px-2 text-left text-xs hover:border-primary/50"
+                            >
+                              {t.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
               </div>
             </div>
           </details>

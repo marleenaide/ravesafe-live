@@ -551,19 +551,54 @@ export function AdminCopilotTab() {
           ))}
         </div>
         <div className="flex flex-wrap gap-1.5">
-          {([
-            ["auftrag", "Auftrag"], ["quality", "Prüfen"], ["verlauf", "Verlauf"],
-          ] as [Mode, string][]).map(([id, label]) => (
-            <button key={id} type="button" onClick={() => setMode(id)} aria-current={mode === id ? "page" : undefined}
-              className={"inline-flex min-h-10 items-center rounded-full px-3 text-[11px] " + (mode === id ? "bg-primary text-primary-foreground" : "glass text-muted-foreground")}>{label}</button>
+          {(
+            [
+              ["auftrag", "Auftrag"],
+              ["quality", "Prüfen"],
+              ["verlauf", "Verlauf"],
+            ] as [Mode, string][]
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setMode(id)}
+              aria-current={mode === id ? "page" : undefined}
+              className={
+                "inline-flex min-h-10 items-center rounded-full px-3 text-[11px] " +
+                (mode === id ? "bg-primary text-primary-foreground" : "glass text-muted-foreground")
+              }
+            >
+              {label}
+            </button>
           ))}
           <details>
-            <summary className="flex min-h-10 cursor-pointer list-none items-center rounded-full glass px-3 text-[11px] text-muted-foreground">Mehr</summary>
+            <summary className="flex min-h-10 cursor-pointer list-none items-center rounded-full glass px-3 text-[11px] text-muted-foreground">
+              Mehr
+            </summary>
             <div className="mt-1 grid gap-1 rounded-xl border border-border bg-background p-2 sm:absolute sm:z-20 sm:w-64">
-              {([
-                ["analyse", "Analyse"], ["coding", "Code"], ["design", "Design"], ["settings", "KI-Regeln"], ["diagnose", "Diagnose"], ["training", "Training"],
-              ] as [Mode, string][]).map(([id, label]) => (
-                <button key={id} type="button" onClick={() => setMode(id)} className={"min-h-10 px-3 text-left text-[11px] " + (mode === id ? "bg-primary/10 text-foreground" : "text-muted-foreground hover:bg-muted/40")}>{label}</button>
+              {(
+                [
+                  ["analyse", "Analyse"],
+                  ["coding", "Code"],
+                  ["design", "Design"],
+                  ["settings", "KI-Regeln"],
+                  ["diagnose", "Diagnose"],
+                  ["training", "Training"],
+                ] as [Mode, string][]
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setMode(id)}
+                  className={
+                    "min-h-10 px-3 text-left text-[11px] " +
+                    (mode === id
+                      ? "bg-primary/10 text-foreground"
+                      : "text-muted-foreground hover:bg-muted/40")
+                  }
+                >
+                  {label}
+                </button>
               ))}
             </div>
           </details>

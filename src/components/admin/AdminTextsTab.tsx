@@ -140,8 +140,8 @@ export function AdminTextsTab() {
       <div className="border border-border bg-muted/10 p-4 space-y-3">
         <p className="text-sm font-semibold">Kurze Texte</p>
         <p className="text-xs text-muted-foreground">
-          Hier nur Buttons und kurze Labels. Lange Absätze stehen unter <strong>Lange Texte</strong>.
-          Ein leeres Feld = Standard aus der App.
+          Hier nur Buttons und kurze Labels. Lange Absätze stehen unter <strong>Lange Texte</strong>
+          . Ein leeres Feld = Standard aus der App.
         </p>
         <div className="flex items-center gap-2 flex-wrap">
           <div className="relative flex-1 min-w-[200px]">
@@ -153,11 +153,18 @@ export function AdminTextsTab() {
               className="w-full rounded-lg bg-input pl-9 pr-3 py-2 text-sm"
             />
           </div>
-          <button onClick={() => load()} className="inline-flex items-center gap-1.5 rounded-full glass px-3 py-1.5 text-xs">
+          <button
+            onClick={() => load()}
+            className="inline-flex items-center gap-1.5 rounded-full glass px-3 py-1.5 text-xs"
+          >
             <RefreshCw className="h-3.5 w-3.5" /> Neu laden
           </button>
         </div>
-        <button type="button" onClick={() => setShowAdvanced((v) => !v)} className="text-xs text-muted-foreground underline">
+        <button
+          type="button"
+          onClick={() => setShowAdvanced((v) => !v)}
+          className="text-xs text-muted-foreground underline"
+        >
           {showAdvanced ? "Technik ausblenden" : "Technik: neuen Schlüssel anlegen"}
         </button>
         {showAdvanced && (
@@ -168,7 +175,11 @@ export function AdminTextsTab() {
               placeholder="neuer.key.name"
               className="flex-1 rounded-lg bg-input px-3 py-2 text-xs font-mono"
             />
-            <button onClick={addNew} disabled={!newKey} className="inline-flex items-center gap-1.5 rounded-full bg-primary text-primary-foreground px-3 py-1.5 text-xs disabled:opacity-50">
+            <button
+              onClick={addNew}
+              disabled={!newKey}
+              className="inline-flex items-center gap-1.5 rounded-full bg-primary text-primary-foreground px-3 py-1.5 text-xs disabled:opacity-50"
+            >
               <Plus className="h-3.5 w-3.5" /> Anlegen
             </button>
           </div>
@@ -176,7 +187,9 @@ export function AdminTextsTab() {
       </div>
 
       {err && (
-        <div className="rounded-2xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">{err}</div>
+        <div className="rounded-2xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
+          {err}
+        </div>
       )}
 
       {loading ? (
@@ -196,10 +209,14 @@ export function AdminTextsTab() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-mono text-xs">{r.key}</span>
                       {r.isOverride && (
-                        <span className="text-[10px] uppercase tracking-wider rounded-full bg-secondary/20 text-secondary px-2 py-0.5">geändert</span>
+                        <span className="text-[10px] uppercase tracking-wider rounded-full bg-secondary/20 text-secondary px-2 py-0.5">
+                          geändert
+                        </span>
                       )}
                       {longish && (
-                        <span className="text-[10px] uppercase tracking-wider rounded-full bg-amber-500/15 text-amber-300 px-2 py-0.5">eher Lange Texte</span>
+                        <span className="text-[10px] uppercase tracking-wider rounded-full bg-amber-500/15 text-amber-300 px-2 py-0.5">
+                          eher Lange Texte
+                        </span>
                       )}
                     </div>
                     {r.fallback && (
@@ -207,16 +224,25 @@ export function AdminTextsTab() {
                         <span className="opacity-70">Standard:</span> {r.fallback}
                       </p>
                     )}
-                    {r.value && <p className="mt-1 text-xs text-foreground line-clamp-3">{r.value}</p>}
+                    {r.value && (
+                      <p className="mt-1 text-xs text-foreground line-clamp-3">{r.value}</p>
+                    )}
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
                     {editing !== r.key && (
-                      <button onClick={() => startEdit(r)} className="rounded-full px-3 py-1 text-xs glass hover:bg-muted/40">
+                      <button
+                        onClick={() => startEdit(r)}
+                        className="rounded-full px-3 py-1 text-xs glass hover:bg-muted/40"
+                      >
                         Bearbeiten
                       </button>
                     )}
                     {r.isOverride && (
-                      <button onClick={() => remove(r.key)} className="rounded-full p-1.5 text-muted-foreground hover:text-destructive" aria-label="Eigene Version entfernen">
+                      <button
+                        onClick={() => remove(r.key)}
+                        className="rounded-full p-1.5 text-muted-foreground hover:text-destructive"
+                        aria-label="Eigene Version entfernen"
+                      >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     )}
@@ -231,10 +257,19 @@ export function AdminTextsTab() {
                       className="w-full rounded-lg bg-input px-3 py-2 text-sm resize-y"
                     />
                     <div className="flex gap-2">
-                      <button onClick={() => save(r.key)} disabled={busy} className="inline-flex items-center gap-1.5 rounded-full bg-primary text-primary-foreground px-3 py-1.5 text-xs disabled:opacity-50">
+                      <button
+                        onClick={() => save(r.key)}
+                        disabled={busy}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-primary text-primary-foreground px-3 py-1.5 text-xs disabled:opacity-50"
+                      >
                         <Save className="h-3.5 w-3.5" /> Speichern
                       </button>
-                      <button onClick={() => setEditing(null)} className="rounded-full glass px-3 py-1.5 text-xs">Abbrechen</button>
+                      <button
+                        onClick={() => setEditing(null)}
+                        className="rounded-full glass px-3 py-1.5 text-xs"
+                      >
+                        Abbrechen
+                      </button>
                     </div>
                   </div>
                 )}

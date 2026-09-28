@@ -1,5 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, Save, RefreshCw, Power, FileText, ExternalLink, Search } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronRight,
+  Save,
+  RefreshCw,
+  Power,
+  FileText,
+  ExternalLink,
+  Search,
+} from "lucide-react";
 import {
   adminListFeatureFlags,
   adminToggleFeatureFlag,
@@ -69,7 +78,9 @@ export function AdminPagesTab() {
     const next = !flag.enabled;
     if (
       flag.enabled &&
-      !confirm(`„${flag.label}“ für alle Besucher sperren? Die Seite ist dann nicht mehr erreichbar.`)
+      !confirm(
+        `„${flag.label}“ für alle Besucher sperren? Die Seite ist dann nicht mehr erreichbar.`,
+      )
     ) {
       return;
     }
@@ -125,13 +136,19 @@ export function AdminPagesTab() {
       </div>
 
       {err && (
-        <div className="border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{err}</div>
+        <div className="border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+          {err}
+        </div>
       )}
 
       {loading ? (
-        <div className="border border-border p-8 text-center text-sm text-muted-foreground">Lade…</div>
+        <div className="border border-border p-8 text-center text-sm text-muted-foreground">
+          Lade…
+        </div>
       ) : filtered.length === 0 ? (
-        <div className="border border-border p-8 text-center text-sm text-muted-foreground">Keine Seite gefunden.</div>
+        <div className="border border-border p-8 text-center text-sm text-muted-foreground">
+          Keine Seite gefunden.
+        </div>
       ) : (
         <div className={`grid gap-3 ${openFlag ? "lg:grid-cols-2" : ""}`}>
           <ul className="space-y-2">
@@ -157,7 +174,9 @@ export function AdminPagesTab() {
             <div className="border border-border bg-background min-h-[24rem] overflow-hidden">
               <div className="flex items-center justify-between border-b border-border px-3 py-2 text-[11px] text-muted-foreground">
                 <span className="font-mono">
-                  {pageHref(openFlag.page) === "/" ? "ravesafe.app" : `ravesafe.app${pageHref(openFlag.page)}`}
+                  {pageHref(openFlag.page) === "/"
+                    ? "ravesafe.app"
+                    : `ravesafe.app${pageHref(openFlag.page)}`}
                 </span>
                 <span>{openFlag.enabled ? "sichtbar" : "gesperrt"}</span>
               </div>
@@ -235,7 +254,11 @@ function PageCard({
   return (
     <li className={`border border-border p-3 ${flag.enabled ? "" : "opacity-70"}`}>
       <div className="flex items-center gap-3 flex-wrap">
-        <button type="button" onClick={onToggleOpen} className="flex items-center gap-2 flex-1 min-w-0 text-left">
+        <button
+          type="button"
+          onClick={onToggleOpen}
+          className="flex items-center gap-2 flex-1 min-w-0 text-left"
+        >
           {isOpen ? (
             <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
           ) : (
@@ -246,7 +269,9 @@ function PageCard({
               <span className="font-semibold">{flag.label}</span>
               <span
                 className={`text-[10px] uppercase tracking-wider px-2 py-0.5 ${
-                  flag.enabled ? "bg-secondary/20 text-secondary" : "bg-destructive/20 text-destructive"
+                  flag.enabled
+                    ? "bg-secondary/20 text-secondary"
+                    : "bg-destructive/20 text-destructive"
                 }`}
               >
                 {flag.enabled ? "sichtbar" : "gesperrt"}
@@ -255,7 +280,9 @@ function PageCard({
                 <FileText className="h-3 w-3" /> {merged.length}
               </span>
             </div>
-            {flag.description && <p className="text-xs text-muted-foreground mt-0.5">{flag.description}</p>}
+            {flag.description && (
+              <p className="text-xs text-muted-foreground mt-0.5">{flag.description}</p>
+            )}
           </div>
         </button>
         <a
@@ -270,9 +297,7 @@ function PageCard({
           type="button"
           onClick={onToggle}
           className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium ${
-            flag.enabled
-              ? "bg-destructive/15 text-destructive"
-              : "bg-secondary/15 text-secondary"
+            flag.enabled ? "bg-destructive/15 text-destructive" : "bg-secondary/15 text-secondary"
           }`}
         >
           <Power className="h-3.5 w-3.5" />
@@ -283,7 +308,9 @@ function PageCard({
       {isOpen && (
         <div className="mt-3 pt-3 border-t border-border/40 space-y-2">
           {merged.length === 0 ? (
-            <p className="text-xs text-muted-foreground">Keine Kurztexte für diese Seite. Lange Texte liegen unter Info-Texte.</p>
+            <p className="text-xs text-muted-foreground">
+              Keine Kurztexte für diese Seite. Lange Texte liegen unter Info-Texte.
+            </p>
           ) : (
             <ul className="space-y-2">
               {merged.map((row) => (
@@ -361,7 +388,9 @@ function TextRowEditor({
             )}
           </div>
           {!editing && (
-            <p className="mt-1 text-xs text-foreground/90 line-clamp-3">{row.value || row.fallback}</p>
+            <p className="mt-1 text-xs text-foreground/90 line-clamp-3">
+              {row.value || row.fallback}
+            </p>
           )}
         </div>
         <div className="flex items-center gap-1 shrink-0">
@@ -378,7 +407,11 @@ function TextRowEditor({
             </button>
           )}
           {row.isOverride && !editing && (
-            <button type="button" onClick={() => void reset()} className="px-2 py-1 text-[11px] text-muted-foreground hover:text-destructive">
+            <button
+              type="button"
+              onClick={() => void reset()}
+              className="px-2 py-1 text-[11px] text-muted-foreground hover:text-destructive"
+            >
               Zurücksetzen
             </button>
           )}
@@ -401,7 +434,11 @@ function TextRowEditor({
             >
               <Save className="h-3.5 w-3.5" /> Veröffentlichen
             </button>
-            <button type="button" onClick={() => setEditing(false)} className="border border-border px-3 py-1.5 text-xs">
+            <button
+              type="button"
+              onClick={() => setEditing(false)}
+              className="border border-border px-3 py-1.5 text-xs"
+            >
               Abbrechen
             </button>
           </div>

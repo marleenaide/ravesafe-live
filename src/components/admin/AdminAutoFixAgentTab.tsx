@@ -312,35 +312,66 @@ export function AdminAutoFixAgentTab() {
         </div>
         <div className="flex items-start gap-2 border border-amber-500/30 bg-amber-500/10 p-2 text-[11px] text-amber-400">
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          <span>Nach einem Fix: betroffene Seite neu laden und prüfen. Oben erscheint Rückgängig.</span>
+          <span>
+            Nach einem Fix: betroffene Seite neu laden und prüfen. Oben erscheint Rückgängig.
+          </span>
         </div>
       </section>
 
       <section className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <div className="border border-border p-3 space-y-3">
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => void prepareFixes()} disabled={busy} className="inline-flex min-h-10 items-center gap-2 border border-border px-3 text-sm disabled:opacity-50">
+            <button
+              type="button"
+              onClick={() => void prepareFixes()}
+              disabled={busy}
+              className="inline-flex min-h-10 items-center gap-2 border border-border px-3 text-sm disabled:opacity-50"
+            >
               <ShieldCheck className="h-4 w-4" /> Nur prüfen
             </button>
-            <button type="button" onClick={() => void runAutonomousCycle()} disabled={busy} className="inline-flex min-h-10 items-center gap-2 bg-primary px-3 text-sm font-medium text-primary-foreground disabled:opacity-50">
+            <button
+              type="button"
+              onClick={() => void runAutonomousCycle()}
+              disabled={busy}
+              className="inline-flex min-h-10 items-center gap-2 bg-primary px-3 text-sm font-medium text-primary-foreground disabled:opacity-50"
+            >
               <Bot className="h-4 w-4" /> Sichere Fixes
             </button>
-            <button type="button" onClick={() => void runChecks()} disabled={busy} className="inline-flex min-h-10 items-center gap-2 px-3 text-xs text-muted-foreground disabled:opacity-50">
+            <button
+              type="button"
+              onClick={() => void runChecks()}
+              disabled={busy}
+              className="inline-flex min-h-10 items-center gap-2 px-3 text-xs text-muted-foreground disabled:opacity-50"
+            >
               <RefreshCw className="h-4 w-4" /> Status
             </button>
           </div>
-          <button type="button" onClick={() => setShowPrompt((v) => !v)} className="text-[11px] text-muted-foreground hover:text-foreground">
+          <button
+            type="button"
+            onClick={() => setShowPrompt((v) => !v)}
+            className="text-[11px] text-muted-foreground hover:text-foreground"
+          >
             {showPrompt ? "Auftrag ausblenden" : "Auftrag anpassen"}
           </button>
           {showPrompt && (
-            <textarea value={prompt} onChange={(event) => setPrompt(event.target.value)} rows={4} className="w-full border border-border bg-background p-3 text-sm outline-none focus:border-primary" placeholder="Was soll geprüft werden?" aria-label="AutoFix Auftrag" />
+            <textarea
+              value={prompt}
+              onChange={(event) => setPrompt(event.target.value)}
+              rows={4}
+              className="w-full border border-border bg-background p-3 text-sm outline-none focus:border-primary"
+              placeholder="Was soll geprüft werden?"
+              aria-label="AutoFix Auftrag"
+            />
           )}
         </div>
         <div className="border border-border p-3 space-y-2">
           <h3 className="text-sm font-semibold">Ampel</h3>
           <div className="grid gap-1.5">
             {checks.map((check) => (
-              <div key={check.id} className="flex items-center justify-between gap-2 bg-muted/20 px-2.5 py-2 text-[11px]">
+              <div
+                key={check.id}
+                className="flex items-center justify-between gap-2 bg-muted/20 px-2.5 py-2 text-[11px]"
+              >
                 <span className="truncate">{check.label}</span>
                 <span className={`shrink-0 px-2 py-0.5 ${STATUS_CLASS[check.status]}`}>
                   {check.status === "ok" ? "grün" : check.status === "warn" ? "gelb" : "rot"}
@@ -356,7 +387,18 @@ export function AdminAutoFixAgentTab() {
         {logs.length ? (
           <div className="space-y-1 text-xs">
             {logs.map((entry) => (
-              <p key={entry.id} className={entry.tone === "error" ? "text-destructive" : entry.tone === "warn" ? "text-amber-400" : entry.tone === "ok" ? "text-primary" : "text-muted-foreground"}>
+              <p
+                key={entry.id}
+                className={
+                  entry.tone === "error"
+                    ? "text-destructive"
+                    : entry.tone === "warn"
+                      ? "text-amber-400"
+                      : entry.tone === "ok"
+                        ? "text-primary"
+                        : "text-muted-foreground"
+                }
+              >
                 {entry.text}
               </p>
             ))}
@@ -396,15 +438,31 @@ export function AdminAutoFixAgentTab() {
               return (
                 <label key={`${proposal.target}-${index}`} className="block bg-muted/20 p-3">
                   <div className="flex items-start gap-2">
-                    <input type="checkbox" checked={!!selected[index] && !blocked} disabled={blocked} onChange={(event) => setSelected((prev) => ({ ...prev, [index]: event.target.checked }))} className="mt-1 h-4 w-4" aria-label={`${proposal.target} auswählen`} />
+                    <input
+                      type="checkbox"
+                      checked={!!selected[index] && !blocked}
+                      disabled={blocked}
+                      onChange={(event) =>
+                        setSelected((prev) => ({ ...prev, [index]: event.target.checked }))
+                      }
+                      className="mt-1 h-4 w-4"
+                      aria-label={`${proposal.target} auswählen`}
+                    />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-semibold">{proposal.summary || proposal.target}</span>
-                        <span className={`px-2 py-0.5 text-[10px] ${RISK_CLASS[proposal.risk]}`}>{RISK_LABEL[proposal.risk]}</span>
+                        <span className="text-xs font-semibold">
+                          {proposal.summary || proposal.target}
+                        </span>
+                        <span className={`px-2 py-0.5 text-[10px] ${RISK_CLASS[proposal.risk]}`}>
+                          {RISK_LABEL[proposal.risk]}
+                        </span>
                       </div>
                       <p className="mt-1 text-[11px] text-muted-foreground">{proposal.target}</p>
                       {proposal.issues.map((issue, issueIndex) => (
-                        <p key={issueIndex} className={`mt-1 text-[11px] ${issue.level === "block" ? "text-destructive" : "text-amber-400"}`}>
+                        <p
+                          key={issueIndex}
+                          className={`mt-1 text-[11px] ${issue.level === "block" ? "text-destructive" : "text-amber-400"}`}
+                        >
                           {issue.message}
                         </p>
                       ))}
@@ -416,11 +474,21 @@ export function AdminAutoFixAgentTab() {
           </div>
           <div className="flex flex-wrap gap-2">
             {chosen.length > 0 && chosen.every((proposal) => proposal.risk === "low") && (
-              <button type="button" onClick={() => void applyFixes("auto-low")} disabled={busy} className="inline-flex min-h-10 items-center gap-2 bg-primary px-3 text-sm font-medium text-primary-foreground disabled:opacity-50">
+              <button
+                type="button"
+                onClick={() => void applyFixes("auto-low")}
+                disabled={busy}
+                className="inline-flex min-h-10 items-center gap-2 bg-primary px-3 text-sm font-medium text-primary-foreground disabled:opacity-50"
+              >
                 <CheckCircle2 className="h-4 w-4" /> Grün anwenden
               </button>
             )}
-            <button type="button" onClick={() => void applyFixes("confirmed")} disabled={busy || chosen.length === 0} className="inline-flex min-h-10 items-center gap-2 border border-border px-3 text-sm disabled:opacity-50">
+            <button
+              type="button"
+              onClick={() => void applyFixes("confirmed")}
+              disabled={busy || chosen.length === 0}
+              className="inline-flex min-h-10 items-center gap-2 border border-border px-3 text-sm disabled:opacity-50"
+            >
               <Check className="h-4 w-4" />
               {needsConfirmation ? "Risiko bestätigen" : "Anwenden"}
             </button>

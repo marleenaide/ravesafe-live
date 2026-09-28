@@ -20,15 +20,17 @@ export function AdminJobQueue() {
     <div className="border border-border p-3 space-y-2 text-xs">
       <p className="font-semibold text-foreground">Letzte Aufträge</p>
       <p className="text-muted-foreground">
-        Ein Auftrag nach dem anderen. Freigabe in Interne KI. Preview:
-        ravesafe-live.vercel.app — nie direkt Production testen.
+        Ein Auftrag nach dem anderen. Freigabe in Interne KI. Preview: ravesafe-live.vercel.app —
+        nie direkt Production testen.
       </p>
       <ul className="space-y-1.5">
         {rows.map((row) => (
           <li key={row.id} className="flex flex-wrap items-center gap-2">
             <span
               className={`px-1.5 py-0.5 text-[10px] uppercase ${
-                statusOf(row) === "live" ? "bg-secondary/20 text-secondary" : "bg-muted/40 text-muted-foreground"
+                statusOf(row) === "live"
+                  ? "bg-secondary/20 text-secondary"
+                  : "bg-muted/40 text-muted-foreground"
               }`}
             >
               {statusOf(row)}

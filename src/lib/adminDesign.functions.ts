@@ -219,6 +219,8 @@ export const designStudioDiscard = createServerFn({ method: "POST" })
       });
       return result;
     } catch (error) {
-      throw new Error(error instanceof GithubPushError ? error.message : "Verwerfen fehlgeschlagen.");
+      throw new Error(
+        error instanceof GithubPushError ? error.message : "Verwerfen fehlgeschlagen.",
+      );
     }
   });
