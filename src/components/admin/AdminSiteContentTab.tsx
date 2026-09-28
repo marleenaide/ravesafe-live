@@ -8,53 +8,49 @@ import {
 
 type Row = { key: string; content: string; updated_at: string };
 
+const PRIMARY = ["home", "about", "chat", "mix", "notfall"];
+
 const PAGES: { id: string; label: string; href: string; blurb: string }[] = [
   { id: "home", label: "Startseite", href: "/", blurb: "Erster Eindruck für alle Besucher" },
   { id: "about", label: "Über uns", href: "/about", blurb: "Justins Text und Warnkasten" },
-  { id: "chat", label: "Marleen-Chat", href: "/chat", blurb: "Hinweis über der KI (Anzeige folgt mit Chat-Verdrahtung)" },
+  { id: "chat", label: "Marleen-Chat", href: "/chat", blurb: "Hinweis erscheint oben, sobald veröffentlicht" },
+  { id: "mix", label: "Mix", href: "/mix", blurb: "Zusatz oben — Ampel bleibt Code" },
+  { id: "notfall", label: "Notfall", href: "/notfall", blurb: "Nur Rahmen — 112 bleibt fest" },
   { id: "knigge", label: "Knigge", href: "/knigge", blurb: "Einleitung zum Verhaltenskodex" },
   { id: "aftercare", label: "Aftercare", href: "/aftercare", blurb: "Einleitung Tag danach" },
-  { id: "mix", label: "Mix", href: "/mix", blurb: "Einleitung — Ampel bleibt Code" },
-  { id: "notfall", label: "Notfall", href: "/notfall", blurb: "Nur Rahmen — 112 bleibt fest" },
   { id: "drugchecking", label: "Drugchecking", href: "/drugchecking", blurb: "Einleitung über der Stellenliste" },
   { id: "reagenz", label: "Reagenz", href: "/reagenztest", blurb: "Einleitung über der Farbtabelle" },
 ];
 
-const KNOWN: {
-  key: string;
-  page: string;
-  label: string;
-  hint: string;
-  placeholder: string;
-}[] = [
+const KNOWN: { key: string; page: string; label: string; hint: string; placeholder: string }[] = [
   { key: "home_hero_lead", page: "home", label: "Lead unter dem Bild", hint: "Speichern gilt live.", placeholder: "Safer-Use-Wissen, akute Hilfe und Substanzprofile an einem Ort." },
   { key: "about_lead", page: "about", label: "Untertitel", hint: "Unter „Hi, ich bin Justin.“", placeholder: "RaveSafe ist aus persönlicher Erfahrung entstanden." },
   { key: "about_intro", page: "about", label: "Haupttext", hint: "**fett**, Absätze mit Leerzeile.", placeholder: "Ich habe selbst Erfahrungen …" },
   { key: "about_honesty", page: "about", label: "Warnkasten", hint: "Roter Kasten.", placeholder: "Drogenkonsum bleibt nie risikofrei." },
-  { key: "ai_info", page: "chat", label: "KI-Hinweis", hint: "Komponente liegt bereit. Sichtbar sobald Chat-Datei verdrahtet ist.", placeholder: "Marleen ist eine KI-Begleiterin — kein Ersatz für medizinische Hilfe." },
+  { key: "ai_info", page: "chat", label: "KI-Hinweis", hint: "Erscheint oben auf /chat, sobald veröffentlicht.", placeholder: "Marleen ist eine KI-Begleiterin — kein Ersatz für medizinische Hilfe." },
+  { key: "mix_lead", page: "mix", label: "Einleitung", hint: "Erscheint oben auf /mix. Ampel bleibt Code.", placeholder: "Wähle 2 oder mehr Substanzen." },
+  { key: "mix_warn", page: "mix", label: "Warnzeile", hint: "Optional. Leer = aus.", placeholder: "Kein Ersatz für Drug-Checking." },
+  { key: "notfall_lead", page: "notfall", label: "Einleitung", hint: "Oben auf /notfall. 112 bleibt fest.", placeholder: "Im Zweifel immer 112 rufen." },
+  { key: "notfall_extra", page: "notfall", label: "Zusatzzeile", hint: "z. B. Awareness vor Ort. 112 nicht ersetzen.", placeholder: "" },
   { key: "knigge_lead", page: "knigge", label: "Einleitung", hint: "Regeln bleiben fest.", placeholder: "Harm Reduction ist auch Umgang miteinander." },
-  { key: "aftercare_lead", page: "aftercare", label: "Einleitung", hint: "Karten bleiben fest.", placeholder: "Der Tag danach zählt: Wasser, Essen, Schlaf, Stimmung." },
-  { key: "mix_lead", page: "mix", label: "Einleitung", hint: "Ampel und Paare bleiben Code. Sichtbar nach Mix-Verdrahtung.", placeholder: "Wähle 2 oder mehr Substanzen." },
-  { key: "mix_warn", page: "mix", label: "Warnzeile", hint: "Optional unter der Einleitung. Leer = ausgeblendet.", placeholder: "Kein Ersatz für eigene Recherche oder Drug-Checking." },
-  { key: "notfall_lead", page: "notfall", label: "Einleitung", hint: "112-Button und Schritte bleiben Code.", placeholder: "Im Zweifel immer 112 rufen." },
-  { key: "notfall_extra", page: "notfall", label: "Zusatzzeile", hint: "z. B. lokale Awareness. Leer = aus. 112 nicht ersetzen.", placeholder: "" },
-  { key: "drugchecking_lead", page: "drugchecking", label: "Einleitung", hint: "Liste der Stellen bleibt Code. Live.", placeholder: "Echte Labor-Analyse statt Reagent-Test." },
-  { key: "reagenz_lead", page: "reagenz", label: "Einleitung", hint: "Farbtabelle bleibt Code. Live.", placeholder: "Reagent-Tests sind das Minimum — kein Ersatz für Labor." },
+  { key: "aftercare_lead", page: "aftercare", label: "Einleitung", hint: "Karten bleiben fest.", placeholder: "Der Tag danach zählt." },
+  { key: "drugchecking_lead", page: "drugchecking", label: "Einleitung", hint: "Liste bleibt Code. Live.", placeholder: "Echte Labor-Analyse statt Reagent-Test." },
+  { key: "reagenz_lead", page: "reagenz", label: "Einleitung", hint: "Farbtabelle bleibt Code. Live.", placeholder: "Reagent-Tests sind das Minimum." },
 ];
 
 export function AdminSiteContentTab() {
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
-  const [page, setPage] = useState(PAGES[1]!.id);
+  const [page, setPage] = useState("about");
+  const [more, setMore] = useState(false);
   const [previewOn, setPreviewOn] = useState(true);
   const [previewTick, setPreviewTick] = useState(0);
 
   async function load() {
     setLoading(true);
     try {
-      const r = await adminListSiteContent();
-      setRows(r as Row[]);
+      setRows((await adminListSiteContent()) as Row[]);
       setErr(null);
     } catch (e: unknown) {
       setErr(e instanceof Error ? e.message : "Fehler");
@@ -66,13 +62,16 @@ export function AdminSiteContentTab() {
     void load();
   }, []);
 
+  const visiblePages = more ? PAGES : PAGES.filter((p) => PRIMARY.includes(p.id));
   const activePage = PAGES.find((p) => p.id === page) ?? PAGES[0]!;
-  const blocks = useMemo(() => {
-    return KNOWN.filter((k) => k.page === page).map((k) => {
-      const stored = rows.find((r) => r.key === k.key);
-      return { ...k, content: stored?.content ?? "", updated_at: stored?.updated_at ?? "" };
-    });
-  }, [rows, page]);
+  const blocks = useMemo(
+    () =>
+      KNOWN.filter((k) => k.page === page).map((k) => {
+        const stored = rows.find((r) => r.key === k.key);
+        return { ...k, content: stored?.content ?? "", updated_at: stored?.updated_at ?? "" };
+      }),
+    [rows, page],
+  );
 
   return (
     <div className="space-y-3">
@@ -80,20 +79,21 @@ export function AdminSiteContentTab() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="text-sm font-semibold leading-tight">Studio</p>
-            <p className="text-xs text-muted-foreground">
-              Seite wählen, Text schreiben, veröffentlichen. Buttons liegen unter „Kurze Texte“.
-            </p>
+            <p className="text-xs text-muted-foreground">Häufige Seiten vorn. Rest unter Weitere.</p>
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-secondary">
             <span className="h-1.5 w-1.5 rounded-full bg-secondary" /> Live
           </span>
         </div>
         <div className="flex flex-wrap gap-1.5">
-          {PAGES.map((p) => (
+          {visiblePages.map((p) => (
             <button key={p.id} type="button" onClick={() => setPage(p.id)} className={`min-h-9 px-3 text-xs font-semibold uppercase tracking-[0.1em] border ${page === p.id ? "border-primary bg-primary/15 text-foreground" : "border-border text-muted-foreground hover:border-primary/50"}`}>
               {p.label}
             </button>
           ))}
+          <button type="button" onClick={() => setMore((v) => !v)} className="min-h-9 px-3 text-xs text-muted-foreground underline">
+            {more ? "weniger" : "Weitere Seiten"}
+          </button>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <span>{activePage.blurb}</span>
@@ -143,7 +143,9 @@ function StudioBlock({
   const [draft, setDraft] = useState(row.content);
   const [busy, setBusy] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
-  useEffect(() => { setDraft(row.content); }, [row.content]);
+  useEffect(() => {
+    setDraft(row.content);
+  }, [row.content]);
   const isStored = row.updated_at.length > 0;
   const dirty = draft !== row.content;
   async function publish() {
