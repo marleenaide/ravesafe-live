@@ -27,7 +27,10 @@ const CURRENT_CONTEXT =
   /\b(ich|mir|mich|mein(?:e|em|en|er|es)?|wir|uns|jemand|freund(?:in)?|kumpel|person|gerade|jetzt|eben|heute|aktuell)\b/i;
 
 const EMERGENCY_PATTERNS: Array<[string, RegExp]> = [
-  ["bewusstlos/nicht ansprechbar", /\b(bewusstlos|nicht ansprechbar|reagiert nicht|nicht aufweckbar|weggetreten)\b/i],
+  [
+    "bewusstlos/nicht ansprechbar",
+    /\b(bewusstlos|nicht ansprechbar|reagiert nicht|nicht aufweckbar|weggetreten)\b/i,
+  ],
   [
     "kritische Atmung",
     /\b(atmet nicht|keine atmung|atmet kaum|atmet flach|sehr langsam(?:e)? atmung|atemnot|blaue lippen|bläuliche lippen)\b/i,
@@ -93,11 +96,14 @@ export function classifyMarleenSituation(input: string): MarleenSituation {
     ]);
   }
   if (REAGENT.test(text)) {
-    return result("reagent", "Reagenztest", "high", ["Reagenz-/Farbreaktion erkannt"], [], [
-      "safety",
-      "substance",
-      "site_content",
-    ]);
+    return result(
+      "reagent",
+      "Reagenztest",
+      "high",
+      ["Reagenz-/Farbreaktion erkannt"],
+      [],
+      ["safety", "substance", "site_content"],
+    );
   }
   if (DRUG_CHECKING.test(text) || APPEARANCE_CHECK.test(text)) {
     return result(
@@ -110,57 +116,68 @@ export function classifyMarleenSituation(input: string): MarleenSituation {
           : "Identifikation anhand von Aussehen/Logo erkannt",
       ],
       [],
-      [
-      "safety",
-      "site_content",
-      "substance",
-    ]);
+      ["safety", "site_content", "substance"],
+    );
   }
   if (MIX.test(text)) {
-    return result("mix", "Mischkonsum", "high", ["Mischkonsum/Wechselwirkung erkannt"], [], [
+    return result(
       "mix",
-      "substance",
-      "safety",
-      "site_content",
-    ]);
+      "Mischkonsum",
+      "high",
+      ["Mischkonsum/Wechselwirkung erkannt"],
+      [],
+      ["mix", "substance", "safety", "site_content"],
+    );
   }
   if (AFTERCARE.test(text)) {
-    return result("aftercare", "Aftercare", "high", ["Erholung/Nachwirkungen erkannt"], [], [
-      "safety",
-      "substance",
-      "site_content",
-    ]);
+    return result(
+      "aftercare",
+      "Aftercare",
+      "high",
+      ["Erholung/Nachwirkungen erkannt"],
+      [],
+      ["safety", "substance", "site_content"],
+    );
   }
   if (MENTAL.test(text)) {
-    return result("mental_health", "Mentale Belastung", "medium", ["psychische Belastung erkannt"], [], [
-      "safety",
-      "site_content",
-      "substance",
-    ]);
+    return result(
+      "mental_health",
+      "Mentale Belastung",
+      "medium",
+      ["psychische Belastung erkannt"],
+      [],
+      ["safety", "site_content", "substance"],
+    );
   }
   if (PLANNING.test(text)) {
-    return result("planning", "Vorbereitung", "medium", ["Rave/Festival/Planung erkannt"], [], [
-      "safety",
-      "site_content",
-      "substance",
-    ]);
+    return result(
+      "planning",
+      "Vorbereitung",
+      "medium",
+      ["Rave/Festival/Planung erkannt"],
+      [],
+      ["safety", "site_content", "substance"],
+    );
   }
   if (SUBSTANCE.test(text)) {
-    return result("substance", "Substanzwissen", "medium", ["Wirkung/Risiko/Pharmakologie erkannt"], [], [
+    return result(
       "substance",
-      "safety",
-      "mix",
-      "site_content",
-    ]);
+      "Substanzwissen",
+      "medium",
+      ["Wirkung/Risiko/Pharmakologie erkannt"],
+      [],
+      ["substance", "safety", "mix", "site_content"],
+    );
   }
-  return result("general", "Allgemeine Frage", "low", ["kein spezieller Modus eindeutig erkannt"], [], [
-    "substance",
-    "safety",
-    "site_content",
-    "mix",
-  ]);
+  return result(
+    "general",
+    "Allgemeine Frage",
+    "low",
+    ["kein spezieller Modus eindeutig erkannt"],
+    [],
+    ["substance", "safety", "site_content", "mix"],
+  );
 }
-
 const POLICY: Record<MarleenSituationId, string> = {
   emergency: [
     "AKUT-MODUS:",
