@@ -163,7 +163,7 @@ type AdminViewMode = "standard" | "pro";
 
 const PRIMARY_TAB_IDS: Tab[] = ["system", "ai", "copilot"];
 const STANDARD_SECONDARY_TABS: Tab[] = ["posts", "submissions", "stats", "sessions"];
-const STANDARD_ALLOWED_TABS = new Set<Tab>(["copilot", ...STANDARD_SECONDARY_TABS]);
+const STANDARD_ALLOWED_TABS = new Set<Tab>(["system", "copilot", ...STANDARD_SECONDARY_TABS]);
 
 type TabItem = { id: Tab; label: string; desc: string; icon: LucideIcon; keywords?: string };
 
@@ -304,7 +304,7 @@ const ALL_TABS: TabItem[] = TAB_GROUPS.flatMap((g) => g.items);
 
 function AdminPage() {
   const [authState, setAuthState] = useState<"checking" | "in" | "out" | "renew">("checking");
-  const [tab, setTab] = useState<Tab>(() => (readLs(TAB_KEY) as Tab | null) ?? "info");
+  const [tab, setTab] = useState<Tab>(() => (readLs(TAB_KEY) as Tab | null) ?? "system");
   const [query, setQuery] = useState("");
   const [viewMode, setViewMode] = useState<AdminViewMode>(
     () => (readLs(VIEW_MODE_KEY) as AdminViewMode | null) ?? "standard",
@@ -314,7 +314,7 @@ function AdminPage() {
   const [standardWorkflowTask, setStandardWorkflowTask] = useState("");
   const [adminRole, setAdminRole] = useState<AdminRole>("ceo");
 
-  const effectiveTab = viewMode === "standard" && !STANDARD_ALLOWED_TABS.has(tab) ? "copilot" : tab;
+  const effectiveTab = viewMode === "standard" && !STANDARD_ALLOWED_TABS.has(tab) ? "system" : tab;
   const active = ALL_TABS.find((t) => t.id === effectiveTab) ?? ALL_TABS[0]!;
   const ActiveIcon = active.icon;
 
@@ -377,7 +377,8 @@ function AdminPage() {
 
     if (next === "standard" && !STANDARD_ALLOWED_TABS.has(tab)) {
       setStandardWorkflowPreset("text");
-      selectTab("copilot");
+      setStandardWorkflowTask("");
+      selectTab("system");
     }
   }
 
@@ -392,7 +393,8 @@ function AdminPage() {
   useEffect(() => {
     if (viewMode === "standard" && !STANDARD_ALLOWED_TABS.has(tab)) {
       setStandardWorkflowPreset("text");
-      selectTab("copilot");
+      setStandardWorkflowTask("");
+      selectTab("system");
     }
     // Normalisiert nur eine zuvor im Profi-Modus gespeicherte Registerkarte.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -574,7 +576,7 @@ function AdminPage() {
         </div>
       </div>
 
-      {viewMode === "standard" ? (
+      {viewMode === "standard" && effectiveTab === "system" ? (
         <AdminStandardDashboard
           onSelect={selectTab}
           onWorkflow={openStandardWorkflow}
@@ -706,19 +708,30 @@ function AdminPage() {
         </div>
       </nav>
 
-      <section className="space-y-4">
-        <div className="flex items-start gap-3 border-b border-border pb-3">
-          <ActiveIcon className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-lg font-semibold leading-tight">{active.label}</h2>
-              <span className="border border-border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-                {viewMode === "standard" ? "Standard" : "Profi"}
-              </span>
+      {!(viewMode === "standard" && effectiveTab === "system") ? (
+        <section className="space-y-4">
+          <div className="flex items-start gap-3 border-b border-border pb-3">
+            <ActiveIcon className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-lg font-semibold leading-tight">{active.label}</h2>
+                <span className="border border-border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                  {viewMode === "standard" ? "Standard" : "Profi"}
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground">{active.desc}</p>
             </div>
-            <p className="text-xs text-muted-foreground">{active.desc}</p>
+            {viewMode === "standard" ? (
+              <button
+                type="button"
+                onClick={() => selectTab("system")}
+                className="inline-flex min-h-9 shrink-0 items-center gap-1.5 border border-border px-2.5 text-[11px] font-semibold text-muted-foreground hover:border-primary/50 hover:text-foreground"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Übersicht
+              </button>
+            ) : null}
           </div>
-        </div>
 
         {effectiveTab === "system" && (
           <AdminCeoControlCenter variant="full" onAction={handleControlAction} />
@@ -749,8 +762,9 @@ function AdminPage() {
         {effectiveTab === "posts" && <Dashboard onLogout={() => setAuthState("out")} />}
         {effectiveTab === "submissions" && <AdminSubmissionsTab />}
         {effectiveTab === "users" && <AdminUsersTab />}
-        {effectiveTab === "dev" && <AdminDevTab />}
-      </section>
+          {effectiveTab === "dev" && <AdminDevTab />}
+        </section>
+      ) : null}
     </div>
   );
 }
