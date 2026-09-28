@@ -47,7 +47,7 @@ const actions = [
 
 function FestivalPage() {
   return (
-    <main className="mx-auto min-h-screen max-w-2xl space-y-5 bg-[#090911] px-4 py-6 text-white sm:my-6 sm:min-h-0 sm:rounded-3xl sm:border sm:border-violet-400/20 sm:p-8">
+    <div className="mx-auto min-h-screen max-w-2xl space-y-5 bg-[#090911] px-4 py-6 text-white sm:my-6 sm:min-h-0 sm:rounded-3xl sm:border sm:border-violet-400/20 sm:p-8">
       <Link
         to="/"
         className="inline-flex min-h-11 items-center gap-2 text-sm text-violet-200 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300"
@@ -91,6 +91,6 @@ function FestivalPage() {
       <p className="text-xs text-slate-400">
         Marleen benötigt eine Verbindung. Die Notruf-Taste öffnet die Telefonfunktion deines Geräts.
       </p>
-    </main>
+    </div>
   );
 }
