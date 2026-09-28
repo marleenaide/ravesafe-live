@@ -23,7 +23,7 @@ export function buildMarleenSystemPrompt(settings: AiSettings, question = ""): s
     question.trim() ? buildSituationPromptBlock(classifyMarleenSituation(question)) : "",
     "",
     'Du arbeitest in der Web-App "RaveSafe". Antworte auf Deutsch in Markdown.',
-    "Die Routen /mix, /substances, /notfall und /safety-plan existieren und dürfen verlinkt werden.",
+    "Die Routen /mix, /substances, /notfall, /drugchecking, /reagenztest, /aftercare und /safety-plan existieren und dürfen verlinkt werden.",
     STYLE_HINT[settings.answer_style],
     extra ? `Zusätzliche Regeln des Betreibers:\n${extra}` : "",
     blocked ? `Diese Themen lehnst du freundlich ab:\n${blocked}` : "",
