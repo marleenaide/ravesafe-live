@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Save, RefreshCw, Trash2, Plus, FileText, ExternalLink } from "lucide-react";
+import { Save, RefreshCw, Trash2, ExternalLink, Eye } from "lucide-react";
 import {
   adminListSiteContent,
   adminUpsertSiteContent,
@@ -8,48 +8,54 @@ import {
 
 type Row = { key: string; content: string; updated_at: string };
 
+const PAGES: { id: string; label: string; href: string; blurb: string }[] = [
+  { id: "home", label: "Startseite", href: "/", blurb: "Erster Eindruck für alle Besucher" },
+  { id: "about", label: "Über uns", href: "/about", blurb: "Justins Text und Warnkasten" },
+  { id: "chat", label: "Marleen-Chat", href: "/chat", blurb: "Hinweis über der KI" },
+];
+
 const KNOWN: {
   key: string;
+  page: string;
   label: string;
   hint: string;
   placeholder: string;
-  href: string;
 }[] = [
   {
-    key: "about_intro",
-    label: "Über-mich-Text (Justin)",
-    hint: "Der persönliche Einleitungstext auf /about. Markdown-light: **fett**, Absätze durch Leerzeile.",
-    placeholder: "Ich habe selbst Erfahrungen mit über **84 psychoaktiven Substanzen** gemacht …",
-    href: "/about",
+    key: "home_hero_lead",
+    page: "home",
+    label: "Lead unter dem Bild",
+    hint: "Kurzer Absatz direkt unter dem Hero. Speichern gilt live.",
+    placeholder: "Safer-Use-Wissen, akute Hilfe und Substanzprofile an einem Ort.",
   },
   {
     key: "about_lead",
-    label: "About-Untertitel",
-    hint: "Satz unter der Überschrift auf /about.",
+    page: "about",
+    label: "Untertitel",
+    hint: "Satz unter „Hi, ich bin Justin.“",
     placeholder:
       "RaveSafe ist aus persönlicher Erfahrung entstanden — und aus dem Wunsch, dass andere möglichst sicher durch ihre eigene reisen.",
-    href: "/about",
+  },
+  {
+    key: "about_intro",
+    page: "about",
+    label: "Haupttext",
+    hint: "Der lange persönliche Text. **fett**, Absätze durch Leerzeile.",
+    placeholder: "Ich habe selbst Erfahrungen mit über **84 psychoaktiven Substanzen** gemacht …",
   },
   {
     key: "about_honesty",
-    label: "About-Warnkasten",
-    hint: "Der rote Kasten „Ehrlich bleiben“ auf /about.",
+    page: "about",
+    label: "Warnkasten „Ehrlich bleiben“",
+    hint: "Roter Kasten auf der About-Seite.",
     placeholder: "Auch wenn dieses Tool Risiken minimiert — Drogenkonsum bleibt nie risikofrei.",
-    href: "/about",
-  },
-  {
-    key: "home_hero_lead",
-    label: "Startseiten-Lead",
-    hint: "Absatz unter dem Hero auf der Startseite. Leer lassen = Default aus dem Code.",
-    placeholder: "Safer-Use-Wissen, akute Hilfe und Substanzprofile an einem Ort.",
-    href: "/",
   },
   {
     key: "ai_info",
-    label: "KI-Info-Hinweis",
-    hint: "Erklärtext über Marleen / KI-Chat. Wird im Chat-Panel angezeigt.",
+    page: "chat",
+    label: "KI-Hinweis",
+    hint: "Kurzer Erklärtext über Marleen im Chat.",
     placeholder: "Marleen ist eine KI-Begleiterin … kein Ersatz für medizinische Hilfe.",
-    href: "/chat",
   },
 ];
 
@@ -57,7 +63,9 @@ export function AdminSiteContentTab() {
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
-  const [newKey, setNewKey] = useState("");
+  const [page, setPage] = useState(PAGES[1]!.id);
+  const [previewOn, setPreviewOn] = useState(true);
+  const [previewTick, setPreviewTick] = useState(0);
 
   async function load() {
     setLoading(true);
@@ -75,130 +83,147 @@ export function AdminSiteContentTab() {
     void load();
   }, []);
 
-  const merged = useMemo(() => {
-    const map = new Map<
-      string,
-      Row & { hint?: string; label?: string; placeholder?: string; href?: string }
-    >();
-    for (const k of KNOWN) {
-      map.set(k.key, {
-        key: k.key,
-        content: "",
-        updated_at: "",
-        hint: k.hint,
-        label: k.label,
-        placeholder: k.placeholder,
-        href: k.href,
-      });
-    }
-    for (const r of rows) {
-      const known = KNOWN.find((k) => k.key === r.key);
-      map.set(r.key, {
-        ...r,
-        hint: known?.hint,
-        label: known?.label,
-        placeholder: known?.placeholder,
-        href: known?.href,
-      });
-    }
-    return [...map.values()].sort((a, b) => a.key.localeCompare(b.key));
-  }, [rows]);
-
-  async function addCustom() {
-    const k = newKey.trim();
-    if (!/^[a-zA-Z0-9._-]+$/.test(k)) {
-      alert("Ungültiger Key. Erlaubt: a–z, 0–9, . _ -");
-      return;
-    }
-    try {
-      await adminUpsertSiteContent({ data: { key: k, content: "" } });
-      setNewKey("");
-      await load();
-    } catch (e: unknown) {
-      alert(e instanceof Error ? e.message : "Fehler");
-    }
-  }
+  const activePage = PAGES.find((p) => p.id === page) ?? PAGES[0]!;
+  const blocks = useMemo(() => {
+    return KNOWN.filter((k) => k.page === page).map((k) => {
+      const stored = rows.find((r) => r.key === k.key);
+      return {
+        ...k,
+        content: stored?.content ?? "",
+        updated_at: stored?.updated_at ?? "",
+      };
+    });
+  }, [rows, page]);
 
   return (
     <div className="space-y-3">
-      <div className="rounded-2xl glass p-4 space-y-2">
-        <p className="text-sm">
-          <strong>Info-Texte direkt bearbeiten.</strong> Lange Fließtexte der Seiten — Speichern
-          wirkt sofort live, Reset holt den Default zurück.
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <button
-            onClick={() => load()}
-            className="inline-flex items-center gap-1.5 rounded-full glass px-3 py-1.5 text-xs"
+      <div className="border border-border bg-muted/10 p-3 sm:p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="text-sm font-semibold leading-tight">Studio</p>
+            <p className="text-xs text-muted-foreground">
+              Seite wählen, Text schreiben, veröffentlichen. Wirkt sofort auf ravesafe.app.
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-secondary">
+            <span className="h-1.5 w-1.5 rounded-full bg-secondary" /> Live
+          </span>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5">
+          {PAGES.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => setPage(p.id)}
+              className={`min-h-9 px-3 text-xs font-semibold uppercase tracking-[0.1em] border ${
+                page === p.id
+                  ? "border-primary bg-primary/15 text-foreground"
+                  : "border-border text-muted-foreground hover:border-primary/50"
+              }`}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <span>{activePage.blurb}</span>
+          <a
+            href={activePage.href}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 text-foreground hover:underline"
           >
+            <ExternalLink className="h-3.5 w-3.5" /> In neuem Tab
+          </a>
+          <button
+            type="button"
+            onClick={() => setPreviewOn((v) => !v)}
+            className="inline-flex items-center gap-1 hover:text-foreground"
+          >
+            <Eye className="h-3.5 w-3.5" /> {previewOn ? "Vorschau aus" : "Vorschau an"}
+          </button>
+          <button type="button" onClick={() => void load()} className="inline-flex items-center gap-1 hover:text-foreground">
             <RefreshCw className="h-3.5 w-3.5" /> Neu laden
           </button>
-          <div className="inline-flex items-center gap-1.5">
-            <input
-              value={newKey}
-              onChange={(e) => setNewKey(e.target.value)}
-              placeholder="neuer key (z. B. impressum)"
-              className="rounded-full bg-input px-3 py-1.5 text-xs w-56"
-            />
-            <button
-              onClick={addCustom}
-              className="inline-flex items-center gap-1.5 rounded-full bg-primary text-primary-foreground px-3 py-1.5 text-xs"
-            >
-              <Plus className="h-3.5 w-3.5" /> Anlegen
-            </button>
-          </div>
         </div>
       </div>
 
       {err && (
-        <div className="rounded-2xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
+        <div className="border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
           {err}
         </div>
       )}
 
-      {loading ? (
-        <div className="rounded-2xl glass p-8 text-center text-sm text-muted-foreground">Lade…</div>
-      ) : (
-        <ul className="space-y-2">
-          {merged.map((row) => (
-            <ContentRow key={row.key} row={row} reload={load} />
-          ))}
-        </ul>
-      )}
+      <div className={`grid gap-3 ${previewOn ? "lg:grid-cols-2" : ""}`}>
+        <div className="space-y-2">
+          {loading ? (
+            <div className="border border-border p-8 text-center text-sm text-muted-foreground">Lade…</div>
+          ) : (
+            blocks.map((row) => (
+              <StudioBlock
+                key={row.key}
+                row={row}
+                reload={async () => {
+                  await load();
+                  setPreviewTick((n) => n + 1);
+                }}
+              />
+            ))
+          )}
+        </div>
+
+        {previewOn && (
+          <div className="border border-border bg-background min-h-[28rem] overflow-hidden">
+            <div className="flex items-center justify-between border-b border-border px-3 py-2 text-[11px] text-muted-foreground">
+              <span className="font-mono">{activePage.href === "/" ? "ravesafe.app" : `ravesafe.app${activePage.href}`}</span>
+              <span>nach dem Veröffentlichen neu laden</span>
+            </div>
+            <iframe
+              key={`${activePage.href}-${previewTick}`}
+              title={`Vorschau ${activePage.label}`}
+              src={activePage.href}
+              className="h-[32rem] w-full bg-background"
+            />
+          </div>
+        )}
+      </div>
     </div>
   );
 }
 
-function ContentRow({
+function StudioBlock({
   row,
   reload,
 }: {
   row: {
     key: string;
+    label: string;
+    hint: string;
+    placeholder: string;
     content: string;
     updated_at: string;
-    hint?: string;
-    label?: string;
-    placeholder?: string;
-    href?: string;
   };
   reload: () => Promise<void>;
 }) {
-  const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(row.content);
   const [busy, setBusy] = useState(false);
+  const [justSaved, setJustSaved] = useState(false);
 
   useEffect(() => {
     setDraft(row.content);
   }, [row.content]);
 
   const isStored = row.updated_at.length > 0;
+  const dirty = draft !== row.content;
 
-  async function save() {
+  async function publish() {
     setBusy(true);
     try {
       await adminUpsertSiteContent({ data: { key: row.key, content: draft } });
-      setEditing(false);
+      setJustSaved(true);
+      window.setTimeout(() => setJustSaved(false), 2500);
       await reload();
     } catch (e: unknown) {
       alert(e instanceof Error ? e.message : "Speichern fehlgeschlagen");
@@ -207,8 +232,8 @@ function ContentRow({
     }
   }
 
-  async function remove() {
-    if (!confirm(`Inhalt für "${row.key}" wirklich löschen? Es greift wieder der Default.`)) return;
+  async function reset() {
+    if (!confirm(`„${row.label}“ zurücksetzen? Es gilt wieder der Standardtext.`)) return;
     try {
       await adminDeleteSiteContent({ data: { key: row.key } });
       await reload();
@@ -218,98 +243,55 @@ function ContentRow({
   }
 
   return (
-    <li className="rounded-2xl glass p-4 space-y-2">
-      <div className="flex items-start justify-between gap-3 flex-wrap">
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            <FileText className="h-4 w-4 text-secondary shrink-0" />
-            <span className="font-semibold">{row.label ?? row.key}</span>
-            <span className="font-mono text-[11px] rounded-full bg-muted/40 text-muted-foreground px-2 py-0.5">
-              {row.key}
-            </span>
-            {isStored ? (
-              <span className="text-[10px] uppercase tracking-wider rounded-full bg-secondary/20 text-secondary px-2 py-0.5">
-                überschrieben
-              </span>
-            ) : (
-              <span className="text-[10px] uppercase tracking-wider rounded-full bg-muted/40 text-muted-foreground px-2 py-0.5">
-                Default
-              </span>
-            )}
-          </div>
-          {row.hint && <p className="text-xs text-muted-foreground mt-1">{row.hint}</p>}
+    <article className="border border-border p-3 space-y-2">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h3 className="text-sm font-semibold leading-tight">{row.label}</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">{row.hint}</p>
         </div>
-        <div className="flex items-center gap-1 shrink-0">
-          {row.href && (
-            <a
-              href={row.href}
-              target="_blank"
-              rel="noreferrer"
-              className="rounded-full px-3 py-1.5 text-xs glass inline-flex items-center gap-1"
-            >
-              <ExternalLink className="h-3.5 w-3.5" /> Ansehen
-            </a>
-          )}
-          {!editing && (
-            <button
-              onClick={() => {
-                setDraft(row.content);
-                setEditing(true);
-              }}
-              className="rounded-full px-3 py-1.5 text-xs glass hover:bg-muted/40"
-            >
-              {isStored ? "Bearbeiten" : "Erstellen"}
-            </button>
-          )}
-          {isStored && !editing && (
-            <button
-              onClick={remove}
-              className="rounded-full p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-              title="Override entfernen (Default greift wieder)"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-            </button>
-          )}
-        </div>
+        <span
+          className={`shrink-0 text-[10px] uppercase tracking-wider px-2 py-0.5 ${
+            isStored ? "bg-secondary/20 text-secondary" : "bg-muted/40 text-muted-foreground"
+          }`}
+        >
+          {isStored ? "geändert" : "Standard"}
+        </span>
       </div>
 
-      {!editing && row.content && (
-        <p className="text-sm text-foreground/90 whitespace-pre-wrap line-clamp-6 rounded-lg bg-muted/20 p-3">
-          {row.content}
-        </p>
-      )}
+      <textarea
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        placeholder={row.placeholder}
+        rows={Math.min(16, Math.max(4, draft.split("\n").length + 1))}
+        className="w-full border border-border bg-background px-3 py-2 text-sm leading-relaxed resize-y outline-none focus:border-primary"
+      />
 
-      {editing && (
-        <div className="space-y-2">
-          <textarea
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            placeholder={row.placeholder ?? ""}
-            rows={Math.min(20, Math.max(6, draft.split("\n").length + 1))}
-            className="w-full rounded-lg bg-input px-3 py-2 text-sm font-mono leading-relaxed resize-y"
-          />
-          <div className="flex gap-2">
-            <button
-              onClick={save}
-              disabled={busy}
-              className="inline-flex items-center gap-1.5 rounded-full bg-primary text-primary-foreground px-4 py-2 text-sm disabled:opacity-50"
-            >
-              <Save className="h-4 w-4" /> {busy ? "Speichern…" : "Speichern"}
-            </button>
-            <button
-              onClick={() => setEditing(false)}
-              className="rounded-full glass px-4 py-2 text-sm"
-            >
-              Abbrechen
-            </button>
-          </div>
-          {row.updated_at && (
-            <p className="text-[11px] text-muted-foreground">
-              Zuletzt: {new Date(row.updated_at).toLocaleString("de-DE")}
-            </p>
-          )}
-        </div>
-      )}
-    </li>
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => void publish()}
+          disabled={busy || !dirty}
+          className="inline-flex items-center gap-1.5 min-h-9 bg-primary px-3 text-xs font-semibold uppercase tracking-[0.1em] text-primary-foreground disabled:opacity-40"
+        >
+          <Save className="h-3.5 w-3.5" />
+          {busy ? "…" : justSaved ? "Live" : "Veröffentlichen"}
+        </button>
+        {isStored && (
+          <button
+            type="button"
+            onClick={() => void reset()}
+            className="inline-flex items-center gap-1.5 min-h-9 px-2 text-xs text-muted-foreground hover:text-destructive"
+          >
+            <Trash2 className="h-3.5 w-3.5" /> Zurücksetzen
+          </button>
+        )}
+        {row.updated_at && (
+          <span className="text-[11px] text-muted-foreground">
+            zuletzt {new Date(row.updated_at).toLocaleString("de-DE")}
+          </span>
+        )}
+        {dirty && !busy && <span className="text-[11px] text-primary">ungespeichert</span>}
+      </div>
+    </article>
   );
 }
