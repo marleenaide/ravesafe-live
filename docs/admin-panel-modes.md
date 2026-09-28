@@ -122,7 +122,7 @@ Eine Startseite mit maximal fünf Karten:
 Ziel: Der Betreiber muss keine interne Modulstruktur kennen.
 
 ### Phase 3 — Geführte Workflows
-Status: **Kern-Workflow umgesetzt im Standardmodus**
+Status: **im Standardmodus vereinheitlicht**
 
 Assistenten für häufige Aufgaben:
 
@@ -135,12 +135,15 @@ Assistenten für häufige Aufgaben:
 Jeder Workflow folgt: **Ziel → Vorschlag → Vorschau → Freigabe → Ergebnis → Rückgängig**.
 
 Der Standardmodus nutzt dafür dieselben serverseitigen Copilot-Gates wie der Profi-Modus:
+- Inhalt, Marleen, Seitenschaltung, Design und Problembehebung starten alle im selben geführten Ablauf.
 - Planung schreibt nichts.
 - Vorschläge zeigen Vorher/Nachher und Risiko.
 - Blockierte Vorschläge sind nicht auswählbar.
+- Vorschläge mit hohem Risiko sind im Standardmodus ebenfalls nicht veröffentlichbar und werden zur Profi-Prüfung weitergeleitet.
 - Veröffentlichung verlangt eine bewusste Freigabe.
 - Der Server prüft die Auswahl beim Anwenden erneut.
 - Änderungen landen im bestehenden Verlauf und können über „Letzte KI-Änderung“ zurückgenommen werden.
+- Die bisherigen manuellen Detail-Editoren bleiben vollständig im Profi-Modus erhalten.
 - Für Diagnose-/Code-Aufträge ohne sicheren Standardpfad wird in den Profi-Modus weitergeleitet.
 
 ### Phase 4 — Profi-Control-Center
