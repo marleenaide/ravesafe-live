@@ -14,7 +14,7 @@ const routes = [
   { path: "/chat", mustInclude: ["Marleen"] },
   {
     path: "/admin",
-    mustInclude: ["RaveSafe Admin & Ops", "noindex,nofollow"],
+    mustInclude: ["Prüfe Admin-Sitzung", "noindex,nofollow"],
     headers: {
       "x-content-type-options": "nosniff",
       "x-frame-options": "SAMEORIGIN",
