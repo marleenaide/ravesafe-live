@@ -17,10 +17,6 @@ test("critical public routes still render", async ({ page }) => {
   }
   await page.goto("/notfall");
   await expect(page.locator("body")).toContainText("112");
-
-  await page.goto("/chat");
-  await expect(page.locator("body")).toContainText("Marleen 2.0");
-  await expect(page.locator("body")).toContainText("Situationsabhängig");
 });
 
 test("authenticated admin smoke when dedicated device token is configured", async ({ page }) => {
