@@ -1,40 +1,64 @@
-import { useEffect, useState } from "react";
-import { readLastChange, clearLastChange, type LastChange } from "@/lib/adminLastChange";
+import { useCallback, useEffect, useState } from "react";
+import { copilotHistory, copilotRevert, type LogRow } from "@/lib/adminCopilot.functions";
+import { checkPathForTarget } from "@/lib/adminChangePolicy";
 
 export function AdminLastChangeBar() {
-  const [change, setChange] = useState<LastChange | null>(null);
+  const [row, setRow] = useState<LogRow | null>(null);
+  const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    setChange(readLastChange());
-    const on = () => setChange(readLastChange());
-    window.addEventListener("ravesafe-last-change", on);
-    return () => window.removeEventListener("ravesafe-last-change", on);
+  const load = useCallback(async () => {
+    try {
+      const rows = await copilotHistory({ data: { status: "active", limit: 1 } });
+      setRow(rows && rows.length ? rows[0]! : null);
+    } catch {
+      setRow(null);
+    }
   }, []);
 
-  if (!change || change.items.length === 0) return null;
+  useEffect(() => {
+    void load();
+    const on = () => void load();
+    window.addEventListener("ravesafe-last-change", on);
+    window.addEventListener("ravesafe-undo-last-change", on);
+    return () => {
+      window.removeEventListener("ravesafe-last-change", on);
+      window.removeEventListener("ravesafe-undo-last-change", on);
+    };
+  }, [load]);
 
-  const path = change.checkPath ?? "/";
+  if (!row) return null;
+
+  const path = checkPathForTarget(row.target);
+  const label = row.summary || row.target;
+
+  async function undo() {
+    if (!row) return;
+    if (!window.confirm("Letzte KI-Änderung zurücknehmen?")) return;
+    setBusy(true);
+    try {
+      await copilotRevert({ data: { id: row.id } });
+      setRow(null);
+      window.dispatchEvent(new Event("ravesafe-last-change"));
+      alert("Zurückgenommen. Betroffene Seite neu laden.");
+    } catch (e) {
+      alert(e instanceof Error ? e.message : "Rückgängig fehlgeschlagen");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="flex flex-wrap items-center gap-2 border border-border px-3 py-2 text-xs">
       <span className="text-muted-foreground">Letzte KI-Änderung:</span>
-      <span className="font-medium">{change.items.map((i) => i.summary).join(" · ")}</span>
+      <span className="font-medium">{label}</span>
       <a href={path} target="_blank" rel="noreferrer" className="underline">
-        Seite prüfen ({path === "/" ? "Start" : path})
+        Seite prüfen
       </a>
       <a href="https://ravesafe-live.vercel.app" target="_blank" rel="noreferrer" className="underline">
         Preview
       </a>
-      <button
-        type="button"
-        onClick={() => {
-          window.dispatchEvent(new CustomEvent("ravesafe-undo-last-change"));
-        }}
-        className="min-h-8 border border-border px-2 font-semibold"
-      >
-        Rückgängig
-      </button>
-      <button type="button" onClick={() => { clearLastChange(); setChange(null); }} className="text-muted-foreground">
-        ausblenden
+      <button type="button" onClick={() => void undo()} disabled={busy} className="min-h-8 border border-border px-2 font-semibold disabled:opacity-50">
+        {busy ? "…" : "Rückgängig"}
       </button>
     </div>
   );
