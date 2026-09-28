@@ -12,6 +12,8 @@ const PAGES: { id: string; label: string; href: string; blurb: string }[] = [
   { id: "home", label: "Startseite", href: "/", blurb: "Erster Eindruck für alle Besucher" },
   { id: "about", label: "Über uns", href: "/about", blurb: "Justins Text und Warnkasten" },
   { id: "chat", label: "Marleen-Chat", href: "/chat", blurb: "Hinweis über der KI" },
+  { id: "knigge", label: "Knigge", href: "/knigge", blurb: "Einleitung zum Verhaltenskodex" },
+  { id: "aftercare", label: "Aftercare", href: "/aftercare", blurb: "Einleitung Tag danach" },
 ];
 
 const KNOWN: {
@@ -54,8 +56,24 @@ const KNOWN: {
     key: "ai_info",
     page: "chat",
     label: "KI-Hinweis",
-    hint: "Kurzer Erklärtext über Marleen im Chat.",
+    hint: "Text liegt bereit. Anzeige im Chat folgt, sobald der Chat-Block verdrahtet ist.",
     placeholder: "Marleen ist eine KI-Begleiterin … kein Ersatz für medizinische Hilfe.",
+  },
+  {
+    key: "knigge_lead",
+    page: "knigge",
+    label: "Einleitung",
+    hint: "Absatz unter der Überschrift. Regeln bleiben fest.",
+    placeholder:
+      "Harm Reduction ist nicht nur Pharmakologie — es ist auch eine Frage des Umgangs miteinander.",
+  },
+  {
+    key: "aftercare_lead",
+    page: "aftercare",
+    label: "Einleitung",
+    hint: "Absatz unter „Aftercare & Comedown“. Karten bleiben fest.",
+    placeholder:
+      "Der Tag danach ist die wichtigste Safer-Use-Phase und bekommt am wenigsten Aufmerksamkeit.",
   },
 ];
 
@@ -129,19 +147,10 @@ export function AdminSiteContentTab() {
 
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <span>{activePage.blurb}</span>
-          <a
-            href={activePage.href}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1 text-foreground hover:underline"
-          >
+          <a href={activePage.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-foreground hover:underline">
             <ExternalLink className="h-3.5 w-3.5" /> In neuem Tab
           </a>
-          <button
-            type="button"
-            onClick={() => setPreviewOn((v) => !v)}
-            className="inline-flex items-center gap-1 hover:text-foreground"
-          >
+          <button type="button" onClick={() => setPreviewOn((v) => !v)} className="inline-flex items-center gap-1 hover:text-foreground">
             <Eye className="h-3.5 w-3.5" /> {previewOn ? "Vorschau aus" : "Vorschau an"}
           </button>
           <button type="button" onClick={() => void load()} className="inline-flex items-center gap-1 hover:text-foreground">
@@ -151,9 +160,7 @@ export function AdminSiteContentTab() {
       </div>
 
       {err && (
-        <div className="border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
-          {err}
-        </div>
+        <div className="border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{err}</div>
       )}
 
       <div className={`grid gap-3 ${previewOn ? "lg:grid-cols-2" : ""}`}>
@@ -180,12 +187,7 @@ export function AdminSiteContentTab() {
               <span className="font-mono">{activePage.href === "/" ? "ravesafe.app" : `ravesafe.app${activePage.href}`}</span>
               <span>nach dem Veröffentlichen neu laden</span>
             </div>
-            <iframe
-              key={`${activePage.href}-${previewTick}`}
-              title={`Vorschau ${activePage.label}`}
-              src={activePage.href}
-              className="h-[32rem] w-full bg-background"
-            />
+            <iframe key={`${activePage.href}-${previewTick}`} title={`Vorschau ${activePage.label}`} src={activePage.href} className="h-[32rem] w-full bg-background" />
           </div>
         )}
       </div>
@@ -249,15 +251,10 @@ function StudioBlock({
           <h3 className="text-sm font-semibold leading-tight">{row.label}</h3>
           <p className="text-xs text-muted-foreground mt-0.5">{row.hint}</p>
         </div>
-        <span
-          className={`shrink-0 text-[10px] uppercase tracking-wider px-2 py-0.5 ${
-            isStored ? "bg-secondary/20 text-secondary" : "bg-muted/40 text-muted-foreground"
-          }`}
-        >
+        <span className={`shrink-0 text-[10px] uppercase tracking-wider px-2 py-0.5 ${isStored ? "bg-secondary/20 text-secondary" : "bg-muted/40 text-muted-foreground"}`}>
           {isStored ? "geändert" : "Standard"}
         </span>
       </div>
-
       <textarea
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
@@ -265,30 +262,18 @@ function StudioBlock({
         rows={Math.min(16, Math.max(4, draft.split("\n").length + 1))}
         className="w-full border border-border bg-background px-3 py-2 text-sm leading-relaxed resize-y outline-none focus:border-primary"
       />
-
       <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => void publish()}
-          disabled={busy || !dirty}
-          className="inline-flex items-center gap-1.5 min-h-9 bg-primary px-3 text-xs font-semibold uppercase tracking-[0.1em] text-primary-foreground disabled:opacity-40"
-        >
+        <button type="button" onClick={() => void publish()} disabled={busy || !dirty} className="inline-flex items-center gap-1.5 min-h-9 bg-primary px-3 text-xs font-semibold uppercase tracking-[0.1em] text-primary-foreground disabled:opacity-40">
           <Save className="h-3.5 w-3.5" />
           {busy ? "…" : justSaved ? "Live" : "Veröffentlichen"}
         </button>
         {isStored && (
-          <button
-            type="button"
-            onClick={() => void reset()}
-            className="inline-flex items-center gap-1.5 min-h-9 px-2 text-xs text-muted-foreground hover:text-destructive"
-          >
+          <button type="button" onClick={() => void reset()} className="inline-flex items-center gap-1.5 min-h-9 px-2 text-xs text-muted-foreground hover:text-destructive">
             <Trash2 className="h-3.5 w-3.5" /> Zurücksetzen
           </button>
         )}
         {row.updated_at && (
-          <span className="text-[11px] text-muted-foreground">
-            zuletzt {new Date(row.updated_at).toLocaleString("de-DE")}
-          </span>
+          <span className="text-[11px] text-muted-foreground">zuletzt {new Date(row.updated_at).toLocaleString("de-DE")}</span>
         )}
         {dirty && !busy && <span className="text-[11px] text-primary">ungespeichert</span>}
       </div>

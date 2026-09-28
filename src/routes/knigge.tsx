@@ -12,6 +12,7 @@ import {
   Trash2,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { useSiteText } from "@/lib/useSiteText";
 
 export const Route = createFileRoute("/knigge")({
   component: KniggePage,
@@ -57,6 +58,9 @@ interface Rule {
   body: string;
   tone?: "default" | "danger";
 }
+
+const FALLBACK_LEAD =
+  "Harm Reduction ist nicht nur Pharmakologie — es ist auch eine Frage des Umgangs miteinander. Diese Regeln sind keine Moralpredigt, sondern das, was erfahrene Konsument:innen, Awareness-Teams und Notärzt:innen seit Jahren wiederholen.";
 
 const RULES: Rule[] = [
   {
@@ -108,6 +112,7 @@ const RULES: Rule[] = [
 ];
 
 function KniggePage() {
+  const lead = useSiteText("knigge_lead", FALLBACK_LEAD);
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 space-y-8">
       <header className="space-y-3">
@@ -115,11 +120,7 @@ function KniggePage() {
           <HandHeart className="h-3.5 w-3.5 text-secondary" /> Verhaltenskodex
         </div>
         <h1 className="text-4xl font-bold tracking-tight">Drogenknigge — Verhaltenskodex</h1>
-        <p className="text-lg text-muted-foreground">
-          Harm Reduction ist nicht nur Pharmakologie — es ist auch eine Frage des Umgangs
-          miteinander. Diese Regeln sind keine Moralpredigt, sondern das, was erfahrene
-          Konsument:innen, Awareness-Teams und Notärzt:innen seit Jahren wiederholen.
-        </p>
+        <p className="text-lg text-muted-foreground">{lead}</p>
       </header>
 
       <section className="grid gap-3">
