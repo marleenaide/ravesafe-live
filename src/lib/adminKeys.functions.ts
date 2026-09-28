@@ -108,6 +108,14 @@ const KEYS: KeyDef[] = [
     stored: true,
   },
   {
+    name: "VERCEL_API_TOKEN",
+    label: "Vercel Telemetrie",
+    purpose:
+      "Optional: Deployment-Historie, Runtime-Signale und Rollback-Kandidaten im Admin-Control-Center",
+    required: false,
+    status: "optional",
+  },
+  {
     name: "SUPABASE_URL",
     label: "Backend-URL",
     purpose: "Datenbank-Verbindung",
