@@ -400,10 +400,8 @@ function AdminPage() {
     <div className="mx-auto max-w-4xl px-4 py-8 space-y-5">
       <header className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Admin</h1>
-          <p className="text-xs text-muted-foreground">
-            Alles an einem Ort: Inhalte, KI und Betrieb
-          </p>
+          <h1 className="text-2xl font-bold tracking-tight">RaveSafe Admin</h1>
+          <p className="text-xs text-muted-foreground">Seite ändern · Marleen · Fehler beheben + Auftrag</p>
         </div>
         <div className="flex items-center gap-2">
           <AdminLiveBadge onShowSessions={() => selectTab("sessions")} />
@@ -424,90 +422,38 @@ function AdminPage() {
         </div>
       </header>
 
-      <nav
-        className="sticky top-14 z-20 max-h-[calc(100dvh-4rem)] overflow-y-auto border border-border bg-background/95 backdrop-blur-md sm:static sm:max-h-none sm:overflow-visible"
-        aria-label="Admin-Bereiche"
-      >
-        <button
-          type="button"
-          onClick={() => setNavOpen((v) => !v)}
-          aria-expanded={navOpen}
-          className="flex w-full items-center gap-3 p-3 text-left sm:hidden"
-        >
-          <ActiveIcon className="h-5 w-5 shrink-0 text-primary" />
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-semibold">{active.label}</span>
-            <span className="block truncate text-xs text-muted-foreground">{active.desc}</span>
-          </span>
-          <ChevronDown
-            className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${navOpen ? "rotate-180" : ""}`}
-          />
-        </button>
-
-        <div className={`${navOpen ? "block" : "hidden"} space-y-3 p-3 pt-0 sm:block sm:pt-3`}>
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Bereich suchen … z. B. Texte, Statistik, Code"
-              aria-label="Admin-Bereich suchen"
-              className="w-full border border-border bg-background py-2 pl-9 pr-9 text-sm outline-none focus:border-primary"
-            />
-            {query ? (
-              <button
-                type="button"
-                onClick={() => setQuery("")}
-                aria-label="Suche leeren"
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            ) : null}
-          </div>
-
-          {visibleGroups.length === 0 ? (
-            <p className="py-2 text-sm text-muted-foreground">Kein Bereich gefunden.</p>
-          ) : (
-            visibleGroups.map((g) => (
-              <div key={g.group} className="space-y-1.5">
-                <span className="tag-label">
-                  {g.group} <span className="normal-case opacity-60">· {g.hint}</span>
-                </span>
-
-                <div className="grid gap-1.5 sm:grid-cols-2">
-                  {g.items.map((t) => {
-                    const Icon = t.icon;
-                    const isActive = tab === t.id;
-                    return (
-                      <button
-                        key={t.id}
-                        onClick={() => selectTab(t.id)}
-                        aria-current={isActive ? "page" : undefined}
-                        className={`flex items-start gap-2.5 border p-2.5 text-left transition-colors ${
-                          isActive
-                            ? "border-primary bg-primary/10"
-                            : "border-border hover:border-primary/50 hover:bg-muted/40"
-                        }`}
-                      >
-                        <Icon
-                          className={`mt-0.5 h-4 w-4 shrink-0 ${isActive ? "text-primary" : "text-muted-foreground"}`}
-                        />
-                        <span className="min-w-0">
-                          <span
-                            className={`block text-sm font-medium ${isActive ? "text-foreground" : ""}`}
-                          >
-                            {t.label}
-                          </span>
-                          <span className="block text-xs text-muted-foreground">{t.desc}</span>
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
+      <nav className="border border-border bg-background/95 backdrop-blur-md" aria-label="Admin-Hauptnavigation">
+        <div className="grid gap-2 p-3 sm:grid-cols-4">
+          {([
+            ["info", "Seite ändern", "Texte und Inhalte für Besucher", FileText],
+            ["ai", "Marleen", "Öffentliche Besucher-KI", Bot],
+            ["copilot", "Fehler beheben + Auftrag", "Prüfen, ändern, Preview und Release", Sparkles],
+          ] as [Tab, string, string, LucideIcon][]).map(([id, label, desc, Icon]) => (
+            <button key={id} type="button" onClick={() => selectTab(id)} aria-current={tab === id ? "page" : undefined}
+              className={"flex min-h-12 items-center gap-3 border p-3 text-left transition-colors sm:min-h-20 sm:flex-col sm:items-start sm:justify-center " + (tab === id ? "border-primary bg-primary/10" : "border-border hover:border-primary/50 hover:bg-muted/40")}>
+              <Icon className={"h-5 w-5 shrink-0 " + (tab === id ? "text-primary" : "text-muted-foreground")} />
+              <span className="min-w-0"><span className="block text-sm font-semibold">{label}</span><span className="block text-[11px] text-muted-foreground">{desc}</span></span>
+            </button>
+          ))}
+          <details className="border border-border">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-3 text-sm font-semibold sm:min-h-20 sm:items-start sm:pt-4">Mehr<ChevronDown className="h-4 w-4 text-muted-foreground" /></summary>
+            <div className="border-t border-border p-2 sm:absolute sm:z-30 sm:w-64 sm:bg-background sm:shadow-xl">
+              <div className="grid gap-1">
+                {ALL_TABS.filter((t) => !["info", "ai", "copilot"].includes(t.id)).map((t) => {
+                  const Icon = t.icon;
+                  return <button key={t.id} type="button" onClick={() => selectTab(t.id)} className={"flex min-h-10 items-center gap-2 border px-2.5 text-left text-xs " + (tab === t.id ? "border-primary bg-primary/10 text-foreground" : "border-transparent text-muted-foreground hover:border-border hover:text-foreground")}><Icon className="h-3.5 w-3.5 shrink-0" /><span>{t.label}</span></button>;
+                })}
               </div>
-            ))
-          )}
+              <div className="mt-2 border-t border-border pt-2">
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                  <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Bereich suchen …" aria-label="Admin-Bereich suchen" className="min-h-10 w-full border border-border bg-background py-2 pl-8 pr-8 text-xs outline-none focus:border-primary" />
+                  {query ? <button type="button" onClick={() => setQuery("")} aria-label="Suche leeren" className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground"><X className="h-3.5 w-3.5" /></button> : null}
+                </div>
+                {query ? <div className="mt-2 space-y-2">{visibleGroups.map((g) => <div key={g.group}><span className="tag-label">{g.group}</span><div className="grid gap-1">{g.items.map((t) => <button key={t.id} type="button" onClick={() => selectTab(t.id)} className="min-h-10 border border-border px-2 text-left text-xs hover:border-primary/50">{t.label}</button>)}</div></div>)}</div> : null}
+              </div>
+            </div>
+          </details>
         </div>
       </nav>
 
