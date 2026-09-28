@@ -2,45 +2,78 @@
 
 const base = (process.env.RAVESAFE_SMOKE_URL || "https://ravesafe.app").replace(/\/$/, "");
 const routes = [
-  "/",
-  "/wissen",
-  "/substances",
-  "/mix",
-  "/notfall",
-  "/reagenztest",
-  "/safety-plan",
-  "/tolerance",
-  "/stats",
-  "/admin/login",
+  { path: "/", mustInclude: ["RaveSafe"] },
+  { path: "/wissen" },
+  { path: "/substances" },
+  { path: "/mix", mustInclude: ["Mix"] },
+  { path: "/notfall", mustInclude: ["112"] },
+  { path: "/reagenztest" },
+  { path: "/safety-plan" },
+  { path: "/tolerance" },
+  { path: "/stats" },
+  { path: "/chat", mustInclude: ["Marleen"] },
+  {
+    path: "/admin",
+    mustInclude: ["RaveSafe Admin & Ops", "noindex,nofollow"],
+    headers: {
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "SAMEORIGIN",
+      "content-security-policy": "object-src 'none'",
+    },
+  },
 ];
 
 const timeoutMs = Number(process.env.RAVESAFE_SMOKE_TIMEOUT_MS || 15000);
 const failures = [];
 
-async function check(path) {
+function fail(path, reason, detail) {
+  failures.push({ path, reason, detail });
+}
+
+async function check(route) {
+  const { path, mustInclude = [], headers = {} } = route;
   const started = Date.now();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+
   try {
     const res = await fetch(base + path, {
       redirect: "manual",
       signal: controller.signal,
-      headers: { "User-Agent": "RaveSafe-Production-Smoke/1.0" },
+      headers: { "User-Agent": "RaveSafe-Production-Smoke/1.1" },
     });
+
     const latency = Date.now() - started;
-    const ok = res.status >= 200 && res.status < 400;
+    const statusOk = res.status >= 200 && res.status < 400;
+    const body = mustInclude.length ? await res.text() : "";
+
+    const missingContent = mustInclude.filter((needle) => !body.includes(needle));
+    const headerFailures = Object.entries(headers).flatMap(([name, expected]) => {
+      const actual = res.headers.get(name) || "";
+      return actual.toLowerCase().includes(expected.toLowerCase())
+        ? []
+        : [{ name, expected, actual: actual || "(missing)" }];
+    });
+
+    const ok = statusOk && missingContent.length === 0 && headerFailures.length === 0;
+
     console.log(
       JSON.stringify({
         check: "route",
         path,
         status: res.status,
         latency_ms: latency,
+        content_assertions: mustInclude.length,
+        header_assertions: Object.keys(headers).length,
         ok,
       }),
     );
-    if (!ok) failures.push({ path, status: res.status });
+
+    if (!statusOk) fail(path, "status", res.status);
+    if (missingContent.length) fail(path, "content", missingContent);
+    if (headerFailures.length) fail(path, "headers", headerFailures);
   } catch (error) {
-    failures.push({ path, error: error instanceof Error ? error.message : String(error) });
+    fail(path, "request", error instanceof Error ? error.message : String(error));
     console.error(JSON.stringify({ check: "route", path, ok: false, error: String(error) }));
   } finally {
     clearTimeout(timer);
