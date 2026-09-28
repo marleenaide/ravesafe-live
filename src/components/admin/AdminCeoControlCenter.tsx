@@ -236,6 +236,9 @@ export function AdminCeoControlCenter({
       ? "Production"
       : snapshot.system?.environment || "Status offen";
   const commitLabel = snapshot.system?.commit ? ` · ${snapshot.system.commit}` : "";
+  const visibleAttention = attention.length
+    ? attention
+    : [{ tone: "neutral" as Tone, text: "Status wird geladen …" }];
 
   return (
     <section className="space-y-3" aria-labelledby="ceo-control-center-title">
@@ -324,11 +327,7 @@ export function AdminCeoControlCenter({
           </p>
         ) : (
           <div className="mt-2 grid gap-2">
-            {(attention.length
-              ? attention
-              : [{ tone: "neutral" as Tone, text: "Status wird geladen …" }])
-              .slice(0, variant === "compact" ? 3 : 6)
-              .map((item, index) => (
+            {visibleAttention.slice(0, variant === "compact" ? 3 : 6).map((item, index) => (
                 <div
                   key={`${item.text}-${index}`}
                   className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2 first:border-t-0 first:pt-0"
