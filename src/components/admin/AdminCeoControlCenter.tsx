@@ -176,8 +176,9 @@ export function AdminCeoControlCenter({
       items.push({
         tone: "neutral",
         text: "Der interne Systemstatus konnte nicht geladen werden.",
-        action: "pro",
-        actionLabel: "Systemlage öffnen",
+        ...(variant === "compact"
+          ? { action: "pro" as AdminControlAction, actionLabel: "Profi öffnen" }
+          : {}),
       });
     } else if (snapshot.system && snapshot.system.database !== "ok") {
       items.push({
