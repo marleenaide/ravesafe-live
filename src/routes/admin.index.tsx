@@ -65,7 +65,7 @@ import { AdminSubmissionsTab } from "@/components/admin/AdminSubmissionsTab";
 import { AdminAiTab } from "@/components/admin/AdminAiTab";
 import AdminQualityTab from "@/components/admin/AdminQualityTab";
 import { AdminCopilotTab } from "@/components/admin/AdminCopilotTab";
-import { AdminGuidedWorkflow } from "@/components/admin/AdminGuidedWorkflow";
+import { AdminGuidedWorkflow, type GuidedPresetId } from "@/components/admin/AdminGuidedWorkflow";
 import { AdminAutoFixAgentTab } from "@/components/admin/AdminAutoFixAgentTab";
 import { AdminKeysTab } from "@/components/admin/AdminKeysTab";
 import { AdminStandardDashboard } from "@/components/admin/AdminStandardDashboard";
@@ -155,8 +155,8 @@ const VIEW_MODE_KEY = "ravesave_admin_view_mode";
 type AdminViewMode = "standard" | "pro";
 
 const PRIMARY_TAB_IDS: Tab[] = ["info", "ai", "copilot"];
-const STANDARD_SECONDARY_TABS: Tab[] = ["pages", "posts", "submissions", "stats", "sessions"];
-const STANDARD_ALLOWED_TABS = new Set<Tab>([...PRIMARY_TAB_IDS, ...STANDARD_SECONDARY_TABS]);
+const STANDARD_SECONDARY_TABS: Tab[] = ["posts", "submissions", "stats", "sessions"];
+const STANDARD_ALLOWED_TABS = new Set<Tab>(["copilot", ...STANDARD_SECONDARY_TABS]);
 
 type TabItem = { id: Tab; label: string; desc: string; icon: LucideIcon; keywords?: string };
 
@@ -296,8 +296,10 @@ function AdminPage() {
     () => (readLs(VIEW_MODE_KEY) as AdminViewMode | null) ?? "standard",
   );
   const [modeNotice, setModeNotice] = useState("");
+  const [standardWorkflowPreset, setStandardWorkflowPreset] = useState<GuidedPresetId>("text");
 
-  const active = ALL_TABS.find((t) => t.id === tab) ?? ALL_TABS[0]!;
+  const effectiveTab = viewMode === "standard" && !STANDARD_ALLOWED_TABS.has(tab) ? "copilot" : tab;
+  const active = ALL_TABS.find((t) => t.id === effectiveTab) ?? ALL_TABS[0]!;
   const ActiveIcon = active.icon;
 
   const visibleGroups = useMemo(() => {
@@ -326,6 +328,11 @@ function AdminPage() {
     setQuery("");
   }
 
+  function openStandardWorkflow(preset: GuidedPresetId) {
+    setStandardWorkflowPreset(preset);
+    selectTab("copilot");
+  }
+
   function switchViewMode(next: AdminViewMode) {
     if (next === viewMode) return;
     if (
@@ -346,13 +353,15 @@ function AdminPage() {
     );
 
     if (next === "standard" && !STANDARD_ALLOWED_TABS.has(tab)) {
-      selectTab("info");
+      setStandardWorkflowPreset("text");
+      selectTab("copilot");
     }
   }
 
   useEffect(() => {
     if (viewMode === "standard" && !STANDARD_ALLOWED_TABS.has(tab)) {
-      selectTab("info");
+      setStandardWorkflowPreset("text");
+      selectTab("copilot");
     }
     // Normalisiert nur eine zuvor im Profi-Modus gespeicherte Registerkarte.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -532,7 +541,11 @@ function AdminPage() {
       </div>
 
       {viewMode === "standard" ? (
-        <AdminStandardDashboard onSelect={selectTab} onOpenPro={() => switchViewMode("pro")} />
+        <AdminStandardDashboard
+          onSelect={selectTab}
+          onWorkflow={openStandardWorkflow}
+          onOpenPro={() => switchViewMode("pro")}
+        />
       ) : null}
 
       <nav
@@ -673,30 +686,32 @@ function AdminPage() {
           </div>
         </div>
 
-        {tab === "pages" && <AdminPagesTab />}
-        {tab === "copilot" &&
+        {effectiveTab === "pages" && <AdminPagesTab />}
+        {effectiveTab === "copilot" &&
           (viewMode === "standard" ? (
             <AdminGuidedWorkflow
+              key={standardWorkflowPreset}
+              initialPreset={standardWorkflowPreset}
               onOpenPro={() => switchViewMode("pro")}
               onNavigate={(target) => selectTab(target)}
             />
           ) : (
             <AdminCopilotTab />
           ))}
-        {tab === "autofix" && <AdminAutoFixAgentTab />}
-        {tab === "info" && <AdminSiteContentTab />}
-        {tab === "ai" && <AdminAiTab />}
-        {tab === "quality" && <AdminQualityTab />}
-        {tab === "keys" && <AdminKeysTab />}
-        {tab === "sessions" && <AdminSessionsTab />}
-        {tab === "stats" && <AdminStatsTab />}
-        {tab === "texts" && <AdminTextsTab />}
-        {tab === "substances" && <AdminSubstancesTab />}
-        {tab === "mix" && <AdminMixTab />}
-        {tab === "posts" && <Dashboard onLogout={() => setAuthState("out")} />}
-        {tab === "submissions" && <AdminSubmissionsTab />}
-        {tab === "users" && <AdminUsersTab />}
-        {tab === "dev" && <AdminDevTab />}
+        {effectiveTab === "autofix" && <AdminAutoFixAgentTab />}
+        {effectiveTab === "info" && <AdminSiteContentTab />}
+        {effectiveTab === "ai" && <AdminAiTab />}
+        {effectiveTab === "quality" && <AdminQualityTab />}
+        {effectiveTab === "keys" && <AdminKeysTab />}
+        {effectiveTab === "sessions" && <AdminSessionsTab />}
+        {effectiveTab === "stats" && <AdminStatsTab />}
+        {effectiveTab === "texts" && <AdminTextsTab />}
+        {effectiveTab === "substances" && <AdminSubstancesTab />}
+        {effectiveTab === "mix" && <AdminMixTab />}
+        {effectiveTab === "posts" && <Dashboard onLogout={() => setAuthState("out")} />}
+        {effectiveTab === "submissions" && <AdminSubmissionsTab />}
+        {effectiveTab === "users" && <AdminUsersTab />}
+        {effectiveTab === "dev" && <AdminDevTab />}
       </section>
     </div>
   );

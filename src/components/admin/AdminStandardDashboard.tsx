@@ -1,38 +1,43 @@
 import { BarChart3, FileText, Inbox, Sparkles, Stethoscope, type LucideIcon } from "lucide-react";
 import { AdminLastChangeBar } from "@/components/admin/AdminLastChangeBar";
+import type { GuidedPresetId } from "@/components/admin/AdminGuidedWorkflow";
 
-type StandardTarget =
-  "info" | "ai" | "copilot" | "submissions" | "stats" | "pages" | "posts" | "sessions";
+type StandardTarget = "submissions" | "stats" | "posts" | "sessions";
 
 type Card = {
-  id: StandardTarget;
+  id: string;
   title: string;
   description: string;
   action: string;
   icon: LucideIcon;
+  workflow?: GuidedPresetId;
+  target?: StandardTarget;
 };
 
 const CARDS: Card[] = [
   {
-    id: "info",
+    id: "content",
     title: "Inhalt ändern",
-    description: "Texte und Seiten für Besucher bearbeiten.",
-    action: "Inhalte öffnen",
+    description: "Text beschreiben, Vorschlag prüfen und erst dann veröffentlichen.",
+    action: "Geführt ändern",
     icon: FileText,
+    workflow: "text",
   },
   {
-    id: "ai",
+    id: "marleen",
     title: "Marleen anpassen",
-    description: "Ton und Verhalten der öffentlichen KI steuern.",
-    action: "Marleen öffnen",
+    description: "Ton und Verhalten ändern, ohne technische Provider-Details.",
+    action: "Geführt anpassen",
     icon: Sparkles,
+    workflow: "marleen",
   },
   {
-    id: "copilot",
+    id: "repair",
     title: "App prüfen oder Problem lösen",
-    description: "Ops analysiert, schlägt Änderungen vor und führt über Preview und Freigabe.",
+    description: "Problem beschreiben, Vorschlag prüfen und kontrolliert freigeben.",
     action: "Geführt starten",
     icon: Stethoscope,
+    workflow: "repair",
   },
   {
     id: "submissions",
@@ -40,6 +45,7 @@ const CARDS: Card[] = [
     description: "Neue Beiträge ansehen und redaktionell bearbeiten.",
     action: "Einsendungen öffnen",
     icon: Inbox,
+    target: "submissions",
   },
   {
     id: "stats",
@@ -47,14 +53,17 @@ const CARDS: Card[] = [
     description: "Besuche und Nutzung prüfen, ohne technische Details durchsuchen zu müssen.",
     action: "Statistik öffnen",
     icon: BarChart3,
+    target: "stats",
   },
 ];
 
 export function AdminStandardDashboard({
   onSelect,
+  onWorkflow,
   onOpenPro,
 }: {
   onSelect: (target: StandardTarget) => void;
+  onWorkflow: (preset: GuidedPresetId) => void;
   onOpenPro: () => void;
 }) {
   return (
@@ -85,7 +94,13 @@ export function AdminStandardDashboard({
             <button
               key={card.id}
               type="button"
-              onClick={() => onSelect(card.id)}
+              onClick={() =>
+                card.workflow
+                  ? onWorkflow(card.workflow)
+                  : card.target
+                    ? onSelect(card.target)
+                    : undefined
+              }
               className="group flex min-h-32 flex-col items-start border border-border bg-background p-4 text-left transition-colors hover:border-primary/60 hover:bg-muted/30"
             >
               <Icon className="h-5 w-5 text-primary" />
@@ -103,13 +118,20 @@ export function AdminStandardDashboard({
         <summary className="cursor-pointer list-none px-3 py-2.5 text-xs font-semibold">
           Weitere Aufgaben
         </summary>
-        <div className="grid gap-2 border-t border-border p-3 sm:grid-cols-3">
+        <div className="grid gap-2 border-t border-border p-3 sm:grid-cols-2 lg:grid-cols-4">
           <button
             type="button"
-            onClick={() => onSelect("pages")}
+            onClick={() => onWorkflow("publish")}
             className="min-h-10 border border-border px-3 text-left text-xs hover:border-primary/50"
           >
-            Seiten verwalten
+            Seite veröffentlichen
+          </button>
+          <button
+            type="button"
+            onClick={() => onWorkflow("design")}
+            className="min-h-10 border border-border px-3 text-left text-xs hover:border-primary/50"
+          >
+            Design ändern
           </button>
           <button
             type="button"
