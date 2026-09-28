@@ -1,11 +1,4 @@
-import {
-  BarChart3,
-  FileText,
-  Inbox,
-  Sparkles,
-  Stethoscope,
-  type LucideIcon,
-} from "lucide-react";
+import { BarChart3, FileText, Inbox, Sparkles, Stethoscope, type LucideIcon } from "lucide-react";
 import { AdminLastChangeBar } from "@/components/admin/AdminLastChangeBar";
 
 type StandardTarget = "info" | "ai" | "copilot" | "submissions" | "stats";
