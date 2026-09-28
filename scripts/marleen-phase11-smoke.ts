@@ -37,7 +37,9 @@ if (!fallback.startsWith("**Ruf jetzt 112 an.**")) {
   failures.push("Akut-Fallback beginnt nicht mit 112.");
 }
 
-const policy = buildSituationPromptBlock(classifyMarleenSituation("Ist diese Tablette am Logo erkennbar?"));
+const policy = buildSituationPromptBlock(
+  classifyMarleenSituation("Ist diese Tablette am Logo erkennbar?"),
+);
 if (!policy.includes("Erfahrungsberichte sind anekdotisch")) {
   failures.push("Evidenz-Hierarchie fehlt im Situation-Prompt.");
 }
