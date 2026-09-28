@@ -733,35 +733,35 @@ function AdminPage() {
             ) : null}
           </div>
 
-        {effectiveTab === "system" && (
-          <AdminCeoControlCenter variant="full" onAction={handleControlAction} />
-        )}
-        {effectiveTab === "pages" && <AdminPagesTab />}
-        {effectiveTab === "copilot" &&
-          (viewMode === "standard" ? (
-            <AdminGuidedWorkflow
-              key={`${standardWorkflowPreset}:${standardWorkflowTask}`}
-              initialPreset={standardWorkflowPreset}
-              initialTask={standardWorkflowTask}
-              onOpenPro={() => switchViewMode("pro")}
-              onNavigate={(target) => selectTab(target)}
-            />
-          ) : (
-            <AdminCopilotTab />
-          ))}
-        {effectiveTab === "autofix" && <AdminAutoFixAgentTab />}
-        {effectiveTab === "info" && <AdminSiteContentTab />}
-        {effectiveTab === "ai" && <AdminAiTab />}
-        {effectiveTab === "quality" && <AdminQualityTab />}
-        {effectiveTab === "keys" && <AdminKeysTab />}
-        {effectiveTab === "sessions" && <AdminSessionsTab />}
-        {effectiveTab === "stats" && <AdminStatsTab />}
-        {effectiveTab === "texts" && <AdminTextsTab />}
-        {effectiveTab === "substances" && <AdminSubstancesTab />}
-        {effectiveTab === "mix" && <AdminMixTab />}
-        {effectiveTab === "posts" && <Dashboard onLogout={() => setAuthState("out")} />}
-        {effectiveTab === "submissions" && <AdminSubmissionsTab />}
-        {effectiveTab === "users" && <AdminUsersTab />}
+          {effectiveTab === "system" && (
+            <AdminCeoControlCenter variant="full" onAction={handleControlAction} />
+          )}
+          {effectiveTab === "pages" && <AdminPagesTab />}
+          {effectiveTab === "copilot" &&
+            (viewMode === "standard" ? (
+              <AdminGuidedWorkflow
+                key={`${standardWorkflowPreset}:${standardWorkflowTask}`}
+                initialPreset={standardWorkflowPreset}
+                initialTask={standardWorkflowTask}
+                onOpenPro={() => switchViewMode("pro")}
+                onNavigate={(target) => selectTab(target)}
+              />
+            ) : (
+              <AdminCopilotTab />
+            ))}
+          {effectiveTab === "autofix" && <AdminAutoFixAgentTab />}
+          {effectiveTab === "info" && <AdminSiteContentTab />}
+          {effectiveTab === "ai" && <AdminAiTab />}
+          {effectiveTab === "quality" && <AdminQualityTab />}
+          {effectiveTab === "keys" && <AdminKeysTab />}
+          {effectiveTab === "sessions" && <AdminSessionsTab />}
+          {effectiveTab === "stats" && <AdminStatsTab />}
+          {effectiveTab === "texts" && <AdminTextsTab />}
+          {effectiveTab === "substances" && <AdminSubstancesTab />}
+          {effectiveTab === "mix" && <AdminMixTab />}
+          {effectiveTab === "posts" && <Dashboard onLogout={() => setAuthState("out")} />}
+          {effectiveTab === "submissions" && <AdminSubmissionsTab />}
+          {effectiveTab === "users" && <AdminUsersTab />}
           {effectiveTab === "dev" && <AdminDevTab />}
         </section>
       ) : null}
