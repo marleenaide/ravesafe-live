@@ -108,6 +108,7 @@ export async function callModel(
     withTools?: boolean;
     temperature?: number;
     toolMode?: "auto" | "change";
+    responseShape?: "ops" | "raw";
   } = {},
 ): Promise<ModelResult> {
   const attempts = await buildOpsProviderChain();
@@ -120,7 +121,7 @@ export async function callModel(
 
   const withTools = opts.withTools !== false;
   let budget = withTools ? STUDIO_BUDGET_WITH_TOOLS : STUDIO_BUDGET_CHARS;
-  const shaped = withThreePartRule(messages);
+  const shaped = opts.responseShape === "raw" ? messages : withThreePartRule(messages);
   const toolPart = !withTools
     ? {}
     : opts.toolMode === "change"
