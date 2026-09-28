@@ -2,14 +2,7 @@ import { BarChart3, FileText, Inbox, Sparkles, Stethoscope, type LucideIcon } fr
 import { AdminLastChangeBar } from "@/components/admin/AdminLastChangeBar";
 
 type StandardTarget =
-  | "info"
-  | "ai"
-  | "copilot"
-  | "submissions"
-  | "stats"
-  | "pages"
-  | "posts"
-  | "sessions";
+  "info" | "ai" | "copilot" | "submissions" | "stats" | "pages" | "posts" | "sessions";
 
 type Card = {
   id: StandardTarget;
