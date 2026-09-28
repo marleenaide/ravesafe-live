@@ -15,6 +15,7 @@ const OFFLINE_URL = "/offline.html";
 
 // Wichtigste Seiten für Festivals mit schlechtem Netz.
 const CORE_PAGES = [
+  "/festival",
   "/notfall",
   "/mix",
   "/akut",
