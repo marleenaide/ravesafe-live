@@ -157,8 +157,7 @@ export const adminGetReleaseOperationsSnapshot = createServerFn({ method: "GET" 
         deployments: [],
         rollbackCandidates: [],
         runtime: null,
-        note:
-          "Für Deployment-Historie und Runtime-Signale ist serverseitig VERCEL_API_TOKEN oder VERCEL_TOKEN nötig. Der Wert wird niemals an den Browser ausgegeben.",
+        note: "Für Deployment-Historie und Runtime-Signale ist serverseitig VERCEL_API_TOKEN oder VERCEL_TOKEN nötig. Der Wert wird niemals an den Browser ausgegeben.",
       };
     }
 
@@ -197,8 +196,7 @@ export const adminGetReleaseOperationsSnapshot = createServerFn({ method: "GET" 
           (item) => !item.current && item.state.toUpperCase() === "READY",
         ),
         runtime,
-        note:
-          "Rollback-Punkte sind bewusst read-only. Ein Production-Rollback wird nicht ohne separate, explizite Freigabe ausgelöst.",
+        note: "Rollback-Punkte sind bewusst read-only. Ein Production-Rollback wird nicht ohne separate, explizite Freigabe ausgelöst.",
       };
     } catch (error) {
       return {
@@ -209,7 +207,10 @@ export const adminGetReleaseOperationsSnapshot = createServerFn({ method: "GET" 
         deployments: [],
         rollbackCandidates: [],
         runtime: null,
-        note: error instanceof Error ? error.message : "Vercel-Telemetrie konnte nicht geladen werden.",
+        note:
+          error instanceof Error
+            ? error.message
+            : "Vercel-Telemetrie konnte nicht geladen werden.",
       };
     }
   },
