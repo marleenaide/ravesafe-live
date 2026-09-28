@@ -29,6 +29,8 @@ import {
   Radio,
   Users,
   Wrench,
+  ShieldCheck,
+  SlidersHorizontal,
   type LucideIcon,
 } from "lucide-react";
 
@@ -146,6 +148,13 @@ type Tab =
   | "dev";
 
 const TAB_KEY = "ravesave_admin_tab";
+const VIEW_MODE_KEY = "ravesave_admin_view_mode";
+
+type AdminViewMode = "standard" | "pro";
+
+const PRIMARY_TAB_IDS: Tab[] = ["info", "ai", "copilot"];
+const STANDARD_SECONDARY_TABS: Tab[] = ["pages", "posts", "submissions", "stats", "sessions"];
+const STANDARD_ALLOWED_TABS = new Set<Tab>([...PRIMARY_TAB_IDS, ...STANDARD_SECONDARY_TABS]);
 
 type TabItem = { id: Tab; label: string; desc: string; icon: LucideIcon; keywords?: string };
 
@@ -279,28 +288,73 @@ const ALL_TABS: TabItem[] = TAB_GROUPS.flatMap((g) => g.items);
 
 function AdminPage() {
   const [authState, setAuthState] = useState<"checking" | "in" | "out" | "renew">("checking");
-  const [tab, setTab] = useState<Tab>(() => (readLs(TAB_KEY) as Tab | null) ?? "pages");
+  const [tab, setTab] = useState<Tab>(() => (readLs(TAB_KEY) as Tab | null) ?? "info");
   const [query, setQuery] = useState("");
+  const [viewMode, setViewMode] = useState<AdminViewMode>(
+    () => (readLs(VIEW_MODE_KEY) as AdminViewMode | null) ?? "standard",
+  );
+  const [modeNotice, setModeNotice] = useState("");
 
   const active = ALL_TABS.find((t) => t.id === tab) ?? ALL_TABS[0]!;
   const ActiveIcon = active.icon;
 
   const visibleGroups = useMemo(() => {
+    const groups =
+      viewMode === "pro"
+        ? TAB_GROUPS
+        : TAB_GROUPS.map((g) => ({
+            ...g,
+            items: g.items.filter((t) => STANDARD_ALLOWED_TABS.has(t.id)),
+          })).filter((g) => g.items.length > 0);
     const q = query.trim().toLowerCase();
-    if (!q) return TAB_GROUPS;
-    return TAB_GROUPS.map((g) => ({
-      ...g,
-      items: g.items.filter((t) =>
-        `${t.label} ${t.desc} ${t.keywords ?? ""} ${g.group}`.toLowerCase().includes(q),
-      ),
-    })).filter((g) => g.items.length > 0);
-  }, [query]);
+    if (!q) return groups;
+    return groups
+      .map((g) => ({
+        ...g,
+        items: g.items.filter((t) =>
+          `${t.label} ${t.desc} ${t.keywords ?? ""} ${g.group}`.toLowerCase().includes(q),
+        ),
+      }))
+      .filter((g) => g.items.length > 0);
+  }, [query, viewMode]);
 
   function selectTab(next: Tab) {
     setTab(next);
     writeLs(TAB_KEY, next);
     setQuery("");
   }
+
+  function switchViewMode(next: AdminViewMode) {
+    if (next === viewMode) return;
+    if (
+      next === "pro" &&
+      !window.confirm(
+        "Profi-Modus zeigt technische und sensible Verwaltungsbereiche. Die bestehenden Freigaben, Preview-Schritte und Schutzregeln bleiben weiterhin aktiv. Profi-Modus öffnen?",
+      )
+    ) {
+      return;
+    }
+
+    setViewMode(next);
+    writeLs(VIEW_MODE_KEY, next);
+    setModeNotice(
+      next === "pro"
+        ? "Profi-Modus aktiv: vollständige Werkzeuge sichtbar. Sicherheitsregeln bleiben unverändert."
+        : "Standardmodus aktiv: technische Bereiche sind ausgeblendet, nicht deaktiviert.",
+    );
+
+    if (next === "standard" && !STANDARD_ALLOWED_TABS.has(tab)) {
+      selectTab("info");
+    }
+  }
+
+  useEffect(() => {
+    if (viewMode === "standard" && !STANDARD_ALLOWED_TABS.has(tab)) {
+      selectTab("info");
+    }
+    // Normalisiert nur eine zuvor im Profi-Modus gespeicherte Registerkarte.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viewMode]);
 
   async function tryDeviceLogin(): Promise<boolean> {
     if (typeof window === "undefined") return false;
@@ -403,7 +457,39 @@ function AdminPage() {
             Seite ändern · Marleen · Fehler beheben + Auftrag
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <div
+            className="inline-flex min-h-10 items-center border border-border bg-background"
+            role="group"
+            aria-label="Admin-Ansicht"
+          >
+            <button
+              type="button"
+              onClick={() => switchViewMode("standard")}
+              aria-pressed={viewMode === "standard"}
+              className={
+                "min-h-9 px-3 text-xs font-semibold transition-colors " +
+                (viewMode === "standard"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground")
+              }
+            >
+              Standard
+            </button>
+            <button
+              type="button"
+              onClick={() => switchViewMode("pro")}
+              aria-pressed={viewMode === "pro"}
+              className={
+                "min-h-9 border-l border-border px-3 text-xs font-semibold transition-colors " +
+                (viewMode === "pro"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground")
+              }
+            >
+              Profi
+            </button>
+          </div>
           <AdminLiveBadge onShowSessions={() => selectTab("sessions")} />
           <button
             onClick={async () => {
@@ -421,6 +507,27 @@ function AdminPage() {
           </button>
         </div>
       </header>
+
+      <div className="flex items-start gap-3 border border-border bg-muted/30 p-3">
+        {viewMode === "standard" ? (
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+        ) : (
+          <SlidersHorizontal className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+        )}
+        <div className="min-w-0">
+          <p className="text-xs font-semibold">
+            {viewMode === "standard"
+              ? "Standardmodus · klare Aufgaben statt Technik"
+              : "Profi-Modus · vollständige Kontrolle"}
+          </p>
+          <p className="mt-0.5 text-[11px] text-muted-foreground">
+            {viewMode === "standard"
+              ? "Alltagsaufgaben bleiben sichtbar; technische und sensible Werkzeuge werden ausgeblendet."
+              : "Alle Admin-Bereiche sind sichtbar. Freigaben, Preview, Rollback und geschützte Bereiche bleiben unverändert."}
+          </p>
+          {modeNotice ? <p className="mt-1 text-[11px] text-primary">{modeNotice}</p> : null}
+        </div>
+      </div>
 
       <nav
         className="relative z-40 overflow-visible border border-border bg-background/95 backdrop-blur-md"
@@ -464,12 +571,16 @@ function AdminPage() {
           ))}
           <details className="relative border border-border">
             <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-3 text-sm font-semibold sm:min-h-20 sm:items-start sm:pt-4">
-              Mehr
+              {viewMode === "pro" ? "Alle Werkzeuge" : "Mehr Aufgaben"}
               <ChevronDown className="h-4 w-4 text-muted-foreground" />
             </summary>
             <div className="border-t border-border p-2 sm:absolute sm:right-0 sm:top-full sm:z-50 sm:w-64 sm:bg-background sm:shadow-xl">
               <div className="grid gap-1">
-                {ALL_TABS.filter((t) => !["info", "ai", "copilot"].includes(t.id)).map((t) => {
+                {ALL_TABS.filter((t) =>
+                  viewMode === "pro"
+                    ? !PRIMARY_TAB_IDS.includes(t.id)
+                    : STANDARD_SECONDARY_TABS.includes(t.id),
+                ).map((t) => {
                   const Icon = t.icon;
                   return (
                     <button
@@ -495,8 +606,10 @@ function AdminPage() {
                   <input
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Bereich suchen …"
-                    aria-label="Admin-Bereich suchen"
+                    placeholder={viewMode === "pro" ? "Bereich suchen …" : "Aufgabe suchen …"}
+                    aria-label={
+                      viewMode === "pro" ? "Admin-Bereich suchen" : "Admin-Aufgabe suchen"
+                    }
                     className="min-h-10 w-full border border-border bg-background py-2 pl-8 pr-8 text-xs outline-none focus:border-primary"
                   />
                   {query ? (
@@ -540,8 +653,13 @@ function AdminPage() {
       <section className="space-y-4">
         <div className="flex items-start gap-3 border-b border-border pb-3">
           <ActiveIcon className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-          <div className="min-w-0">
-            <h2 className="text-lg font-semibold leading-tight">{active.label}</h2>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg font-semibold leading-tight">{active.label}</h2>
+              <span className="border border-border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                {viewMode === "standard" ? "Standard" : "Profi"}
+              </span>
+            </div>
             <p className="text-xs text-muted-foreground">{active.desc}</p>
           </div>
         </div>
