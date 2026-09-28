@@ -531,10 +531,7 @@ function AdminPage() {
       </div>
 
       {viewMode === "standard" ? (
-        <AdminStandardDashboard
-          onSelect={selectTab}
-          onOpenPro={() => switchViewMode("pro")}
-        />
+        <AdminStandardDashboard onSelect={selectTab} onOpenPro={() => switchViewMode("pro")} />
       ) : null}
 
       <nav
