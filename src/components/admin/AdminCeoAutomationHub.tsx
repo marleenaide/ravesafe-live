@@ -71,7 +71,7 @@ const RECIPES: CeoAutomationRecipe[] = [
     title: "Verbesserung planen",
     description: "Eine Idee analysieren und in kleine, überprüfbare Schritte zerlegen.",
     action: "Verbesserung planen",
-    preset: "design",
+    preset: "repair",
     task: "",
     icon: Sparkles,
   },
