@@ -21,6 +21,8 @@ jobs:
         with:
           node-version: 22
       - name: Install ephemeral Playwright runner
-        run: npx --yes --package=@playwright/test@1.55.0 playwright install --with-deps chromium
+        run: |
+          npm install --no-save --package-lock=false @playwright/test@1.55.0
+          npx playwright install --with-deps chromium
       - name: Browser E2E
-        run: npx --yes --package=@playwright/test@1.55.0 playwright test
+        run: npx playwright test
