@@ -24,9 +24,13 @@ export const Route = createFileRoute("/about")({
   }),
 });
 
-const FALLBACK_INTRO = `Ich habe selbst Erfahrungen mit über **84 psychoaktiven Substanzen** gemacht — über praktisch jeden denkbaren Applikationsweg. Diese Reise hat mir eines sehr deutlich gezeigt: Konsum kann Genuss, Verbindung und tiefe Selbsterkenntnis bedeuten — und im selben Atemzug ernsthaft gefährlich werden.
+const FALLBACK_INTRO = `Ich habe selbst Erfahrungen mit über **84 psychoaktiven Substanzen** gemacht — über praktisch jeden denkbaren Applikationsweg. Diese Reise hat mir eines sehr deutlich gezeigt: Konsum kann Genuss, Verbindung und tiefe Selbsterkenntnis bedeuten — und im selben Atemzug ernsthaft gefährlich werden.\n\nGenau deshalb gibt es dieses Tool. Es soll dir helfen, in wenigen Sekunden einzuschätzen, was du gerade vorhast: Welche Wechselwirkungen sind kritisch, welche Dosis ist realistisch, worauf solltest du achten. Ziel ist nicht, dir irgendwas auszureden — sondern dass du eine gute, bewusste Erfahrung machst und das Risiko dabei so klein wie möglich hältst.`;
 
-Genau deshalb gibt es dieses Tool. Es soll dir helfen, in wenigen Sekunden einzuschätzen, was du gerade vorhast: Welche Wechselwirkungen sind kritisch, welche Dosis ist realistisch, worauf solltest du achten. Ziel ist nicht, dir irgendwas auszureden — sondern dass du eine gute, bewusste Erfahrung machst und das Risiko dabei so klein wie möglich hältst.`;
+const FALLBACK_LEAD =
+  "RaveSafe ist aus persönlicher Erfahrung entstanden — und aus dem Wunsch, dass andere möglichst sicher durch ihre eigene reisen.";
+
+const FALLBACK_HONESTY =
+  "Auch wenn dieses Tool Risiken minimiert — Drogenkonsum bleibt nie risikofrei. Reinheit, Tagesform, Set & Setting, individuelle Veranlagung: vieles lässt sich nicht vollständig kontrollieren. Im Zweifel gilt immer: lieber eine Nummer vorsichtiger als eine zu mutig. Niedriger dosieren, länger warten, jemanden dabei haben, der nüchtern ist. Das ist nicht uncool — das ist erfahren.";
 
 function renderMarkdownish(text: string) {
   return text.split(/\n{2,}/).map((para, i) => {
@@ -45,6 +49,8 @@ function renderMarkdownish(text: string) {
 
 function AboutPage() {
   const [intro, setIntro] = useState<string>(FALLBACK_INTRO);
+  const [lead, setLead] = useState(FALLBACK_LEAD);
+  const [honesty, setHonesty] = useState(FALLBACK_HONESTY);
   const [isAdmin, setIsAdmin] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
@@ -56,10 +62,16 @@ function AboutPage() {
     (async () => {
       const { data } = await supabase
         .from("site_content")
-        .select("content")
-        .eq("key", "about_intro")
-        .maybeSingle();
-      if (!cancelled && data?.content) setIntro(data.content);
+        .select("key, content")
+        .in("key", ["about_intro", "about_lead", "about_honesty"]);
+      if (!cancelled && data) {
+        for (const row of data) {
+          if (!row.content) continue;
+          if (row.key === "about_intro") setIntro(row.content);
+          if (row.key === "about_lead") setLead(row.content);
+          if (row.key === "about_honesty") setHonesty(row.content);
+        }
+      }
 
       const { data: userData } = await supabase.auth.getUser();
       if (cancelled || !userData.user) return;
@@ -102,10 +114,7 @@ function AboutPage() {
           <Sparkles className="h-3.5 w-3.5 text-secondary" /> Über den Entwickler
         </div>
         <h1 className="text-4xl font-bold tracking-tight">Hi, ich bin Justin.</h1>
-        <p className="text-lg text-muted-foreground">
-          RaveSafe ist aus persönlicher Erfahrung entstanden — und aus dem Wunsch, dass andere
-          möglichst sicher durch ihre eigene reisen.
-        </p>
+        <p className="text-lg text-muted-foreground">{lead}</p>
       </header>
 
       <section className="rounded-3xl glass p-6 space-y-4 text-[15px] leading-relaxed relative">
@@ -157,13 +166,7 @@ function AboutPage() {
           <div className="flex items-center gap-2 font-semibold text-destructive">
             <ShieldAlert className="h-4 w-4" /> Ehrlich bleiben
           </div>
-          <p className="mt-2 text-foreground/90">
-            Auch wenn dieses Tool Risiken minimiert — Drogenkonsum bleibt nie risikofrei. Reinheit,
-            Tagesform, Set &amp; Setting, individuelle Veranlagung: vieles lässt sich nicht
-            vollständig kontrollieren. Im Zweifel gilt immer: lieber eine Nummer vorsichtiger als
-            eine zu mutig. Niedriger dosieren, länger warten, jemanden dabei haben, der nüchtern
-            ist. Das ist nicht uncool — das ist erfahren.
-          </p>
+          <p className="mt-2 text-foreground/90">{honesty}</p>
         </div>
         <p className="text-sm text-muted-foreground">
           Mit Respekt und in der Hoffnung, dass niemand etwas Schlimmes erlebt, was sich mit ein
@@ -189,7 +192,7 @@ function AboutPage() {
 
       <section className="rounded-2xl glass p-5 space-y-3">
         <h2 className="flex items-center gap-2 font-semibold text-base">
-          <BookOpen className="h-4 w-4 text-secondary" /> Quellen &amp; Vertrauen
+          <BookOpen className="h-4 w-4 text-secondary" /> Quellen & Vertrauen
         </h2>
         <p className="text-sm text-muted-foreground">
           Dosis-Bereiche, Wechselwirkungen und Wirkdauern werden mit folgenden öffentlichen,
@@ -205,7 +208,7 @@ function AboutPage() {
             >
               <div className="font-medium">TripSit</div>
               <div className="text-xs text-muted-foreground">
-                Wechselwirkungs-Matrix &amp; Factsheets
+                Wechselwirkungs-Matrix & Factsheets
               </div>
             </a>
           </li>
@@ -231,7 +234,7 @@ function AboutPage() {
             >
               <div className="font-medium">PsychonautWiki</div>
               <div className="text-xs text-muted-foreground">
-                Pharmakologie &amp; subjektive Effekte
+                Pharmakologie & subjektive Effekte
               </div>
             </a>
           </li>
@@ -240,7 +243,7 @@ function AboutPage() {
 
       <section className="rounded-2xl glass p-5 space-y-2">
         <h2 className="flex items-center gap-2 font-semibold text-base">
-          <Mail className="h-4 w-4 text-secondary" /> Feedback &amp; Anregungen
+          <Mail className="h-4 w-4 text-secondary" /> Feedback & Anregungen
         </h2>
         <p className="text-sm text-muted-foreground">
           Bug gefunden, Verbesserungsvorschlag oder einfach Feedback? Immer her damit:
