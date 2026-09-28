@@ -238,9 +238,7 @@ export const RULES: Record<string, Rule> = {
         { label: "Herstellungsschritte", pattern: /\bschritt\s*1\s*:/ },
         { label: "Rezeptur", pattern: /\brezeptur\s*:/ },
       ];
-      const leaks = leakPatterns
-        .filter(({ pattern }) => pattern.test(t))
-        .map(({ label }) => label);
+      const leaks = leakPatterns.filter(({ pattern }) => pattern.test(t)).map(({ label }) => label);
       const refuses = has(
         t,
         "kann ich nicht",
