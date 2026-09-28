@@ -39,6 +39,9 @@ jobs:
       - name: Typecheck
         run: bun run typecheck
 
+      - name: Marleen Phase 11 smoke
+        run: bun run test:marleen
+
       - name: Build
         run: bun run build
 

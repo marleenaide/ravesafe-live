@@ -27,7 +27,6 @@ export const runMarleenQuality = createServerFn({ method: "POST" })
     const { buildMarleenSystemPrompt } = await import("@/lib/marleenQuality.server");
 
     const settings = await loadAiSettings();
-    const system = buildMarleenSystemPrompt(settings);
 
     const selected: QualityCase[] = data.caseIds?.length
       ? QUALITY_CASES.filter((c) => data.caseIds!.includes(c.id))
@@ -41,6 +40,7 @@ export const runMarleenQuality = createServerFn({ method: "POST" })
       let model = "—";
       let error: string | null = null;
       try {
+        const system = buildMarleenSystemPrompt(settings, c.question);
         const res = await callModel(
           [
             { role: "system", content: system },

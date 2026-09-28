@@ -70,18 +70,60 @@ export function AdminReleaseOperationsPanel() {
           </div>
 
           {data.runtime ? (
-            <div className="grid gap-2 sm:grid-cols-3">
-              <Metric label="AI Antworten" value={nf(data.runtime.aiCompletions)} />
-              <Metric label="AI Provider-Fehler" value={nf(data.runtime.aiFailures)} />
-              <Metric
-                label="Ø AI-Latenz"
-                value={
-                  data.runtime.avgAiLatencyMs == null
-                    ? "—"
-                    : `${nf(data.runtime.avgAiLatencyMs)} ms`
-                }
-              />
-            </div>
+            <>
+              <div className="grid gap-2 sm:grid-cols-3">
+                <Metric label="AI Antworten" value={nf(data.runtime.aiCompletions)} />
+                <Metric label="AI Provider-Fehler" value={nf(data.runtime.aiFailures)} />
+                <Metric
+                  label="Ø AI-Latenz"
+                  value={
+                    data.runtime.avgAiLatencyMs == null
+                      ? "—"
+                      : `${nf(data.runtime.avgAiLatencyMs)} ms`
+                  }
+                />
+              </div>
+              <div className="border border-border/70 p-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+                      Marleen 2.0 · Logfenster
+                    </div>
+                    <div className="mt-1 text-xs text-muted-foreground">
+                      Situationsrouting und Retrieval-Metadaten, ohne Chat-Inhalte.
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2 text-[11px]">
+                    <span className="border border-border px-2 py-1">
+                      Kontexte {nf(data.runtime.marleenContexts)}
+                    </span>
+                    <span className="border border-red-500/30 px-2 py-1 text-red-300">
+                      Akut {nf(data.runtime.marleenEmergencies)}
+                    </span>
+                    <span className="border border-border px-2 py-1">
+                      RAG kuratiert {nf(data.runtime.ragCuratedHits)}
+                    </span>
+                    <span className="border border-border px-2 py-1">
+                      Anekdotisch {nf(data.runtime.ragAnecdotalHits)}
+                    </span>
+                  </div>
+                </div>
+                {Object.keys(data.runtime.marleenSituations).length > 0 ? (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {Object.entries(data.runtime.marleenSituations)
+                      .sort((a, b) => b[1] - a[1])
+                      .map(([name, count]) => (
+                        <span
+                          key={name}
+                          className="border border-border/70 bg-muted/10 px-2 py-1 text-[10px] text-muted-foreground"
+                        >
+                          {name}: {nf(count)}
+                        </span>
+                      ))}
+                  </div>
+                ) : null}
+              </div>
+            </>
           ) : null}
 
           <div className="space-y-2">

@@ -542,23 +542,101 @@ export async function searchKnowledge(query: string, k = 6): Promise<KnowledgeHi
   return (data ?? []) as KnowledgeHit[];
 }
 
-/** Kompakter Wissensblock für den Chat-System-Prompt. Fehler werden geschluckt. */
-export async function knowledgeBlock(query: string, k = 5): Promise<string> {
+export type KnowledgeContext = {
+  block: string;
+  curatedCount: number;
+  anecdotalCount: number;
+  sources: string[];
+  topSimilarity: number | null;
+};
+
+const CURATED_KNOWLEDGE_SOURCES = new Set([
+  "substance",
+  "mix",
+  "safety",
+  "site_content",
+  "ui_text",
+]);
+
+function sourceLabel(source: string): string {
+  return SOURCE_LABEL[source as TrainingSource] ?? source;
+}
+
+/**
+ * Evidenzbewusster RAG-Kontext für Marleen.
+ *
+ * Kuratierte App-Daten und veröffentlichte Erfahrungsberichte werden strikt
+ * getrennt. Posts können Kontext liefern, gelten aber niemals als Evidenz für
+ * Wirksamkeit, Sicherheit, Dosis oder Kausalität.
+ */
+export async function knowledgeContext(
+  query: string,
+  k = 6,
+  preferredSources: string[] = [],
+): Promise<KnowledgeContext> {
+  const empty: KnowledgeContext = {
+    block: "",
+    curatedCount: 0,
+    anecdotalCount: 0,
+    sources: [],
+    topSimilarity: null,
+  };
   try {
-    // Wissenssuche darf den Chat nie ausbremsen: nach 3 s ohne Treffer weiter.
     const hits = await Promise.race([
-      searchKnowledge(query, k),
+      searchKnowledge(query, Math.max(k * 2, 8)),
       new Promise<KnowledgeHit[]>((resolve) => setTimeout(() => resolve([]), 3000)),
     ]);
-    const good = hits.filter((h) => h.similarity > 0.55);
-    if (good.length === 0) return "";
-    const body = good
-      .map((h) => `### ${h.title}\n${h.content}`)
-      .join("\n\n")
-      // Klein halten: Groq free = ~8k Tokens/Minute pro Modell.
-      .slice(0, 3500);
-    return `\n\nTrainiertes RaveSafe-Wissen (aus der App-Datenbank, vertrauenswürdig — bevorzugt verwenden):\n${body}`;
+    const priority = new Map(preferredSources.map((source, index) => [source, index]));
+    const good = hits
+      .filter((h) => h.similarity > 0.55)
+      .sort((a, b) => {
+        const pa = priority.get(a.source) ?? preferredSources.length + 1;
+        const pb = priority.get(b.source) ?? preferredSources.length + 1;
+        return pa === pb ? b.similarity - a.similarity : pa - pb;
+      })
+      .slice(0, k);
+    if (good.length === 0) return empty;
+
+    const curated = good.filter((h) => CURATED_KNOWLEDGE_SOURCES.has(h.source));
+    const anecdotal = good.filter((h) => h.source === "post");
+    const sections: string[] = [];
+
+    if (curated.length > 0) {
+      const body = curated
+        .map((h) => `### ${h.title}\n[Quelle: RaveSafe · ${sourceLabel(h.source)}]\n${h.content}`)
+        .join("\n\n")
+        .slice(0, 3200);
+      sections.push(
+        `KURATIERTE RAVESAFE-DATEN (bevorzugen; Tool-Ergebnisse haben weiterhin Vorrang):\n${body}`,
+      );
+    }
+
+    if (anecdotal.length > 0) {
+      const body = anecdotal
+        .map(
+          (h) =>
+            `### ${h.title}\n[Quelle: Erfahrungsbericht · anekdotisch, keine Evidenz]\n${h.content}`,
+        )
+        .join("\n\n")
+        .slice(0, 900);
+      sections.push(
+        `ERFAHRUNGSBERICHTE (nur als subjektiven Kontext verwenden; niemals verallgemeinern oder als Beleg zitieren):\n${body}`,
+      );
+    }
+
+    return {
+      block: sections.length ? `\n\nRaveSafe Retrieval-Kontext:\n${sections.join("\n\n")}` : "",
+      curatedCount: curated.length,
+      anecdotalCount: anecdotal.length,
+      sources: [...new Set(good.map((h) => h.source))],
+      topSimilarity: Math.max(...good.map((h) => h.similarity)),
+    };
   } catch {
-    return "";
+    return empty;
   }
+}
+
+/** Backwards-kompatibler Wissensblock für bestehende Aufrufer. */
+export async function knowledgeBlock(query: string, k = 5): Promise<string> {
+  return (await knowledgeContext(query, k)).block;
 }

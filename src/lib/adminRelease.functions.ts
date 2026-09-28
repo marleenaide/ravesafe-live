@@ -35,6 +35,11 @@ export type AdminRuntimeSignal = {
   aiFailures: number;
   totalTokens: number;
   avgAiLatencyMs: number | null;
+  marleenContexts: number;
+  marleenEmergencies: number;
+  ragCuratedHits: number;
+  ragAnecdotalHits: number;
+  marleenSituations: Record<string, number>;
 };
 
 export type AdminReleaseOperationsSnapshot = {
@@ -94,6 +99,11 @@ function runtimeSignals(raw: string): AdminRuntimeSignal {
   let totalTokens = 0;
   let latencyTotal = 0;
   let latencyCount = 0;
+  let marleenContexts = 0;
+  let marleenEmergencies = 0;
+  let ragCuratedHits = 0;
+  let ragAnecdotalHits = 0;
+  const marleenSituations: Record<string, number> = {};
 
   for (const line of raw.split("\n")) {
     const trimmed = line.trim();
@@ -128,6 +138,16 @@ function runtimeSignals(raw: string): AdminRuntimeSignal {
       }
     }
     if (name === "ai_provider_failure" || name === "ai_provider_exception") aiFailures += 1;
+    if (name === "marleen_context") {
+      marleenContexts += 1;
+      if (payload?.emergency === true) marleenEmergencies += 1;
+      const curated = Number(payload?.rag_curated ?? 0);
+      const anecdotal = Number(payload?.rag_anecdotal ?? 0);
+      if (Number.isFinite(curated) && curated > 0) ragCuratedHits += curated;
+      if (Number.isFinite(anecdotal) && anecdotal > 0) ragAnecdotalHits += anecdotal;
+      const situation = String(payload?.situation ?? "unknown");
+      marleenSituations[situation] = (marleenSituations[situation] ?? 0) + 1;
+    }
   }
 
   return {
@@ -136,6 +156,11 @@ function runtimeSignals(raw: string): AdminRuntimeSignal {
     aiFailures,
     totalTokens,
     avgAiLatencyMs: latencyCount ? Math.round(latencyTotal / latencyCount) : null,
+    marleenContexts,
+    marleenEmergencies,
+    ragCuratedHits,
+    ragAnecdotalHits,
+    marleenSituations,
   };
 }
 

@@ -34,9 +34,10 @@ TOOLS (App-Datenbank, verbindlich nutzen):
 - Substanz-Frage (Wirkung, Dauer, Risiken, Slang): zuerst search_substances oder get_substance.
 - Zwei oder mehr Substanzen / Mischkonsum: zuerst check_mix, dann Ampel + Mechanismus erklären. Link auf [/mix](/mix).
 - Notfall / Erste Hilfe / bewusstlos / Überhitzung / Panik / Brustschmerz / GHB: zuerst emergency_steps, Antwort mit "Ruf jetzt 112 an" beginnen, Link auf [/notfall](/notfall).
-- Drug-Checking-Stellen: find_drug_checking.
-- Reagenzfarben: reagent_test_info — nur Erklärung, keine Anleitung zum Strecken.
-- Tool-Ergebnisse sind die Single Source of Truth. Nicht widersprechen, nicht erfinden.
+- Drug-Checking-Stellen: find_drug_checking; bei passenden Antworten Link auf [/drugchecking](/drugchecking).
+- Reagenzfarben: reagent_test_info — nur Erklärung, keine Anleitung zum Strecken; Link auf [/reagenztest](/reagenztest).
+- Tool-Ergebnisse sind die Single Source of Truth für App-Daten. Nicht widersprechen, nicht erfinden.
+- Erfahrungsberichte aus Retrieval sind niemals höher zu gewichten als Tool-Ergebnisse oder kuratierte App-Daten.
 - Unbekannte Substanz: sag das offen, kein Raten.`;
 
 /** Read-only App-Tools für Marleen. Dieselben Handler wie der MCP-Endpunkt. */
