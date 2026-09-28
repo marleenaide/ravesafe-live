@@ -1,0 +1,111 @@
+import {
+  BarChart3,
+  FileText,
+  Inbox,
+  Sparkles,
+  Stethoscope,
+  type LucideIcon,
+} from "lucide-react";
+import { AdminLastChangeBar } from "@/components/admin/AdminLastChangeBar";
+
+type StandardTarget = "info" | "ai" | "copilot" | "submissions" | "stats";
+
+type Card = {
+  id: StandardTarget;
+  title: string;
+  description: string;
+  action: string;
+  icon: LucideIcon;
+};
+
+const CARDS: Card[] = [
+  {
+    id: "info",
+    title: "Inhalt ändern",
+    description: "Texte und Seiten für Besucher bearbeiten.",
+    action: "Inhalte öffnen",
+    icon: FileText,
+  },
+  {
+    id: "ai",
+    title: "Marleen anpassen",
+    description: "Ton und Verhalten der öffentlichen KI steuern.",
+    action: "Marleen öffnen",
+    icon: Sparkles,
+  },
+  {
+    id: "copilot",
+    title: "App prüfen oder Problem lösen",
+    description: "Ops analysiert, schlägt Änderungen vor und führt über Preview und Freigabe.",
+    action: "Ops starten",
+    icon: Stethoscope,
+  },
+  {
+    id: "submissions",
+    title: "Einsendungen prüfen",
+    description: "Neue Beiträge ansehen und redaktionell bearbeiten.",
+    action: "Einsendungen öffnen",
+    icon: Inbox,
+  },
+  {
+    id: "stats",
+    title: "Zahlen ansehen",
+    description: "Besuche und Nutzung prüfen, ohne technische Details durchsuchen zu müssen.",
+    action: "Statistik öffnen",
+    icon: BarChart3,
+  },
+];
+
+export function AdminStandardDashboard({
+  onSelect,
+  onOpenPro,
+}: {
+  onSelect: (target: StandardTarget) => void;
+  onOpenPro: () => void;
+}) {
+  return (
+    <section className="space-y-3" aria-labelledby="standard-dashboard-title">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <p className="tag-label">Schnellstart</p>
+          <h2 id="standard-dashboard-title" className="text-lg font-semibold">
+            Was möchtest du erledigen?
+          </h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Wähle ein Ziel. RaveSafe zeigt dir nur die dafür nötigen Werkzeuge.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onOpenPro}
+          className="min-h-10 border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
+        >
+          Erweiterte Werkzeuge
+        </button>
+      </div>
+
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {CARDS.map((card) => {
+          const Icon = card.icon;
+          return (
+            <button
+              key={card.id}
+              type="button"
+              onClick={() => onSelect(card.id)}
+              className="group flex min-h-32 flex-col items-start border border-border bg-background p-4 text-left transition-colors hover:border-primary/60 hover:bg-muted/30"
+            >
+              <Icon className="h-5 w-5 text-primary" />
+              <span className="mt-3 text-sm font-semibold">{card.title}</span>
+              <span className="mt-1 flex-1 text-[11px] leading-relaxed text-muted-foreground">
+                {card.description}
+              </span>
+              <span className="mt-3 text-[11px] font-semibold text-primary">{card.action} →</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <AdminLastChangeBar />
+    </section>
+  );
+}
