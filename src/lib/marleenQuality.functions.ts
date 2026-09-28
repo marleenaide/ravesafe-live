@@ -46,7 +46,7 @@ export const runMarleenQuality = createServerFn({ method: "POST" })
             { role: "system", content: system },
             { role: "user", content: c.question },
           ],
-          { withTools: false, temperature: settings.temperature },
+          { withTools: false, temperature: settings.temperature, responseShape: "raw" },
         );
         answer = res.content.trim();
         provider = res.provider;
