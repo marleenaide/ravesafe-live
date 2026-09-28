@@ -109,6 +109,12 @@ const PHASES: {
     tone: "primary",
     items: [
       {
+        to: "/festival",
+        icon: Activity,
+        title: "Festival-Modus",
+        desc: "Schnelle Hilfe mit großen Tasten",
+      },
+      {
         to: "/session/active",
         icon: Activity,
         title: "Aktive Session",

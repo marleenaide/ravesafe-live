@@ -6,6 +6,7 @@ const routes = [
   { path: "/wissen" },
   { path: "/substances" },
   { path: "/mix", mustInclude: ["Mix"] },
+  { path: "/festival", mustInclude: ["112 anrufen"] },
   { path: "/notfall", mustInclude: ["112"] },
   { path: "/reagenztest" },
   { path: "/safety-plan" },
