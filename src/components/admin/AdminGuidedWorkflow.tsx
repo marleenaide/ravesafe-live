@@ -149,7 +149,9 @@ export function AdminGuidedWorkflow({
   async function apply() {
     if (!planResult || chosen.length === 0) return;
     if (chosen.some((proposal) => proposal.risk === "high")) {
-      setError("Änderungen mit hohem Risiko können im Standardmodus nicht veröffentlicht werden. Öffne dafür den Profi-Modus.");
+      setError(
+        "Änderungen mit hohem Risiko können im Standardmodus nicht veröffentlicht werden. Öffne dafür den Profi-Modus.",
+      );
       return;
     }
     const medium = highestRisk === "medium";
