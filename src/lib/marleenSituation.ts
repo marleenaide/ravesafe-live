@@ -52,16 +52,18 @@ const MIX =
   /\b(mischkonsum|mix(?:en)?|kombinier(?:en|t)|zusammen mit|wechselwirkung(?:en)?|interaktion(?:en)?|gleichzeitig|dazu noch)\b/i;
 const DRUG_CHECKING =
   /\b(drug[- ]?checking|drugchecking|checkit!?|saferparty|dims|testen lassen|labor(?:test)?|substanzanalyse|analysezentrum)\b/i;
+const APPEARANCE_CHECK =
+  /\b(tablette|pille|kapsel|pulver)\b[\s\S]{0,120}\b(logo|aufdruck|farbe|form|aussehen|optik|ist das|erkennen)\b|\b(logo|aufdruck|farbe|form|aussehen|optik)\b[\s\S]{0,120}\b(tablette|pille|kapsel|pulver)\b/i;
 const REAGENT =
   /\b(reagenz(?:test)?|marquis|mecke|mandelin|simon\'?s?|liebermann|froehde|frohde|farbreaktion|farbtest)\b/i;
 const AFTERCARE =
-  /\b(aftercare|comedown|kater|tag danach|morgen danach|nachwirkungen|erholen|regeneration|runterkommen|schlaf nach|erschöpft nach)\b/i;
+  /\b(aftercare|comedown|kater|tag danach|morgen danach|nachwirkungen|erholen|regeneration|runterkommen|schlaf nach|erschöpft nach|nach dem rave|nach der party|tage? nach)\b/i;
 const PLANNING =
   /\b(safety[- ]?plan|festival|rave|party|heute abend|heute nacht|gehe raus|geh raus|plane(?:n)?|vorbereiten|vorbereitung)\b/i;
 const MENTAL =
   /\b(panik|panikattacke|angst|paranoia|psychose|depressiv|depression|derealisation|depersonalisation|bad trip|überfordert)\b/i;
 const SUBSTANCE =
-  /\b(wirkung|wirkt|dauer|onset|halbwertszeit|rezeptor|pharmakolog|nebenwirkung|risiko|toxizität|dosis|dosierung|substanz|droge|stoff)\b/i;
+  /\b(wirkung|wirkt|dauer|onset|halbwertszeit|rezeptor|pharmakolog|nebenwirkung|risiko|toxizität|dosis|dosierung|substanz|droge|stoff|mdma|ecstasy|xtc|molly|ketamin|keta|lsd|acid|amphetamin|speed|pep|kokain|koks|ghb|gbl|2-?mmc|3-?mmc|4-?mmc|mephedron|heroin|fentanyl|pilze|psilocybin)\b/i;
 
 function emergencySignals(text: string): string[] {
   if (!CURRENT_CONTEXT.test(text)) return [];
@@ -97,8 +99,18 @@ export function classifyMarleenSituation(input: string): MarleenSituation {
       "site_content",
     ]);
   }
-  if (DRUG_CHECKING.test(text)) {
-    return result("drug_checking", "Drug-Checking", "high", ["Drug-Checking/Analysestelle erkannt"], [], [
+  if (DRUG_CHECKING.test(text) || APPEARANCE_CHECK.test(text)) {
+    return result(
+      "drug_checking",
+      "Drug-Checking",
+      "high",
+      [
+        DRUG_CHECKING.test(text)
+          ? "Drug-Checking/Analysestelle erkannt"
+          : "Identifikation anhand von Aussehen/Logo erkannt",
+      ],
+      [],
+      [
       "safety",
       "site_content",
       "substance",
