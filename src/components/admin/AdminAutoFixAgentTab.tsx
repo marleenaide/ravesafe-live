@@ -4,7 +4,6 @@ import {
   Bot,
   Check,
   CheckCircle2,
-  Play,
   RefreshCw,
   ShieldCheck,
   Terminal,
@@ -51,6 +50,7 @@ export function AdminAutoFixAgentTab() {
   const [busy, setBusy] = useState(false);
   const [sessionOk, setSessionOk] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [showPrompt, setShowPrompt] = useState(false);
 
   const chosen = useMemo(
     () =>
@@ -61,6 +61,8 @@ export function AdminAutoFixAgentTab() {
   );
   const needsConfirmation = chosen.some((p) => p.risk !== "low");
   const hasHighRisk = chosen.some((p) => p.risk === "high");
+  const fails = checks.filter((c) => c.status === "fail").length;
+  const warns = checks.filter((c) => c.status === "warn").length;
 
   function log(text: string, tone: LogEntry["tone"] = "normal") {
     setLogs((prev) => [...prev.slice(-19), { id: crypto.randomUUID(), text, tone }]);
@@ -69,7 +71,7 @@ export function AdminAutoFixAgentTab() {
   async function runChecks() {
     setBusy(true);
     setError(null);
-    log("Checks werden geladen…");
+    log("Prüfung läuft…");
     try {
       const result = await copilotSelfCheck();
       if (result === null) {
@@ -82,12 +84,12 @@ export function AdminAutoFixAgentTab() {
       const warnings = result.filter((c) => c.status === "warn").length;
       log(
         failed
-          ? `Checklauf beendet · ${failed} Fehler · ${warnings} Hinweise`
-          : `Checklauf beendet · ${warnings} Hinweise · keine harten Fehler`,
+          ? `Fertig · ${failed} Fehler · ${warnings} Hinweise`
+          : `Fertig · ${warnings} Hinweise · keine harten Fehler`,
         failed ? "error" : warnings ? "warn" : "ok",
       );
     } catch (e) {
-      const message = e instanceof Error ? e.message : "Checklauf fehlgeschlagen.";
+      const message = e instanceof Error ? e.message : "Prüfung fehlgeschlagen.";
       setError(message);
       log(message, "error");
     } finally {
@@ -101,8 +103,7 @@ export function AdminAutoFixAgentTab() {
     setProposals([]);
     setSelected({});
     setPlan(null);
-    log("Autonomer Ops-Zyklus gestartet…");
-
+    log("Sichere Fixes werden gesucht…");
     try {
       const initial = await copilotSelfCheck();
       if (initial === null) {
@@ -111,17 +112,11 @@ export function AdminAutoFixAgentTab() {
       }
       setSessionOk(true);
       setChecks(initial);
-
       const hardFailures = initial.filter((check) => check.status === "fail");
       if (hardFailures.length) {
-        log(
-          `Autonomie pausiert · ${hardFailures.length} harte Fehler zuerst manuell prüfen`,
-          "warn",
-        );
+        log(`${hardFailures.length} harte Fehler — zuerst prüfen, nichts wird geändert`, "warn");
         return;
       }
-
-      log("Health Check sauber genug · Diagnose wird erstellt…");
       const result = await copilotPlan({ data: { prompt: prompt.trim() || DEFAULT_PROMPT } });
       if (result === null) {
         setSessionOk(false);
@@ -129,21 +124,19 @@ export function AdminAutoFixAgentTab() {
       }
       setPlan(result.plan);
       setProposals(result.proposals);
-
       const lowRisk = result.proposals.filter(
         (proposal) => proposal.risk === "low" && !hasBlocker(proposal.issues),
       );
       if (!lowRisk.length) {
         log(
           result.proposals.length
-            ? "Keine sichere Low-Risk-Änderung gefunden · manuelle Freigabe nötig"
-            : "Keine Änderung erforderlich.",
+            ? "Nur riskante Vorschläge — nichts automatisch geändert"
+            : "Keine Änderung nötig.",
           result.proposals.length ? "warn" : "ok",
         );
         return;
       }
-
-      log(`${lowRisk.length} Low-Risk-Fix(s) sicher genug · wende automatisch an…`, "ok");
+      log(`${lowRisk.length} sichere Änderung(en) werden angewendet…`, "ok");
       const applied = await copilotApply({
         data: {
           prompt: prompt.trim() || DEFAULT_PROMPT,
@@ -162,12 +155,10 @@ export function AdminAutoFixAgentTab() {
       const failed = applied.results.filter((item) => !item.ok);
       log(
         failed.length
-          ? `Autofix: ${applied.results.length - failed.length} erfolgreich · ${failed.length} fehlgeschlagen`
-          : `Autofix: ${applied.results.length} Low-Risk-Fix(s) angewendet`,
+          ? `${applied.results.length - failed.length} ok · ${failed.length} fehlgeschlagen`
+          : `${applied.results.length} sichere Änderung(en) angewendet`,
         failed.length ? "warn" : "ok",
       );
-
-      log("Retest und Verifikation laufen…");
       const retest = await copilotSelfCheck();
       if (retest === null) {
         setSessionOk(false);
@@ -176,15 +167,13 @@ export function AdminAutoFixAgentTab() {
       setChecks(retest);
       const remaining = retest.filter((check) => check.status === "fail").length;
       log(
-        remaining
-          ? `Retest: ${remaining} harte Fehler weiterhin vorhanden`
-          : "Retest: keine harten Fehler erkannt",
+        remaining ? `Nachprüfung: ${remaining} Fehler bleiben` : "Nachprüfung: keine harten Fehler",
         remaining ? "warn" : "ok",
       );
       setProposals([]);
       setSelected({});
     } catch (e) {
-      const message = e instanceof Error ? e.message : "Autonomer Ops-Zyklus fehlgeschlagen.";
+      const message = e instanceof Error ? e.message : "Lauf fehlgeschlagen.";
       setError(message);
       log(message, "error");
     } finally {
@@ -199,11 +188,9 @@ export function AdminAutoFixAgentTab() {
     setProposals([]);
     setSelected({});
     setPlan(null);
-    log("Systemzustand und Risiken werden analysiert…");
+    log("Nur Analyse — es wird nichts geändert…");
     try {
-      const result = await copilotPlan({
-        data: { prompt: text },
-      });
+      const result = await copilotPlan({ data: { prompt: text } });
       if (!result) {
         setSessionOk(false);
         throw new Error("Admin-Sitzung abgelaufen.");
@@ -218,8 +205,8 @@ export function AdminAutoFixAgentTab() {
       setSelected(next);
       log(
         result.proposals.length
-          ? `${result.proposals.length} geprüfte Fix-Vorschläge erstellt`
-          : "Keine konkrete Änderung vorgeschlagen.",
+          ? `${result.proposals.length} Vorschlag/Vorschläge — bitte Risiko lesen`
+          : "Keine Änderung vorgeschlagen.",
         result.proposals.length ? "ok" : "warn",
       );
     } catch (e) {
@@ -237,16 +224,15 @@ export function AdminAutoFixAgentTab() {
       approval === "confirmed" &&
       !window.confirm(
         hasHighRisk
-          ? "Die Auswahl enthält hohes Risiko. Änderungen nur nach ausdrücklicher Freigabe anwenden?"
-          : "Die Auswahl enthält mittleres Risiko. Änderungen jetzt anwenden?",
+          ? "Hohes Risiko. Das kann Code oder Live-Verhalten ändern. Wirklich anwenden?"
+          : "Mittleres Risiko. Änderung jetzt anwenden?",
       )
     ) {
       return;
     }
-
     setBusy(true);
     setError(null);
-    log(`${chosen.length} Fix${chosen.length === 1 ? "" : "es"} werden angewendet…`);
+    log(`${chosen.length} Änderung(en) werden angewendet…`);
     try {
       const result = await copilotApply({
         data: {
@@ -264,18 +250,14 @@ export function AdminAutoFixAgentTab() {
         },
       });
       const failed = result.results.filter((item) => !item.ok);
-      if (failed.length) {
-        log(
-          `Fixlauf beendet · ${result.results.length - failed.length} erfolgreich · ${failed.length} fehlgeschlagen`,
-          "error",
-        );
-      } else {
-        log("Fixlauf erfolgreich abgeschlossen.", "ok");
-      }
+      log(
+        failed.length
+          ? `${result.results.length - failed.length} ok · ${failed.length} fehlgeschlagen`
+          : "Änderungen angewendet.",
+        failed.length ? "error" : "ok",
+      );
       setProposals([]);
       setSelected({});
-
-      log("Retest wird ausgeführt…");
       const retest = await copilotSelfCheck();
       if (retest === null) {
         setSessionOk(false);
@@ -284,13 +266,11 @@ export function AdminAutoFixAgentTab() {
       setChecks(retest);
       const remaining = retest.filter((c) => c.status === "fail").length;
       log(
-        remaining
-          ? `Retest: ${remaining} Fehler weiterhin vorhanden`
-          : "Retest: keine harten Fehler erkannt",
+        remaining ? `Nachprüfung: ${remaining} Fehler bleiben` : "Nachprüfung: keine harten Fehler",
         remaining ? "warn" : "ok",
       );
     } catch (e) {
-      const message = e instanceof Error ? e.message : "Fixlauf fehlgeschlagen.";
+      const message = e instanceof Error ? e.message : "Anwenden fehlgeschlagen.";
       setError(message);
       log(message, "error");
     } finally {
@@ -300,111 +280,67 @@ export function AdminAutoFixAgentTab() {
 
   useEffect(() => {
     void runChecks();
-    // Initialer Check bewusst nur beim Öffnen des Tabs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (!sessionOk) {
     return (
-      <div className="glass rounded-2xl p-4 text-sm text-muted-foreground">
+      <div className="border border-border p-4 text-sm text-muted-foreground">
         Admin-Sitzung abgelaufen — bitte neu anmelden.
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
-      <section className="glass rounded-2xl p-4 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <div className="rounded-xl bg-primary/15 p-2 text-primary">
-              <Bot className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-semibold">RaveSafe Ops · AutoFix Agent</h2>
-              <p className="text-xs text-muted-foreground">
-                Interner RaveSafe-Ops-Agent. Kein Floot-iframe und kein externer Agent-Server
-                erforderlich. Die sicheren Admin-Funktionen und KI-Zugänge bleiben innerhalb der
-                RaveSafe-Infrastruktur.
-              </p>
-            </div>
+    <div className="space-y-3">
+      <section className="border border-border bg-muted/10 p-3 space-y-2">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-semibold">Fehler finden und sicher beheben</h2>
+            <p className="text-xs text-muted-foreground">
+              Grün = darf automatisch. Gelb/Rot = nur nach deinem Ja. Kann ins Repo schreiben.
+            </p>
           </div>
-          <span className="rounded-full bg-primary/15 px-2.5 py-1 text-[10px] font-semibold text-primary">
-            NATIVE · READY
+          <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+            {fails ? `${fails} Fehler` : warns ? `${warns} Hinweise` : "ok"}
           </span>
         </div>
-
-        <div className="grid gap-2 sm:grid-cols-4 text-[11px]">
-          <div className="rounded-xl bg-background/50 p-3">
-            <Play className="mb-1 h-4 w-4 text-primary" />
-            Checks laden
-          </div>
-          <div className="rounded-xl bg-background/50 p-3">
-            <ShieldCheck className="mb-1 h-4 w-4 text-primary" />
-            Risiko bewerten
-          </div>
-          <div className="rounded-xl bg-background/50 p-3">
-            <Bot className="mb-1 h-4 w-4 text-primary" />
-            Fix + Retest
-          </div>
-          <div className="rounded-xl bg-background/50 p-3">
-            <AlertTriangle className="mb-1 h-4 w-4 text-amber-500" />
-            Production nur nach Freigabe
-          </div>
+        <div className="flex items-start gap-2 border border-amber-500/30 bg-amber-500/10 p-2 text-[11px] text-amber-400">
+          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span>
+            „Sichere Fixes“ ändert nur Low-Risk. Alles andere braucht Freigabe. Public Marleen bleibt
+            unberührt.
+          </span>
         </div>
       </section>
 
-      <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="glass rounded-2xl p-4 space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold">Agent-Auftrag</h3>
-            <button
-              type="button"
-              onClick={() => void runChecks()}
-              disabled={busy}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl glass px-3 text-xs disabled:opacity-50"
-            >
-              <RefreshCw className="h-4 w-4" /> Checks neu laden
-            </button>
-          </div>
-          <textarea
-            value={prompt}
-            onChange={(event) => setPrompt(event.target.value)}
-            rows={4}
-            className="w-full rounded-xl bg-background/60 p-3 text-sm outline-none ring-1 ring-border focus:ring-primary"
-            placeholder="Was soll der Agent prüfen oder verbessern?"
-            aria-label="AutoFix Auftrag"
-          />
+      <section className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_18rem]">
+        <div className="border border-border p-3 space-y-3">
           <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => void runAutonomousCycle()}
-              disabled={busy}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50"
-            >
-              <Bot className="h-4 w-4" /> Ops-Zyklus starten · Low-Risk
+            <button type="button" onClick={() => void prepareFixes()} disabled={busy} className="inline-flex min-h-10 items-center gap-2 border border-border px-3 text-sm disabled:opacity-50">
+              <ShieldCheck className="h-4 w-4" /> Nur prüfen
             </button>
-            <button
-              type="button"
-              onClick={() => void prepareFixes()}
-              disabled={busy}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl glass px-4 text-sm disabled:opacity-50"
-            >
-              <ShieldCheck className="h-4 w-4" /> Nur analysieren
+            <button type="button" onClick={() => void runAutonomousCycle()} disabled={busy} className="inline-flex min-h-10 items-center gap-2 bg-primary px-3 text-sm font-medium text-primary-foreground disabled:opacity-50">
+              <Bot className="h-4 w-4" /> Sichere Fixes
+            </button>
+            <button type="button" onClick={() => void runChecks()} disabled={busy} className="inline-flex min-h-10 items-center gap-2 px-3 text-xs text-muted-foreground disabled:opacity-50">
+              <RefreshCw className="h-4 w-4" /> Status
             </button>
           </div>
+          <button type="button" onClick={() => setShowPrompt((v) => !v)} className="text-[11px] text-muted-foreground hover:text-foreground">
+            {showPrompt ? "Auftrag ausblenden" : "Auftrag anpassen"}
+          </button>
+          {showPrompt && (
+            <textarea value={prompt} onChange={(event) => setPrompt(event.target.value)} rows={4} className="w-full border border-border bg-background p-3 text-sm outline-none focus:border-primary" placeholder="Was soll geprüft werden?" aria-label="AutoFix Auftrag" />
+          )}
         </div>
-
-        <div className="glass rounded-2xl p-4 space-y-3">
-          <h3 className="text-sm font-semibold">Systemstatus</h3>
+        <div className="border border-border p-3 space-y-2">
+          <h3 className="text-sm font-semibold">Status</h3>
           <div className="grid gap-1.5">
             {checks.map((check) => (
-              <div
-                key={check.id}
-                className="flex items-center justify-between gap-2 rounded-lg bg-background/50 px-2.5 py-2 text-[11px]"
-              >
+              <div key={check.id} className="flex items-center justify-between gap-2 bg-muted/20 px-2.5 py-2 text-[11px]">
                 <span className="truncate">{check.label}</span>
-                <span className={`shrink-0 rounded-full px-2 py-0.5 ${STATUS_CLASS[check.status]}`}>
+                <span className={`shrink-0 px-2 py-0.5 ${STATUS_CLASS[check.status]}`}>
                   {check.status === "ok" ? "OK" : check.status === "warn" ? "Hinweis" : "Fehler"}
                 </span>
               </div>
@@ -413,107 +349,53 @@ export function AdminAutoFixAgentTab() {
         </div>
       </section>
 
-      <section className="glass rounded-2xl p-4 space-y-3">
+      <section className="border border-border p-3 space-y-2">
         <h3 className="flex items-center gap-2 text-sm font-semibold">
-          <Terminal className="h-4 w-4" /> Live-Protokoll
+          <Terminal className="h-4 w-4" /> Verlauf
         </h3>
         {logs.length ? (
-          <div className="space-y-1 rounded-xl bg-background/50 p-3 font-mono text-[11px]">
+          <div className="space-y-1 bg-muted/20 p-3 font-mono text-[11px]">
             {logs.map((entry) => (
-              <div
-                key={entry.id}
-                className={
-                  entry.tone === "error"
-                    ? "text-destructive"
-                    : entry.tone === "warn"
-                      ? "text-amber-400"
-                      : entry.tone === "ok"
-                        ? "text-primary"
-                        : "text-muted-foreground"
-                }
-              >
+              <div key={entry.id} className={entry.tone === "error" ? "text-destructive" : entry.tone === "warn" ? "text-amber-400" : entry.tone === "ok" ? "text-primary" : "text-muted-foreground"}>
                 › {entry.text}
               </div>
             ))}
           </div>
         ) : (
-          <p className="text-xs text-muted-foreground">Noch kein Lauf gestartet.</p>
+          <p className="text-xs text-muted-foreground">Noch kein Lauf.</p>
         )}
       </section>
 
       {plan && (
-        <section className="glass rounded-2xl p-4 space-y-3">
-          <h3 className="text-sm font-semibold">Diagnoseplan</h3>
+        <section className="border border-border p-3 space-y-2">
+          <h3 className="text-sm font-semibold">Was die KI gesehen hat</h3>
           <p className="text-xs text-muted-foreground">{plan.goal}</p>
-          {plan.interpretation && <p className="text-xs">Interpretation: {plan.interpretation}</p>}
-          {plan.confidence && (
-            <p className="text-xs">
-              Evidenzgrad: <strong>{plan.confidence.toUpperCase()}</strong>
-            </p>
-          )}
-          {plan.evidence?.length ? (
-            <div className="space-y-1 text-xs text-muted-foreground">
-              <span className="font-medium text-foreground">Evidenz</span>
-              <ul className="ml-4 list-disc space-y-1">
-                {plan.evidence.map((item, index) => (
-                  <li key={index}>{item}</li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-          {plan.steps?.length ? (
-            <ol className="ml-4 list-decimal space-y-1 text-xs text-muted-foreground">
-              {plan.steps.map((step, index) => (
-                <li key={index}>{step}</li>
-              ))}
-            </ol>
-          ) : null}
           {plan.risks && <p className="text-xs text-amber-400">Risiko: {plan.risks}</p>}
-          {plan.test && <p className="text-xs text-primary">Test: {plan.test}</p>}
+          {plan.test && <p className="text-xs">Nachprüfung: {plan.test}</p>}
         </section>
       )}
 
       {proposals.length > 0 && (
-        <section className="glass rounded-2xl p-4 space-y-3">
+        <section className="border border-border p-3 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold">Fix-Vorschläge</h3>
-            <span className="text-[11px] text-muted-foreground">{chosen.length} ausgewählt</span>
+            <h3 className="text-sm font-semibold">Vorschläge</h3>
+            <span className="text-[11px] text-muted-foreground">{chosen.length} gewählt</span>
           </div>
-
           <div className="space-y-2">
             {proposals.map((proposal, index) => {
               const blocked = hasBlocker(proposal.issues);
               return (
-                <label
-                  key={`${proposal.target}-${index}`}
-                  className="block rounded-xl bg-background/50 p-3"
-                >
+                <label key={`${proposal.target}-${index}`} className="block bg-muted/20 p-3">
                   <div className="flex items-start gap-2">
-                    <input
-                      type="checkbox"
-                      checked={!!selected[index] && !blocked}
-                      disabled={blocked}
-                      onChange={(event) =>
-                        setSelected((prev) => ({ ...prev, [index]: event.target.checked }))
-                      }
-                      className="mt-1 h-4 w-4"
-                      aria-label={`${proposal.target} auswählen`}
-                    />
+                    <input type="checkbox" checked={!!selected[index] && !blocked} disabled={blocked} onChange={(event) => setSelected((prev) => ({ ...prev, [index]: event.target.checked }))} className="mt-1 h-4 w-4" aria-label={`${proposal.target} auswählen`} />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-xs font-semibold">{proposal.target}</span>
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] ${RISK_CLASS[proposal.risk]}`}
-                        >
-                          {RISK_LABEL[proposal.risk]}
-                        </span>
+                        <span className={`px-2 py-0.5 text-[10px] ${RISK_CLASS[proposal.risk]}`}>{RISK_LABEL[proposal.risk]}</span>
                       </div>
                       <p className="mt-1 text-[11px] text-muted-foreground">{proposal.summary}</p>
                       {proposal.issues.map((issue, issueIndex) => (
-                        <p
-                          key={issueIndex}
-                          className={`mt-1 text-[11px] ${issue.level === "block" ? "text-destructive" : "text-amber-400"}`}
-                        >
+                        <p key={issueIndex} className={`mt-1 text-[11px] ${issue.level === "block" ? "text-destructive" : "text-amber-400"}`}>
                           {issue.message}
                         </p>
                       ))}
@@ -523,33 +405,22 @@ export function AdminAutoFixAgentTab() {
               );
             })}
           </div>
-
           <div className="flex flex-wrap gap-2">
             {chosen.length > 0 && chosen.every((proposal) => proposal.risk === "low") && (
-              <button
-                type="button"
-                onClick={() => void applyFixes("auto-low")}
-                disabled={busy}
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50"
-              >
-                <CheckCircle2 className="h-4 w-4" /> Low-Risk automatisch anwenden
+              <button type="button" onClick={() => void applyFixes("auto-low")} disabled={busy} className="inline-flex min-h-10 items-center gap-2 bg-primary px-3 text-sm font-medium text-primary-foreground disabled:opacity-50">
+                <CheckCircle2 className="h-4 w-4" /> Sichere anwenden
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => void applyFixes("confirmed")}
-              disabled={busy || chosen.length === 0}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl glass px-4 text-sm disabled:opacity-50"
-            >
+            <button type="button" onClick={() => void applyFixes("confirmed")} disabled={busy || chosen.length === 0} className="inline-flex min-h-10 items-center gap-2 border border-border px-3 text-sm disabled:opacity-50">
               <Check className="h-4 w-4" />
-              {needsConfirmation ? "Freigeben + anwenden" : "Anwenden"}
+              {needsConfirmation ? "Risiko bestätigen" : "Anwenden"}
             </button>
           </div>
         </section>
       )}
 
       {error && (
-        <section className="rounded-2xl border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive">
+        <section className="border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive">
           <div className="flex items-start gap-2">
             <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
