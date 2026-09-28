@@ -103,7 +103,7 @@ Status: **umgesetzt in PR #53**
 - Standard als Default
 - reduzierte Standardnavigation
 - vollständige Profi-Navigation
-- modusspezifische Suche
+- vollständige Suche im Profi-Modus; Standard arbeitet über aufgabenorientierte Schnellwege
 - sichere Rückkehr aus Profi-Tabs
 
 ### Phase 2 — Standard-Dashboard
@@ -116,6 +116,7 @@ Eine Startseite mit maximal fünf Karten:
 - App prüfen oder Problem lösen
 - Einsendungen prüfen
 - Zahlen ansehen
+- darunter: weitere Alltagsaufgaben progressiv aufgeklappt
 - darunter: letzte KI-Änderung + Rückgängig
 
 Ziel: Der Betreiber muss keine interne Modulstruktur kennen.

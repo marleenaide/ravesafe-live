@@ -535,7 +535,10 @@ function AdminPage() {
       ) : null}
 
       <nav
-        className="relative z-40 overflow-visible border border-border bg-background/95 backdrop-blur-md"
+        className={
+          "relative z-40 overflow-visible border border-border bg-background/95 backdrop-blur-md " +
+          (viewMode === "pro" ? "" : "hidden")
+        }
         aria-label="Admin-Hauptnavigation"
       >
         <div className="grid gap-2 p-3 sm:grid-cols-4">
