@@ -20,6 +20,7 @@ import { Route as ChatRouteImport } from './routes/chat'
 import { Route as ChecklisteRouteImport } from './routes/checkliste'
 import { Route as DatenschutzRouteImport } from './routes/datenschutz'
 import { Route as DrugcheckingRouteImport } from './routes/drugchecking'
+import { Route as FestivalRouteImport } from './routes/festival'
 import { Route as InstallRouteImport } from './routes/install'
 import { Route as KniggeRouteImport } from './routes/knigge'
 import { Route as LogRouteImport } from './routes/log'
@@ -111,6 +112,11 @@ const DatenschutzRoute = DatenschutzRouteImport.update({
 const DrugcheckingRoute = DrugcheckingRouteImport.update({
   id: '/drugchecking',
   path: '/drugchecking',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FestivalRoute = FestivalRouteImport.update({
+  id: '/festival',
+  path: '/festival',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InstallRoute = InstallRouteImport.update({
@@ -312,6 +318,7 @@ export interface FileRoutesByFullPath {
   '/checkliste': typeof ChecklisteRoute
   '/datenschutz': typeof DatenschutzRoute
   '/drugchecking': typeof DrugcheckingRoute
+  '/festival': typeof FestivalRoute
   '/install': typeof InstallRoute
   '/knigge': typeof KniggeRoute
   '/log': typeof LogRoute
@@ -361,6 +368,7 @@ export interface FileRoutesByTo {
   '/checkliste': typeof ChecklisteRoute
   '/datenschutz': typeof DatenschutzRoute
   '/drugchecking': typeof DrugcheckingRoute
+  '/festival': typeof FestivalRoute
   '/install': typeof InstallRoute
   '/knigge': typeof KniggeRoute
   '/log': typeof LogRoute
@@ -410,6 +418,7 @@ export interface FileRoutesById {
   '/checkliste': typeof ChecklisteRoute
   '/datenschutz': typeof DatenschutzRoute
   '/drugchecking': typeof DrugcheckingRoute
+  '/festival': typeof FestivalRoute
   '/install': typeof InstallRoute
   '/knigge': typeof KniggeRoute
   '/log': typeof LogRoute
@@ -460,6 +469,7 @@ export interface FileRouteTypes {
     | '/checkliste'
     | '/datenschutz'
     | '/drugchecking'
+    | '/festival'
     | '/install'
     | '/knigge'
     | '/log'
@@ -507,6 +517,7 @@ export interface FileRouteTypes {
     | '/checkliste'
     | '/datenschutz'
     | '/drugchecking'
+    | '/festival'
     | '/install'
     | '/knigge'
     | '/log'
@@ -555,6 +566,7 @@ export interface FileRouteTypes {
     | '/checkliste'
     | '/datenschutz'
     | '/drugchecking'
+    | '/festival'
     | '/install'
     | '/knigge'
     | '/log'
@@ -604,6 +616,7 @@ export interface RootRouteChildren {
   ChecklisteRoute: typeof ChecklisteRoute
   DatenschutzRoute: typeof DatenschutzRoute
   DrugcheckingRoute: typeof DrugcheckingRoute
+  FestivalRoute: typeof FestivalRoute
   InstallRoute: typeof InstallRoute
   KniggeRoute: typeof KniggeRoute
   LogRoute: typeof LogRoute
@@ -716,6 +729,13 @@ declare module '@tanstack/react-router' {
       path: '/drugchecking'
       fullPath: '/drugchecking'
       preLoaderRoute: typeof DrugcheckingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/festival': {
+      id: '/festival'
+      path: '/festival'
+      fullPath: '/festival'
+      preLoaderRoute: typeof FestivalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/install': {
@@ -1005,6 +1025,7 @@ const rootRouteChildren: RootRouteChildren = {
   ChecklisteRoute: ChecklisteRoute,
   DatenschutzRoute: DatenschutzRoute,
   DrugcheckingRoute: DrugcheckingRoute,
+  FestivalRoute: FestivalRoute,
   InstallRoute: InstallRoute,
   KniggeRoute: KniggeRoute,
   LogRoute: LogRoute,
