@@ -27,7 +27,7 @@ Regeln:
 - Behalte bestehende Logik, Imports und Funktionen.
 - Keine Secrets, keine neuen Dependencies, kein Löschen der Datei.
 - Nur Design-, Layout-, Text- oder Harm-Reduction-UI-Änderungen.
-- Notfall, 112, Mix-Ampel und Secrets nicht anfassen.`};
+- Notfall, 112, Mix-Ampel und Secrets nicht anfassen.`;
 
 function parseJsonObject(raw: string) {
   const start = raw.indexOf("{");
