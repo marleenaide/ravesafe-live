@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Save, RefreshCw, Bot, Power, Smartphone } from "lucide-react";
+import { Save, RefreshCw, Bot, Power, Smartphone, AlertTriangle } from "lucide-react";
 import {
   adminGetAiSettings,
   adminUpdateAiSettings,
@@ -30,8 +30,8 @@ const AI_PRESETS: {
 }[] = [
   {
     id: "mobile",
-    label: "Handy & Tablet",
-    hint: "Schnell, kurz, sehr zuverlässig",
+    label: "Kurz am Handy",
+    hint: "Wenig Text, klare nächste Handlung",
     values: {
       model: "openai/gpt-oss-20b",
       temperature: 0.35,
@@ -42,8 +42,8 @@ const AI_PRESETS: {
   },
   {
     id: "balanced",
-    label: "Ausgewogen",
-    hint: "Standard für Desktop & Mobil",
+    label: "Normal",
+    hint: "Standard für die meisten Besucher",
     values: {
       model: "openai/gpt-oss-120b",
       temperature: 0.5,
@@ -54,8 +54,8 @@ const AI_PRESETS: {
   },
   {
     id: "deep",
-    label: "Fachlich tief",
-    hint: "Ausführlich, für Experten-Fragen",
+    label: "Ausführlich",
+    hint: "Länger, für Fachfragen",
     values: {
       model: "openai/gpt-oss-120b",
       temperature: 0.6,
@@ -106,7 +106,7 @@ export function AdminAiTab() {
       setS(res.settings);
       setUpdatedAt(res.updated_at);
       setProviders(res.providers);
-      setMsg("Gespeichert und aktiviert — wirkt innerhalb von ~20 Sekunden.");
+      setMsg("Live für Besucher — wirkt in etwa 20 Sekunden.");
     } catch (e: unknown) {
       setErr(e instanceof Error ? e.message : "Speichern fehlgeschlagen");
     } finally {
@@ -131,6 +131,7 @@ export function AdminAiTab() {
   }
 
   async function reset() {
+    if (!confirm("Marleen auf den Standard zurücksetzen?")) return;
     setBusy(true);
     setMsg(null);
     setErr(null);
@@ -138,7 +139,7 @@ export function AdminAiTab() {
       const res = await adminResetAiSettings();
       setS(res.settings);
       setUpdatedAt(res.updated_at);
-      setMsg("Auf Standard zurückgesetzt.");
+      setMsg("Standard wieder aktiv.");
     } catch (e: unknown) {
       setErr(e instanceof Error ? e.message : "Zurücksetzen fehlgeschlagen");
     } finally {
@@ -167,53 +168,48 @@ export function AdminAiTab() {
       max_messages: p.values.max_messages,
       extra_rules: p.values.extra_rules || prev.extra_rules,
     }));
-    setMsg(`Profil „${p.label}“ übernommen — noch nicht gespeichert.`);
+    setMsg(`Profil „${p.label}“ übernommen — noch nicht live. Unten veröffentlichen.`);
   }
 
   if (loading) {
-    return <p className="text-sm text-muted-foreground">Lade KI-Einstellungen…</p>;
+    return <p className="text-sm text-muted-foreground">Lade Marleen…</p>;
   }
 
   return (
-    <div className="space-y-4">
-      <div className="glass rounded-2xl p-4 space-y-1">
+    <div className="space-y-3">
+      <div className="border border-border bg-muted/10 p-3 space-y-2">
         <h2 className="flex items-center gap-2 text-sm font-semibold">
-          <Bot className="h-4 w-4" /> Marleen (KI)
+          <Bot className="h-4 w-4" /> Marleen für Besucher
         </h2>
         <p className="text-xs text-muted-foreground">
-          Marleen läuft ausschließlich über kostenfreie Modelle: zuerst Groq (Free-Tier), bei
-          Ausfall oder Limit automatisch Google Gemini (Free-Tier). Keine Credits, kein
-          kostenpflichtiger Anbieter. Hier legst du fest, was sie darf und wie sie antwortet.
+          Ändert den öffentlichen Chat — nicht die interne Diagnose. Speichern gilt live.
         </p>
+        <div className="flex items-start gap-2 border border-amber-500/30 bg-amber-500/10 p-2 text-[11px] text-amber-400">
+          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span>Aus-Schalter und eigene Regeln betreffen alle Nutzerinnen auf /chat.</span>
+        </div>
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Anbieter: Groq {providers.groq ? "✓ verfügbar" : "— kein Key"} · Gemini-Fallback{" "}
-        {providers.gateway ? "✓ verfügbar" : "— kein GEMINI_API_KEY"}
-        {updatedAt ? ` · zuletzt gespeichert: ${new Date(updatedAt).toLocaleString("de-DE")}` : ""}
+        Groq {providers.groq ? "ok" : "kein Key"} · Gemini {providers.gateway ? "ok" : "kein Key"}
+        {updatedAt ? ` · zuletzt ${new Date(updatedAt).toLocaleString("de-DE")}` : ""}
       </p>
 
-      {err && <p className="rounded-xl bg-destructive/10 p-3 text-xs text-destructive">{err}</p>}
-      {msg && <p className="rounded-xl bg-primary/10 p-3 text-xs">{msg}</p>}
+      {err && <p className="border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">{err}</p>}
+      {msg && <p className="border border-primary/30 bg-primary/10 p-3 text-xs">{msg}</p>}
 
-      <section className="glass rounded-2xl p-4 space-y-3">
+      <section className="border border-border p-3 space-y-3">
         <h3 className="flex items-center gap-2 text-sm font-semibold">
-          <Smartphone className="h-4 w-4" /> Schnell-Profile
+          <Smartphone className="h-4 w-4" /> Schnell wählen
         </h3>
-        <p className="text-xs text-muted-foreground">
-          Ein Klick setzt Modell, Kreativität, Antworttiefe und Regeln passend — danach unten
-          speichern.
-        </p>
         <div className="grid gap-2 sm:grid-cols-3">
           {AI_PRESETS.map((p) => (
             <button
               key={p.id}
               type="button"
               onClick={() => applyPreset(p.id)}
-              className={`rounded-xl border px-3 py-2 text-left text-xs transition ${
-                activePreset === p.id
-                  ? "border-primary bg-primary/10"
-                  : "border-border hover:bg-muted/50"
+              className={`border px-3 py-2 text-left text-xs ${
+                activePreset === p.id ? "border-primary bg-primary/10" : "border-border"
               }`}
             >
               <span className="block text-sm font-medium">{p.label}</span>
@@ -223,10 +219,10 @@ export function AdminAiTab() {
         </div>
       </section>
 
-      <section className="glass rounded-2xl p-4 space-y-3">
+      <section className="border border-border p-3 space-y-3">
         <label className="flex items-center justify-between gap-3">
           <span className="text-sm font-medium inline-flex items-center gap-2">
-            <Power className="h-4 w-4" /> Marleen aktiv
+            <Power className="h-4 w-4" /> Marleen ist an
           </span>
           <input
             type="checkbox"
@@ -235,28 +231,21 @@ export function AdminAiTab() {
             onChange={(e) => set("enabled", e.target.checked)}
           />
         </label>
-        <p className="text-xs text-muted-foreground">
-          Aus = der Chat zeigt nur noch deinen Offline-Hinweis, die restliche App bleibt nutzbar.
-        </p>
-
+        <p className="text-xs text-muted-foreground">Aus = Chat zeigt nur den Hinweis unten.</p>
         <div>
-          <label className="text-xs font-medium">Text, wenn Marleen aus ist</label>
+          <label className="text-xs font-medium">Hinweis wenn aus</label>
           <textarea
             rows={2}
             value={s.disabled_message}
             onChange={(e) => set("disabled_message", e.target.value)}
-            className="mt-1 w-full rounded-xl glass px-3 py-2 text-sm"
+            className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm"
           />
         </div>
       </section>
 
-      <section className="glass rounded-2xl p-4 space-y-3">
-        <h3 className="text-sm font-semibold">Modell (alle kostenfrei)</h3>
-        <select
-          value={s.model}
-          onChange={(e) => set("model", e.target.value)}
-          className="w-full rounded-xl glass px-3 py-2 text-sm"
-        >
+      <section className="border border-border p-3 space-y-3">
+        <h3 className="text-sm font-semibold">Modell</h3>
+        <select value={s.model} onChange={(e) => set("model", e.target.value)} className="w-full border border-border bg-background px-3 py-2 text-sm">
           <optgroup label="Kostenfrei (Groq)">
             {FREE_GROQ_MODELS.map((m) => (
               <option key={m.id} value={m.id}>
@@ -268,18 +257,11 @@ export function AdminAiTab() {
         <p className="text-xs text-muted-foreground">
           {FREE_GROQ_MODELS.find((m) => m.id === s.model)?.hint ?? "Eigenes Modell."}
         </p>
-
         <div>
-          <label className="text-xs font-medium">
-            Fallback-Modell (Google Gemini, kostenfrei — springt ein, wenn Groq nicht antwortet)
-          </label>
-          <select
-            value={s.fallback_model}
-            onChange={(e) => set("fallback_model", e.target.value)}
-            className="mt-1 w-full rounded-xl glass px-3 py-2 text-sm"
-          >
+          <label className="text-xs font-medium">Reserve, falls das erste Modell ausfällt</label>
+          <select value={s.fallback_model} onChange={(e) => set("fallback_model", e.target.value)} className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm">
             {!GEMINI_FREE_CHAT_MODELS.includes(s.fallback_model) && (
-              <option value={s.fallback_model}>Automatisch (Standard-Reihenfolge)</option>
+              <option value={s.fallback_model}>Automatisch</option>
             )}
             {GEMINI_FREE_CHAT_MODELS.map((m) => (
               <option key={m} value={m}>
@@ -288,129 +270,61 @@ export function AdminAiTab() {
             ))}
           </select>
         </div>
-
         <div>
-          <label className="text-xs font-medium">Anbieter</label>
-          <select
-            value={s.provider}
-            onChange={(e) => set("provider", e.target.value as AiSettings["provider"])}
-            className="mt-1 w-full rounded-xl glass px-3 py-2 text-sm"
-          >
-            <option value="auto">Automatisch: Groq, bei Ausfall Gemini (alles kostenfrei)</option>
-            <option value="groq">Groq zuerst (Gemini bleibt Notfall-Fallback)</option>
-            <option value="gateway">Gemini zuerst (Groq als Fallback)</option>
+          <label className="text-xs font-medium">Reihenfolge</label>
+          <select value={s.provider} onChange={(e) => set("provider", e.target.value as AiSettings["provider"])} className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm">
+            <option value="auto">Automatisch</option>
+            <option value="groq">Groq zuerst</option>
+            <option value="gateway">Gemini zuerst</option>
           </select>
         </div>
       </section>
 
-      <section className="glass rounded-2xl p-4 space-y-3">
-        <h3 className="text-sm font-semibold">Verhalten &amp; Grenzen</h3>
-
+      <section className="border border-border p-3 space-y-3">
+        <h3 className="text-sm font-semibold">Ton und Grenzen</h3>
         <div>
-          <label className="text-xs font-medium">Standard-Antworttiefe</label>
-          <select
-            value={s.answer_style}
-            onChange={(e) => set("answer_style", e.target.value as AiSettings["answer_style"])}
-            className="mt-1 w-full rounded-xl glass px-3 py-2 text-sm"
-          >
-            <option value="einfach">Kurz &amp; einfach</option>
+          <label className="text-xs font-medium">Antworttiefe</label>
+          <select value={s.answer_style} onChange={(e) => set("answer_style", e.target.value as AiSettings["answer_style"])} className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm">
+            <option value="einfach">Kurz</option>
             <option value="normal">Normal</option>
-            <option value="experte">Experte</option>
+            <option value="experte">Ausführlich</option>
           </select>
         </div>
-
         <div>
-          <label className="text-xs font-medium">
-            Kreativität ({s.temperature.toFixed(2)}) — niedrig = nüchterner
-          </label>
-          <input
-            type="range"
-            min={0}
-            max={1.2}
-            step={0.05}
-            value={s.temperature}
-            onChange={(e) => set("temperature", Number(e.target.value))}
-            className="mt-1 w-full"
-          />
+          <label className="text-xs font-medium">Kreativität ({s.temperature.toFixed(2)}) — niedrig = nüchterner</label>
+          <input type="range" min={0} max={1.2} step={0.05} value={s.temperature} onChange={(e) => set("temperature", Number(e.target.value))} className="mt-1 w-full" />
         </div>
-
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="text-xs font-medium">Max. Nachrichten pro Chat</label>
-            <input
-              type="number"
-              min={2}
-              max={200}
-              value={s.max_messages}
-              onChange={(e) => set("max_messages", Number(e.target.value))}
-              className="mt-1 w-full rounded-xl glass px-3 py-2 text-sm"
-            />
+            <label className="text-xs font-medium">Nachrichten pro Chat</label>
+            <input type="number" min={2} max={200} value={s.max_messages} onChange={(e) => set("max_messages", Number(e.target.value))} className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm" />
           </div>
           <div>
             <label className="text-xs font-medium">Anfragen pro Minute</label>
-            <input
-              type="number"
-              min={1}
-              max={120}
-              value={s.rate_limit_per_min}
-              onChange={(e) => set("rate_limit_per_min", Number(e.target.value))}
-              className="mt-1 w-full rounded-xl glass px-3 py-2 text-sm"
-            />
+            <input type="number" min={1} max={120} value={s.rate_limit_per_min} onChange={(e) => set("rate_limit_per_min", Number(e.target.value))} className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm" />
           </div>
         </div>
-
         <div>
-          <label className="text-xs font-medium">Eigene Regeln (was Marleen tun soll)</label>
-          <textarea
-            rows={4}
-            placeholder="z. B. Immer auf den Mischkonsum-Check verlinken. Antworten max. 6 Sätze."
-            value={s.extra_rules}
-            onChange={(e) => set("extra_rules", e.target.value)}
-            className="mt-1 w-full rounded-xl glass px-3 py-2 text-sm"
-          />
+          <label className="text-xs font-medium">Eigene Regeln</label>
+          <textarea rows={4} placeholder="z. B. Immer auf den Mix-Check verlinken." value={s.extra_rules} onChange={(e) => set("extra_rules", e.target.value)} className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm" />
         </div>
-
         <div>
-          <label className="text-xs font-medium">Gesperrte Themen (eins pro Zeile)</label>
-          <textarea
-            rows={3}
-            placeholder={"Beschaffung / Bezugsquellen\nSynthese-Anleitungen\nRechtsberatung"}
-            value={s.blocked_topics}
-            onChange={(e) => set("blocked_topics", e.target.value)}
-            className="mt-1 w-full rounded-xl glass px-3 py-2 text-sm"
-          />
-          <p className="mt-1 text-xs text-muted-foreground">
-            Zu diesen Themen lehnt Marleen freundlich ab und lenkt auf Harm Reduction um.
-          </p>
+          <label className="text-xs font-medium">Gesperrte Themen (eine Zeile pro Thema)</label>
+          <textarea rows={3} placeholder={"Beschaffung / Bezugsquellen\nSynthese-Anleitungen\nRechtsberatung"} value={s.blocked_topics} onChange={(e) => set("blocked_topics", e.target.value)} className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm" />
         </div>
       </section>
 
-      <div className="flex gap-2">
-        <button
-          onClick={() => void save()}
-          disabled={busy}
-          className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-medium text-primary-foreground disabled:opacity-50"
-        >
-          <Save className="h-3.5 w-3.5" /> Speichern
+      <div className="flex flex-wrap gap-2">
+        <button onClick={() => void save()} disabled={busy} className="inline-flex items-center gap-2 bg-primary px-4 py-2 text-xs font-semibold uppercase tracking-[0.1em] text-primary-foreground disabled:opacity-50">
+          <Save className="h-3.5 w-3.5" /> Veröffentlichen
         </button>
-        <button
-          onClick={() => void load()}
-          className="inline-flex items-center gap-2 rounded-full glass px-4 py-2 text-xs"
-        >
-          <RefreshCw className="h-3.5 w-3.5" /> Neu laden
-        </button>
-        <button
-          onClick={() => void test()}
-          disabled={busy}
-          className="inline-flex items-center gap-2 rounded-full glass px-4 py-2 text-xs disabled:opacity-50"
-        >
+        <button onClick={() => void test()} disabled={busy} className="inline-flex items-center gap-2 border border-border px-4 py-2 text-xs disabled:opacity-50">
           <Bot className="h-3.5 w-3.5" /> Testen
         </button>
-        <button
-          onClick={() => void reset()}
-          disabled={busy}
-          className="inline-flex items-center gap-2 rounded-full glass px-4 py-2 text-xs disabled:opacity-50"
-        >
+        <button onClick={() => void load()} className="inline-flex items-center gap-2 px-3 py-2 text-xs text-muted-foreground">
+          <RefreshCw className="h-3.5 w-3.5" /> Neu laden
+        </button>
+        <button onClick={() => void reset()} disabled={busy} className="inline-flex items-center gap-2 px-3 py-2 text-xs text-muted-foreground disabled:opacity-50">
           Zurücksetzen
         </button>
       </div>
