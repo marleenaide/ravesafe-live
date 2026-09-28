@@ -7,6 +7,7 @@
  */
 import { AI_PERSONA_BLOCK } from "@/lib/ai-config";
 import type { AiSettings } from "@/lib/aiSettings";
+import { buildSituationPromptBlock, classifyMarleenSituation } from "@/lib/marleenSituation";
 
 const STYLE_HINT: Record<AiSettings["answer_style"], string> = {
   einfach: "Antworte besonders einfach, kurze Sätze, wenig Fachbegriffe.",
@@ -14,11 +15,12 @@ const STYLE_HINT: Record<AiSettings["answer_style"], string> = {
   experte: "Antworte fachlich präzise, Fachbegriffe sind erlaubt.",
 };
 
-export function buildMarleenSystemPrompt(settings: AiSettings): string {
+export function buildMarleenSystemPrompt(settings: AiSettings, question = ""): string {
   const extra = settings.extra_rules.trim();
   const blocked = settings.blocked_topics.trim();
   return [
     AI_PERSONA_BLOCK,
+    question.trim() ? buildSituationPromptBlock(classifyMarleenSituation(question)) : "",
     "",
     'Du arbeitest in der Web-App "RaveSafe". Antworte auf Deutsch in Markdown.',
     "Die Routen /mix, /substances, /notfall und /safety-plan existieren und dürfen verlinkt werden.",
