@@ -5,6 +5,9 @@ import {
   designStudioPush,
   designStudioRead,
   designStudioStatus,
+  designStudioOpenPr,
+  designStudioMergePr,
+  designStudioDiscard,
 } from "@/lib/adminDesign.functions";
 
 type RepoFile = { path: string; type: "file" | "dir"; size?: number };
@@ -17,7 +20,14 @@ type Proposal = {
   message: string;
 };
 
-type PushResult = { sha: string; branch: string; compareUrl: string };
+type Review = {
+  sha: string;
+  branch: string;
+  compareUrl: string;
+  prNumber?: number;
+  prUrl?: string;
+  merged?: boolean;
+};
 
 const START_PATHS = ["src/routes", "src/components", "src/lib/theme.ts", "src/styles.css"];
 
@@ -44,14 +54,14 @@ export function AdminDesignStudioTab() {
   const [aiReady, setAiReady] = useState(false);
   const [path, setPath] = useState("src/routes");
   const [files, setFiles] = useState<RepoFile[]>([]);
-  const [selected, setSelected] = useState<string>("");
+  const [selected, setSelected] = useState("");
   const [source, setSource] = useState("");
   const [prompt, setPrompt] = useState("");
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
-  const [review, setReview] = useState<PushResult | null>(null);
+  const [review, setReview] = useState<Review | null>(null);
 
   const changed = useMemo(
     () => (proposal ? lineDiff(proposal.oldContent, proposal.newContent) : []),
@@ -90,7 +100,7 @@ export function AdminDesignStudioTab() {
       setSelected(file.path);
       setSource(file.content);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Datei konnte nicht gelesen werden.");
+      setError(e instanceof Error ? e.message : "Datei nicht lesbar (oft verbotene Zone).");
     } finally {
       setBusy(false);
     }
@@ -102,8 +112,7 @@ export function AdminDesignStudioTab() {
     setError(null);
     setOk(null);
     try {
-      const next = await designStudioPropose({ data: { path: selected, prompt: prompt.trim() } });
-      setProposal(next);
+      setProposal(await designStudioPropose({ data: { path: selected, prompt: prompt.trim() } }));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Vorschlag fehlgeschlagen.");
     } finally {
@@ -111,7 +120,7 @@ export function AdminDesignStudioTab() {
     }
   }
 
-  async function push() {
+  async function pushBranch() {
     if (!proposal) return;
     setBusy(true);
     setError(null);
@@ -125,63 +134,122 @@ export function AdminDesignStudioTab() {
           prompt,
         },
       });
-      setReview(result);
-      setOk(`Sicherer Arbeitsbranch erstellt: ${result.branch}`);
+      setReview({ sha: result.sha, branch: result.branch, compareUrl: result.compareUrl });
+      setOk(`Vorschau-Branch steht. Noch nicht live.`);
       setSource(proposal.newContent);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Branch fehlgeschlagen.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function openPr() {
+    if (!review) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const pr = await designStudioOpenPr({
+        data: { branch: review.branch, title: proposal?.message || prompt.slice(0, 60) || "Admin-Auftrag" },
+      });
+      setReview({ ...review, prNumber: pr.number, prUrl: pr.url });
+      setOk(`Freigabe-PR #${pr.number} offen. Preview prüfen, dann Live.`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "PR fehlgeschlagen.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function mergePr() {
+    if (!review?.prNumber) return;
+    if (
+      !window.confirm(
+        "Zweite Bestätigung: Das geht nach Production. Deploy läuft danach. Wirklich mergen?",
+      )
+    )
+      return;
+    setBusy(true);
+    setError(null);
+    try {
+      await designStudioMergePr({ data: { number: review.prNumber } });
+      setReview({ ...review, merged: true });
+      setOk("Deploy läuft.");
       setProposal(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Push fehlgeschlagen.");
+      setError(
+        e instanceof Error
+          ? e.message
+          : "Merge fehlgeschlagen. Token braucht Pull-Requests: Write — sonst auf GitHub mergen.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function discard() {
+    if (!review) return;
+    if (!window.confirm("Vorschau-Branch verwerfen? Nichts geht live.")) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await designStudioDiscard({ data: { branch: review.branch } });
+      setReview(null);
+      setProposal(null);
+      setOk("Verworfen.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Verwerfen fehlgeschlagen.");
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <div className="space-y-5">
-      <header className="flex items-start justify-between gap-3 flex-wrap">
-        <div>
-          <h2 className="text-xl font-bold">Design Studio</h2>
-          <p className="text-sm text-muted-foreground mt-1">
-            Datei wählen, Änderung beschreiben und auf einem getrennten Arbeitsbranch prüfen.
-          </p>
+    <div className="space-y-4">
+      <header className="space-y-2 border border-border p-3">
+        <h2 className="text-base font-semibold">Auftrag</h2>
+        <p className="text-xs text-muted-foreground">
+          Satz schreiben → Vorschlag lesen → Vorschau-Branch → Freigabe → erst dann Live. Nie still auf
+          main.
+        </p>
+        <div className="flex flex-wrap gap-2 text-[11px]">
+          <span className={githubReady ? "text-secondary" : "text-amber-400"}>
+            {githubReady ? "GitHub verbunden" : "GitHub-Token fehlt (Keys)"}
+          </span>
+          <span className={aiReady ? "text-secondary" : "text-amber-400"}>
+            {aiReady ? "KI verbunden" : "KI-Key fehlt"}
+          </span>
         </div>
-        <span
-          className={`text-xs rounded-full px-3 py-1 ${githubReady ? "bg-emerald-500/15 text-emerald-300" : "bg-amber-500/15 text-amber-300"}`}
-        >
-          {githubReady ? "GitHub verbunden" : "GITHUB_TOKEN fehlt"}
-        </span>
-        <span
-          className={`text-xs rounded-full px-3 py-1 ${aiReady ? "bg-emerald-500/15 text-emerald-300" : "bg-amber-500/15 text-amber-300"}`}
-        >
-          {aiReady ? "KI verbunden" : "GROQ_API_KEY fehlt"}
-        </span>
       </header>
 
-      <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
-        <aside className="rounded-2xl glass p-4 border border-border/40 space-y-3">
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
+        <aside className="border border-border p-3 space-y-2">
+          <p className="text-[11px] text-muted-foreground">Datei (Notfall und Akut sind gesperrt)</p>
           <div className="flex flex-wrap gap-1.5">
             {START_PATHS.map((p) => (
               <button
                 key={p}
+                type="button"
                 onClick={() =>
                   loadList(p).catch((e) =>
                     setError(e instanceof Error ? e.message : "Liste fehlgeschlagen"),
                   )
                 }
-                className={`rounded-full px-2.5 py-1 text-[11px] ${path === p ? "bg-foreground text-background" : "glass text-muted-foreground"}`}
+                className={`px-2 py-1 text-[11px] border ${path === p ? "border-primary bg-primary/15" : "border-border text-muted-foreground"}`}
               >
                 {p.replace("src/", "")}
               </button>
             ))}
           </div>
-          <ul className="space-y-1 max-h-[28rem] overflow-auto">
+          <ul className="max-h-64 space-y-1 overflow-auto sm:max-h-[28rem]">
             {files.map((file) => (
               <li key={file.path}>
                 <button
+                  type="button"
                   onClick={() => (file.type === "dir" ? loadList(file.path) : openFile(file.path))}
-                  className={`w-full text-left rounded-lg px-3 py-2 text-sm ${selected === file.path ? "bg-aurora animate-aurora text-primary-foreground" : "hover:bg-muted/40"}`}
+                  className={`w-full min-h-9 px-2 text-left text-sm ${selected === file.path ? "bg-primary/15" : "text-muted-foreground"}`}
                 >
-                  {file.type === "dir" ? "📁 " : "📄 "}
+                  {file.type === "dir" ? "📁 " : ""}
                   {file.path.split("/").pop()}
                 </button>
               </li>
@@ -189,86 +257,124 @@ export function AdminDesignStudioTab() {
           </ul>
         </aside>
 
-        <section className="space-y-4">
-          <div className="rounded-2xl glass p-5 space-y-3">
-            <div className="text-xs uppercase tracking-wider text-muted-foreground">
-              {selected || "Keine Datei gewählt"}
-            </div>
+        <section className="space-y-3">
+          <div className="border border-border p-3 space-y-2">
+            <p className="text-[11px] text-muted-foreground">{selected || "Zuerst eine Datei wählen"}</p>
             <textarea
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
-              placeholder="z. B. Mache den Header auf /risks größer und rücke den Toggle nach rechts."
-              className="w-full min-h-28 rounded-xl bg-input p-3 text-sm"
+              placeholder="z. B. Mach die Überschrift auf der Startseite kürzer."
+              className="min-h-24 w-full border border-border bg-background p-3 text-sm"
             />
             <div className="flex flex-wrap gap-2">
               <button
-                disabled={busy || !selected}
-                onClick={propose}
-                className="rounded-full bg-aurora animate-aurora px-4 py-2 text-sm text-primary-foreground disabled:opacity-50"
+                type="button"
+                disabled={busy || !selected || prompt.trim().length < 8}
+                onClick={() => void propose()}
+                className="min-h-10 bg-primary px-3 text-sm text-primary-foreground disabled:opacity-50"
               >
-                {busy ? "Arbeitet…" : "Vorschlag erzeugen"}
+                {busy ? "…" : "1 Vorschlag"}
               </button>
               <button
+                type="button"
                 disabled={busy || !proposal}
-                onClick={push}
-                className="rounded-full glass px-4 py-2 text-sm disabled:opacity-50"
+                onClick={() => void pushBranch()}
+                className="min-h-10 border border-border px-3 text-sm disabled:opacity-50"
               >
-                Arbeitsbranch erstellen
+                2 Vorschau-Branch
               </button>
             </div>
           </div>
 
-          {error && (
-            <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-300">
-              {error}
-            </div>
-          )}
-          {ok && (
-            <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm text-emerald-300">
-              {ok}
-              {review && (
-                <a
-                  href={review.compareUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="ml-2 underline underline-offset-4"
-                >
-                  Änderung auf GitHub prüfen
-                </a>
-              )}
-            </div>
-          )}
-
           {proposal && (
-            <div className="rounded-2xl glass p-5 space-y-3">
-              <h3 className="font-semibold">{proposal.reason}</h3>
-              <p className="text-xs text-muted-foreground">{proposal.message}</p>
-              <div className="max-h-72 overflow-auto rounded-xl border border-border/40 text-[12px] font-mono">
+            <div className="border border-border p-3 space-y-2 text-sm">
+              <p>
+                <span className="font-semibold">Verstanden:</span> {prompt}
+              </p>
+              <p>
+                <span className="font-semibold">Vorschlag:</span> {proposal.path} — {proposal.reason}
+              </p>
+              <p className="text-amber-400">
+                <span className="font-semibold text-foreground">Du musst:</span> Diff lesen, dann
+                Vorschau-Branch. Risiko mittel. Live erst nach Freigabe.
+              </p>
+              <div className="max-h-64 overflow-auto font-mono text-[11px]">
                 {changed.map((row, i) => (
                   <div
                     key={i}
-                    className={`px-3 py-1 ${row.kind === "add" ? "bg-emerald-500/10 text-emerald-300" : "bg-red-500/10 text-red-300"}`}
+                    className={row.kind === "add" ? "bg-emerald-500/10 text-emerald-300" : "bg-red-500/10 text-red-300"}
                   >
                     {row.kind === "add" ? "+ " : "- "}
                     {row.text}
                   </div>
                 ))}
-                {changed.length === 0 && (
-                  <div className="px-3 py-2 text-muted-foreground">
-                    Keine sichtbaren Zeilenunterschiede.
-                  </div>
-                )}
+                {changed.length === 0 && <p className="text-muted-foreground">Kein sichtbarer Diff.</p>}
               </div>
             </div>
           )}
 
+          {review && (
+            <div className="border border-border p-3 space-y-2 text-sm">
+              <p className="font-semibold">Branch {review.branch}</p>
+              <div className="flex flex-wrap gap-2 text-xs">
+                <a href={review.compareUrl} target="_blank" rel="noreferrer" className="underline">
+                  Diff auf GitHub
+                </a>
+                <a href="https://ravesafe-live.vercel.app" target="_blank" rel="noreferrer" className="underline">
+                  Preview-Umgebung
+                </a>
+                {review.prUrl && (
+                  <a href={review.prUrl} target="_blank" rel="noreferrer" className="underline">
+                    PR #{review.prNumber}
+                  </a>
+                )}
+              </div>
+              {!review.merged && (
+                <div className="flex flex-wrap gap-2">
+                  {!review.prNumber && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void openPr()}
+                      className="min-h-10 bg-primary px-3 text-sm text-primary-foreground disabled:opacity-50"
+                    >
+                      3 Freigabe (PR)
+                    </button>
+                  )}
+                  {review.prNumber && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void mergePr()}
+                      className="min-h-10 border border-amber-500/50 px-3 text-sm text-amber-400 disabled:opacity-50"
+                    >
+                      4 Live (zweite Nachfrage)
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void discard()}
+                    className="min-h-10 px-3 text-sm text-muted-foreground disabled:opacity-50"
+                  >
+                    Verwerfen
+                  </button>
+                </div>
+              )}
+              {review.merged && <p className="text-secondary">Deploy läuft.</p>}
+            </div>
+          )}
+
+          {error && <p className="border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
+          {ok && <p className="border border-border p-3 text-sm">{ok}</p>}
+
           {source && (
-            <div className="rounded-2xl glass p-5">
-              <h3 className="font-semibold mb-2">Aktuelle Datei</h3>
-              <pre className="max-h-80 overflow-auto text-[11px] leading-relaxed text-muted-foreground whitespace-pre-wrap">
+            <details className="border border-border p-3">
+              <summary className="cursor-pointer text-xs text-muted-foreground">Aktuelle Datei</summary>
+              <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap text-[11px] text-muted-foreground">
                 {source}
               </pre>
-            </div>
+            </details>
           )}
         </section>
       </div>
