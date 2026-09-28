@@ -111,13 +111,10 @@ export function AdminUsersTab() {
   }
 
   async function toggleAdmin(userId: string, isAdmin: boolean) {
-    if (
-      isAdmin &&
-      !window.confirm(
-        "Admin-Rolle wirklich entfernen? Der Nutzer verliert allen Admin-Zugriff über sein Konto (Server-Admin-Key bleibt unverändert).",
-      )
-    )
-      return;
+    const message = isAdmin
+      ? "Admin-Rolle wirklich entfernen? Der Nutzer verliert allen Admin-Zugriff über sein Konto (Server-Admin-Key bleibt unverändert)."
+      : "Admin-Rolle wirklich vergeben? Der Nutzer erhält Zugriff auf sensible Admin-Funktionen und Nutzerdaten.";
+    if (!window.confirm(message)) return;
     setBusy(userId);
     try {
       await adminSetAdminRole({ data: { userId, isAdmin: !isAdmin } });
