@@ -10,6 +10,9 @@ import {
   isAllowedPath,
   listRepoPath,
   pushRepoFile,
+  openReviewPullRequest,
+  mergeReviewPullRequest,
+  deleteWorkBranch,
   GithubPushError,
 } from "@/lib/githubPush.server";
 
@@ -23,7 +26,8 @@ Regeln:
 - Gib immer den vollständigen Dateiinhalt zurück, nie Diffs oder Platzhalter.
 - Behalte bestehende Logik, Imports und Funktionen.
 - Keine Secrets, keine neuen Dependencies, kein Löschen der Datei.
-- Nur Design-, Layout-, Text- oder Harm-Reduction-UI-Änderungen.`;
+- Nur Design-, Layout-, Text- oder Harm-Reduction-UI-Änderungen.
+- Notfall, 112, Mix-Ampel und Secrets nicht anfassen.`};
 
 function parseJsonObject(raw: string) {
   const start = raw.indexOf("{");
@@ -67,7 +71,7 @@ export const designStudioPropose = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     await requireAdmin();
-    if (!isAllowedPath(data.path)) throw new Error("Datei nicht erlaubt.");
+    if (!isAllowedPath(data.path)) throw new Error("Datei nicht erlaubt (verbotene Zone).");
     const file = await getRepoFile(data.path);
     const { chatCompletionWithFallback, AllProvidersFailedError } =
       await import("@/lib/aiProviders.server");
@@ -141,11 +145,80 @@ export const designStudioPush = createServerFn({ method: "POST" })
         new_value: result.sha ?? null,
         category: "code",
         risk: "medium",
-        reason: `Arbeitsbranch ${result.branch}; Freigabe über GitHub-Vergleich erforderlich.`,
+        reason: `Vorschau-Branch ${result.branch}; noch nicht live.`,
       });
       return result;
     } catch (error) {
       const message = error instanceof GithubPushError ? error.message : "Push fehlgeschlagen.";
       throw new Error(message);
+    }
+  });
+
+export const designStudioOpenPr = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z.object({ branch: z.string().min(3).max(120), title: z.string().min(4).max(80) }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    try {
+      const pr = await openReviewPullRequest(
+        data.branch,
+        data.title,
+        "Aus dem Admin-Auftrag. Preview prüfen, dann erst mergen.",
+      );
+      await supabaseAdmin.from("admin_change_log").insert({
+        tool: "design_studio_pr",
+        target: data.branch,
+        summary: `PR #${pr.number} geöffnet`,
+        category: "code",
+        risk: "medium",
+        reason: pr.url,
+      });
+      return pr;
+    } catch (error) {
+      throw new Error(error instanceof GithubPushError ? error.message : "PR fehlgeschlagen.");
+    }
+  });
+
+export const designStudioMergePr = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => z.object({ number: z.number().int().positive() }).parse(d))
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    try {
+      const result = await mergeReviewPullRequest(data.number);
+      await supabaseAdmin.from("admin_change_log").insert({
+        tool: "design_studio_merge",
+        target: `pr-${data.number}`,
+        summary: "Auftrag auf main gemerged — Deploy läuft",
+        category: "code",
+        risk: "high",
+        reason: result.sha,
+      });
+      return result;
+    } catch (error) {
+      throw new Error(
+        error instanceof GithubPushError
+          ? error.message
+          : "Merge fehlgeschlagen. Token braucht Pull-Requests: Write.",
+      );
+    }
+  });
+
+export const designStudioDiscard = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => z.object({ branch: z.string().min(3).max(120) }).parse(d))
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    try {
+      const result = await deleteWorkBranch(data.branch);
+      await supabaseAdmin.from("admin_change_log").insert({
+        tool: "design_studio_discard",
+        target: data.branch,
+        summary: "Vorschau-Branch verworfen",
+        category: "code",
+        risk: "low",
+      });
+      return result;
+    } catch (error) {
+      throw new Error(error instanceof GithubPushError ? error.message : "Verwerfen fehlgeschlagen.");
     }
   });
