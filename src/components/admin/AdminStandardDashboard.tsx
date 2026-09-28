@@ -31,7 +31,7 @@ const CARDS: Card[] = [
     id: "copilot",
     title: "App prüfen oder Problem lösen",
     description: "Ops analysiert, schlägt Änderungen vor und führt über Preview und Freigabe.",
-    action: "Ops starten",
+    action: "Geführt starten",
     icon: Stethoscope,
   },
   {
