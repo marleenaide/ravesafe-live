@@ -227,6 +227,8 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isAdminRoute = pathname.startsWith("/admin");
+  const isFestivalRoute = pathname === "/festival";
+  const showSiteChrome = !isAdminRoute && !isFestivalRoute;
 
   useEffect(() => {
     const isRoLoop = (msg: unknown) =>
@@ -286,22 +288,26 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="flex min-h-screen flex-col">
+      <div
+        className={
+          isFestivalRoute ? "flex min-h-screen flex-col bg-[#090911]" : "flex min-h-screen flex-col"
+        }
+      >
         {!isAdminRoute && <OfflineSupport />}
-        {!isAdminRoute && <Nav />}
-        <main className={isAdminRoute ? "flex-1" : "flex-1 pb-bottomnav"}>
-          {!isAdminRoute && <StudioRouteNote />}
+        {showSiteChrome && <Nav />}
+        <main className={showSiteChrome ? "flex-1 pb-bottomnav" : "flex-1"}>
+          {showSiteChrome && <StudioRouteNote />}
           <PathFeatureGate pathname={pathname}>
             <Outlet />
           </PathFeatureGate>
         </main>
-        {!isAdminRoute && <Footer />}
-        {!isAdminRoute && <EmergencyButton />}
-        {!isAdminRoute && <AiAskButtonLazy />}
-        {!isAdminRoute && <BottomNav />}
-        {!isAdminRoute && <WelcomeOnboarding />}
-        {!isAdminRoute && <SplashGreeting />}
-        {!isAdminRoute && <SpotlightLazy />}
+        {showSiteChrome && <Footer />}
+        {showSiteChrome && <EmergencyButton />}
+        {showSiteChrome && <AiAskButtonLazy />}
+        {showSiteChrome && <BottomNav />}
+        {showSiteChrome && <WelcomeOnboarding />}
+        {showSiteChrome && <SplashGreeting />}
+        {showSiteChrome && <SpotlightLazy />}
       </div>
     </QueryClientProvider>
   );
