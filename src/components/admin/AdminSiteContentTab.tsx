@@ -11,9 +11,13 @@ type Row = { key: string; content: string; updated_at: string };
 const PAGES: { id: string; label: string; href: string; blurb: string }[] = [
   { id: "home", label: "Startseite", href: "/", blurb: "Erster Eindruck für alle Besucher" },
   { id: "about", label: "Über uns", href: "/about", blurb: "Justins Text und Warnkasten" },
-  { id: "chat", label: "Marleen-Chat", href: "/chat", blurb: "Hinweis über der KI" },
+  { id: "chat", label: "Marleen-Chat", href: "/chat", blurb: "Hinweis über der KI (Anzeige folgt mit Chat-Verdrahtung)" },
   { id: "knigge", label: "Knigge", href: "/knigge", blurb: "Einleitung zum Verhaltenskodex" },
   { id: "aftercare", label: "Aftercare", href: "/aftercare", blurb: "Einleitung Tag danach" },
+  { id: "mix", label: "Mix", href: "/mix", blurb: "Einleitung — Ampel bleibt Code" },
+  { id: "notfall", label: "Notfall", href: "/notfall", blurb: "Nur Rahmen — 112 bleibt fest" },
+  { id: "drugchecking", label: "Drugchecking", href: "/drugchecking", blurb: "Einleitung über der Stellenliste" },
+  { id: "reagenz", label: "Reagenz", href: "/reagenztest", blurb: "Einleitung über der Farbtabelle" },
 ];
 
 const KNOWN: {
@@ -23,58 +27,19 @@ const KNOWN: {
   hint: string;
   placeholder: string;
 }[] = [
-  {
-    key: "home_hero_lead",
-    page: "home",
-    label: "Lead unter dem Bild",
-    hint: "Kurzer Absatz direkt unter dem Hero. Speichern gilt live.",
-    placeholder: "Safer-Use-Wissen, akute Hilfe und Substanzprofile an einem Ort.",
-  },
-  {
-    key: "about_lead",
-    page: "about",
-    label: "Untertitel",
-    hint: "Satz unter „Hi, ich bin Justin.“",
-    placeholder:
-      "RaveSafe ist aus persönlicher Erfahrung entstanden — und aus dem Wunsch, dass andere möglichst sicher durch ihre eigene reisen.",
-  },
-  {
-    key: "about_intro",
-    page: "about",
-    label: "Haupttext",
-    hint: "Der lange persönliche Text. **fett**, Absätze durch Leerzeile.",
-    placeholder: "Ich habe selbst Erfahrungen mit über **84 psychoaktiven Substanzen** gemacht …",
-  },
-  {
-    key: "about_honesty",
-    page: "about",
-    label: "Warnkasten „Ehrlich bleiben“",
-    hint: "Roter Kasten auf der About-Seite.",
-    placeholder: "Auch wenn dieses Tool Risiken minimiert — Drogenkonsum bleibt nie risikofrei.",
-  },
-  {
-    key: "ai_info",
-    page: "chat",
-    label: "KI-Hinweis",
-    hint: "Text liegt bereit. Anzeige im Chat folgt, sobald der Chat-Block verdrahtet ist.",
-    placeholder: "Marleen ist eine KI-Begleiterin … kein Ersatz für medizinische Hilfe.",
-  },
-  {
-    key: "knigge_lead",
-    page: "knigge",
-    label: "Einleitung",
-    hint: "Absatz unter der Überschrift. Regeln bleiben fest.",
-    placeholder:
-      "Harm Reduction ist nicht nur Pharmakologie — es ist auch eine Frage des Umgangs miteinander.",
-  },
-  {
-    key: "aftercare_lead",
-    page: "aftercare",
-    label: "Einleitung",
-    hint: "Absatz unter „Aftercare & Comedown“. Karten bleiben fest.",
-    placeholder:
-      "Der Tag danach ist die wichtigste Safer-Use-Phase und bekommt am wenigsten Aufmerksamkeit.",
-  },
+  { key: "home_hero_lead", page: "home", label: "Lead unter dem Bild", hint: "Speichern gilt live.", placeholder: "Safer-Use-Wissen, akute Hilfe und Substanzprofile an einem Ort." },
+  { key: "about_lead", page: "about", label: "Untertitel", hint: "Unter „Hi, ich bin Justin.“", placeholder: "RaveSafe ist aus persönlicher Erfahrung entstanden." },
+  { key: "about_intro", page: "about", label: "Haupttext", hint: "**fett**, Absätze mit Leerzeile.", placeholder: "Ich habe selbst Erfahrungen …" },
+  { key: "about_honesty", page: "about", label: "Warnkasten", hint: "Roter Kasten.", placeholder: "Drogenkonsum bleibt nie risikofrei." },
+  { key: "ai_info", page: "chat", label: "KI-Hinweis", hint: "Komponente liegt bereit. Sichtbar sobald Chat-Datei verdrahtet ist.", placeholder: "Marleen ist eine KI-Begleiterin — kein Ersatz für medizinische Hilfe." },
+  { key: "knigge_lead", page: "knigge", label: "Einleitung", hint: "Regeln bleiben fest.", placeholder: "Harm Reduction ist auch Umgang miteinander." },
+  { key: "aftercare_lead", page: "aftercare", label: "Einleitung", hint: "Karten bleiben fest.", placeholder: "Der Tag danach zählt: Wasser, Essen, Schlaf, Stimmung." },
+  { key: "mix_lead", page: "mix", label: "Einleitung", hint: "Ampel und Paare bleiben Code. Sichtbar nach Mix-Verdrahtung.", placeholder: "Wähle 2 oder mehr Substanzen." },
+  { key: "mix_warn", page: "mix", label: "Warnzeile", hint: "Optional unter der Einleitung. Leer = ausgeblendet.", placeholder: "Kein Ersatz für eigene Recherche oder Drug-Checking." },
+  { key: "notfall_lead", page: "notfall", label: "Einleitung", hint: "112-Button und Schritte bleiben Code.", placeholder: "Im Zweifel immer 112 rufen." },
+  { key: "notfall_extra", page: "notfall", label: "Zusatzzeile", hint: "z. B. lokale Awareness. Leer = aus. 112 nicht ersetzen.", placeholder: "" },
+  { key: "drugchecking_lead", page: "drugchecking", label: "Einleitung", hint: "Liste der Stellen bleibt Code. Live.", placeholder: "Echte Labor-Analyse statt Reagent-Test." },
+  { key: "reagenz_lead", page: "reagenz", label: "Einleitung", hint: "Farbtabelle bleibt Code. Live.", placeholder: "Reagent-Tests sind das Minimum — kein Ersatz für Labor." },
 ];
 
 export function AdminSiteContentTab() {
@@ -105,11 +70,7 @@ export function AdminSiteContentTab() {
   const blocks = useMemo(() => {
     return KNOWN.filter((k) => k.page === page).map((k) => {
       const stored = rows.find((r) => r.key === k.key);
-      return {
-        ...k,
-        content: stored?.content ?? "",
-        updated_at: stored?.updated_at ?? "",
-      };
+      return { ...k, content: stored?.content ?? "", updated_at: stored?.updated_at ?? "" };
     });
   }, [rows, page]);
 
@@ -120,31 +81,20 @@ export function AdminSiteContentTab() {
           <div>
             <p className="text-sm font-semibold leading-tight">Studio</p>
             <p className="text-xs text-muted-foreground">
-              Seite wählen, Text schreiben, veröffentlichen. Wirkt sofort auf ravesafe.app.
+              Seite wählen, Text schreiben, veröffentlichen. Buttons liegen unter „Kurze Texte“.
             </p>
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-secondary">
             <span className="h-1.5 w-1.5 rounded-full bg-secondary" /> Live
           </span>
         </div>
-
         <div className="flex flex-wrap gap-1.5">
           {PAGES.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => setPage(p.id)}
-              className={`min-h-9 px-3 text-xs font-semibold uppercase tracking-[0.1em] border ${
-                page === p.id
-                  ? "border-primary bg-primary/15 text-foreground"
-                  : "border-border text-muted-foreground hover:border-primary/50"
-              }`}
-            >
+            <button key={p.id} type="button" onClick={() => setPage(p.id)} className={`min-h-9 px-3 text-xs font-semibold uppercase tracking-[0.1em] border ${page === p.id ? "border-primary bg-primary/15 text-foreground" : "border-border text-muted-foreground hover:border-primary/50"}`}>
               {p.label}
             </button>
           ))}
         </div>
-
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <span>{activePage.blurb}</span>
           <a href={activePage.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-foreground hover:underline">
@@ -158,29 +108,17 @@ export function AdminSiteContentTab() {
           </button>
         </div>
       </div>
-
-      {err && (
-        <div className="border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{err}</div>
-      )}
-
+      {err && <div className="border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{err}</div>}
       <div className={`grid gap-3 ${previewOn ? "lg:grid-cols-2" : ""}`}>
         <div className="space-y-2">
           {loading ? (
             <div className="border border-border p-8 text-center text-sm text-muted-foreground">Lade…</div>
           ) : (
             blocks.map((row) => (
-              <StudioBlock
-                key={row.key}
-                row={row}
-                reload={async () => {
-                  await load();
-                  setPreviewTick((n) => n + 1);
-                }}
-              />
+              <StudioBlock key={row.key} row={row} reload={async () => { await load(); setPreviewTick((n) => n + 1); }} />
             ))
           )}
         </div>
-
         {previewOn && (
           <div className="border border-border bg-background min-h-[28rem] overflow-hidden">
             <div className="flex items-center justify-between border-b border-border px-3 py-2 text-[11px] text-muted-foreground">
@@ -199,27 +137,15 @@ function StudioBlock({
   row,
   reload,
 }: {
-  row: {
-    key: string;
-    label: string;
-    hint: string;
-    placeholder: string;
-    content: string;
-    updated_at: string;
-  };
+  row: { key: string; label: string; hint: string; placeholder: string; content: string; updated_at: string };
   reload: () => Promise<void>;
 }) {
   const [draft, setDraft] = useState(row.content);
   const [busy, setBusy] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
-
-  useEffect(() => {
-    setDraft(row.content);
-  }, [row.content]);
-
+  useEffect(() => { setDraft(row.content); }, [row.content]);
   const isStored = row.updated_at.length > 0;
   const dirty = draft !== row.content;
-
   async function publish() {
     setBusy(true);
     try {
@@ -233,7 +159,6 @@ function StudioBlock({
       setBusy(false);
     }
   }
-
   async function reset() {
     if (!confirm(`„${row.label}“ zurücksetzen? Es gilt wieder der Standardtext.`)) return;
     try {
@@ -243,7 +168,6 @@ function StudioBlock({
       alert(e instanceof Error ? e.message : "Fehler");
     }
   }
-
   return (
     <article className="border border-border p-3 space-y-2">
       <div className="flex items-start justify-between gap-2">
@@ -251,17 +175,9 @@ function StudioBlock({
           <h3 className="text-sm font-semibold leading-tight">{row.label}</h3>
           <p className="text-xs text-muted-foreground mt-0.5">{row.hint}</p>
         </div>
-        <span className={`shrink-0 text-[10px] uppercase tracking-wider px-2 py-0.5 ${isStored ? "bg-secondary/20 text-secondary" : "bg-muted/40 text-muted-foreground"}`}>
-          {isStored ? "geändert" : "Standard"}
-        </span>
+        <span className={`shrink-0 text-[10px] uppercase tracking-wider px-2 py-0.5 ${isStored ? "bg-secondary/20 text-secondary" : "bg-muted/40 text-muted-foreground"}`}>{isStored ? "geändert" : "Standard"}</span>
       </div>
-      <textarea
-        value={draft}
-        onChange={(e) => setDraft(e.target.value)}
-        placeholder={row.placeholder}
-        rows={Math.min(16, Math.max(4, draft.split("\n").length + 1))}
-        className="w-full border border-border bg-background px-3 py-2 text-sm leading-relaxed resize-y outline-none focus:border-primary"
-      />
+      <textarea value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={row.placeholder} rows={Math.min(16, Math.max(4, draft.split("\n").length + 1))} className="w-full border border-border bg-background px-3 py-2 text-sm leading-relaxed resize-y outline-none focus:border-primary" />
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => void publish()} disabled={busy || !dirty} className="inline-flex items-center gap-1.5 min-h-9 bg-primary px-3 text-xs font-semibold uppercase tracking-[0.1em] text-primary-foreground disabled:opacity-40">
           <Save className="h-3.5 w-3.5" />
@@ -272,9 +188,7 @@ function StudioBlock({
             <Trash2 className="h-3.5 w-3.5" /> Zurücksetzen
           </button>
         )}
-        {row.updated_at && (
-          <span className="text-[11px] text-muted-foreground">zuletzt {new Date(row.updated_at).toLocaleString("de-DE")}</span>
-        )}
+        {row.updated_at && <span className="text-[11px] text-muted-foreground">zuletzt {new Date(row.updated_at).toLocaleString("de-DE")}</span>}
         {dirty && !busy && <span className="text-[11px] text-primary">ungespeichert</span>}
       </div>
     </article>
