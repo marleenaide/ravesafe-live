@@ -107,15 +107,16 @@ Status: **umgesetzt in PR #53**
 - sichere Rückkehr aus Profi-Tabs
 
 ### Phase 2 — Standard-Dashboard
-Status: geplant
+Status: **umgesetzt im Standardmodus**
 
 Eine Startseite mit maximal fünf Karten:
 
-- Was möchtest du ändern?
-- Offene Einsendungen
-- Letzte Änderung + Rückgängig
-- Zustand der App
-- Vorschläge von RaveSafe Ops
+- Inhalt ändern
+- Marleen anpassen
+- App prüfen oder Problem lösen
+- Einsendungen prüfen
+- Zahlen ansehen
+- darunter: letzte KI-Änderung + Rückgängig
 
 Ziel: Der Betreiber muss keine interne Modulstruktur kennen.
 
