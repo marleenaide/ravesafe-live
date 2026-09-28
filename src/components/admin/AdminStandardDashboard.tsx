@@ -1,7 +1,15 @@
 import { BarChart3, FileText, Inbox, Sparkles, Stethoscope, type LucideIcon } from "lucide-react";
 import { AdminLastChangeBar } from "@/components/admin/AdminLastChangeBar";
 
-type StandardTarget = "info" | "ai" | "copilot" | "submissions" | "stats";
+type StandardTarget =
+  | "info"
+  | "ai"
+  | "copilot"
+  | "submissions"
+  | "stats"
+  | "pages"
+  | "posts"
+  | "sessions";
 
 type Card = {
   id: StandardTarget;
@@ -97,6 +105,35 @@ export function AdminStandardDashboard({
           );
         })}
       </div>
+
+      <details className="border border-border bg-muted/10">
+        <summary className="cursor-pointer list-none px-3 py-2.5 text-xs font-semibold">
+          Weitere Aufgaben
+        </summary>
+        <div className="grid gap-2 border-t border-border p-3 sm:grid-cols-3">
+          <button
+            type="button"
+            onClick={() => onSelect("pages")}
+            className="min-h-10 border border-border px-3 text-left text-xs hover:border-primary/50"
+          >
+            Seiten verwalten
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelect("posts")}
+            className="min-h-10 border border-border px-3 text-left text-xs hover:border-primary/50"
+          >
+            Beiträge verwalten
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelect("sessions")}
+            className="min-h-10 border border-border px-3 text-left text-xs hover:border-primary/50"
+          >
+            Live-Sessions ansehen
+          </button>
+        </div>
+      </details>
 
       <AdminLastChangeBar />
     </section>
