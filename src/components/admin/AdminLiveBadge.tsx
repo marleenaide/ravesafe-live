@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { adminGetActiveSessions } from "@/lib/adminContent.functions";
 import { AdminHubRelabel } from "@/components/admin/AdminHubRelabel";
+import { AdminGuideStrip } from "@/components/admin/AdminGuideStrip";
 
 export function AdminLiveBadge({ onShowSessions }: { onShowSessions?: () => void }) {
   const [live, setLive] = useState<number | null>(null);
@@ -29,8 +30,9 @@ export function AdminLiveBadge({ onShowSessions }: { onShowSessions?: () => void
   const online = (live ?? 0) > 0 || users > 0;
 
   return (
-    <>
+    <div className="flex flex-col items-end gap-2 max-w-xl">
       <AdminHubRelabel />
+      <AdminGuideStrip />
       <button
         type="button"
         onClick={onShowSessions}
@@ -49,6 +51,6 @@ export function AdminLiveBadge({ onShowSessions }: { onShowSessions?: () => void
           </span>
         )}
       </button>
-    </>
+    </div>
   );
 }
