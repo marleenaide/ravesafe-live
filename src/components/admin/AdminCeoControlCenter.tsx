@@ -14,6 +14,7 @@ import {
 import { adminGetAnalytics } from "@/lib/adminAnalytics.functions";
 import { adminGetAiSettings, type AdminAiState } from "@/lib/adminAi.functions";
 import { adminListSubmissions, adminWhoami } from "@/lib/admin.functions";
+import { adminListFeatureFlags } from "@/lib/adminContent.functions";
 import { copilotHistory, type LogRow } from "@/lib/adminCopilot.functions";
 import {
   adminGetSystemSnapshot,
@@ -26,6 +27,14 @@ type SubmissionSummary = {
   status?: string | null;
 };
 
+type FeatureFlagSummary = {
+  key: string;
+  page?: string | null;
+  label?: string | null;
+  enabled: boolean;
+  updated_at?: string | null;
+};
+
 type AnalyticsLoad = Awaited<ReturnType<typeof adminGetAnalytics>>;
 
 type Snapshot = {
@@ -33,6 +42,7 @@ type Snapshot = {
   ai: AdminAiState | null;
   analytics: AnalyticsLoad | null;
   submissions: SubmissionSummary[] | null;
+  featureFlags: FeatureFlagSummary[] | null;
   history: LogRow[] | null;
 };
 
@@ -115,6 +125,7 @@ export function AdminCeoControlCenter({
     ai: null,
     analytics: null,
     submissions: null,
+    featureFlags: null,
     history: null,
   });
   const [loading, setLoading] = useState(true);
@@ -122,14 +133,17 @@ export function AdminCeoControlCenter({
 
   const load = useCallback(async () => {
     setLoading(true);
-    const [identity, system, ai, analytics, submissions, history] = await Promise.all([
-      safe(adminWhoami()),
-      safe(adminGetSystemSnapshot()),
-      safe(adminGetAiSettings()),
-      safe(adminGetAnalytics({ data: { period: "7d", includeInternal: false } })),
-      safe(adminListSubmissions()),
-      safe(copilotHistory({ data: { days: 7, status: "all", limit: 80 } })),
-    ]);
+    const [identity, system, ai, analytics, submissions, featureFlags, history] = await Promise.all(
+      [
+        safe(adminWhoami()),
+        safe(adminGetSystemSnapshot()),
+        safe(adminGetAiSettings()),
+        safe(adminGetAnalytics({ data: { period: "7d", includeInternal: false } })),
+        safe(adminListSubmissions()),
+        safe(adminListFeatureFlags()),
+        safe(copilotHistory({ data: { days: 7, status: "all", limit: 80 } })),
+      ],
+    );
 
     setSnapshot({
       system,
@@ -138,6 +152,10 @@ export function AdminCeoControlCenter({
       submissions:
         identity?.isAdmin && Array.isArray(submissions)
           ? (submissions as SubmissionSummary[])
+          : null,
+      featureFlags:
+        identity?.isAdmin && Array.isArray(featureFlags)
+          ? (featureFlags as FeatureFlagSummary[])
           : null,
       history: identity?.isAdmin && Array.isArray(history) ? history : null,
     });
@@ -159,6 +177,8 @@ export function AdminCeoControlCenter({
   const reviewingSubmissions = (snapshot.submissions ?? []).filter(
     (item) => item.status === "reviewing",
   ).length;
+  const disabledFlags = (snapshot.featureFlags ?? []).filter((item) => !item.enabled);
+  const enabledFlagCount = (snapshot.featureFlags ?? []).filter((item) => item.enabled).length;
   const activeChanges = (snapshot.history ?? []).filter((item) => !item.reverted);
   const revertedChanges = (snapshot.history ?? []).filter((item) => item.reverted);
   const highRiskChanges = (snapshot.history ?? []).filter((item) => item.risk === "high");
@@ -229,6 +249,24 @@ export function AdminCeoControlCenter({
       });
     }
 
+    if (loadedOnce && !snapshot.featureFlags) {
+      items.push({
+        tone: "neutral",
+        text: "Der Status der Seiten-Freigaben konnte nicht geladen werden.",
+        ...(variant === "compact"
+          ? { action: "pro" as AdminControlAction, actionLabel: "Profi öffnen" }
+          : {}),
+      });
+    } else if (disabledFlags.length > 0) {
+      items.push({
+        tone: "warn",
+        text: `${disabledFlags.length} Funktion${disabledFlags.length === 1 ? " ist" : "en sind"} aktuell für Besucher deaktiviert.`,
+        ...(variant === "compact"
+          ? { action: "pro" as AdminControlAction, actionLabel: "Freigaben prüfen" }
+          : {}),
+      });
+    }
+
     if (loadedOnce && !analytics) {
       items.push({
         tone: "neutral",
@@ -242,10 +280,12 @@ export function AdminCeoControlCenter({
     return items.sort((a, b) => priority[a.tone] - priority[b.tone]);
   }, [
     analytics,
+    disabledFlags.length,
     loadedOnce,
     newSubmissions,
     providerCount,
     snapshot.ai,
+    snapshot.featureFlags,
     snapshot.submissions,
     snapshot.system,
     variant,
@@ -445,6 +485,49 @@ export function AdminCeoControlCenter({
 
           <section className="space-y-2">
             <div className="flex items-center gap-2">
+              <Activity className="h-4 w-4 text-primary" />
+              <h3 className="text-sm font-semibold">Seiten & Feature-Flags</h3>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-3">
+              <Metric
+                label="Verwaltet"
+                value={snapshot.featureFlags ? nf(snapshot.featureFlags.length) : "—"}
+              />
+              <Metric label="Aktiv" value={snapshot.featureFlags ? nf(enabledFlagCount) : "—"} />
+              <Metric
+                label="Deaktiviert"
+                value={snapshot.featureFlags ? nf(disabledFlags.length) : "—"}
+              />
+            </div>
+            <div className="border border-border/70 p-3 text-xs">
+              {!snapshot.featureFlags ? (
+                <p className="text-muted-foreground">Feature-Status nicht verfügbar.</p>
+              ) : disabledFlags.length === 0 ? (
+                <p className="text-muted-foreground">
+                  Alle verwalteten Funktionen sind freigeschaltet.
+                </p>
+              ) : (
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {disabledFlags.slice(0, 8).map((flag) => (
+                    <div key={flag.key} className="border border-amber-500/30 bg-amber-500/5 p-2">
+                      <div className="font-semibold">{flag.label || flag.key}</div>
+                      <div className="mt-0.5 text-[11px] text-muted-foreground">
+                        {flag.page ? `/${flag.page}` : flag.key} · deaktiviert
+                      </div>
+                    </div>
+                  ))}
+                  {disabledFlags.length > 8 ? (
+                    <p className="text-[11px] text-muted-foreground">
+                      + {nf(disabledFlags.length - 8)} weitere deaktivierte Funktionen
+                    </p>
+                  ) : null}
+                </div>
+              )}
+            </div>
+          </section>
+
+          <section className="space-y-2">
+            <div className="flex items-center gap-2">
               <RotateCcw className="h-4 w-4 text-primary" />
               <h3 className="text-sm font-semibold">Änderungen · letzte 7 Tage</h3>
             </div>
@@ -459,6 +542,43 @@ export function AdminCeoControlCenter({
                 label="High-Risk protokolliert"
                 value={snapshot.history ? nf(highRiskChanges.length) : "—"}
               />
+            </div>
+            <div className="border border-border/70">
+              {!snapshot.history ? (
+                <p className="p-3 text-xs text-muted-foreground">
+                  Änderungsverlauf nicht verfügbar.
+                </p>
+              ) : snapshot.history.length === 0 ? (
+                <p className="p-3 text-xs text-muted-foreground">
+                  Keine Änderungen in den letzten 7 Tagen.
+                </p>
+              ) : (
+                <div className="divide-y divide-border/70">
+                  {snapshot.history.slice(0, 8).map((item) => (
+                    <div key={item.id} className="p-3 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+                        <span>
+                          {new Date(item.created_at).toLocaleString("de-DE", {
+                            dateStyle: "short",
+                            timeStyle: "short",
+                          })}
+                        </span>
+                        <span>
+                          {item.reverted
+                            ? "zurückgenommen"
+                            : item.risk
+                              ? `Risiko: ${item.risk}`
+                              : "aktiv"}
+                        </span>
+                      </div>
+                      <p className="mt-1 font-semibold">{item.summary || item.target}</p>
+                      <p className="mt-1 break-all font-mono text-[10px] text-muted-foreground">
+                        {item.tool} · {item.target}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </section>
 
