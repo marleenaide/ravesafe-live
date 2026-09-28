@@ -20,6 +20,7 @@ import {
   adminGetSystemSnapshot,
   type AdminSystemSnapshot,
 } from "@/lib/adminSystemStatus.functions";
+import { AdminReleaseOperationsPanel } from "@/components/admin/AdminReleaseOperationsPanel";
 
 export type AdminControlAction = "marleen" | "submissions" | "stats" | "keys" | "pro";
 
@@ -581,6 +582,8 @@ export function AdminCeoControlCenter({
               )}
             </div>
           </section>
+
+          <AdminReleaseOperationsPanel />
 
           <section className="space-y-2">
             <div className="flex items-center gap-2">
