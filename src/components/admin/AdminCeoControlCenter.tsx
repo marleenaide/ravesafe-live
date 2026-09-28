@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { adminGetAnalytics } from "@/lib/adminAnalytics.functions";
 import { adminGetAiSettings, type AdminAiState } from "@/lib/adminAi.functions";
-import { adminListSubmissions } from "@/lib/admin.functions";
+import { adminListSubmissions, adminWhoami } from "@/lib/admin.functions";
 import { copilotHistory, type LogRow } from "@/lib/adminCopilot.functions";
 import {
   adminGetSystemSnapshot,
@@ -122,7 +122,8 @@ export function AdminCeoControlCenter({
 
   const load = useCallback(async () => {
     setLoading(true);
-    const [system, ai, analytics, submissions, history] = await Promise.all([
+    const [identity, system, ai, analytics, submissions, history] = await Promise.all([
+      safe(adminWhoami()),
       safe(adminGetSystemSnapshot()),
       safe(adminGetAiSettings()),
       safe(adminGetAnalytics({ data: { period: "7d", includeInternal: false } })),
@@ -134,8 +135,11 @@ export function AdminCeoControlCenter({
       system,
       ai,
       analytics,
-      submissions: Array.isArray(submissions) ? (submissions as SubmissionSummary[]) : null,
-      history: Array.isArray(history) ? history : null,
+      submissions:
+        identity?.isAdmin && Array.isArray(submissions)
+          ? (submissions as SubmissionSummary[])
+          : null,
+      history: identity?.isAdmin && Array.isArray(history) ? history : null,
     });
     setLoadedOnce(true);
     setLoading(false);
