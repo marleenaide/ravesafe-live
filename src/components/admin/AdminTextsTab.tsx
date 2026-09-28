@@ -24,6 +24,7 @@ export function AdminTextsTab() {
   });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [showAdvanced, setShowAdvanced] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -42,7 +43,6 @@ export function AdminTextsTab() {
     void load();
   }, []);
 
-  // Merge: defaults seen by t() + DB rows. DB wins.
   const merged = useMemo(() => {
     const map = new Map<string, Row & { fallback: string; isOverride: boolean }>();
     for (const [k, fb] of Object.entries(seen)) {
@@ -110,8 +110,7 @@ export function AdminTextsTab() {
   }
 
   async function remove(key: string) {
-    if (!confirm(`Override für "${key}" entfernen? Es wird wieder der Default-Text angezeigt.`))
-      return;
+    if (!confirm(`Eigene Version für diesen Text entfernen? Es gilt wieder der Standard.`)) return;
     try {
       await adminDeleteText({ data: { key } });
       await load();
@@ -138,12 +137,11 @@ export function AdminTextsTab() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl glass p-4 space-y-3">
+      <div className="border border-border bg-muted/10 p-4 space-y-3">
+        <p className="text-sm font-semibold">Kurze Texte</p>
         <p className="text-xs text-muted-foreground">
-          Alle UI-Texte, die mit{" "}
-          <code className="px-1 rounded bg-muted/40">t(&quot;key&quot;, …)</code> markiert sind,
-          erscheinen hier automatisch – sobald die jeweilige Seite einmal aufgerufen wurde. Lass das
-          Wert-Feld leer, um den Default-Text aus dem Code zu zeigen.
+          Hier nur Buttons und kurze Labels. Lange Absätze stehen unter <strong>Lange Texte</strong>.
+          Ein leeres Feld = Standard aus der App.
         </p>
         <div className="flex items-center gap-2 flex-wrap">
           <div className="relative flex-1 min-w-[200px]">
@@ -151,136 +149,98 @@ export function AdminTextsTab() {
             <input
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
-              placeholder="Suche nach Schlüssel oder Inhalt…"
+              placeholder="Suche nach Text …"
               className="w-full rounded-lg bg-input pl-9 pr-3 py-2 text-sm"
             />
           </div>
-          <button
-            onClick={() => load()}
-            className="inline-flex items-center gap-1.5 rounded-full glass px-3 py-1.5 text-xs"
-          >
+          <button onClick={() => load()} className="inline-flex items-center gap-1.5 rounded-full glass px-3 py-1.5 text-xs">
             <RefreshCw className="h-3.5 w-3.5" /> Neu laden
           </button>
         </div>
-        <div className="flex items-center gap-2">
-          <input
-            value={newKey}
-            onChange={(e) => setNewKey(e.target.value)}
-            placeholder="neuer.key.name"
-            className="flex-1 rounded-lg bg-input px-3 py-2 text-xs font-mono"
-          />
-          <button
-            onClick={addNew}
-            disabled={!newKey}
-            className="inline-flex items-center gap-1.5 rounded-full bg-primary text-primary-foreground px-3 py-1.5 text-xs disabled:opacity-50"
-          >
-            <Plus className="h-3.5 w-3.5" /> Anlegen
-          </button>
-        </div>
+        <button type="button" onClick={() => setShowAdvanced((v) => !v)} className="text-xs text-muted-foreground underline">
+          {showAdvanced ? "Technik ausblenden" : "Technik: neuen Schlüssel anlegen"}
+        </button>
+        {showAdvanced && (
+          <div className="flex items-center gap-2">
+            <input
+              value={newKey}
+              onChange={(e) => setNewKey(e.target.value)}
+              placeholder="neuer.key.name"
+              className="flex-1 rounded-lg bg-input px-3 py-2 text-xs font-mono"
+            />
+            <button onClick={addNew} disabled={!newKey} className="inline-flex items-center gap-1.5 rounded-full bg-primary text-primary-foreground px-3 py-1.5 text-xs disabled:opacity-50">
+              <Plus className="h-3.5 w-3.5" /> Anlegen
+            </button>
+          </div>
+        )}
       </div>
 
       {err && (
-        <div className="rounded-2xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
-          {err}
-        </div>
+        <div className="rounded-2xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">{err}</div>
       )}
 
       {loading ? (
         <div className="rounded-2xl glass p-8 text-center text-sm text-muted-foreground">Lade…</div>
       ) : merged.length === 0 ? (
         <div className="rounded-2xl glass p-8 text-center text-sm text-muted-foreground">
-          Keine Texte gefunden. Surfe einmal durch die App, damit Defaults registriert werden, oder
-          lege oben einen Key an.
+          Noch keine kurzen Texte gesehen. Einmal durch die App klicken, dann erscheinen sie hier.
         </div>
       ) : (
         <ul className="space-y-2">
-          {merged.map((r) => (
-            <li key={r.key} className="rounded-2xl glass p-3">
-              <div className="flex items-start justify-between gap-2 flex-wrap">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-mono text-xs">{r.key}</span>
+          {merged.map((r) => {
+            const longish = (r.fallback || r.value).length > 180;
+            return (
+              <li key={r.key} className="rounded-2xl glass p-3">
+                <div className="flex items-start justify-between gap-2 flex-wrap">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-mono text-xs">{r.key}</span>
+                      {r.isOverride && (
+                        <span className="text-[10px] uppercase tracking-wider rounded-full bg-secondary/20 text-secondary px-2 py-0.5">geändert</span>
+                      )}
+                      {longish && (
+                        <span className="text-[10px] uppercase tracking-wider rounded-full bg-amber-500/15 text-amber-300 px-2 py-0.5">eher Lange Texte</span>
+                      )}
+                    </div>
+                    {r.fallback && (
+                      <p className="mt-1 text-[11px] text-muted-foreground line-clamp-2">
+                        <span className="opacity-70">Standard:</span> {r.fallback}
+                      </p>
+                    )}
+                    {r.value && <p className="mt-1 text-xs text-foreground line-clamp-3">{r.value}</p>}
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    {editing !== r.key && (
+                      <button onClick={() => startEdit(r)} className="rounded-full px-3 py-1 text-xs glass hover:bg-muted/40">
+                        Bearbeiten
+                      </button>
+                    )}
                     {r.isOverride && (
-                      <span className="text-[10px] uppercase tracking-wider rounded-full bg-secondary/20 text-secondary px-2 py-0.5">
-                        überschrieben
-                      </span>
-                    )}
-                    {r.category && (
-                      <span className="text-[10px] rounded-full bg-primary/15 text-primary px-2 py-0.5">
-                        {r.category}
-                      </span>
+                      <button onClick={() => remove(r.key)} className="rounded-full p-1.5 text-muted-foreground hover:text-destructive" aria-label="Eigene Version entfernen">
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
                     )}
                   </div>
-                  {r.fallback && (
-                    <p className="mt-1 text-[11px] text-muted-foreground line-clamp-2">
-                      <span className="opacity-70">Default:</span> {r.fallback}
-                    </p>
-                  )}
-                  {r.value && (
-                    <p className="mt-1 text-xs text-foreground line-clamp-3">{r.value}</p>
-                  )}
                 </div>
-                <div className="flex items-center gap-1 shrink-0">
-                  {editing !== r.key && (
-                    <button
-                      onClick={() => startEdit(r)}
-                      className="rounded-full px-3 py-1 text-xs glass hover:bg-muted/40"
-                    >
-                      Bearbeiten
-                    </button>
-                  )}
-                  {r.isOverride && (
-                    <button
-                      onClick={() => remove(r.key)}
-                      className="rounded-full p-1.5 text-muted-foreground hover:text-destructive"
-                      aria-label="Override entfernen"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                </div>
-              </div>
-              {editing === r.key && (
-                <div className="mt-3 space-y-2">
-                  <textarea
-                    value={draft.value}
-                    onChange={(e) => setDraft({ ...draft, value: e.target.value })}
-                    rows={Math.min(8, Math.max(2, draft.value.split("\n").length))}
-                    className="w-full rounded-lg bg-input px-3 py-2 text-sm resize-y"
-                  />
-                  <div className="grid grid-cols-2 gap-2">
-                    <input
-                      value={draft.category}
-                      onChange={(e) => setDraft({ ...draft, category: e.target.value })}
-                      placeholder="Kategorie (optional)"
-                      className="rounded-lg bg-input px-3 py-2 text-xs"
+                {editing === r.key && (
+                  <div className="mt-3 space-y-2">
+                    <textarea
+                      value={draft.value}
+                      onChange={(e) => setDraft({ ...draft, value: e.target.value })}
+                      rows={Math.min(8, Math.max(2, draft.value.split("\n").length))}
+                      className="w-full rounded-lg bg-input px-3 py-2 text-sm resize-y"
                     />
-                    <input
-                      value={draft.description}
-                      onChange={(e) => setDraft({ ...draft, description: e.target.value })}
-                      placeholder="Notiz (optional)"
-                      className="rounded-lg bg-input px-3 py-2 text-xs"
-                    />
+                    <div className="flex gap-2">
+                      <button onClick={() => save(r.key)} disabled={busy} className="inline-flex items-center gap-1.5 rounded-full bg-primary text-primary-foreground px-3 py-1.5 text-xs disabled:opacity-50">
+                        <Save className="h-3.5 w-3.5" /> Speichern
+                      </button>
+                      <button onClick={() => setEditing(null)} className="rounded-full glass px-3 py-1.5 text-xs">Abbrechen</button>
+                    </div>
                   </div>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => save(r.key)}
-                      disabled={busy}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-primary text-primary-foreground px-3 py-1.5 text-xs disabled:opacity-50"
-                    >
-                      <Save className="h-3.5 w-3.5" /> Speichern
-                    </button>
-                    <button
-                      onClick={() => setEditing(null)}
-                      className="rounded-full glass px-3 py-1.5 text-xs"
-                    >
-                      Abbrechen
-                    </button>
-                  </div>
-                </div>
-              )}
-            </li>
-          ))}
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>
