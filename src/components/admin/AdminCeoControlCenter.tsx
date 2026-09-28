@@ -1,0 +1,425 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  Activity,
+  AlertTriangle,
+  BarChart3,
+  Bot,
+  CheckCircle2,
+  Database,
+  GitCommit,
+  Inbox,
+  RefreshCw,
+  RotateCcw,
+} from "lucide-react";
+import { adminGetAnalytics } from "@/lib/adminAnalytics.functions";
+import { adminGetAiSettings, type AdminAiState } from "@/lib/adminAi.functions";
+import { adminListSubmissions } from "@/lib/admin.functions";
+import { copilotHistory, type LogRow } from "@/lib/adminCopilot.functions";
+import {
+  adminGetSystemSnapshot,
+  type AdminSystemSnapshot,
+} from "@/lib/adminSystemStatus.functions";
+
+export type AdminControlAction = "marleen" | "submissions" | "stats" | "keys" | "pro";
+
+type SubmissionSummary = {
+  status?: string | null;
+};
+
+type AnalyticsLoad = Awaited<ReturnType<typeof adminGetAnalytics>>;
+
+type Snapshot = {
+  system: AdminSystemSnapshot | null;
+  ai: AdminAiState | null;
+  analytics: AnalyticsLoad | null;
+  submissions: SubmissionSummary[];
+  history: LogRow[];
+};
+
+type Tone = "ok" | "warn" | "bad" | "neutral";
+
+const TONE_CLASS: Record<Tone, string> = {
+  ok: "border-emerald-500/30 bg-emerald-500/5",
+  warn: "border-amber-500/30 bg-amber-500/5",
+  bad: "border-destructive/35 bg-destructive/5",
+  neutral: "border-border bg-muted/10",
+};
+
+const DOT_CLASS: Record<Tone, string> = {
+  ok: "bg-emerald-400",
+  warn: "bg-amber-400",
+  bad: "bg-destructive",
+  neutral: "bg-muted-foreground",
+};
+
+async function safe<T>(promise: Promise<T>): Promise<T | null> {
+  try {
+    return await promise;
+  } catch {
+    return null;
+  }
+}
+
+function StatusCard({
+  label,
+  value,
+  detail,
+  tone,
+  icon: Icon,
+}: {
+  label: string;
+  value: string;
+  detail: string;
+  tone: Tone;
+  icon: typeof Activity;
+}) {
+  return (
+    <div className={`min-w-0 border p-3 ${TONE_CLASS[tone]}`}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+          {label}
+        </span>
+        <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
+      </div>
+      <div className="mt-2 flex items-center gap-2">
+        <span className={`h-2 w-2 shrink-0 rounded-full ${DOT_CLASS[tone]}`} />
+        <span className="truncate text-sm font-semibold">{value}</span>
+      </div>
+      <p className="mt-1 truncate text-[11px] text-muted-foreground" title={detail}>
+        {detail}
+      </p>
+    </div>
+  );
+}
+
+function Metric({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="border border-border/70 p-3">
+      <div className="text-[10px] uppercase tracking-[0.1em] text-muted-foreground">{label}</div>
+      <div className="mt-1 text-lg font-semibold tabular-nums">{value}</div>
+    </div>
+  );
+}
+
+const nf = (n: number) => n.toLocaleString("de-DE");
+
+export function AdminCeoControlCenter({
+  variant = "compact",
+  onAction,
+}: {
+  variant?: "compact" | "full";
+  onAction: (action: AdminControlAction) => void;
+}) {
+  const [snapshot, setSnapshot] = useState<Snapshot>({
+    system: null,
+    ai: null,
+    analytics: null,
+    submissions: [],
+    history: [],
+  });
+  const [loading, setLoading] = useState(true);
+  const [loadedOnce, setLoadedOnce] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    const [system, ai, analytics, submissions, history] = await Promise.all([
+      safe(adminGetSystemSnapshot()),
+      safe(adminGetAiSettings()),
+      safe(adminGetAnalytics({ data: { period: "7d", includeInternal: false } })),
+      safe(adminListSubmissions()),
+      safe(copilotHistory({ data: { days: 7, status: "all", limit: 80 } })),
+    ]);
+
+    setSnapshot({
+      system,
+      ai,
+      analytics,
+      submissions: Array.isArray(submissions) ? (submissions as SubmissionSummary[]) : [],
+      history: Array.isArray(history) ? history : [],
+    });
+    setLoadedOnce(true);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const analytics =
+    snapshot.analytics && !snapshot.analytics.authRequired ? snapshot.analytics.current : null;
+  const providerCount =
+    Number(Boolean(snapshot.ai?.providers.groq)) + Number(Boolean(snapshot.ai?.providers.gateway));
+  const newSubmissions = snapshot.submissions.filter((item) => item.status === "new").length;
+  const reviewingSubmissions = snapshot.submissions.filter(
+    (item) => item.status === "reviewing",
+  ).length;
+  const activeChanges = snapshot.history.filter((item) => !item.reverted);
+  const revertedChanges = snapshot.history.filter((item) => item.reverted);
+  const highRiskChanges = snapshot.history.filter((item) => item.risk === "high");
+
+  const attention = useMemo(() => {
+    const items: {
+      tone: Tone;
+      text: string;
+      action?: AdminControlAction;
+      actionLabel?: string;
+    }[] = [];
+
+    if (loadedOnce && (!snapshot.system || snapshot.system.database !== "ok")) {
+      items.push({
+        tone: "bad",
+        text: "Der interne Datenbank-Check ist nicht grün.",
+        action: "pro",
+        actionLabel: "Profi öffnen",
+      });
+    }
+
+    if (loadedOnce && !snapshot.ai) {
+      items.push({
+        tone: "warn",
+        text: "Marleen-Status konnte nicht gelesen werden.",
+        action: "marleen",
+        actionLabel: "Marleen prüfen",
+      });
+    } else if (snapshot.ai && !snapshot.ai.settings.enabled) {
+      items.push({
+        tone: "warn",
+        text: "Marleen ist aktuell für Besucher deaktiviert.",
+        action: "marleen",
+        actionLabel: "Marleen prüfen",
+      });
+    } else if (snapshot.ai && providerCount === 0) {
+      items.push({
+        tone: "bad",
+        text: "Für Marleen ist aktuell kein KI-Anbieter verfügbar.",
+        action: "keys",
+        actionLabel: "Zugänge prüfen",
+      });
+    }
+
+    if (newSubmissions > 0) {
+      items.push({
+        tone: "warn",
+        text: `${newSubmissions} neue Einsendung${newSubmissions === 1 ? "" : "en"} wartet auf Prüfung.`,
+        action: "submissions",
+        actionLabel: "Öffnen",
+      });
+    }
+
+    if (loadedOnce && !analytics) {
+      items.push({
+        tone: "neutral",
+        text: "Die 7-Tage-Nutzungszahlen konnten nicht geladen werden.",
+        action: "stats",
+        actionLabel: "Statistik öffnen",
+      });
+    }
+
+    return items;
+  }, [analytics, loadedOnce, newSubmissions, providerCount, snapshot.ai, snapshot.system]);
+
+  const systemTone: Tone =
+    !loadedOnce || !snapshot.system
+      ? "neutral"
+      : snapshot.system.database === "ok"
+        ? "ok"
+        : "bad";
+  const aiTone: Tone =
+    !loadedOnce || !snapshot.ai
+      ? "neutral"
+      : !snapshot.ai.settings.enabled
+        ? "warn"
+        : providerCount === 0
+          ? "bad"
+          : "ok";
+  const submissionsTone: Tone = newSubmissions > 0 ? "warn" : loadedOnce ? "ok" : "neutral";
+
+  const environmentLabel =
+    snapshot.system?.environment === "production"
+      ? "Production"
+      : snapshot.system?.environment || "Status offen";
+  const commitLabel = snapshot.system?.commit ? ` · ${snapshot.system.commit}` : "";
+
+  return (
+    <section className="space-y-3" aria-labelledby="ceo-control-center-title">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <p className="tag-label">CEO-Lagebild</p>
+          <h2 id="ceo-control-center-title" className="text-lg font-semibold">
+            Was braucht gerade deine Aufmerksamkeit?
+          </h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Read-only Übersicht aus bestehenden Admin-Daten. Keine Änderung wird hier automatisch
+            veröffentlicht.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => void load()}
+          disabled={loading}
+          className="inline-flex min-h-10 items-center gap-2 border border-border px-3 text-xs font-semibold disabled:opacity-50"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+          {loading ? "Prüfe …" : "Aktualisieren"}
+        </button>
+      </div>
+
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <StatusCard
+          label="System"
+          value={snapshot.system?.database === "ok" ? environmentLabel : "Prüfung nötig"}
+          detail={`${snapshot.system?.database === "ok" ? "Datenbank erreichbar" : "Datenbankstatus unklar"}${commitLabel}`}
+          tone={systemTone}
+          icon={Database}
+        />
+        <StatusCard
+          label="Marleen"
+          value={
+            snapshot.ai
+              ? snapshot.ai.settings.enabled
+                ? "Aktiv"
+                : "Deaktiviert"
+              : loading
+                ? "Prüfe …"
+                : "Status offen"
+          }
+          detail={
+            snapshot.ai
+              ? `${providerCount} Anbieter verfügbar · ${snapshot.ai.settings.answer_style}`
+              : "Kein Status geladen"
+          }
+          tone={aiTone}
+          icon={Bot}
+        />
+        <StatusCard
+          label="Einsendungen"
+          value={loadedOnce ? `${newSubmissions} neu` : "Prüfe …"}
+          detail={loadedOnce ? `${reviewingSubmissions} in Prüfung` : "Status wird geladen"}
+          tone={submissionsTone}
+          icon={Inbox}
+        />
+        <StatusCard
+          label="Nutzung · 7 Tage"
+          value={analytics ? `${nf(analytics.totals.visitors)} Besucher` : "Keine Daten"}
+          detail={
+            analytics
+              ? `${nf(analytics.totals.views)} Aufrufe · ${nf(analytics.features.marleen_chat)} Marleen`
+              : "Statistik nicht geladen"
+          }
+          tone={analytics ? "ok" : "neutral"}
+          icon={BarChart3}
+        />
+      </div>
+
+      <div className="border border-border bg-muted/10 p-3">
+        <div className="flex items-center gap-2">
+          {attention.length === 0 && loadedOnce ? (
+            <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+          ) : (
+            <AlertTriangle className="h-4 w-4 text-amber-400" />
+          )}
+          <h3 className="text-sm font-semibold">Heute wichtig</h3>
+        </div>
+
+        {attention.length === 0 && loadedOnce ? (
+          <p className="mt-2 text-xs text-muted-foreground">
+            Keine dringenden Hinweise aus Systemstatus, Marleen und Einsendungen.
+          </p>
+        ) : (
+          <div className="mt-2 grid gap-2">
+            {(attention.length ? attention : [{ tone: "neutral" as Tone, text: "Status wird geladen …" }])
+              .slice(0, variant === "compact" ? 3 : 6)
+              .map((item, index) => (
+                <div
+                  key={`${item.text}-${index}`}
+                  className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2 first:border-t-0 first:pt-0"
+                >
+                  <div className="flex min-w-0 items-start gap-2 text-xs">
+                    <span
+                      className={`mt-1 h-2 w-2 shrink-0 rounded-full ${DOT_CLASS[item.tone]}`}
+                    />
+                    <span>{item.text}</span>
+                  </div>
+                  {item.action && item.actionLabel ? (
+                    <button
+                      type="button"
+                      onClick={() => onAction(item.action!)}
+                      className="min-h-9 border border-border px-2 text-[11px] font-semibold"
+                    >
+                      {item.actionLabel}
+                    </button>
+                  ) : null}
+                </div>
+              ))}
+          </div>
+        )}
+      </div>
+
+      {variant === "full" ? (
+        <>
+          <section className="border border-border p-3">
+            <div className="flex items-center gap-2">
+              <GitCommit className="h-4 w-4 text-primary" />
+              <h3 className="text-sm font-semibold">Release & Infrastruktur</h3>
+            </div>
+            <dl className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
+              <div className="border border-border/60 p-2">
+                <dt className="text-muted-foreground">Umgebung</dt>
+                <dd className="mt-1 font-medium">{environmentLabel}</dd>
+              </div>
+              <div className="border border-border/60 p-2">
+                <dt className="text-muted-foreground">Branch / Commit</dt>
+                <dd className="mt-1 break-all font-mono text-[11px]">
+                  {snapshot.system?.branch ?? "—"} · {snapshot.system?.commit ?? "—"}
+                </dd>
+              </div>
+              <div className="border border-border/60 p-2">
+                <dt className="text-muted-foreground">Datenbank</dt>
+                <dd className="mt-1 font-medium">
+                  {snapshot.system?.database === "ok" ? "Erreichbar" : "Prüfung nötig"}
+                </dd>
+              </div>
+              <div className="border border-border/60 p-2">
+                <dt className="text-muted-foreground">Release-Metadaten</dt>
+                <dd className="mt-1 text-muted-foreground">
+                  {snapshot.system?.deploymentUrl ?? snapshot.system?.productionUrl ?? "lokal / nicht verfügbar"}
+                </dd>
+              </div>
+            </dl>
+          </section>
+
+          <section className="space-y-2">
+            <div className="flex items-center gap-2">
+              <RotateCcw className="h-4 w-4 text-primary" />
+              <h3 className="text-sm font-semibold">Änderungen · letzte 7 Tage</h3>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              <Metric label="Gesamt" value={nf(snapshot.history.length)} />
+              <Metric label="Aktiv" value={nf(activeChanges.length)} />
+              <Metric label="Zurückgenommen" value={nf(revertedChanges.length)} />
+              <Metric label="High-Risk protokolliert" value={nf(highRiskChanges.length)} />
+            </div>
+          </section>
+
+          <section className="space-y-2">
+            <div className="flex items-center gap-2">
+              <Activity className="h-4 w-4 text-primary" />
+              <h3 className="text-sm font-semibold">Nutzung · letzte 7 Tage</h3>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              <Metric label="Besuche" value={analytics ? nf(analytics.totals.visits) : "—"} />
+              <Metric label="Seitenaufrufe" value={analytics ? nf(analytics.totals.views) : "—"} />
+              <Metric label="Marleen-Chats" value={analytics ? nf(analytics.features.marleen_chat) : "—"} />
+              <Metric label="Mix-Checks" value={analytics ? nf(analytics.features.mix_check) : "—"} />
+              <Metric label="Akut-Coach" value={analytics ? nf(analytics.features.akut_coach) : "—"} />
+              <Metric
+                label="PWA installiert"
+                value={analytics ? nf(analytics.features.pwa_installed) : "—"}
+              />
+            </div>
+          </section>
+        </>
+      ) : null}
+    </section>
+  );
+}
