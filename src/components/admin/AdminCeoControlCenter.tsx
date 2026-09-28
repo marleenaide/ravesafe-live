@@ -424,7 +424,11 @@ export function AdminCeoControlCenter({
               <div className="border border-border/60 p-2">
                 <dt className="text-muted-foreground">Datenbank</dt>
                 <dd className="mt-1 font-medium">
-                  {snapshot.system?.database === "ok" ? "Erreichbar" : "Prüfung nötig"}
+                  {!snapshot.system
+                    ? "Status offen"
+                    : snapshot.system.database === "ok"
+                      ? "Erreichbar"
+                      : "Prüfung nötig"}
                 </dd>
               </div>
               <div className="border border-border/60 p-2">
