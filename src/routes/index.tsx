@@ -27,6 +27,7 @@ import { SUBSTANCES } from "@/lib/substances";
 import { loadProfile, isDismissed, dismissOnboarding } from "@/lib/profile";
 import { DetailLevelSwitch } from "@/components/DetailLevelSwitch";
 import { useText } from "@/lib/i18n";
+import { supabase } from "@/integrations/supabase/client";
 import hero640 from "@/assets/hero-rave-640.webp";
 import hero960 from "@/assets/hero-rave-960.webp";
 import hero1280 from "@/assets/hero-rave-1280.webp";
@@ -34,8 +35,9 @@ import hero1600 from "@/assets/hero-rave-1600.webp";
 import { pageMeta } from "@/lib/seo";
 
 const HERO_SRCSET = `${hero640} 640w, ${hero960} 960w, ${hero1280} 1280w, ${hero1600} 1600w`;
-// Hero ist max. 64rem breit (max-w-5xl minus Padding).
 const HERO_SIZES = "(min-width: 1056px) 1024px, calc(100vw - 2rem)";
+const FALLBACK_HERO_LEAD =
+  "Safer-Use-Wissen, akute Hilfe und Substanzprofile an einem Ort — evidenzbasiert und ohne Belehrung. Protokoll und Profil bleiben in deinem Browser.";
 
 export const Route = createFileRoute("/")({
   component: Home,
@@ -149,14 +151,29 @@ function Home() {
   const navigate = useNavigate();
   const [showPrompt, setShowPrompt] = useState(false);
   const [open, setOpen] = useState<string | null>("vorher");
+  const [heroLead, setHeroLead] = useState(FALLBACK_HERO_LEAD);
 
   useEffect(() => {
     if (!loadProfile() && !isDismissed()) setShowPrompt(true);
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    void supabase
+      .from("site_content")
+      .select("content")
+      .eq("key", "home_hero_lead")
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!cancelled && data?.content) setHeroLead(data.content);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <div className="mx-auto max-w-5xl px-4 pb-12">
-      {/* Hero — Foto + Editorial-Typo */}
       <header className="mt-5">
         <div className="gloss-edge relative overflow-hidden border border-border">
           <img
@@ -191,8 +208,7 @@ function Home() {
         </div>
 
         <p className="mt-4 max-w-xl text-sm sm:text-base text-muted-foreground leading-relaxed">
-          Safer-Use-Wissen, akute Hilfe und Substanzprofile an einem Ort — evidenzbasiert und ohne
-          Belehrung. Protokoll und Profil bleiben in deinem Browser.
+          {heroLead}
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
           <Link
@@ -242,7 +258,6 @@ function Home() {
         </div>
       )}
 
-      {/* Akute Hilfe — wichtigste Handlungsangebote zuerst */}
       <section className="mt-10 grid gap-px bg-border sm:grid-cols-2" aria-label="Sofort-Hilfe">
         <Link
           to="/akut"
@@ -284,7 +299,6 @@ function Home() {
         </Link>
       </section>
 
-      {/* Phasen — Accordion, immer nur eine Ebene offen */}
       <section className="mt-12 border-t border-border pt-5" aria-label="Bereiche nach Situation">
         <h2 className="section-label">Wo stehst du gerade?</h2>
         <div className="mt-3 border-t border-border">
@@ -330,7 +344,6 @@ function Home() {
         </div>
       </section>
 
-      {/* Vier Grundregeln — nummeriert, editorial */}
       <section className="mt-12 border-t border-border" aria-label="Grundregeln">
         <h2 className="section-label pt-5">Vier Grundregeln</h2>
         <div className="mt-3 grid gap-px bg-border sm:grid-cols-2">
@@ -352,7 +365,6 @@ function Home() {
         </div>
       </section>
 
-      {/* Marleen */}
       <section className="mt-12 border-t border-border pt-5">
         <h2 className="section-label">Dein Guide</h2>
         <div className="mt-3 flex items-start gap-4">
