@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   RefreshCw,
   ShieldCheck,
-  Terminal,
   XCircle,
 } from "lucide-react";
 import {
@@ -66,6 +65,10 @@ export function AdminAutoFixAgentTab() {
 
   function log(text: string, tone: LogEntry["tone"] = "normal") {
     setLogs((prev) => [...prev.slice(-19), { id: crypto.randomUUID(), text, tone }]);
+  }
+
+  function pingLastChange() {
+    window.dispatchEvent(new Event("ravesafe-last-change"));
   }
 
   async function runChecks() {
@@ -130,7 +133,7 @@ export function AdminAutoFixAgentTab() {
       if (!lowRisk.length) {
         log(
           result.proposals.length
-            ? "Nur riskante Vorschläge — nichts automatisch geändert"
+            ? "Nur gelbe/rote Vorschläge — nichts automatisch geändert"
             : "Keine Änderung nötig.",
           result.proposals.length ? "warn" : "ok",
         );
@@ -155,14 +158,15 @@ export function AdminAutoFixAgentTab() {
       const failed = applied.results.filter((item) => !item.ok);
       log(
         failed.length
-          ? `${applied.results.length - failed.length} ok · ${failed.length} fehlgeschlagen`
-          : `${applied.results.length} sichere Änderung(en) angewendet`,
+          ? `${applied.results.length - failed.length} ok · ${failed.length} fehlgeschlagen. Danach: Seite neu laden und prüfen.`
+          : `${applied.results.length} sichere Änderung(en) live. Danach: Seite neu laden und prüfen.`,
         failed.length ? "warn" : "ok",
       );
+      pingLastChange();
       const retest = await copilotSelfCheck();
       if (retest === null) {
         setSessionOk(false);
-        throw new Error("Admin-Sitzung während des Retests abgelaufen.");
+        throw new Error("Admin-Sitzung während der Nachprüfung abgelaufen.");
       }
       setChecks(retest);
       const remaining = retest.filter((check) => check.status === "fail").length;
@@ -205,7 +209,7 @@ export function AdminAutoFixAgentTab() {
       setSelected(next);
       log(
         result.proposals.length
-          ? `${result.proposals.length} Vorschlag/Vorschläge — bitte Risiko lesen`
+          ? `${result.proposals.length} Vorschlag/Vorschläge — Risiko lesen, dann entscheiden`
           : "Keine Änderung vorgeschlagen.",
         result.proposals.length ? "ok" : "warn",
       );
@@ -224,8 +228,8 @@ export function AdminAutoFixAgentTab() {
       approval === "confirmed" &&
       !window.confirm(
         hasHighRisk
-          ? "Hohes Risiko. Das kann Code oder Live-Verhalten ändern. Wirklich anwenden?"
-          : "Mittleres Risiko. Änderung jetzt anwenden?",
+          ? "Rotes Risiko. Das kann Code oder Live-Änderungen auslösen. Wirklich anwenden?"
+          : "Gelbes Risiko. Änderung jetzt anwenden?",
       )
     ) {
       return;
@@ -252,16 +256,17 @@ export function AdminAutoFixAgentTab() {
       const failed = result.results.filter((item) => !item.ok);
       log(
         failed.length
-          ? `${result.results.length - failed.length} ok · ${failed.length} fehlgeschlagen`
-          : "Änderungen angewendet.",
+          ? `${result.results.length - failed.length} ok · ${failed.length} fehlgeschlagen. Danach: Seite neu laden und prüfen.`
+          : "Änderungen live. Danach: Seite neu laden und prüfen.",
         failed.length ? "error" : "ok",
       );
+      pingLastChange();
       setProposals([]);
       setSelected({});
       const retest = await copilotSelfCheck();
       if (retest === null) {
         setSessionOk(false);
-        throw new Error("Admin-Sitzung während des Retests abgelaufen.");
+        throw new Error("Admin-Sitzung während der Nachprüfung abgelaufen.");
       }
       setChecks(retest);
       const remaining = retest.filter((c) => c.status === "fail").length;
@@ -298,7 +303,7 @@ export function AdminAutoFixAgentTab() {
           <div>
             <h2 className="text-sm font-semibold">Fehler finden und sicher beheben</h2>
             <p className="text-xs text-muted-foreground">
-              Grün = darf automatisch. Gelb/Rot = nur nach deinem Ja. Kann ins Repo schreiben.
+              Grün darf allein. Gelb und Rot nur nach deinem Ja. Public Marleen bleibt unberührt.
             </p>
           </div>
           <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
@@ -307,10 +312,7 @@ export function AdminAutoFixAgentTab() {
         </div>
         <div className="flex items-start gap-2 border border-amber-500/30 bg-amber-500/10 p-2 text-[11px] text-amber-400">
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          <span>
-            „Sichere Fixes“ ändert nur Low-Risk. Alles andere braucht Freigabe. Public Marleen bleibt
-            unberührt.
-          </span>
+          <span>Nach einem Fix: betroffene Seite neu laden und prüfen. Oben erscheint Rückgängig.</span>
         </div>
       </section>
 
@@ -335,13 +337,13 @@ export function AdminAutoFixAgentTab() {
           )}
         </div>
         <div className="border border-border p-3 space-y-2">
-          <h3 className="text-sm font-semibold">Status</h3>
+          <h3 className="text-sm font-semibold">Ampel</h3>
           <div className="grid gap-1.5">
             {checks.map((check) => (
               <div key={check.id} className="flex items-center justify-between gap-2 bg-muted/20 px-2.5 py-2 text-[11px]">
                 <span className="truncate">{check.label}</span>
                 <span className={`shrink-0 px-2 py-0.5 ${STATUS_CLASS[check.status]}`}>
-                  {check.status === "ok" ? "OK" : check.status === "warn" ? "Hinweis" : "Fehler"}
+                  {check.status === "ok" ? "grün" : check.status === "warn" ? "gelb" : "rot"}
                 </span>
               </div>
             ))}
@@ -350,15 +352,13 @@ export function AdminAutoFixAgentTab() {
       </section>
 
       <section className="border border-border p-3 space-y-2">
-        <h3 className="flex items-center gap-2 text-sm font-semibold">
-          <Terminal className="h-4 w-4" /> Verlauf
-        </h3>
+        <h3 className="text-sm font-semibold">Was passiert ist</h3>
         {logs.length ? (
-          <div className="space-y-1 bg-muted/20 p-3 font-mono text-[11px]">
+          <div className="space-y-1 text-xs">
             {logs.map((entry) => (
-              <div key={entry.id} className={entry.tone === "error" ? "text-destructive" : entry.tone === "warn" ? "text-amber-400" : entry.tone === "ok" ? "text-primary" : "text-muted-foreground"}>
-                › {entry.text}
-              </div>
+              <p key={entry.id} className={entry.tone === "error" ? "text-destructive" : entry.tone === "warn" ? "text-amber-400" : entry.tone === "ok" ? "text-primary" : "text-muted-foreground"}>
+                {entry.text}
+              </p>
             ))}
           </div>
         ) : (
@@ -367,11 +367,20 @@ export function AdminAutoFixAgentTab() {
       </section>
 
       {plan && (
-        <section className="border border-border p-3 space-y-2">
-          <h3 className="text-sm font-semibold">Was die KI gesehen hat</h3>
-          <p className="text-xs text-muted-foreground">{plan.goal}</p>
-          {plan.risks && <p className="text-xs text-amber-400">Risiko: {plan.risks}</p>}
-          {plan.test && <p className="text-xs">Nachprüfung: {plan.test}</p>}
+        <section className="border border-border p-3 space-y-2 text-sm">
+          <p>
+            <span className="font-semibold">Verstanden:</span> {plan.goal}
+          </p>
+          {plan.risks && (
+            <p>
+              <span className="font-semibold">Vorschlag:</span>{" "}
+              <span className="text-amber-400">Risiko {plan.risks}</span>
+            </p>
+          )}
+          <p className="text-xs text-muted-foreground">
+            <span className="font-semibold text-foreground">Du musst:</span>{" "}
+            {plan.test || "Gelb/Rot bestätigen oder verwerfen. Danach Seite neu laden."}
+          </p>
         </section>
       )}
 
@@ -390,10 +399,10 @@ export function AdminAutoFixAgentTab() {
                     <input type="checkbox" checked={!!selected[index] && !blocked} disabled={blocked} onChange={(event) => setSelected((prev) => ({ ...prev, [index]: event.target.checked }))} className="mt-1 h-4 w-4" aria-label={`${proposal.target} auswählen`} />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-semibold">{proposal.target}</span>
+                        <span className="text-xs font-semibold">{proposal.summary || proposal.target}</span>
                         <span className={`px-2 py-0.5 text-[10px] ${RISK_CLASS[proposal.risk]}`}>{RISK_LABEL[proposal.risk]}</span>
                       </div>
-                      <p className="mt-1 text-[11px] text-muted-foreground">{proposal.summary}</p>
+                      <p className="mt-1 text-[11px] text-muted-foreground">{proposal.target}</p>
                       {proposal.issues.map((issue, issueIndex) => (
                         <p key={issueIndex} className={`mt-1 text-[11px] ${issue.level === "block" ? "text-destructive" : "text-amber-400"}`}>
                           {issue.message}
@@ -408,7 +417,7 @@ export function AdminAutoFixAgentTab() {
           <div className="flex flex-wrap gap-2">
             {chosen.length > 0 && chosen.every((proposal) => proposal.risk === "low") && (
               <button type="button" onClick={() => void applyFixes("auto-low")} disabled={busy} className="inline-flex min-h-10 items-center gap-2 bg-primary px-3 text-sm font-medium text-primary-foreground disabled:opacity-50">
-                <CheckCircle2 className="h-4 w-4" /> Sichere anwenden
+                <CheckCircle2 className="h-4 w-4" /> Grün anwenden
               </button>
             )}
             <button type="button" onClick={() => void applyFixes("confirmed")} disabled={busy || chosen.length === 0} className="inline-flex min-h-10 items-center gap-2 border border-border px-3 text-sm disabled:opacity-50">
