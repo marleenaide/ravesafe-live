@@ -283,6 +283,7 @@ function AdminPage() {
   const [query, setQuery] = useState("");
 
   const active = ALL_TABS.find((t) => t.id === tab) ?? ALL_TABS[0]!;
+  const ActiveIcon = active.icon;
 
   const visibleGroups = useMemo(() => {
     const q = query.trim().toLowerCase();
