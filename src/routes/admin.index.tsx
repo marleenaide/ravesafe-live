@@ -65,10 +65,7 @@ import { AdminSubmissionsTab } from "@/components/admin/AdminSubmissionsTab";
 import { AdminAiTab } from "@/components/admin/AdminAiTab";
 import AdminQualityTab from "@/components/admin/AdminQualityTab";
 import { AdminCopilotTab } from "@/components/admin/AdminCopilotTab";
-import {
-  AdminGuidedWorkflow,
-  type GuidedPresetId,
-} from "@/components/admin/AdminGuidedWorkflow";
+import { AdminGuidedWorkflow, type GuidedPresetId } from "@/components/admin/AdminGuidedWorkflow";
 import { AdminAutoFixAgentTab } from "@/components/admin/AdminAutoFixAgentTab";
 import { AdminKeysTab } from "@/components/admin/AdminKeysTab";
 import { AdminStandardDashboard } from "@/components/admin/AdminStandardDashboard";
@@ -299,11 +296,9 @@ function AdminPage() {
     () => (readLs(VIEW_MODE_KEY) as AdminViewMode | null) ?? "standard",
   );
   const [modeNotice, setModeNotice] = useState("");
-  const [standardWorkflowPreset, setStandardWorkflowPreset] =
-    useState<GuidedPresetId>("text");
+  const [standardWorkflowPreset, setStandardWorkflowPreset] = useState<GuidedPresetId>("text");
 
-  const effectiveTab =
-    viewMode === "standard" && !STANDARD_ALLOWED_TABS.has(tab) ? "copilot" : tab;
+  const effectiveTab = viewMode === "standard" && !STANDARD_ALLOWED_TABS.has(tab) ? "copilot" : tab;
   const active = ALL_TABS.find((t) => t.id === effectiveTab) ?? ALL_TABS[0]!;
   const ActiveIcon = active.icon;
 
