@@ -281,10 +281,8 @@ function AdminPage() {
   const [authState, setAuthState] = useState<"checking" | "in" | "out" | "renew">("checking");
   const [tab, setTab] = useState<Tab>(() => (readLs(TAB_KEY) as Tab | null) ?? "pages");
   const [query, setQuery] = useState("");
-  const [navOpen, setNavOpen] = useState(false);
 
   const active = ALL_TABS.find((t) => t.id === tab) ?? ALL_TABS[0]!;
-  const ActiveIcon = active.icon;
 
   const visibleGroups = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -300,7 +298,6 @@ function AdminPage() {
   function selectTab(next: Tab) {
     setTab(next);
     writeLs(TAB_KEY, next);
-    setNavOpen(false);
     setQuery("");
   }
 
