@@ -1,4 +1,5 @@
 import { useSession as getTanstackSession } from "@tanstack/react-start/server";
+import { normalizeAdminRole, type AdminRole } from "@/lib/adminRoles";
 
 /**
  * Einheitliche Admin-Session für ALLE Admin-Server-Funktionen.
@@ -11,6 +12,8 @@ export type AdminSession = {
   loginAt?: number;
   /** Gesetzt, wenn die Sitzung über einen Gerätelink entstanden ist. */
   deviceTokenId?: string;
+  /** Rollenbasis. Bestehende Sessions ohne Wert werden als CEO behandelt. */
+  role?: AdminRole;
 };
 
 export function adminSessionConfig() {
@@ -67,4 +70,17 @@ export async function isAdminRequest(): Promise<boolean> {
 
 export async function requireAdminSession() {
   if (!(await isAdminRequest())) throw new Error("Nicht autorisiert.");
+}
+
+
+export async function getAdminRole(): Promise<AdminRole> {
+  const session = await getAdminSession();
+  return normalizeAdminRole(session.data.role);
+}
+
+export async function requireAdminRole(...allowed: AdminRole[]): Promise<AdminRole> {
+  await requireAdminSession();
+  const role = await getAdminRole();
+  if (!allowed.includes(role)) throw new Error("Für diese Admin-Aktion fehlen Berechtigungen.");
+  return role;
 }
