@@ -1,5 +1,12 @@
 import { useMemo, useState } from "react";
-import { AlertTriangle, CheckCircle2, ExternalLink, Loader2, RotateCcw, Sparkles } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ExternalLink,
+  Loader2,
+  RotateCcw,
+  Sparkles,
+} from "lucide-react";
 import {
   copilotApply,
   copilotPlan,
@@ -303,7 +310,8 @@ export function AdminGuidedWorkflow({
         <section className="border border-border p-4">
           <p className="text-sm font-semibold">Passender Bereich gefunden</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            {planResult.navigation.reason ?? "Dieser Auftrag gehört in einen bestehenden Admin-Bereich."}
+            {planResult.navigation.reason ??
+              "Dieser Auftrag gehört in einen bestehenden Admin-Bereich."}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {["ai", "pages", "stats"].includes(planResult.navigation.target) ? (
@@ -335,9 +343,7 @@ export function AdminGuidedWorkflow({
             <p className="tag-label">1 · Plan</p>
             <h3 className="text-sm font-semibold">{planResult.plan.goal}</h3>
             {planResult.plan.interpretation ? (
-              <p className="mt-1 text-xs text-muted-foreground">
-                {planResult.plan.interpretation}
-              </p>
+              <p className="mt-1 text-xs text-muted-foreground">{planResult.plan.interpretation}</p>
             ) : null}
           </div>
           <ol className="space-y-1 text-xs text-muted-foreground">
@@ -460,7 +466,11 @@ export function AdminGuidedWorkflow({
               disabled={busy || chosen.length === 0}
               className="mt-3 inline-flex min-h-11 items-center gap-2 bg-primary px-4 text-xs font-semibold text-primary-foreground disabled:opacity-50"
             >
-              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
+              {busy ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <CheckCircle2 className="h-4 w-4" />
+              )}
               {busy ? "Wird veröffentlicht …" : "Auswahl veröffentlichen"}
             </button>
           </div>
