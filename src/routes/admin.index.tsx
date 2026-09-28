@@ -607,7 +607,9 @@ function AdminPage() {
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder={viewMode === "pro" ? "Bereich suchen …" : "Aufgabe suchen …"}
-                    aria-label={viewMode === "pro" ? "Admin-Bereich suchen" : "Admin-Aufgabe suchen"}
+                    aria-label={
+                      viewMode === "pro" ? "Admin-Bereich suchen" : "Admin-Aufgabe suchen"
+                    }
                     className="min-h-10 w-full border border-border bg-background py-2 pl-8 pr-8 text-xs outline-none focus:border-primary"
                   />
                   {query ? (
