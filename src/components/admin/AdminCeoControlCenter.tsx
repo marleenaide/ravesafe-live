@@ -346,7 +346,7 @@ export function AdminCeoControlCenter({
                   </button>
                 ) : null}
               </div>
-              ))}
+            ))}
           </div>
         )}
       </div>
