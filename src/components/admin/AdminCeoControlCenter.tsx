@@ -169,8 +169,9 @@ export function AdminCeoControlCenter({
       items.push({
         tone: "bad",
         text: "Der interne Datenbank-Check ist nicht grün.",
-        action: "pro",
-        actionLabel: "Profi öffnen",
+        ...(variant === "compact"
+          ? { action: "pro" as AdminControlAction, actionLabel: "Profi öffnen" }
+          : {}),
       });
     }
 
@@ -216,7 +217,15 @@ export function AdminCeoControlCenter({
     }
 
     return items;
-  }, [analytics, loadedOnce, newSubmissions, providerCount, snapshot.ai, snapshot.system]);
+  }, [
+    analytics,
+    loadedOnce,
+    newSubmissions,
+    providerCount,
+    snapshot.ai,
+    snapshot.system,
+    variant,
+  ]);
 
   const systemTone: Tone =
     !loadedOnce || !snapshot.system
