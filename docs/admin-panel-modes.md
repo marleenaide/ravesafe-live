@@ -1,0 +1,157 @@
+# Admin-Panel: Standard- und Profi-Modus
+
+## Ziel
+
+Der RaveSafe-Admin soll für einen CEO ohne klassische Coding-Erfahrung im Alltag einfach bedienbar sein, ohne fortgeschrittene Funktionen zu verlieren. Beide Modi verwenden dieselben Daten, dieselben Server-Funktionen und dieselben Sicherheitsregeln. Der Modus ist eine Bedien- und Sichtbarkeitsebene, keine zusätzliche Berechtigung.
+
+## Standardmodus
+
+Der Standardmodus ist die voreingestellte Ansicht. Er zeigt Aufgaben statt technische Strukturen.
+
+### Primäre Wege
+
+1. **Seite ändern**
+   - redaktionelle Inhalte bearbeiten
+   - Vorschau vor Veröffentlichung
+   - klare Live-Wirkung anzeigen
+   - letzte Änderung zurücknehmen
+
+2. **Marleen**
+   - öffentliche KI in verständlicher Sprache konfigurieren
+   - Ton, Verhalten und freigegebene Optionen bearbeiten
+   - technische Providerdetails ausblenden
+
+3. **Fehler beheben + Auftrag**
+   - Problem oder Wunsch in natürlicher Sprache beschreiben
+   - Diagnose und Änderungsvorschlag erzeugen
+   - Preview/Prüfung vor Freigabe
+   - Verlauf und Rückgängig weiterverwenden
+
+### Weitere Standardaufgaben
+
+- Seiten ein-/ausblenden
+- Beiträge verwalten
+- Einsendungen prüfen
+- Statistik ansehen
+- Live-Sessions ansehen
+
+### UX-Regeln
+
+- kurze, handlungsorientierte Bezeichnungen
+- progressive Offenlegung statt langer Formulare
+- nur relevante Optionen pro Aufgabe
+- technische IDs, Providerdetails, Tokens und interne Diagnosedaten nicht standardmäßig anzeigen
+- jede Änderung beantwortet: **Was ändert sich? Wo? Muss ich noch etwas tun?**
+
+## Profi-Modus
+
+Der Profi-Modus erweitert dieselbe Oberfläche um vollständige Kontrolle.
+
+### Erweiterte Inhalte und Daten
+
+- alle UI-Texte
+- Substanzdaten
+- Mischkonsumregeln
+- Nutzer- und gespeicherte Daten
+- detaillierte Seiten-/Feature-Steuerung
+
+### KI und Automatisierung
+
+- AutoFix
+- Qualitätsprüfungen
+- Provider-/Modelloptionen
+- technische Diagnose
+- Design-/Coding-Werkzeuge
+- detaillierter Ops-Verlauf
+
+### Betrieb und Sicherheit
+
+- Keys und Zugänge
+- Recovery-/Gerätezugänge
+- Entwickler-/App-Werkzeuge
+- technische Exporte und Diagnoseansichten
+- später: Deployment-, Runtime- und Kostenübersicht
+
+## Übergang zwischen den Modi
+
+1. Standard ist die Voreinstellung.
+2. Der gewählte Modus wird nur lokal für das Gerät gespeichert.
+3. Das Aktivieren von Profi zeigt vorab, dass technische und sensible Verwaltungsbereiche eingeblendet werden.
+4. Der Wechsel des Modus verändert keine Berechtigungen und umgeht keine bestehenden Freigaben.
+5. Beim Zurückschalten auf Standard wird ein aktuell geöffneter reiner Profi-Bereich verlassen und ein sicherer Standardbereich geöffnet.
+6. Der aktive Modus bleibt jederzeit sichtbar.
+7. Suche und Navigation respektieren den Modus; Standard findet keine ausgeblendeten Profi-Werkzeuge.
+
+## Gemeinsame Safety-Gates
+
+Diese Regeln gelten in beiden Modi:
+
+- Authentifizierung bleibt unverändert.
+- Kein Moduswechsel erlaubt Direkt-Push auf main.
+- Änderungen über Ops bleiben Preview-/Freigabe-gebunden.
+- Rollback und Änderungsverlauf bleiben erhalten.
+- 112-, Akut- und Notfalllogik bleibt geschützt.
+- Mischkonsum-Sicherheitslogik wird nicht durch reine UI-Modi gelockert.
+- Secrets und Zugangsdaten werden nicht durch den Standardmodus offengelegt.
+
+## Ausbauplan
+
+### Phase 1 — Zwei Modi und klare Navigation
+Status: **umgesetzt in PR #53**
+
+- Standard/Profi-Schalter
+- Standard als Default
+- reduzierte Standardnavigation
+- vollständige Profi-Navigation
+- modusspezifische Suche
+- sichere Rückkehr aus Profi-Tabs
+
+### Phase 2 — Standard-Dashboard
+Status: geplant
+
+Eine Startseite mit maximal fünf Karten:
+
+- Was möchtest du ändern?
+- Offene Einsendungen
+- Letzte Änderung + Rückgängig
+- Zustand der App
+- Vorschläge von RaveSafe Ops
+
+Ziel: Der Betreiber muss keine interne Modulstruktur kennen.
+
+### Phase 3 — Geführte Workflows
+Status: geplant
+
+Assistenten für häufige Aufgaben:
+
+- Text ändern
+- Seite veröffentlichen
+- Marleen anpassen
+- Fehler prüfen und beheben
+- Design ändern
+
+Jeder Workflow folgt: **Ziel → Vorschlag → Vorschau → Freigabe → Ergebnis → Rückgängig**.
+
+### Phase 4 — Profi-Control-Center
+Status: geplant
+
+- Systemzustand
+- Vercel Deployments
+- Runtime-Fehler
+- AI-Provider und Fallbacks
+- Kosten-/Tokenübersicht
+- Feature Flags
+- Audit-Log
+- Rollback-Punkte
+
+### Phase 5 — Rollen statt nur Ansichten
+Status: später
+
+Falls mehrere Betreiber hinzukommen:
+
+- CEO
+- Redaktion
+- Technik
+- Read-only
+
+Die Rolle steuert Berechtigung; Standard/Profi bleibt weiterhin nur die Darstellungsstufe.
