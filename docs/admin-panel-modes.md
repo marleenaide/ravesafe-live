@@ -147,7 +147,7 @@ Der Standardmodus nutzt dafür dieselben serverseitigen Copilot-Gates wie der Pr
 - Für Diagnose-/Code-Aufträge ohne sicheren Standardpfad wird in den Profi-Modus weitergeleitet.
 
 ### Phase 4 — Profi-Control-Center
-Status: **Teil 1 umgesetzt — read-only CEO-/Systemlage**
+Status: **Teil 2 teilweise umgesetzt — read-only CEO-/Systemlage erweitert**
 
 Umgesetzt:
 - kompaktes CEO-Lagebild im Standardmodus
@@ -158,17 +158,17 @@ Umgesetzt:
 - neue / in Prüfung befindliche Einsendungen
 - 7-Tage-Nutzungskennzahlen
 - 7-Tage-Änderungs-/Rollback-Zusammenfassung
+- Feature-Flag-Übersicht mit aktiven/deaktivierten Funktionen
+- vertiefter 7-Tage-Audit-Verlauf mit Risiko- und Rollback-Status
 - handlungsorientierte Hinweise ohne automatische Veröffentlichung
 
 Noch offen für Teil 2:
 - Vercel Deployment-Historie direkt im Admin
 - Runtime-Fehler direkt im Admin
 - Kosten-/Tokenübersicht
-- Feature-Flag-Übersicht
-- vertiefter Audit-Log
 - explizite Code-Rollback-Punkte
 
-Die erste Ausbaustufe ist bewusst read-only. Sie sammelt vorhandene Daten, führt aber keine Änderung oder Deployment-Aktion automatisch aus.
+Die bisherige Ausbaustufe ist bewusst read-only. Sie sammelt vorhandene Daten, führt aber keine Änderung oder Deployment-Aktion automatisch aus. Feature-Flags und Audit-Details werden aus bereits vorhandenen Admin-Daten gelesen; dafür sind keine zusätzlichen Secrets nötig.
 
 ### Phase 5 — Rollen statt nur Ansichten
 Status: später
