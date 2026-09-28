@@ -10,9 +10,14 @@ import {
   createFallbackModel,
   OFFLINE_REPLY_DE,
 } from "@/lib/publicMarleen.server";
-import { knowledgeBlock } from "@/lib/aiTraining.server";
+import { knowledgeContext } from "@/lib/aiTraining.server";
 import { SAFETY_RULES_BLOCK, dangerousMixBlock, dangerousMixWarnings } from "@/lib/safetyRules";
 import { marleenTools, MARLEEN_TOOLS_BLOCK } from "@/lib/marleenTools";
+import {
+  buildSituationPromptBlock,
+  classifyMarleenSituation,
+  emergencyOfflineReply,
+} from "@/lib/marleenSituation";
 
 const substanceIndex = Object.entries(
   SUBSTANCES.reduce<Record<string, string[]>>((acc, s) => {
@@ -187,11 +192,18 @@ export const Route = createFileRoute("/api/chat")({
           .map((m) => turnText(m))
           .join(" \n ")
           .slice(0, 4000);
+        const situation = classifyMarleenSituation(recentUserText);
         const mixWarnings = dangerousMixWarnings(recentUserText);
         const mixWarningList = mixWarnings.map((w) => `- ${w}`).join("\n");
-        const offlineText = mixWarnings.length
-          ? "**Achtung — gefährliche Kombination:**\n" + mixWarningList + "\n\n" + OFFLINE_REPLY_DE
-          : OFFLINE_REPLY_DE;
+        const emergencyFallback = emergencyOfflineReply(situation);
+        const offlineText =
+          emergencyFallback ??
+          (mixWarnings.length
+            ? "**Achtung — gefährliche Kombination:**\n" +
+              mixWarningList +
+              "\n\n" +
+              OFFLINE_REPLY_DE
+            : OFFLINE_REPLY_DE);
         const model = createFallbackModel(attempts, {
           tag: "chat",
           firstTokenTimeoutMs: 12_000,
@@ -268,8 +280,17 @@ export const Route = createFileRoute("/api/chat")({
           .join(" ")
           .slice(0, 1000);
         const voiceMode = voice === true;
-        const learnedBlock =
-          !voiceMode && lastText.trim().length > 2 ? await knowledgeBlock(lastText) : "";
+        const retrieval =
+          !voiceMode && situation.id !== "emergency" && recentUserText.trim().length > 2
+            ? await knowledgeContext(recentUserText, 6, situation.retrievalPriority)
+            : {
+                block: "",
+                curatedCount: 0,
+                anecdotalCount: 0,
+                sources: [] as string[],
+                topSimilarity: null as number | null,
+              };
+        const learnedBlock = retrieval.block;
 
         try {
           const result = streamText({
@@ -283,6 +304,17 @@ export const Route = createFileRoute("/api/chat")({
                   stopWhen: stepCountIs(4),
                 }),
             onFinish: ({ usage }) => {
+              console.info(
+                JSON.stringify({
+                  event: "marleen_context",
+                  situation: situation.id,
+                  emergency: situation.id === "emergency",
+                  rag_curated: retrieval.curatedCount,
+                  rag_anecdotal: retrieval.anecdotalCount,
+                  rag_sources: retrieval.sources,
+                  rag_top_similarity: retrieval.topSimilarity,
+                }),
+              );
               console.log(
                 `[ai:chat] via ${model.lastUsed()} in=${usage.inputTokens ?? "?"} out=${usage.outputTokens ?? "?"}`,
               );
@@ -290,7 +322,8 @@ export const Route = createFileRoute("/api/chat")({
             temperature: settings.temperature,
             system:
               SYSTEM_PROMPT +
-              relevantSubstanceBlock(lastText) +
+              buildSituationPromptBlock(situation) +
+              relevantSubstanceBlock(recentUserText) +
               dangerousMixBlock(recentUserText) +
               learnedBlock +
               profileBlock +
