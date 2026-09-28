@@ -5,3 +5,13 @@ on:
 
 # Production deployments are handled by Vercel's Git integration.
 # Keep this workflow manual-only so missing Vercel GitHub Action secrets cannot break main.
+permissions:
+  contents: read
+
+jobs:
+  deployment-info:
+    name: Explain deployment ownership
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deployment information
+        run: echo "Production deployments are handled by Vercel's Git integration. This workflow does not deploy."
