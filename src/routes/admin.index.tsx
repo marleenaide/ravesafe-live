@@ -160,7 +160,7 @@ const VIEW_MODE_KEY = "ravesave_admin_view_mode";
 
 type AdminViewMode = "standard" | "pro";
 
-const PRIMARY_TAB_IDS: Tab[] = ["info", "ai", "copilot"];
+const PRIMARY_TAB_IDS: Tab[] = ["system", "ai", "copilot"];
 const STANDARD_SECONDARY_TABS: Tab[] = ["posts", "submissions", "stats", "sessions"];
 const STANDARD_ALLOWED_TABS = new Set<Tab>(["copilot", ...STANDARD_SECONDARY_TABS]);
 
@@ -577,7 +577,7 @@ function AdminPage() {
         <div className="grid gap-2 p-3 sm:grid-cols-4">
           {(
             [
-              ["info", "Seite ändern", "Texte und Inhalte für Besucher", FileText],
+              ["system", "Systemlage", "Release, Marleen und offene Arbeit", Activity],
               ["ai", "Marleen", "Öffentliche Besucher-KI", Bot],
               [
                 "copilot",
