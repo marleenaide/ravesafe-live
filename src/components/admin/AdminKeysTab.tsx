@@ -24,6 +24,7 @@ export function AdminKeysTab() {
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [showTech, setShowTech] = useState(false);
 
   useEffect(() => {
     adminGetKeyOverview()
@@ -35,23 +36,38 @@ export function AdminKeysTab() {
   const missing = rows.filter((r) => r.required && !r.set);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
+      <div className="border border-border bg-muted/10 p-3 space-y-1">
+        <p className="text-sm font-semibold">Zugang</p>
+        <p className="text-xs text-muted-foreground">
+          Oben: wer ins Admin darf. Unten: Technik-Schlüssel — nur anfassen, wenn etwas rot ist.
+        </p>
+      </div>
+
       <AdminDeviceLinksCard />
       <AdminPasscodeCard />
-
       <AdminPasskeyCard />
       <AdminRecoveryCard />
-      <section className="space-y-3 border border-border p-5">
-        <div className="flex items-center gap-2">
-          <KeyRound className="text-muted-foreground" size={20} />
-          <h3 className="text-lg font-medium">Keys &amp; Zugänge</h3>
+
+      <section className="border border-border p-4 space-y-3">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <KeyRound className="text-muted-foreground" size={18} />
+            <div>
+              <h3 className="text-sm font-semibold">Technik-Schlüssel</h3>
+              <p className="text-xs text-muted-foreground">
+                Liegen nur auf dem Server. Hier siehst du, ob sie gesetzt sind — nicht den Inhalt.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowTech((v) => !v)}
+            className="text-xs text-muted-foreground hover:text-foreground"
+          >
+            {showTech ? "zuklappen" : "Details"}
+          </button>
         </div>
-        <p className="text-sm text-muted-foreground">
-          Alle Schlüssel liegen ausschliesslich serverseitig (Environment Variables bzw. der
-          geschützte Admin-Secret-Store). Sie werden nie an den Browser gegeben und hier nur als
-          Status angezeigt. Die App nutzt ausschliesslich kostenlose KI-Dienste (Groq + Google
-          Gemini).
-        </p>
 
         {loading && (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -66,73 +82,56 @@ export function AdminKeysTab() {
               <p className="flex items-start gap-2 border border-destructive/40 p-3 text-sm text-destructive">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>
-                  Fehlende Pflicht-Keys: {missing.map((m) => m.label).join(", ")}. Ohne sie sind
-                  Teile des Admin- oder KI-Bereichs nicht nutzbar.
+                  Pflicht fehlt: {missing.map((m) => m.label).join(", ")}. Chat oder Admin-KI kann
+                  dann ausfallen.
                 </span>
               </p>
             )}
-            <ul className="divide-y divide-border border border-border">
-              {rows.map((r) => (
-                <li key={r.name} className="flex flex-wrap items-center gap-2 p-3 text-sm">
-                  <div className="min-w-0 flex-1">
-                    <p className="font-medium">
-                      {r.label}{" "}
-                      {r.required && (
-                        <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                          Pflicht
-                        </span>
+            {showTech && (
+              <ul className="divide-y divide-border border border-border">
+                {rows.map((r) => (
+                  <li key={r.name} className="flex flex-wrap items-center gap-2 p-3 text-sm">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium">{r.label}</p>
+                      <p className="text-xs text-muted-foreground">{r.purpose}</p>
+                    </div>
+                    <span
+                      className={`inline-flex items-center gap-1.5 border px-2 py-1 text-xs ${
+                        r.status === "not_needed"
+                          ? "border-border text-muted-foreground"
+                          : r.set
+                            ? "border-emerald-500/40 text-emerald-400"
+                            : r.required
+                              ? "border-destructive/40 text-destructive"
+                              : "border-border text-muted-foreground"
+                      }`}
+                    >
+                      {r.set || r.status === "not_needed" ? (
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                      ) : (
+                        <AlertTriangle className="h-3.5 w-3.5" />
                       )}
-                      {r.status === "not_needed" && (
-                        <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                          nicht benötigt
-                        </span>
-                      )}
-                    </p>
-                    <p className="text-xs text-muted-foreground">{r.purpose}</p>
-                    <code className="text-[11px] text-muted-foreground">{r.name}</code>
-                  </div>
-                  <span
-                    className={`inline-flex items-center gap-1.5 border px-2 py-1 text-xs ${
-                      r.status === "not_needed"
-                        ? "border-border text-muted-foreground"
+                      {r.status === "not_needed"
+                        ? "nicht nötig"
                         : r.set
-                          ? "border-emerald-500/40 text-emerald-400"
+                          ? `ok${r.last4 ? ` · …${r.last4}` : ""}`
                           : r.required
-                            ? "border-destructive/40 text-destructive"
-                            : "border-border text-muted-foreground"
-                    }`}
-                  >
-                    {r.set || r.status === "not_needed" ? (
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                    ) : (
-                      <AlertTriangle className="h-3.5 w-3.5" />
-                    )}
-                    {r.status === "not_needed"
-                      ? r.set
-                        ? `gesetzt, ungenutzt · …${r.last4}`
-                        : "nicht nötig"
-                      : r.set
-                        ? `gesetzt${r.source === "admin" ? " (Admin)" : ""}${r.last4 ? ` · …${r.last4}` : ""}`
-                        : r.status === "optional"
-                          ? "optional · leer"
-                          : "nicht gesetzt"}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <p className="text-xs text-muted-foreground">
-              Ändern oder Nachtragen von Werten passiert im Secret-Store des Hostings (Groq- und
-              GitHub-Key zusätzlich unten) — andere Werte aus Sicherheitsgründen nicht über diese
-              Oberfläche.
-            </p>
+                            ? "fehlt"
+                            : "optional"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </>
         )}
       </section>
 
+      <p className="text-[11px] text-amber-400">
+        GitHub-Token ändert Code. Nur setzen, wenn Ops wirklich ins Repo schreiben soll.
+      </p>
       <AdminGithubTokenCard />
-
       <AdminGroqKeyCard />
-
       <AdminAiKeyCard />
     </div>
   );
