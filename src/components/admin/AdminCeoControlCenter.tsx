@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { adminGetAnalytics } from "@/lib/adminAnalytics.functions";
 import { adminGetAiSettings, type AdminAiState } from "@/lib/adminAi.functions";
-import { adminListSubmissions } from "@/lib/admin.functions";
+import { adminListSubmissions, adminWhoami } from "@/lib/admin.functions";
 import { copilotHistory, type LogRow } from "@/lib/adminCopilot.functions";
 import {
   adminGetSystemSnapshot,
@@ -32,8 +32,8 @@ type Snapshot = {
   system: AdminSystemSnapshot | null;
   ai: AdminAiState | null;
   analytics: AnalyticsLoad | null;
-  submissions: SubmissionSummary[];
-  history: LogRow[];
+  submissions: SubmissionSummary[] | null;
+  history: LogRow[] | null;
 };
 
 type Tone = "ok" | "warn" | "bad" | "neutral";
@@ -114,15 +114,16 @@ export function AdminCeoControlCenter({
     system: null,
     ai: null,
     analytics: null,
-    submissions: [],
-    history: [],
+    submissions: null,
+    history: null,
   });
   const [loading, setLoading] = useState(true);
   const [loadedOnce, setLoadedOnce] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
-    const [system, ai, analytics, submissions, history] = await Promise.all([
+    const [identity, system, ai, analytics, submissions, history] = await Promise.all([
+      safe(adminWhoami()),
       safe(adminGetSystemSnapshot()),
       safe(adminGetAiSettings()),
       safe(adminGetAnalytics({ data: { period: "7d", includeInternal: false } })),
@@ -134,8 +135,11 @@ export function AdminCeoControlCenter({
       system,
       ai,
       analytics,
-      submissions: Array.isArray(submissions) ? (submissions as SubmissionSummary[]) : [],
-      history: Array.isArray(history) ? history : [],
+      submissions:
+        identity?.isAdmin && Array.isArray(submissions)
+          ? (submissions as SubmissionSummary[])
+          : null,
+      history: identity?.isAdmin && Array.isArray(history) ? history : null,
     });
     setLoadedOnce(true);
     setLoading(false);
@@ -149,13 +153,16 @@ export function AdminCeoControlCenter({
     snapshot.analytics && !snapshot.analytics.authRequired ? snapshot.analytics.current : null;
   const providerCount =
     Number(Boolean(snapshot.ai?.providers.groq)) + Number(Boolean(snapshot.ai?.providers.gateway));
-  const newSubmissions = snapshot.submissions.filter((item) => item.status === "new").length;
-  const reviewingSubmissions = snapshot.submissions.filter(
+  const newSubmissions = (snapshot.submissions ?? []).filter(
+    (item) => item.status === "new",
+  ).length;
+  const reviewingSubmissions = (snapshot.submissions ?? []).filter(
     (item) => item.status === "reviewing",
   ).length;
-  const activeChanges = snapshot.history.filter((item) => !item.reverted);
-  const revertedChanges = snapshot.history.filter((item) => item.reverted);
-  const highRiskChanges = snapshot.history.filter((item) => item.risk === "high");
+  const activeChanges = (snapshot.history ?? []).filter((item) => !item.reverted);
+  const revertedChanges = (snapshot.history ?? []).filter((item) => item.reverted);
+  const highRiskChanges = (snapshot.history ?? []).filter((item) => item.risk === "high");
+  const lastChange = snapshot.history?.[0];
 
   const attention = useMemo(() => {
     const items: {
@@ -165,7 +172,15 @@ export function AdminCeoControlCenter({
       actionLabel?: string;
     }[] = [];
 
-    if (loadedOnce && (!snapshot.system || snapshot.system.database !== "ok")) {
+    if (loadedOnce && !snapshot.system) {
+      items.push({
+        tone: "neutral",
+        text: "Der interne Systemstatus konnte nicht geladen werden.",
+        ...(variant === "compact"
+          ? { action: "pro" as AdminControlAction, actionLabel: "Profi öffnen" }
+          : {}),
+      });
+    } else if (snapshot.system && snapshot.system.database !== "ok") {
       items.push({
         tone: "bad",
         text: "Der interne Datenbank-Check ist nicht grün.",
@@ -192,13 +207,20 @@ export function AdminCeoControlCenter({
     } else if (snapshot.ai && providerCount === 0) {
       items.push({
         tone: "bad",
-        text: "Für Marleen ist aktuell kein KI-Anbieter verfügbar.",
+        text: "Für Marleen ist aktuell kein KI-Anbieter konfiguriert.",
         action: "keys",
         actionLabel: "Zugänge prüfen",
       });
     }
 
-    if (newSubmissions > 0) {
+    if (loadedOnce && !snapshot.submissions) {
+      items.push({
+        tone: "neutral",
+        text: "Einsendungen konnten nicht geladen werden.",
+        action: "submissions",
+        actionLabel: "Einsendungen öffnen",
+      });
+    } else if (newSubmissions > 0) {
       items.push({
         tone: "warn",
         text: `${newSubmissions} neue Einsendung${newSubmissions === 1 ? "" : "en"} wartet auf Prüfung.`,
@@ -216,8 +238,18 @@ export function AdminCeoControlCenter({
       });
     }
 
-    return items;
-  }, [analytics, loadedOnce, newSubmissions, providerCount, snapshot.ai, snapshot.system, variant]);
+    const priority: Record<Tone, number> = { bad: 0, warn: 1, neutral: 2, ok: 3 };
+    return items.sort((a, b) => priority[a.tone] - priority[b.tone]);
+  }, [
+    analytics,
+    loadedOnce,
+    newSubmissions,
+    providerCount,
+    snapshot.ai,
+    snapshot.submissions,
+    snapshot.system,
+    variant,
+  ]);
 
   const systemTone: Tone =
     !loadedOnce || !snapshot.system ? "neutral" : snapshot.system.database === "ok" ? "ok" : "bad";
@@ -229,22 +261,37 @@ export function AdminCeoControlCenter({
         : providerCount === 0
           ? "bad"
           : "ok";
-  const submissionsTone: Tone = newSubmissions > 0 ? "warn" : loadedOnce ? "ok" : "neutral";
+  const submissionsTone: Tone = !snapshot.submissions
+    ? "neutral"
+    : newSubmissions > 0
+      ? "warn"
+      : "ok";
 
   const environmentLabel =
     snapshot.system?.environment === "production"
       ? "Production"
       : snapshot.system?.environment || "Status offen";
   const commitLabel = snapshot.system?.commit ? ` · ${snapshot.system.commit}` : "";
+  const lastChangeLabel = lastChange
+    ? new Date(lastChange.created_at).toLocaleString("de-DE", {
+        dateStyle: "short",
+        timeStyle: "short",
+      })
+    : snapshot.history
+      ? "Keine in 7 Tagen"
+      : "Status offen";
   const visibleAttention = attention.length
     ? attention
     : [{ tone: "neutral" as Tone, text: "Status wird geladen …" }];
 
   return (
-    <section className="space-y-3" aria-labelledby="ceo-control-center-title">
+    <section
+      className="space-y-4 rounded-2xl border border-border/70 bg-card/80 p-4 shadow-lg shadow-black/10 sm:p-5"
+      aria-labelledby="ceo-control-center-title"
+    >
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <p className="tag-label">CEO-Lagebild</p>
+          <p className="tag-label">RaveSafe · CEO Control Center</p>
           <h2 id="ceo-control-center-title" className="text-lg font-semibold">
             Was braucht gerade deine Aufmerksamkeit?
           </h2>
@@ -267,7 +314,13 @@ export function AdminCeoControlCenter({
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         <StatusCard
           label="System"
-          value={snapshot.system?.database === "ok" ? environmentLabel : "Prüfung nötig"}
+          value={
+            !snapshot.system
+              ? "Status offen"
+              : snapshot.system.database === "ok"
+                ? environmentLabel
+                : "Prüfung nötig"
+          }
           detail={`${snapshot.system?.database === "ok" ? "Datenbank erreichbar" : "Datenbankstatus unklar"}${commitLabel}`}
           tone={systemTone}
           icon={Database}
@@ -285,7 +338,7 @@ export function AdminCeoControlCenter({
           }
           detail={
             snapshot.ai
-              ? `${providerCount} Anbieter verfügbar · ${snapshot.ai.settings.answer_style}`
+              ? `${providerCount} Anbieter konfiguriert · ${snapshot.ai.settings.answer_style}`
               : "Kein Status geladen"
           }
           tone={aiTone}
@@ -293,25 +346,25 @@ export function AdminCeoControlCenter({
         />
         <StatusCard
           label="Einsendungen"
-          value={loadedOnce ? `${newSubmissions} neu` : "Prüfe …"}
-          detail={loadedOnce ? `${reviewingSubmissions} in Prüfung` : "Status wird geladen"}
+          value={snapshot.submissions ? `${newSubmissions} neu` : "Status offen"}
+          detail={
+            snapshot.submissions
+              ? `${reviewingSubmissions} in Prüfung`
+              : "Einsendungen nicht geladen"
+          }
           tone={submissionsTone}
           icon={Inbox}
         />
         <StatusCard
-          label="Nutzung · 7 Tage"
-          value={analytics ? `${nf(analytics.totals.visitors)} Besucher` : "Keine Daten"}
-          detail={
-            analytics
-              ? `${nf(analytics.totals.views)} Aufrufe · ${nf(analytics.features.marleen_chat)} Marleen`
-              : "Statistik nicht geladen"
-          }
-          tone={analytics ? "ok" : "neutral"}
-          icon={BarChart3}
+          label="Letzte Änderung"
+          value={lastChangeLabel}
+          detail={lastChange?.summary || lastChange?.target || "Änderungsverlauf · 7 Tage"}
+          tone="neutral"
+          icon={RotateCcw}
         />
       </div>
 
-      <div className="border border-border bg-muted/10 p-3">
+      <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
         <div className="flex items-center gap-2">
           {attention.length === 0 && loadedOnce ? (
             <CheckCircle2 className="h-4 w-4 text-emerald-400" />
@@ -372,7 +425,11 @@ export function AdminCeoControlCenter({
               <div className="border border-border/60 p-2">
                 <dt className="text-muted-foreground">Datenbank</dt>
                 <dd className="mt-1 font-medium">
-                  {snapshot.system?.database === "ok" ? "Erreichbar" : "Prüfung nötig"}
+                  {!snapshot.system
+                    ? "Status offen"
+                    : snapshot.system.database === "ok"
+                      ? "Erreichbar"
+                      : "Prüfung nötig"}
                 </dd>
               </div>
               <div className="border border-border/60 p-2">
@@ -392,10 +449,16 @@ export function AdminCeoControlCenter({
               <h3 className="text-sm font-semibold">Änderungen · letzte 7 Tage</h3>
             </div>
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-              <Metric label="Gesamt" value={nf(snapshot.history.length)} />
-              <Metric label="Aktiv" value={nf(activeChanges.length)} />
-              <Metric label="Zurückgenommen" value={nf(revertedChanges.length)} />
-              <Metric label="High-Risk protokolliert" value={nf(highRiskChanges.length)} />
+              <Metric label="Gesamt" value={snapshot.history ? nf(snapshot.history.length) : "—"} />
+              <Metric label="Aktiv" value={snapshot.history ? nf(activeChanges.length) : "—"} />
+              <Metric
+                label="Zurückgenommen"
+                value={snapshot.history ? nf(revertedChanges.length) : "—"}
+              />
+              <Metric
+                label="High-Risk protokolliert"
+                value={snapshot.history ? nf(highRiskChanges.length) : "—"}
+              />
             </div>
           </section>
 
