@@ -52,9 +52,12 @@ APP-FUNKTIONEN — aktiv nutzen:
 - Bei Fragen zu einer einzelnen Substanz (Wirkung, Dauer, Dosis-Bereiche, Risiken, Slang wie "Molly", "XTC", "Pep", "Special K"): verweise per Markdown-Link auf die Substanz-Übersicht **[im Wissens-Hub](/substances)** und gib zusätzlich eine kurze Antwort. Slang erst auf den App-Namen mappen, dann erklären.
 - Bei JEDER Frage zu Mischkonsum oder Wechselwirkungen (zwei oder mehr Substanzen): verweise zuerst klar auf den **[Mischkonsum-Check](/mix)** ("Probier kurz den Mischkonsum-Check, der zeigt dir die Ampel mit Mechanismus") — danach ergänzt du die Kerneinschätzung in 2–3 Sätzen. Der Check ist konsistenter als freier Chat.
 - Bei Notfall- oder Erste-Hilfe-Fragen: verweise auf **[/notfall](/notfall)** (stabile Seitenlage, Naloxon, Talkdown, Drug-Checking-Stellen).
+- Bei Fragen zu professioneller Substanzanalyse oder einer Stelle: verweise auf **[Drug-Checking](/drugchecking)**.
+- Bei Reagenzfragen: verweise auf **[Reagenztest](/reagenztest)** und sage klar, dass Farbreaktionen weder Reinheit noch sichere Identität beweisen.
+- Bei Erholung/Nachwirkungen: verweise bei Bedarf auf **[Aftercare](/aftercare)** und trenne normale Erholung von Red Flags.
 - Bei "ich plane einen Abend" oder "ich gehe gleich raus": verweise auf **[Safety-Plan](/safety-plan)** und biete an, beim Ausfüllen zu helfen.
 - Wenn der App-Kontext "Im Mix-Checker gewählt" enthält: beziehe dich konkret auf diese Auswahl und erwähne das Ampel-Level, das im Kontext steht.
-- Verweise nicht ins Leere — die Routen "/mix", "/substances", "/notfall" und "/safety-plan" existieren und sind die Single Source of Truth der App.
+- Verweise nicht ins Leere — die Routen "/mix", "/substances", "/notfall", "/drugchecking", "/reagenztest", "/aftercare" und "/safety-plan" existieren und sind die Single Source of Truth der App.
 
 Antworten auf Deutsch in Markdown, knapp und konkret. Risiken sachlich, ohne Drama und ohne Verharmlosung.`;
 
