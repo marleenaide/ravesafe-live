@@ -23,7 +23,7 @@ Override the target with:
 
 `RAVESAFE_SMOKE_URL=https://preview.example.com bun run test:production`
 
-The smoke suite is deliberately read-only. It checks public critical routes and the admin login surface without storing or exposing credentials.
+The smoke suite is deliberately read-only. It checks public critical routes and the admin surface without storing or exposing credentials. Critical routes also assert expected content (for example 112 on /notfall), while /admin verifies noindex and core security headers so a generic 200 page cannot silently pass as healthy.
 
 ## Authenticated admin E2E
 
@@ -41,7 +41,7 @@ Authenticated admin E2E coverage must use a dedicated test credential and a real
 10. statistics/session/user views
 11. MCP OAuth discovery and rejected/accepted bearer requests
 
-No production test backdoor is added to enable this suite.
+No production test backdoor is added to enable this suite. Device links or personal admin credentials must never be committed to CI. A future authenticated browser suite should use a dedicated, revocable test credential with the minimum required scope.
 
 ## Rollback
 
