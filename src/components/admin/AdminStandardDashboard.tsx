@@ -79,8 +79,6 @@ export function AdminStandardDashboard({
         }}
       />
 
-      <AdminCeoAutomationHub onRun={(preset, task) => onWorkflow(preset, task)} />
-
       <div className="flex flex-wrap items-end justify-between gap-2 border-t border-border pt-4">
         <div>
           <p className="tag-label">Schnellstart</p>
@@ -160,6 +158,18 @@ export function AdminStandardDashboard({
           >
             Live-Sessions ansehen
           </button>
+        </div>
+      </details>
+
+      <details className="border border-primary/20 bg-primary/5">
+        <summary className="cursor-pointer list-none px-3 py-2.5 text-xs font-semibold">
+          Automatisierte Aufträge
+          <span className="ml-2 font-normal text-muted-foreground">
+            RaveSafe prüfen · Release prüfen · Verbesserung planen
+          </span>
+        </summary>
+        <div className="border-t border-primary/15 p-3">
+          <AdminCeoAutomationHub onRun={(preset, task) => onWorkflow(preset, task)} />
         </div>
       </details>
 

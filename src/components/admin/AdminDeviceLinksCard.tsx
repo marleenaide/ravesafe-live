@@ -26,11 +26,13 @@ export function AdminDeviceLinksCard() {
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [label, setLabel] = useState("Admin-Tablet");
-  const [days, setDays] = useState(0);
+  const [days, setDays] = useState(30);
   const [link, setLink] = useState<string | null>(null);
+  const [linkKind, setLinkKind] = useState<"device" | "release" | null>(null);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [rowBusy, setRowBusy] = useState<string | null>(null);
 
   async function load() {
     try {
@@ -46,12 +48,21 @@ export function AdminDeviceLinksCard() {
   }, []);
 
   async function create() {
+    if (
+      days === 0 &&
+      !window.confirm(
+        "Dieser Gerätelink wäre unbegrenzt gültig. Sicherer sind 30 oder 90 Tage. Trotzdem unbegrenzt erstellen?",
+      )
+    ) {
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
       const r = await adminCreateDeviceToken({ data: { label: label.trim() || "Gerät", days } });
       const origin = typeof window !== "undefined" ? window.location.origin : "";
       setLink(`${origin}/admin?dt=${r.token}`);
+      setLinkKind("device");
       setCopied(false);
       await load();
     } catch {
@@ -68,6 +79,7 @@ export function AdminDeviceLinksCard() {
       const r = await adminRotateReleaseLink();
       const origin = typeof window !== "undefined" ? window.location.origin : "";
       setLink(`${origin}/admin?dt=${r.token}`);
+      setLinkKind("release");
       setCopied(false);
       await load();
     } catch {
@@ -87,6 +99,46 @@ export function AdminDeviceLinksCard() {
     }
   }
 
+  async function revoke(row: Row) {
+    if (
+      !window.confirm(
+        `Gerätelink „${row.label}“ wirklich widerrufen? Er kann danach nicht mehr zum Login genutzt werden.`,
+      )
+    ) {
+      return;
+    }
+    setRowBusy(row.id);
+    setError(null);
+    try {
+      await adminRevokeDeviceToken({ data: { id: row.id } });
+      await load();
+    } catch {
+      setError("Gerätelink konnte nicht widerrufen werden.");
+    } finally {
+      setRowBusy(null);
+    }
+  }
+
+  async function remove(row: Row) {
+    if (
+      !window.confirm(
+        `Gerätelink „${row.label}“ endgültig löschen? Diese Aktion kann nicht rückgängig gemacht werden.`,
+      )
+    ) {
+      return;
+    }
+    setRowBusy(row.id);
+    setError(null);
+    try {
+      await adminDeleteDeviceToken({ data: { id: row.id } });
+      await load();
+    } catch {
+      setError("Gerätelink konnte nicht gelöscht werden.");
+    } finally {
+      setRowBusy(null);
+    }
+  }
+
   return (
     <section className="space-y-4 border border-border p-5">
       <div className="flex items-center gap-2">
@@ -94,9 +146,10 @@ export function AdminDeviceLinksCard() {
         <h3 className="text-lg font-medium">Gerätelinks (Dauer-Login)</h3>
       </div>
       <p className="text-sm text-muted-foreground">
-        Persönliche Gerätelinks und ein gesonderter <strong>Release-Link</strong>. Nach jedem
-        erfolgreichen Production-Deploy wird der Release-Link neu erzeugt, der vorherige gelöscht.
-        Öffnen von <code className="text-xs">/admin?dt=…</code> meldet dich direkt an.
+        Persönliche Gerätelinks und ein gesonderter <strong>Release-Link</strong>. Neue persönliche
+        Links sind standardmäßig 30 Tage gültig. Nach jedem erfolgreichen Production-Deploy wird der
+        Release-Link neu erzeugt, der vorherige gelöscht. Öffnen von{" "}
+        <code className="text-xs">/admin?dt=…</code> meldet dich direkt an.
       </p>
 
       <div className="flex flex-wrap items-end gap-3">
@@ -115,10 +168,10 @@ export function AdminDeviceLinksCard() {
             onChange={(e) => setDays(Number(e.target.value))}
             className="mt-1 block border border-border bg-background px-3 py-2 text-sm text-foreground"
           >
-            <option value={0}>Unbegrenzt</option>
-            <option value={30}>30 Tage</option>
+            <option value={30}>30 Tage · empfohlen</option>
             <option value={90}>90 Tage</option>
             <option value={365}>1 Jahr</option>
+            <option value={0}>Unbegrenzt · nicht empfohlen</option>
           </select>
         </label>
         <button
@@ -143,7 +196,9 @@ export function AdminDeviceLinksCard() {
       {link && (
         <div className="space-y-2 border border-primary/40 p-3">
           <p className="text-xs text-muted-foreground">
-            Einmalig sichtbar — jetzt öffnen. Alter Release-Link ist ungültig.
+            {linkKind === "release"
+              ? "Einmalig sichtbar. Der vorherige Release-Link ist jetzt ungültig."
+              : "Einmalig sichtbar. Speichere den Link nur auf einem vertrauenswürdigen Gerät."}
           </p>
           <code className="block break-all text-xs text-foreground">{link}</code>
           <button
@@ -181,21 +236,17 @@ export function AdminDeviceLinksCard() {
               <div className="flex gap-2">
                 {!r.revoked && (
                   <button
-                    onClick={async () => {
-                      await adminRevokeDeviceToken({ data: { id: r.id } });
-                      await load();
-                    }}
-                    className="inline-flex items-center gap-1 border border-border px-2 py-1 text-xs"
+                    onClick={() => void revoke(r)}
+                    disabled={rowBusy === r.id}
+                    className="inline-flex items-center gap-1 border border-border px-2 py-1 text-xs disabled:opacity-50"
                   >
                     <Ban size={13} /> Widerrufen
                   </button>
                 )}
                 <button
-                  onClick={async () => {
-                    await adminDeleteDeviceToken({ data: { id: r.id } });
-                    await load();
-                  }}
-                  className="inline-flex items-center gap-1 border border-destructive/40 px-2 py-1 text-xs text-destructive"
+                  onClick={() => void remove(r)}
+                  disabled={rowBusy === r.id}
+                  className="inline-flex items-center gap-1 border border-destructive/40 px-2 py-1 text-xs text-destructive disabled:opacity-50"
                 >
                   <Trash2 size={13} /> Löschen
                 </button>
