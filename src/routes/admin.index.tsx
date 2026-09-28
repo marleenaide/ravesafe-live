@@ -534,11 +534,13 @@ function AdminPage() {
         <AdminStandardDashboard onSelect={selectTab} onOpenPro={() => switchViewMode("pro")} />
       ) : null}
 
-      {viewMode === "pro" ? (
-        <nav
-          className="relative z-40 overflow-visible border border-border bg-background/95 backdrop-blur-md"
-          aria-label="Admin-Hauptnavigation"
-        >
+      <nav
+        className={
+          "relative z-40 overflow-visible border border-border bg-background/95 backdrop-blur-md " +
+          (viewMode === "pro" ? "" : "hidden")
+        }
+        aria-label="Admin-Hauptnavigation"
+      >
         <div className="grid gap-2 p-3 sm:grid-cols-4">
           {(
             [
@@ -654,8 +656,7 @@ function AdminPage() {
             </div>
           </details>
         </div>
-        </nav>
-      ) : null}
+      </nav>
 
       <section className="space-y-4">
         <div className="flex items-start gap-3 border-b border-border pb-3">
