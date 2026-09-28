@@ -113,7 +113,8 @@ export const copilotHistory = createServerFn({ method: "POST" })
     if (data.status === "active") q = q.eq("reverted", false);
     if (data.status === "reverted") q = q.eq("reverted", true);
 
-    const { data: rows } = await q;
+    const { data: rows, error } = await q;
+    if (error) throw new Error("Änderungsverlauf konnte nicht geladen werden.");
     let out = (rows ?? []) as LogRow[];
     if (data.search?.trim()) {
       const needle = data.search.trim().toLowerCase();
