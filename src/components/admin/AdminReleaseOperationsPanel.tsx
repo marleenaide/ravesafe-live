@@ -62,10 +62,7 @@ export function AdminReleaseOperationsPanel() {
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             <Metric label="Deployments" value={nf(data.deployments.length)} />
             <Metric label="Rollback-Punkte" value={nf(data.rollbackCandidates.length)} />
-            <Metric
-              label="Runtime-Fehler"
-              value={data.runtime ? nf(data.runtime.errors) : "—"}
-            />
+            <Metric label="Runtime-Fehler" value={data.runtime ? nf(data.runtime.errors) : "—"} />
             <Metric
               label="AI Tokens · Logfenster"
               value={data.runtime ? nf(data.runtime.totalTokens) : "—"}
@@ -78,7 +75,11 @@ export function AdminReleaseOperationsPanel() {
               <Metric label="AI Provider-Fehler" value={nf(data.runtime.aiFailures)} />
               <Metric
                 label="Ø AI-Latenz"
-                value={data.runtime.avgAiLatencyMs == null ? "—" : `${nf(data.runtime.avgAiLatencyMs)} ms`}
+                value={
+                  data.runtime.avgAiLatencyMs == null
+                    ? "—"
+                    : `${nf(data.runtime.avgAiLatencyMs)} ms`
+                }
               />
             </div>
           ) : null}
