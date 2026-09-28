@@ -4,6 +4,7 @@ import { GENERAL_AFTERCARE, SUBSTANCE_AFTERCARE } from "@/lib/aftercare";
 import { SUBSTANCES } from "@/lib/substances";
 import { DetailGate } from "@/components/DetailGate";
 import { DetailLevelSwitch } from "@/components/DetailLevelSwitch";
+import { useSiteText } from "@/lib/useSiteText";
 
 export const Route = createFileRoute("/aftercare")({
   component: AftercarePage,
@@ -21,6 +22,9 @@ export const Route = createFileRoute("/aftercare")({
     links: [{ rel: "canonical", href: "https://ravesafe.app/aftercare" }],
   }),
 });
+
+const FALLBACK_LEAD =
+  "Der Tag danach ist die wichtigste Safer-Use-Phase und bekommt am wenigsten Aufmerksamkeit. Vier Dinge zählen — Wasser, Essen, Schlaf, Stimmung.";
 
 const RECOVERY_CARDS = [
   {
@@ -62,12 +66,10 @@ const RECOVERY_CARDS = [
 ];
 
 function AftercarePage() {
+  const lead = useSiteText("aftercare_lead", FALLBACK_LEAD);
   return (
     <div className="mx-auto max-w-4xl px-4 py-6 space-y-8">
-      <Link
-        to="/"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-      >
+      <Link to="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="h-4 w-4" /> zur Startseite
       </Link>
       <div className="flex items-start justify-between gap-3 flex-wrap">
@@ -76,10 +78,7 @@ function AftercarePage() {
             <Heart className="h-5 w-5 text-secondary" />
             <h1 className="text-2xl font-bold">Aftercare & Comedown</h1>
           </div>
-          <p className="mt-2 text-sm text-muted-foreground max-w-prose">
-            Der Tag danach ist die wichtigste Safer-Use-Phase und bekommt am wenigsten
-            Aufmerksamkeit. Vier Dinge zählen — Wasser, Essen, Schlaf, Stimmung.
-          </p>
+          <p className="mt-2 text-sm text-muted-foreground max-w-prose">{lead}</p>
         </div>
         <DetailLevelSwitch size="sm" />
       </div>
@@ -124,9 +123,7 @@ function AftercarePage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xs uppercase tracking-wider text-muted-foreground">
-          Substanz-spezifisch
-        </h2>
+        <h2 className="text-xs uppercase tracking-wider text-muted-foreground">Substanz-spezifisch</h2>
         <div className="space-y-4">
           {Object.entries(SUBSTANCE_AFTERCARE).map(([id, topics]) => {
             const sub = SUBSTANCES.find((s) => s.id === id);
