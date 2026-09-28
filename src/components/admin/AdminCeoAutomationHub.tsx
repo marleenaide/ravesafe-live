@@ -27,8 +27,7 @@ const RECIPES: CeoAutomationRecipe[] = [
     description: "Systemlage, Marleen, deaktivierte Funktionen und offene Hinweise prüfen lassen.",
     action: "Tagescheck starten",
     preset: "repair",
-    task:
-      "Prüfe den aktuellen RaveSafe-Zustand. Priorisiere harte Fehler, Marleen-Verfügbarkeit, deaktivierte Besucherfunktionen und auffällige Änderungen. Ändere noch nichts, sondern liefere einen klaren Plan.",
+    task: "Prüfe den aktuellen RaveSafe-Zustand. Priorisiere harte Fehler, Marleen-Verfügbarkeit, deaktivierte Besucherfunktionen und auffällige Änderungen. Ändere noch nichts, sondern liefere einen klaren Plan.",
     icon: ShieldCheck,
   },
   {
@@ -46,8 +45,7 @@ const RECIPES: CeoAutomationRecipe[] = [
     description: "Aktuellen Release und Risiken vor der nächsten Veröffentlichung zusammenfassen.",
     action: "Release-Check",
     preset: "repair",
-    task:
-      "Prüfe die Release-Bereitschaft. Berücksichtige Systemstatus, letzte Änderungen, Datenbank, Marleen und offene Warnungen. Keine Veröffentlichung und keine Änderung ohne meine Freigabe.",
+    task: "Prüfe die Release-Bereitschaft. Berücksichtige Systemstatus, letzte Änderungen, Datenbank, Marleen und offene Warnungen. Keine Veröffentlichung und keine Änderung ohne meine Freigabe.",
     icon: Rocket,
   },
   {
@@ -56,8 +54,7 @@ const RECIPES: CeoAutomationRecipe[] = [
     description: "Öffentliche KI auf Verfügbarkeit, Konfiguration und sinnvolle Fallbacks prüfen.",
     action: "Marleen prüfen",
     preset: "marleen",
-    task:
-      "Prüfe Marleens aktuelle Konfiguration und Verfügbarkeit. Zeige nur notwendige Änderungen und lasse Sicherheitsregeln unverändert.",
+    task: "Prüfe Marleens aktuelle Konfiguration und Verfügbarkeit. Zeige nur notwendige Änderungen und lasse Sicherheitsregeln unverändert.",
     icon: Bot,
   },
   {
@@ -86,7 +83,10 @@ export function AdminCeoAutomationHub({
   onRun: (preset: GuidedPresetId, task: string) => void;
 }) {
   return (
-    <section className="space-y-3 border border-primary/25 bg-primary/5 p-4" aria-labelledby="ceo-automation-title">
+    <section
+      className="space-y-3 border border-primary/25 bg-primary/5 p-4"
+      aria-labelledby="ceo-automation-title"
+    >
       <div className="flex items-start gap-3">
         <Activity className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
         <div>
@@ -95,7 +95,8 @@ export function AdminCeoAutomationHub({
             Auftrag statt Werkzeug
           </h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            Wähle das Ziel. RaveSafe erstellt zuerst einen Plan; Änderungen bleiben an die bestehenden Risiko- und Freigaberegeln gebunden.
+            Wähle das Ziel. RaveSafe erstellt zuerst einen Plan; Änderungen bleiben an die
+            bestehenden Risiko- und Freigaberegeln gebunden.
           </p>
         </div>
       </div>
