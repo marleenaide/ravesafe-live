@@ -217,22 +217,10 @@ export function AdminCeoControlCenter({
     }
 
     return items;
-  }, [
-    analytics,
-    loadedOnce,
-    newSubmissions,
-    providerCount,
-    snapshot.ai,
-    snapshot.system,
-    variant,
-  ]);
+  }, [analytics, loadedOnce, newSubmissions, providerCount, snapshot.ai, snapshot.system, variant]);
 
   const systemTone: Tone =
-    !loadedOnce || !snapshot.system
-      ? "neutral"
-      : snapshot.system.database === "ok"
-        ? "ok"
-        : "bad";
+    !loadedOnce || !snapshot.system ? "neutral" : snapshot.system.database === "ok" ? "ok" : "bad";
   const aiTone: Tone =
     !loadedOnce || !snapshot.ai
       ? "neutral"
@@ -336,7 +324,9 @@ export function AdminCeoControlCenter({
           </p>
         ) : (
           <div className="mt-2 grid gap-2">
-            {(attention.length ? attention : [{ tone: "neutral" as Tone, text: "Status wird geladen …" }])
+            {(attention.length
+              ? attention
+              : [{ tone: "neutral" as Tone, text: "Status wird geladen …" }])
               .slice(0, variant === "compact" ? 3 : 6)
               .map((item, index) => (
                 <div
@@ -391,7 +381,9 @@ export function AdminCeoControlCenter({
               <div className="border border-border/60 p-2">
                 <dt className="text-muted-foreground">Release-Metadaten</dt>
                 <dd className="mt-1 text-muted-foreground">
-                  {snapshot.system?.deploymentUrl ?? snapshot.system?.productionUrl ?? "lokal / nicht verfügbar"}
+                  {snapshot.system?.deploymentUrl ??
+                    snapshot.system?.productionUrl ??
+                    "lokal / nicht verfügbar"}
                 </dd>
               </div>
             </dl>
@@ -418,9 +410,18 @@ export function AdminCeoControlCenter({
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               <Metric label="Besuche" value={analytics ? nf(analytics.totals.visits) : "—"} />
               <Metric label="Seitenaufrufe" value={analytics ? nf(analytics.totals.views) : "—"} />
-              <Metric label="Marleen-Chats" value={analytics ? nf(analytics.features.marleen_chat) : "—"} />
-              <Metric label="Mix-Checks" value={analytics ? nf(analytics.features.mix_check) : "—"} />
-              <Metric label="Akut-Coach" value={analytics ? nf(analytics.features.akut_coach) : "—"} />
+              <Metric
+                label="Marleen-Chats"
+                value={analytics ? nf(analytics.features.marleen_chat) : "—"}
+              />
+              <Metric
+                label="Mix-Checks"
+                value={analytics ? nf(analytics.features.mix_check) : "—"}
+              />
+              <Metric
+                label="Akut-Coach"
+                value={analytics ? nf(analytics.features.akut_coach) : "—"}
+              />
               <Metric
                 label="PWA installiert"
                 value={analytics ? nf(analytics.features.pwa_installed) : "—"}
