@@ -302,7 +302,9 @@ function AdminPage() {
   const [standardWorkflowPreset, setStandardWorkflowPreset] =
     useState<GuidedPresetId>("text");
 
-  const active = ALL_TABS.find((t) => t.id === tab) ?? ALL_TABS[0]!;
+  const effectiveTab =
+    viewMode === "standard" && !STANDARD_ALLOWED_TABS.has(tab) ? "copilot" : tab;
+  const active = ALL_TABS.find((t) => t.id === effectiveTab) ?? ALL_TABS[0]!;
   const ActiveIcon = active.icon;
 
   const visibleGroups = useMemo(() => {
@@ -689,8 +691,8 @@ function AdminPage() {
           </div>
         </div>
 
-        {tab === "pages" && <AdminPagesTab />}
-        {tab === "copilot" &&
+        {effectiveTab === "pages" && <AdminPagesTab />}
+        {effectiveTab === "copilot" &&
           (viewMode === "standard" ? (
             <AdminGuidedWorkflow
               key={standardWorkflowPreset}
@@ -701,20 +703,20 @@ function AdminPage() {
           ) : (
             <AdminCopilotTab />
           ))}
-        {tab === "autofix" && <AdminAutoFixAgentTab />}
-        {tab === "info" && <AdminSiteContentTab />}
-        {tab === "ai" && <AdminAiTab />}
-        {tab === "quality" && <AdminQualityTab />}
-        {tab === "keys" && <AdminKeysTab />}
-        {tab === "sessions" && <AdminSessionsTab />}
-        {tab === "stats" && <AdminStatsTab />}
-        {tab === "texts" && <AdminTextsTab />}
-        {tab === "substances" && <AdminSubstancesTab />}
-        {tab === "mix" && <AdminMixTab />}
-        {tab === "posts" && <Dashboard onLogout={() => setAuthState("out")} />}
-        {tab === "submissions" && <AdminSubmissionsTab />}
-        {tab === "users" && <AdminUsersTab />}
-        {tab === "dev" && <AdminDevTab />}
+        {effectiveTab === "autofix" && <AdminAutoFixAgentTab />}
+        {effectiveTab === "info" && <AdminSiteContentTab />}
+        {effectiveTab === "ai" && <AdminAiTab />}
+        {effectiveTab === "quality" && <AdminQualityTab />}
+        {effectiveTab === "keys" && <AdminKeysTab />}
+        {effectiveTab === "sessions" && <AdminSessionsTab />}
+        {effectiveTab === "stats" && <AdminStatsTab />}
+        {effectiveTab === "texts" && <AdminTextsTab />}
+        {effectiveTab === "substances" && <AdminSubstancesTab />}
+        {effectiveTab === "mix" && <AdminMixTab />}
+        {effectiveTab === "posts" && <Dashboard onLogout={() => setAuthState("out")} />}
+        {effectiveTab === "submissions" && <AdminSubmissionsTab />}
+        {effectiveTab === "users" && <AdminUsersTab />}
+        {effectiveTab === "dev" && <AdminDevTab />}
       </section>
     </div>
   );
