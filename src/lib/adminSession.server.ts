@@ -72,7 +72,6 @@ export async function requireAdminSession() {
   if (!(await isAdminRequest())) throw new Error("Nicht autorisiert.");
 }
 
-
 export async function getAdminRole(): Promise<AdminRole> {
   const session = await getAdminSession();
   return normalizeAdminRole(session.data.role);
