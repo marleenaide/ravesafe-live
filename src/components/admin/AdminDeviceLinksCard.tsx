@@ -100,7 +100,11 @@ export function AdminDeviceLinksCard() {
   }
 
   async function revoke(row: Row) {
-    if (!window.confirm(`Gerätelink „${row.label}“ wirklich widerrufen? Er kann danach nicht mehr zum Login genutzt werden.`)) {
+    if (
+      !window.confirm(
+        `Gerätelink „${row.label}“ wirklich widerrufen? Er kann danach nicht mehr zum Login genutzt werden.`,
+      )
+    ) {
       return;
     }
     setRowBusy(row.id);
@@ -116,7 +120,11 @@ export function AdminDeviceLinksCard() {
   }
 
   async function remove(row: Row) {
-    if (!window.confirm(`Gerätelink „${row.label}“ endgültig löschen? Diese Aktion kann nicht rückgängig gemacht werden.`)) {
+    if (
+      !window.confirm(
+        `Gerätelink „${row.label}“ endgültig löschen? Diese Aktion kann nicht rückgängig gemacht werden.`,
+      )
+    ) {
       return;
     }
     setRowBusy(row.id);
@@ -139,8 +147,8 @@ export function AdminDeviceLinksCard() {
       </div>
       <p className="text-sm text-muted-foreground">
         Persönliche Gerätelinks und ein gesonderter <strong>Release-Link</strong>. Neue persönliche
-        Links sind standardmäßig 30 Tage gültig. Nach jedem erfolgreichen Production-Deploy wird
-        der Release-Link neu erzeugt, der vorherige gelöscht. Öffnen von{" "}
+        Links sind standardmäßig 30 Tage gültig. Nach jedem erfolgreichen Production-Deploy wird der
+        Release-Link neu erzeugt, der vorherige gelöscht. Öffnen von{" "}
         <code className="text-xs">/admin?dt=…</code> meldet dich direkt an.
       </p>
 
