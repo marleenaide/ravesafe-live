@@ -11,7 +11,7 @@ export const adminCreateDeviceToken = createServerFn({ method: "POST" })
     z
       .object({
         label: z.string().trim().min(1).max(80).default("Admin-Tablet"),
-        days: z.number().int().min(1).max(365).default(30),
+        days: z.number().int().min(0).max(3650).default(30),
       })
       .parse(d ?? {}),
   )

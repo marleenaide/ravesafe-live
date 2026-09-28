@@ -16,6 +16,7 @@
  */
 import { useSyncExternalStore } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { ADMIN_TEXT_CATALOG } from "@/lib/adminTextCatalog";
 
 type TextMap = Record<string, string>;
 const CACHE_KEY = "rs_ui_texts_v1";
@@ -63,11 +64,13 @@ function rememberSeen(key: string, fallback: string) {
 
 /** Get every key that `t()` has been called with (key → default). */
 export function getSeenKeys(): TextMap {
-  if (typeof window === "undefined") return Object.fromEntries(seen);
+  const catalog = ADMIN_TEXT_CATALOG;
+  if (typeof window === "undefined") return { ...catalog, ...Object.fromEntries(seen) };
   try {
-    return JSON.parse(localStorage.getItem(SEEN_KEY) || "{}") as TextMap;
+    const stored = JSON.parse(localStorage.getItem(SEEN_KEY) || "{}") as TextMap;
+    return { ...catalog, ...stored, ...Object.fromEntries(seen) };
   } catch {
-    return Object.fromEntries(seen);
+    return { ...catalog, ...Object.fromEntries(seen) };
   }
 }
 

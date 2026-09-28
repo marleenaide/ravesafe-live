@@ -151,7 +151,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      // Selbst gehostete Schriften (latin-Subset) früh laden — keine Google-Fonts-Anfragen.
       {
         rel: "preload",
         href: "/fonts/manrope-latin-v20.woff2",
@@ -173,7 +172,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         type: "image/webp",
         imageSrcSet: `${logo64Webp} 1x, ${logo128Webp} 2x`,
       },
-
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
       { rel: "icon", type: "image/png", sizes: "64x64", href: "/favicon.png" },
@@ -233,7 +231,6 @@ function RootComponent() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isAdminRoute = pathname.startsWith("/admin");
 
-  // Harmlose ResizeObserver-Loop-Meldungen (Radix/UI) unterdrücken.
   useEffect(() => {
     const isRoLoop = (msg: unknown) =>
       typeof msg === "string" &&
@@ -249,7 +246,6 @@ function RootComponent() {
     return () => window.removeEventListener("error", onError, true);
   }, []);
 
-  // Boot: hydrate i18n + flag caches and refresh from server.
   useEffect(() => {
     initI18n();
     initSubstanceOverrides();
@@ -263,10 +259,8 @@ function RootComponent() {
     void refreshTheme();
   }, []);
 
-  // PWA install tracking
   useEffect(() => {
     if (typeof window === "undefined") return;
-    // Schon installiert (Standalone-Modus)?
     const isStandalone =
       window.matchMedia?.("(display-mode: standalone)").matches ||
       (window.navigator as { standalone?: boolean }).standalone === true;
@@ -290,7 +284,6 @@ function RootComponent() {
     };
   }, []);
 
-  // Page-view tracking.
   useEffect(() => {
     if (pathname) trackPageView(pathname);
   }, [pathname]);
@@ -299,16 +292,16 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <div className="flex min-h-screen flex-col">
         {!isAdminRoute && <OfflineSupport />}
-        <Nav />
-        <main className="flex-1 pb-bottomnav">
+        {!isAdminRoute && <Nav />}
+        <main className={isAdminRoute ? "flex-1" : "flex-1 pb-bottomnav"}>
           <PathFeatureGate pathname={pathname}>
             <Outlet />
           </PathFeatureGate>
         </main>
-        <Footer />
-        <EmergencyButton />
-        <AiAskButtonLazy />
-        <BottomNav />
+        {!isAdminRoute && <Footer />}
+        {!isAdminRoute && <EmergencyButton />}
+        {!isAdminRoute && <AiAskButtonLazy />}
+        {!isAdminRoute && <BottomNav />}
         {!isAdminRoute && <WelcomeOnboarding />}
         {!isAdminRoute && <SplashGreeting />}
         {!isAdminRoute && <SpotlightLazy />}
