@@ -423,7 +423,7 @@ function AdminPage() {
       </header>
 
       <nav
-        className="border border-border bg-background/95 backdrop-blur-md"
+        className="relative z-40 overflow-visible border border-border bg-background/95 backdrop-blur-md"
         aria-label="Admin-Hauptnavigation"
       >
         <div className="grid gap-2 p-3 sm:grid-cols-4">
@@ -462,12 +462,12 @@ function AdminPage() {
               </span>
             </button>
           ))}
-          <details className="border border-border">
+          <details className="relative border border-border">
             <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-3 text-sm font-semibold sm:min-h-20 sm:items-start sm:pt-4">
               Mehr
               <ChevronDown className="h-4 w-4 text-muted-foreground" />
             </summary>
-            <div className="border-t border-border p-2 sm:absolute sm:z-30 sm:w-64 sm:bg-background sm:shadow-xl">
+            <div className="border-t border-border p-2 sm:absolute sm:right-0 sm:top-full sm:z-50 sm:w-64 sm:bg-background sm:shadow-xl">
               <div className="grid gap-1">
                 {ALL_TABS.filter((t) => !["info", "ai", "copilot"].includes(t.id)).map((t) => {
                   const Icon = t.icon;
