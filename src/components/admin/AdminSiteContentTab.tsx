@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Save, RefreshCw, Trash2, Plus, FileText } from "lucide-react";
+import { Save, RefreshCw, Trash2, Plus, FileText, ExternalLink } from "lucide-react";
 import {
   adminListSiteContent,
   adminUpsertSiteContent,
@@ -8,27 +8,48 @@ import {
 
 type Row = { key: string; content: string; updated_at: string };
 
-/** Bekannte Content-Blöcke mit kurzer Erklärung — werden auch dann angezeigt,
- *  wenn sie in der DB noch nicht angelegt sind, damit Justin sie ohne Rätsel
- *  finden kann. */
-const KNOWN: { key: string; label: string; hint: string; placeholder: string }[] = [
+const KNOWN: {
+  key: string;
+  label: string;
+  hint: string;
+  placeholder: string;
+  href: string;
+}[] = [
   {
     key: "about_intro",
     label: "Über-mich-Text (Justin)",
     hint: "Der persönliche Einleitungstext auf /about. Markdown-light: **fett**, Absätze durch Leerzeile.",
     placeholder: "Ich habe selbst Erfahrungen mit über **84 psychoaktiven Substanzen** gemacht …",
+    href: "/about",
+  },
+  {
+    key: "about_lead",
+    label: "About-Untertitel",
+    hint: "Satz unter der Überschrift auf /about.",
+    placeholder:
+      "RaveSafe ist aus persönlicher Erfahrung entstanden — und aus dem Wunsch, dass andere möglichst sicher durch ihre eigene reisen.",
+    href: "/about",
+  },
+  {
+    key: "about_honesty",
+    label: "About-Warnkasten",
+    hint: "Der rote Kasten „Ehrlich bleiben“ auf /about.",
+    placeholder: "Auch wenn dieses Tool Risiken minimiert — Drogenkonsum bleibt nie risikofrei.",
+    href: "/about",
   },
   {
     key: "home_hero_lead",
     label: "Startseiten-Lead",
-    hint: "Optional: Untertitel auf der Startseite. Leer lassen = Default aus dem Code.",
-    placeholder: "Konsum protokollieren, Mischkonsum prüfen, Substanzen verstehen.",
+    hint: "Absatz unter dem Hero auf der Startseite. Leer lassen = Default aus dem Code.",
+    placeholder: "Safer-Use-Wissen, akute Hilfe und Substanzprofile an einem Ort.",
+    href: "/",
   },
   {
     key: "ai_info",
     label: "KI-Info-Hinweis",
     hint: "Erklärtext über Marleen / KI-Chat. Wird im Chat-Panel angezeigt.",
     placeholder: "Marleen ist eine KI-Begleiterin … kein Ersatz für medizinische Hilfe.",
+    href: "/chat",
   },
 ];
 
@@ -54,9 +75,11 @@ export function AdminSiteContentTab() {
     void load();
   }, []);
 
-  // Merge: bekannte Keys + bereits gespeicherte Keys
   const merged = useMemo(() => {
-    const map = new Map<string, Row & { hint?: string; label?: string; placeholder?: string }>();
+    const map = new Map<
+      string,
+      Row & { hint?: string; label?: string; placeholder?: string; href?: string }
+    >();
     for (const k of KNOWN) {
       map.set(k.key, {
         key: k.key,
@@ -65,6 +88,7 @@ export function AdminSiteContentTab() {
         hint: k.hint,
         label: k.label,
         placeholder: k.placeholder,
+        href: k.href,
       });
     }
     for (const r of rows) {
@@ -74,6 +98,7 @@ export function AdminSiteContentTab() {
         hint: known?.hint,
         label: known?.label,
         placeholder: known?.placeholder,
+        href: known?.href,
       });
     }
     return [...map.values()].sort((a, b) => a.key.localeCompare(b.key));
@@ -98,11 +123,8 @@ export function AdminSiteContentTab() {
     <div className="space-y-3">
       <div className="rounded-2xl glass p-4 space-y-2">
         <p className="text-sm">
-          <strong>Info-Texte direkt bearbeiten.</strong> Hier wird der lange Fließtext der Seiten
-          gepflegt — z. B. Justins Über-mich-Text oder andere Editorial-Blöcke.
-        </p>
-        <p className="text-xs text-muted-foreground">
-          Speichern wirkt sofort live. Leer lassen = es greift der im Code hinterlegte Default.
+          <strong>Info-Texte direkt bearbeiten.</strong> Lange Fließtexte der Seiten — Speichern
+          wirkt sofort live, Reset holt den Default zurück.
         </p>
         <div className="flex flex-wrap gap-2">
           <button
@@ -158,6 +180,7 @@ function ContentRow({
     hint?: string;
     label?: string;
     placeholder?: string;
+    href?: string;
   };
   reload: () => Promise<void>;
 }) {
@@ -217,6 +240,16 @@ function ContentRow({
           {row.hint && <p className="text-xs text-muted-foreground mt-1">{row.hint}</p>}
         </div>
         <div className="flex items-center gap-1 shrink-0">
+          {row.href && (
+            <a
+              href={row.href}
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-full px-3 py-1.5 text-xs glass inline-flex items-center gap-1"
+            >
+              <ExternalLink className="h-3.5 w-3.5" /> Ansehen
+            </a>
+          )}
           {!editing && (
             <button
               onClick={() => {
