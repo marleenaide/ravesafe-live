@@ -1,6 +1,7 @@
 import { BarChart3, FileText, Inbox, Sparkles, Stethoscope, type LucideIcon } from "lucide-react";
 import { AdminLastChangeBar } from "@/components/admin/AdminLastChangeBar";
 import { AdminCeoControlCenter } from "@/components/admin/AdminCeoControlCenter";
+import { AdminCeoAutomationHub } from "@/components/admin/AdminCeoAutomationHub";
 import type { GuidedPresetId } from "@/components/admin/AdminGuidedWorkflow";
 
 type StandardTarget = "submissions" | "stats" | "posts" | "sessions";
@@ -64,7 +65,7 @@ export function AdminStandardDashboard({
   onOpenPro,
 }: {
   onSelect: (target: StandardTarget) => void;
-  onWorkflow: (preset: GuidedPresetId) => void;
+  onWorkflow: (preset: GuidedPresetId, task?: string) => void;
   onOpenPro: () => void;
 }) {
   return (
@@ -77,6 +78,8 @@ export function AdminStandardDashboard({
           else onOpenPro();
         }}
       />
+
+      <AdminCeoAutomationHub onRun={(preset, task) => onWorkflow(preset, task)} />
 
       <div className="flex flex-wrap items-end justify-between gap-2 border-t border-border pt-4">
         <div>
