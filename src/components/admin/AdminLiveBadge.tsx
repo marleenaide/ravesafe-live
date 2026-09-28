@@ -30,13 +30,13 @@ export function AdminLiveBadge({ onShowSessions }: { onShowSessions?: () => void
   const online = (live ?? 0) > 0 || users > 0;
 
   return (
-    <div className="flex flex-col items-end gap-2 max-w-xl">
+    <div className="flex w-full max-w-xl flex-col items-stretch gap-2 sm:items-end">
       <AdminHubRelabel />
       <AdminGuideStrip />
       <button
         type="button"
         onClick={onShowSessions}
-        className="inline-flex items-center gap-2 border border-border px-3 py-2 text-xs transition-colors hover:border-primary/50"
+        className="inline-flex min-h-10 items-center justify-center gap-2 border border-border px-3 py-2 text-xs transition-colors hover:border-primary/50"
         title="Gerade online anzeigen"
       >
         <span

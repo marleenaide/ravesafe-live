@@ -51,13 +51,14 @@ export function AdminLastChangeBar() {
     <div className="flex flex-wrap items-center gap-2 border border-border px-3 py-2 text-xs">
       <span className="text-muted-foreground">Letzte KI-Änderung:</span>
       <span className="font-medium">{label}</span>
+      <span className="text-muted-foreground">Danach: Seite neu laden und prüfen.</span>
       <a href={path} target="_blank" rel="noreferrer" className="underline">
         Seite prüfen
       </a>
       <a href="https://ravesafe-live.vercel.app" target="_blank" rel="noreferrer" className="underline">
         Preview
       </a>
-      <button type="button" onClick={() => void undo()} disabled={busy} className="min-h-8 border border-border px-2 font-semibold disabled:opacity-50">
+      <button type="button" onClick={() => void undo()} disabled={busy} className="min-h-10 border border-border px-2 font-semibold disabled:opacity-50">
         {busy ? "…" : "Rückgängig"}
       </button>
     </div>

@@ -13,7 +13,7 @@ export const FORBIDDEN_ZONE = [
 ];
 
 export const COPILOT_ANSWER_SHAPE =
-  "1 Verstanden: …\n2 Ändern würde ich: …\n3 Du musst: nichts / bestätigen / selbst im Studio.";
+  "1 Verstanden: …\n2 Vorschlag: Feld, vorher → nachher, Wirkung auf Live\n3 Du musst: nichts / bestätigen / selbst im Studio";
 
 export function checkPathForTarget(target: string): string {
   if (target.startsWith("content.") || target.includes("home")) return "/";
