@@ -411,10 +411,16 @@ function ChatPage() {
                 <span className="inline-flex items-center rounded-full border border-secondary/40 bg-secondary/10 text-secondary px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider">
                   KI-Begleiterin
                 </span>
+                <span className="inline-flex items-center rounded-full border border-primary/30 bg-primary/5 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary">
+                  Marleen 2.0
+                </span>
               </div>
               <p className="text-sm text-muted-foreground mt-1">
                 Frag mich was — zu Substanzen, Mischkonsum, Safer Use. Ruhig, evidenzbasiert, ohne
                 Drama.
+                <span className="block text-[11px] mt-1">
+                  Situationsabhängig · kuratiertes RaveSafe-Wissen · Safety-Preflight.
+                </span>
                 {persist
                   ? " Der Verlauf wird nur in deinem Browser gespeichert."
                   : " Der Verlauf wird nicht gespeichert."}
