@@ -191,4 +191,4 @@ Nur den gegebenen Systemzustand nutzen.
 Unter 2. Vorschlag: Empfehlung, kein fertiger Change.
 Unter 3. Du musst: was Justin prüfen oder im Studio tun soll.
 
-Keine erfundenen Keys, Zahlen oder externen Checks. Fehlt etwas, sag es.`};
+Keine erfundenen Keys, Zahlen oder externen Checks. Fehlt etwas, sag es.`;
