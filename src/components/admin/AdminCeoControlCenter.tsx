@@ -133,15 +133,16 @@ export function AdminCeoControlCenter({
 
   const load = useCallback(async () => {
     setLoading(true);
-    const [identity, system, ai, analytics, submissions, featureFlags, history] = await Promise.all([
-      safe(adminWhoami()),
-      safe(adminGetSystemSnapshot()),
-      safe(adminGetAiSettings()),
-      safe(adminGetAnalytics({ data: { period: "7d", includeInternal: false } })),
-      safe(adminListSubmissions()),
-      safe(adminListFeatureFlags()),
-      safe(copilotHistory({ data: { days: 7, status: "all", limit: 80 } })),
-    ]);
+    const [identity, system, ai, analytics, submissions, featureFlags, history] =
+      await Promise.all([
+        safe(adminWhoami()),
+        safe(adminGetSystemSnapshot()),
+        safe(adminGetAiSettings()),
+        safe(adminGetAnalytics({ data: { period: "7d", includeInternal: false } })),
+        safe(adminListSubmissions()),
+        safe(adminListFeatureFlags()),
+        safe(copilotHistory({ data: { days: 7, status: "all", limit: 80 } })),
+      ]);
 
     setSnapshot({
       system,
@@ -491,10 +492,7 @@ export function AdminCeoControlCenter({
                 label="Verwaltet"
                 value={snapshot.featureFlags ? nf(snapshot.featureFlags.length) : "—"}
               />
-              <Metric
-                label="Aktiv"
-                value={snapshot.featureFlags ? nf(enabledFlagCount) : "—"}
-              />
+              <Metric label="Aktiv" value={snapshot.featureFlags ? nf(enabledFlagCount) : "—"} />
               <Metric
                 label="Deaktiviert"
                 value={snapshot.featureFlags ? nf(disabledFlags.length) : "—"}
@@ -504,7 +502,9 @@ export function AdminCeoControlCenter({
               {!snapshot.featureFlags ? (
                 <p className="text-muted-foreground">Feature-Status nicht verfügbar.</p>
               ) : disabledFlags.length === 0 ? (
-                <p className="text-muted-foreground">Alle verwalteten Funktionen sind freigeschaltet.</p>
+                <p className="text-muted-foreground">
+                  Alle verwalteten Funktionen sind freigeschaltet.
+                </p>
               ) : (
                 <div className="grid gap-2 sm:grid-cols-2">
                   {disabledFlags.slice(0, 8).map((flag) => (
@@ -544,9 +544,13 @@ export function AdminCeoControlCenter({
             </div>
             <div className="border border-border/70">
               {!snapshot.history ? (
-                <p className="p-3 text-xs text-muted-foreground">Änderungsverlauf nicht verfügbar.</p>
+                <p className="p-3 text-xs text-muted-foreground">
+                  Änderungsverlauf nicht verfügbar.
+                </p>
               ) : snapshot.history.length === 0 ? (
-                <p className="p-3 text-xs text-muted-foreground">Keine Änderungen in den letzten 7 Tagen.</p>
+                <p className="p-3 text-xs text-muted-foreground">
+                  Keine Änderungen in den letzten 7 Tagen.
+                </p>
               ) : (
                 <div className="divide-y divide-border/70">
                   {snapshot.history.slice(0, 8).map((item) => (
@@ -559,7 +563,11 @@ export function AdminCeoControlCenter({
                           })}
                         </span>
                         <span>
-                          {item.reverted ? "zurückgenommen" : item.risk ? `Risiko: ${item.risk}` : "aktiv"}
+                          {item.reverted
+                            ? "zurückgenommen"
+                            : item.risk
+                              ? `Risiko: ${item.risk}`
+                              : "aktiv"}
                         </span>
                       </div>
                       <p className="mt-1 font-semibold">{item.summary || item.target}</p>
