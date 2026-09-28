@@ -208,9 +208,7 @@ export const adminGetReleaseOperationsSnapshot = createServerFn({ method: "GET" 
         rollbackCandidates: [],
         runtime: null,
         note:
-          error instanceof Error
-            ? error.message
-            : "Vercel-Telemetrie konnte nicht geladen werden.",
+          error instanceof Error ? error.message : "Vercel-Telemetrie konnte nicht geladen werden.",
       };
     }
   },
