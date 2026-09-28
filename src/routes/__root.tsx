@@ -288,7 +288,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="flex min-h-screen flex-col">
+      <div className={isFestivalRoute ? "flex min-h-screen flex-col bg-[#090911]" : "flex min-h-screen flex-col"}>
         {!isAdminRoute && <OfflineSupport />}
         {showSiteChrome && <Nav />}
         <main className={showSiteChrome ? "flex-1 pb-bottomnav" : "flex-1"}>
