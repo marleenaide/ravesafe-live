@@ -89,8 +89,7 @@ function FestivalPage() {
         ))}
       </nav>
       <p className="text-xs text-slate-400">
-        Marleen benötigt eine Verbindung. Die Notruf-Taste öffnet die Telefonfunktion deines
-        Geräts.
+        Marleen benötigt eine Verbindung. Die Notruf-Taste öffnet die Telefonfunktion deines Geräts.
       </p>
     </main>
   );
