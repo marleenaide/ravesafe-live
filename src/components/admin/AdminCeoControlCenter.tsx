@@ -133,8 +133,8 @@ export function AdminCeoControlCenter({
 
   const load = useCallback(async () => {
     setLoading(true);
-    const [identity, system, ai, analytics, submissions, featureFlags, history] =
-      await Promise.all([
+    const [identity, system, ai, analytics, submissions, featureFlags, history] = await Promise.all(
+      [
         safe(adminWhoami()),
         safe(adminGetSystemSnapshot()),
         safe(adminGetAiSettings()),
@@ -142,7 +142,8 @@ export function AdminCeoControlCenter({
         safe(adminListSubmissions()),
         safe(adminListFeatureFlags()),
         safe(copilotHistory({ data: { days: 7, status: "all", limit: 80 } })),
-      ]);
+      ],
+    );
 
     setSnapshot({
       system,
