@@ -1,6 +1,6 @@
 \set ON_ERROR_STOP on
 
-do $
+do $body$
 begin
   if (
     select admin_role
@@ -10,9 +10,9 @@ begin
     raise exception 'legacy admin did not fail closed to viewer';
   end if;
 end
-$;
+$body$;
 
-do $
+do $body$
 declare
   plan_id uuid;
 begin
