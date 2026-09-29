@@ -436,6 +436,15 @@ export async function executeTool(
   tool: ToolName,
   rawArgs: unknown,
 ): Promise<{ target: string; new_value: string }> {
+  const contentTools: ToolName[] = [
+    "set_ui_text",
+    "set_site_content",
+    "set_substance_override",
+    "set_interaction_override",
+  ];
+  await (await import("./adminSession.server")).requireAdminCapability(
+    contentTools.includes(tool) ? "content_write" : "ops_apply",
+  );
   const args = TOOL_SCHEMAS[tool].parse(rawArgs) as Record<string, never>;
   const now = new Date().toISOString();
 
@@ -450,6 +459,9 @@ export async function executeTool(
 
   if (tool === "set_feature_flag") {
     const { key, enabled } = args as unknown as { key: string; enabled: boolean };
+    if (!enabled && /notfall|akut|emergency/i.test(key)) {
+      throw new Error("Notfall-/Akutpfade dürfen nicht deaktiviert werden.");
+    }
     const { data: existing } = await supabaseAdmin
       .from("feature_flags")
       .select("key")
@@ -568,6 +580,10 @@ export async function revertChange(row: {
   target: string;
   old_value: string | null;
 }): Promise<void> {
+  const contentTarget = /^(?:text|content|substanz|mix)\./.test(row.target);
+  await (await import("./adminSession.server")).requireAdminCapability(
+    contentTarget ? "content_write" : "ops_apply",
+  );
   const [kind, ...rest] = row.target.split(".");
   const id = rest.join(".");
   const old = row.old_value ?? "";
