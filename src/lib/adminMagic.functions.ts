@@ -35,7 +35,7 @@ export const adminMagicExchange = createServerFn({ method: "POST" })
     // 3. Admin-Rolle in der Datenbank verlangen.
     const { data: roleRow } = await supabaseAdmin
       .from("user_roles")
-      .select("role")
+      .select("role,admin_role")
       .eq("user_id", context.userId)
       .eq("role", "admin")
       .maybeSingle();
@@ -49,7 +49,7 @@ export const adminMagicExchange = createServerFn({ method: "POST" })
     await s.update({
       admin: true,
       loginAt: Date.now(),
-      role: "ceo",
+      role: (await import("./adminRoles")).normalizeAdminRole(roleRow.admin_role),
       userId: context.userId,
     });
     return { ok: true as const, email };
