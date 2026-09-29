@@ -8,7 +8,11 @@ export const ADMIN_ROLE_LABEL: Record<AdminRole, string> = {
 };
 
 export type AdminCapability =
-  "read" | "content_write" | "ops_apply" | "access_manage" | "release_manage";
+  | "read"
+  | "content_write"
+  | "ops_apply"
+  | "access_manage"
+  | "release_manage";
 
 const ROLE_CAPABILITIES: Record<AdminRole, readonly AdminCapability[]> = {
   ceo: ["read", "content_write", "ops_apply", "access_manage", "release_manage"],
@@ -17,12 +21,12 @@ const ROLE_CAPABILITIES: Record<AdminRole, readonly AdminCapability[]> = {
   viewer: ["read"],
 };
 
-export function adminRoleCan(role: AdminRole, capability: AdminCapability): boolean {
-  return ROLE_CAPABILITIES[role].includes(capability);
+export function normalizeAdminRole(value: unknown): AdminRole {
+  return value === "ceo" || value === "tech" || value === "editor" || value === "viewer"
+    ? value
+    : "viewer";
 }
 
-export function normalizeAdminRole(value: unknown): AdminRole {
-  return value === "tech" || value === "editor" || value === "viewer" || value === "ceo"
-    ? value
-    : "ceo";
+export function adminRoleCan(role: unknown, capability: AdminCapability): boolean {
+  return ROLE_CAPABILITIES[normalizeAdminRole(role)].includes(capability);
 }
