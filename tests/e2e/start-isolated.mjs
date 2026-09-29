@@ -180,14 +180,41 @@ const api = createServer(async (req, res) => {
     const rpc = target.slice(4);
     if (rpc === "admin_analytics") {
       send(res, 200, {
-        views: 0,
-        unique_sessions: 0,
-        events: 0,
-        routes: [],
+        from: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
+        to: now(),
+        totals: {
+          views: 0,
+          visitors: 0,
+          visits: 0,
+          bounces: 0,
+          avg_visit_seconds: 0,
+          returning_legacy: 0,
+          legacy_visitors: 0,
+          views_without_id: 0,
+        },
+        excluded: { internal: 0, bot: 0 },
+        daily: [],
+        sources: {},
         referrers: [],
-        devices: [],
+        pages: [],
+        substance_pages: [],
+        mix_pages: [],
+        entry_pages: [],
         countries: [],
-        event_types: [],
+        devices: {},
+        features: {
+          marleen_chat: 0,
+          marleen_chat_visitors: 0,
+          mix_check: 0,
+          akut_coach: 0,
+          voice_start: 0,
+          akut_page_views: 0,
+          chat_page_views: 0,
+          mix_page_views: 0,
+          pwa_installed: 0,
+          pwa_standalone_open: 0,
+          by_type: {},
+        },
       });
       return;
     }
