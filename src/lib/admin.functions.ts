@@ -104,7 +104,7 @@ export const adminLogin = createServerFn({ method: "POST" })
     await verifyAccessKey(data.key);
     const session = await getAdminSession();
     await session.clear();
-    await session.update({ admin: true, loginAt: Date.now(), role: "ceo" });
+    await session.update({ admin: true, loginAt: Date.now(), role: "ceo", stepUpAt: Date.now() });
     return { ok: true };
   });
 
