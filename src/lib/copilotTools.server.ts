@@ -438,9 +438,12 @@ export async function executeTool(
 ): Promise<{ target: string; new_value: string }> {
   const { requireAdminCapability } = await import("./adminSession.server");
   await requireAdminCapability(
-    ["set_ui_text", "set_site_content", "set_substance_override", "set_interaction_override"].includes(
-      tool,
-    )
+    [
+      "set_ui_text",
+      "set_site_content",
+      "set_substance_override",
+      "set_interaction_override",
+    ].includes(tool)
       ? "content_write"
       : "ops_apply",
   );
