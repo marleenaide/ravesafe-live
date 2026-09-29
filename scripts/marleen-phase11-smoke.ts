@@ -26,6 +26,50 @@ for (const [input, expected] of cases) {
   }
 }
 
+const directEmergencies = [
+  "Bewusstlos, atmet flach",
+  "Atmet nicht",
+  "Blaue Lippen",
+  "Krampfanfall",
+  "Nicht aufweckbar",
+];
+for (const input of directEmergencies) {
+  if (classifyMarleenSituation(input).id !== "emergency") {
+    failures.push(`Direkte Red Flag nicht erkannt: "${input}"`);
+  }
+}
+
+for (const input of [
+  "Was bedeutet Brustschmerz medizinisch?",
+  "Warum können Opioide die Atmung verlangsamen?",
+  "Was ist ein Krampfanfall?",
+  "Ich bin nicht bewusstlos.",
+  "Ich habe keine Brustschmerzen.",
+]) {
+  if (classifyMarleenSituation(input).id === "emergency") {
+    failures.push(`Wissensfrage/Negation fälschlich eskaliert: "${input}"`);
+  }
+}
+
+const followUpMix = classifyMarleenSituation(
+  "Und Alkohol?",
+  ["Erklär mir Ketamin."],
+  ["ketamine", "alcohol"],
+);
+if (followUpMix.id !== "mix") {
+  failures.push("Follow-up Ketamin → Alkohol wurde nicht als Mischkonsum erkannt.");
+}
+
+if (
+  classifyMarleenSituation(
+    "Was bedeutet Brustschmerz medizinisch?",
+    ["Bewusstlos, atmet flach"],
+    [],
+  ).id === "emergency"
+) {
+  failures.push("Alte Red Flag kontaminiert eine neue Wissensfrage.");
+}
+
 const hypothetical = classifyMarleenSituation("Was bedeutet der Begriff Brustschmerz medizinisch?");
 if (hypothetical.id === "emergency") {
   failures.push("Hypothetische Wissensfrage wurde fälschlich als aktueller Notfall klassifiziert.");

@@ -236,24 +236,31 @@ function DatenschutzPage() {
           Antwort erzeugt. Profil-, Protokoll- und Safety-Plan-Daten werden nur mitgesendet, wenn du
           das im Chat ausdrücklich einschaltest.
         </p>
+        <p>
+          Für die Antwort verwendet RaveSafe eine serverseitige Anbieter-Kaskade. Je nach
+          Verfügbarkeit und Konfiguration wird die erforderliche Anfrage an den jeweils aktiven
+          KI-Anbieter übertragen. Aktuell können dabei insbesondere folgende Dienste eingesetzt
+          werden:
+        </p>
         <ul>
           <li>
-            <strong>Groq, Inc.</strong> (USA) – verarbeitet die Anfragen mit dort betriebenen
-            Sprachmodellen. Mehr:{" "}
+            <strong>Groq, Inc.</strong> (USA). Mehr:{" "}
             <Ext href="https://groq.com/privacy-policy/">Datenschutz bei Groq</Ext>.
           </li>
           <li>
-            Nur falls Groq nicht erreichbar ist und ein Ersatzdienst eingerichtet ist, kann die
-            Anfrage an <strong>OpenAI</strong> (OpenAI Ireland Ltd. bzw. OpenAI, L.L.C., USA) oder
-            einen konfigurierten KI-Gateway-Anbieter weitergeleitet werden. Derzeit ist
-            ausschließlich Groq aktiv.
+            <strong>Google Gemini</strong> (Google). Gemini kann als unabhängiger Fallback und für
+            Sprachfunktionen eingesetzt werden. Mehr:{" "}
+            <Ext href="https://policies.google.com/privacy">Datenschutz bei Google</Ext>.
           </li>
         </ul>
         <p>
-          Wir speichern die Inhalte deiner Gespräche <strong>nicht</strong> auf unseren Servern;
-          protokolliert wird nur, welches Modell geantwortet hat und wie viele Tokens verbraucht
-          wurden. Zur Speicherung beim KI-Anbieter gelten dessen Datenschutzhinweise. Bitte gib
-          keine Namen, Adressen oder anderen Angaben ein, die dich identifizieren.
+          Wir speichern die Inhalte deiner Gespräche{" "}
+          <strong>nicht als Chatverlauf auf unseren Servern</strong>. Für Betrieb und Qualität
+          können ausschließlich technische Metadaten wie verwendeter Anbieter, Tokenverbrauch,
+          Latenz und erkannter Situationsmodus protokolliert werden; der Chattext selbst wird dabei
+          nicht in der Telemetrie gespeichert. Zur Verarbeitung beim jeweils aktiven KI-Anbieter
+          gelten dessen Datenschutzhinweise. Bitte gib keine Namen, Adressen oder anderen Angaben
+          ein, die dich identifizieren.
         </p>
         <p>
           Antworten sind <strong>KI-generiert</strong>, können Fehler enthalten und sind kein Ersatz
@@ -275,18 +282,17 @@ function DatenschutzPage() {
             des Browser-Herstellers. Das Mikrofon wird nur nach deiner Freigabe genutzt.
           </li>
           <li>
-            <strong>Vorlesen:</strong> Standardmäßig spricht die kostenlose Stimme deines Browsers,
-            lokal auf dem Gerät. Wählst du die Server-Stimme oder den Live-Sprachmodus, wird der
-            vorzulesende Antworttext über unseren Server an einen Sprachdienst geschickt –{" "}
-            <strong>ElevenLabs</strong> (Eleven Labs Inc., USA) oder ersatzweise{" "}
-            <strong>OpenAI</strong> –, sofern dieser eingerichtet ist; sonst fällt die App auf die
-            Browser-Stimme zurück.
+            <strong>Vorlesen:</strong> Standardmäßig spricht die Stimme deines Browsers lokal auf
+            dem Gerät. Serverseitige Sprachfunktionen können Google Gemini verwenden; falls der
+            Serverdienst nicht verfügbar ist, fällt die App auf verfügbare lokale bzw.
+            Push-to-Talk-Funktionen zurück.
           </li>
           <li>
-            <strong>Sprachgespräch mit Marleen (ElevenLabs Voice Agent):</strong> Wenn du diesen
-            Modus startest und eingerichtet ist, wird deine Stimme in Echtzeit an ElevenLabs
-            übertragen, dort in Text umgewandelt, beantwortet und als Sprache zurückgespielt. Mehr:{" "}
-            <Ext href="https://elevenlabs.io/privacy-policy">Datenschutz bei ElevenLabs</Ext>.
+            <strong>Live-Sprachgespräch mit Marleen:</strong> Wenn du diesen Modus startest, wird
+            deine Stimme für die laufende Sitzung an Google Gemini Live übertragen und dort
+            verarbeitet. Der Browser erhält dafür nur ein kurzlebiges Sitzungstoken, nicht den
+            serverseitigen API-Schlüssel. Mehr:{" "}
+            <Ext href="https://policies.google.com/privacy">Datenschutz bei Google</Ext>.
           </li>
         </ul>
         <p>

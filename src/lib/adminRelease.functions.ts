@@ -166,6 +166,7 @@ function runtimeSignals(raw: string): AdminRuntimeSignal {
 
 export const adminGetReleaseOperationsSnapshot = createServerFn({ method: "GET" }).handler(
   async (): Promise<AdminReleaseOperationsSnapshot> => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
     await requireAdminSession();
 
     const currentCommit = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) ?? null;

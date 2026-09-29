@@ -1,3 +1,4 @@
+import { ADMIN_ROLE_LABEL, type AdminRole } from "@/lib/adminRoles";
 import { useEffect, useState } from "react";
 import { Copy, Check, Smartphone, Trash2, Ban, Loader2, RefreshCw } from "lucide-react";
 import {
@@ -27,6 +28,8 @@ export function AdminDeviceLinksCard() {
   const [loading, setLoading] = useState(true);
   const [label, setLabel] = useState("Admin-Tablet");
   const [days, setDays] = useState(30);
+  const [role, setRole] = useState<AdminRole>("viewer");
+  const [linkRole, setLinkRole] = useState<AdminRole | null>(null);
   const [link, setLink] = useState<string | null>(null);
   const [linkKind, setLinkKind] = useState<"device" | "release" | null>(null);
   const [copied, setCopied] = useState(false);
@@ -59,10 +62,13 @@ export function AdminDeviceLinksCard() {
     setBusy(true);
     setError(null);
     try {
-      const r = await adminCreateDeviceToken({ data: { label: label.trim() || "Gerät", days } });
+      const r = await adminCreateDeviceToken({
+        data: { label: label.trim() || "Gerät", days, role },
+      });
       const origin = typeof window !== "undefined" ? window.location.origin : "";
       setLink(`${origin}/admin?dt=${r.token}`);
       setLinkKind("device");
+      setLinkRole(r.role);
       setCopied(false);
       await load();
     } catch {
@@ -80,6 +86,7 @@ export function AdminDeviceLinksCard() {
       const origin = typeof window !== "undefined" ? window.location.origin : "";
       setLink(`${origin}/admin?dt=${r.token}`);
       setLinkKind("release");
+      setLinkRole(r.role);
       setCopied(false);
       await load();
     } catch {
@@ -162,6 +169,21 @@ export function AdminDeviceLinksCard() {
           />
         </label>
         <label className="text-xs text-muted-foreground">
+          Rolle
+          <select
+            aria-label="Rolle des Gerätelinks"
+            value={role}
+            onChange={(event) => setRole(event.target.value as AdminRole)}
+            className="mt-1 block border border-border bg-background px-3 py-2 text-sm text-foreground"
+          >
+            {Object.entries(ADMIN_ROLE_LABEL).map(([value, labelText]) => (
+              <option key={value} value={value}>
+                {labelText}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="text-xs text-muted-foreground">
           Gültigkeit
           <select
             value={days}
@@ -197,8 +219,8 @@ export function AdminDeviceLinksCard() {
         <div className="space-y-2 border border-primary/40 p-3">
           <p className="text-xs text-muted-foreground">
             {linkKind === "release"
-              ? "Einmalig sichtbar. Der vorherige Release-Link ist jetzt ungültig."
-              : "Einmalig sichtbar. Speichere den Link nur auf einem vertrauenswürdigen Gerät."}
+              ? "Einmalig sichtbar. Der vorherige Release-Link ist jetzt ungültig. Rolle: Technik."
+              : `Einmalig sichtbar. Rolle: ${linkRole ? ADMIN_ROLE_LABEL[linkRole] : "unbekannt"}. Speichere den Link nur auf einem vertrauenswürdigen Gerät.`}
           </p>
           <code className="block break-all text-xs text-foreground">{link}</code>
           <button

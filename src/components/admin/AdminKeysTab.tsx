@@ -8,6 +8,7 @@ import { AdminRecoveryCard } from "@/components/admin/AdminRecoveryCard";
 import { AdminPasscodeCard } from "@/components/admin/AdminPasscodeCard";
 import { AdminDeviceLinksCard } from "@/components/admin/AdminDeviceLinksCard";
 import { AdminGroqKeyCard } from "@/components/admin/AdminGroqKeyCard";
+import { AdminStepUpCard } from "@/components/admin/AdminStepUpCard";
 
 type Row = {
   name: string;
@@ -44,6 +45,7 @@ export function AdminKeysTab() {
         </p>
       </div>
 
+      <AdminStepUpCard />
       <AdminDeviceLinksCard />
       <AdminPasscodeCard />
       <AdminPasskeyCard />
