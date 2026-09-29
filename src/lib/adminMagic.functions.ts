@@ -45,6 +45,12 @@ export const adminMagicExchange = createServerFn({ method: "POST" })
 
     const { getAdminSession } = await import("./adminSession.server");
     const s = await getAdminSession();
-    await s.update({ admin: true, loginAt: Date.now() });
+    await s.clear();
+    await s.update({
+      admin: true,
+      loginAt: Date.now(),
+      role: "ceo",
+      userId: context.userId,
+    });
     return { ok: true as const, email };
   });
