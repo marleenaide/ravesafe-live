@@ -48,6 +48,16 @@ create table public.posts (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+create table public.user_roles (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null,
+  role text not null,
+  unique(user_id, role)
+);
+
+insert into public.user_roles(user_id, role)
+values ('00000000-0000-4000-8000-000000000099', 'admin');
+
 create table public.admin_change_log (
   id uuid primary key default gen_random_uuid(),
   tool text not null,
