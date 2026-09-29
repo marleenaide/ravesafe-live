@@ -1,6 +1,18 @@
 \set ON_ERROR_STOP on
 
-do $$
+do $
+begin
+  if (
+    select admin_role
+    from public.user_roles
+    where user_id='00000000-0000-4000-8000-000000000099'
+  ) <> 'viewer' then
+    raise exception 'legacy admin did not fail closed to viewer';
+  end if;
+end
+$;
+
+do $
 declare
   plan_id uuid;
 begin
