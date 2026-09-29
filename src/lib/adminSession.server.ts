@@ -93,7 +93,7 @@ export async function validatedAdminSession() {
       supabaseAdmin.auth.admin.getUserById(userId),
       supabaseAdmin
         .from("user_roles")
-        .select("role")
+        .select("role,admin_role")
         .eq("user_id", userId)
         .eq("role", "admin")
         .maybeSingle(),
@@ -105,6 +105,12 @@ export async function validatedAdminSession() {
       !adminRole.error &&
       !!adminRole.data &&
       !(bannedUntil && new Date(bannedUntil).getTime() > now);
+    if (valid && adminRole.data) {
+      const currentRole = normalizeAdminRole(adminRole.data.admin_role);
+      if (currentRole !== session.data.role) {
+        await session.update({ role: currentRole, stepUpAt: undefined });
+      }
+    }
   }
 
   if (!valid) {
