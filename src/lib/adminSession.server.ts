@@ -27,6 +27,8 @@ export type AdminSession = {
   passkeyAuthChallenge?: string;
   passkeyRegisterChallenge?: string;
   stepUpChallenge?: string;
+  /** Aktuell geprüfter, noch nicht angewendeter Snapshot-Plan. */
+  snapshotPlanId?: string;
 };
 
 export function adminSessionConfig() {
