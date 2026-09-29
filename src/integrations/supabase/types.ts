@@ -945,18 +945,21 @@ export type Database = {
       }
       user_roles: {
         Row: {
+          admin_role: string | null
           created_at: string
           id: string
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
         Insert: {
+          admin_role?: string | null
           created_at?: string
           id?: string
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
         Update: {
+          admin_role?: string | null
           created_at?: string
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
