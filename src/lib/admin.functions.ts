@@ -142,7 +142,10 @@ export const adminResetAccessKey = createServerFn({ method: "POST" }).handler(as
   if (!process.env.ADMIN_ACCESS_KEY?.trim()) {
     throw new Error("Kein Umgebungs-Code eingerichtet.");
   }
-  const { error } = await supabaseAdmin\n    .from("admin_secrets")\n    .delete()\n    .eq("name", ACCESS_KEY_SECRET);
+  const { error } = await supabaseAdmin
+    .from("admin_secrets")
+    .delete()
+    .eq("name", ACCESS_KEY_SECRET);
   if (error) throw new Error("Admin-Code konnte nicht zurückgesetzt werden.");
   return { ok: true, hasEnvKey: true };
 });
