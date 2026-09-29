@@ -87,8 +87,6 @@ import { RecoveryRenewal } from "@/components/admin/RecoveryRenewal";
 import { adminDeviceLogin } from "@/lib/adminDevice.functions";
 import { ADMIN_ROLE_LABEL, type AdminRole } from "@/lib/adminRoles";
 
-const DEVICE_TOKEN_KEY = "ravesafe_admin_device_token";
-
 const ADMIN_FAILED_KEY = "ravesave_admin_failed_count";
 const ADMIN_LOCKOUT_KEY = "ravesave_admin_lockout_until";
 const ADMIN_LOCKOUT_MS = 15 * 60 * 1000; // 15min
@@ -312,7 +310,7 @@ function AdminPage() {
   const [modeNotice, setModeNotice] = useState("");
   const [standardWorkflowPreset, setStandardWorkflowPreset] = useState<GuidedPresetId>("text");
   const [standardWorkflowTask, setStandardWorkflowTask] = useState("");
-  const [adminRole, setAdminRole] = useState<AdminRole>("ceo");
+  const [adminRole, setAdminRole] = useState<AdminRole>("viewer");
 
   const effectiveTab = viewMode === "standard" && !STANDARD_ALLOWED_TABS.has(tab) ? "system" : tab;
   const active = ALL_TABS.find((t) => t.id === effectiveTab) ?? ALL_TABS[0]!;
@@ -383,11 +381,33 @@ function AdminPage() {
   }
 
   useEffect(() => {
-    if (authState === "in") {
-      void adminWhoami()
-        .then((identity) => setAdminRole(identity.role))
-        .catch(() => setAdminRole("ceo"));
+    if (authState !== "in") {
+      setAdminRole("viewer");
+      return;
     }
+
+    let active = true;
+    async function refreshIdentity() {
+      try {
+        const identity = await adminWhoami();
+        if (!active) return;
+        setAdminRole(identity.role);
+        if (!identity.isAdmin) setAuthState("out");
+      } catch {
+        if (!active) return;
+        setAdminRole("viewer");
+        setAuthState("out");
+      }
+    }
+
+    void refreshIdentity();
+    const timer = window.setInterval(() => void refreshIdentity(), 30_000);
+    window.addEventListener("focus", refreshIdentity);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refreshIdentity);
+    };
   }, [authState]);
 
   useEffect(() => {
@@ -403,21 +423,17 @@ function AdminPage() {
   async function tryDeviceLogin(): Promise<boolean> {
     if (typeof window === "undefined") return false;
     const url = new URL(window.location.href);
-    const fromUrl = url.searchParams.get("dt");
-    const token = fromUrl || readLs(DEVICE_TOKEN_KEY);
+    const token = url.searchParams.get("dt");
     if (!token) return false;
+
+    // Capability tokens are consumed once and immediately removed from the URL.
+    // They are never persisted in localStorage/sessionStorage.
+    url.searchParams.delete("dt");
+    window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+
     try {
-      const r = await adminDeviceLogin({ data: { token } });
-      if (!r.ok) {
-        if (!fromUrl) writeLs(DEVICE_TOKEN_KEY, null);
-        return false;
-      }
-      writeLs(DEVICE_TOKEN_KEY, token);
-      if (fromUrl) {
-        url.searchParams.delete("dt");
-        window.history.replaceState({}, "", url.pathname + url.search + url.hash);
-      }
-      return true;
+      const result = await adminDeviceLogin({ data: { token } });
+      return result.ok;
     } catch {
       return false;
     }
