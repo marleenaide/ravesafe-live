@@ -13,14 +13,14 @@ import { repositorySettings } from "@/lib/githubPush.server";
 const nameSchema = z.object({ name: z.string().min(3).max(64) });
 
 export const adminSecretStatus = createServerFn({ method: "GET" }).handler(async () => {
-  await requireAdminSession();
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("access_manage");
   const stored = await readStoredSecret("GITHUB_TOKEN");
   const effective = await resolveSecret("GITHUB_TOKEN");
   return {
     name: "GITHUB_TOKEN",
     storedInDb: stored.length > 0,
     set: effective.length > 0,
-    last4: effective.length >= 4 ? effective.slice(-4) : "",
+    last4: "",
   };
 });
 
@@ -29,7 +29,7 @@ export const adminSecretSave = createServerFn({ method: "POST" })
     nameSchema.extend({ value: z.string().min(20).max(500) }).parse(d),
   )
   .handler(async ({ data }) => {
-    await requireAdminSession();
+    await (await import("@/lib/adminSession.server")).requireAdminStepUp("access_manage");
     if (!isAdminManagedSecret(data.name)) throw new Error("Secret nicht erlaubt.");
     const value = data.value.trim();
     const res = await fetch("https://api.github.com/user", {
@@ -41,20 +41,20 @@ export const adminSecretSave = createServerFn({ method: "POST" })
     });
     if (!res.ok) throw new Error(`Token abgelehnt (GitHub ${res.status}).`);
     await writeStoredSecret(data.name, value);
-    return { ok: true, last4: value.slice(-4) };
+    return { ok: true, last4: "" };
   });
 
 export const adminSecretDelete = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => nameSchema.parse(d))
   .handler(async ({ data }) => {
-    await requireAdminSession();
+    await (await import("@/lib/adminSession.server")).requireAdminStepUp("access_manage");
     if (!isAdminManagedSecret(data.name)) throw new Error("Secret nicht erlaubt.");
     await deleteStoredSecret(data.name);
     return { ok: true };
   });
 
 export const adminSecretTest = createServerFn({ method: "POST" }).handler(async () => {
-  await requireAdminSession();
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("access_manage");
   const value = await resolveSecret("GITHUB_TOKEN");
   if (!value) return { ok: false, message: "Kein Token hinterlegt." };
   const repo = await repositorySettings();
