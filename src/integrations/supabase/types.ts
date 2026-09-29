@@ -343,6 +343,7 @@ export type Database = {
           id?: string
           label?: string
           last_used_at?: string | null
+          role?: string
           revoked?: boolean
           token_hash?: string
         }
@@ -968,6 +969,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_apply_content_snapshot: {
+        Args: { plan_id: string; session_binding: string }
+        Returns: Json
+      }
+      admin_content_snapshot: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       admin_analytics: {
         Args: { p_from: string; p_to: string; p_include_internal?: boolean }
         Returns: Json
