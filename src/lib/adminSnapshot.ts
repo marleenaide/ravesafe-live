@@ -245,7 +245,7 @@ export function snapshotDiff(
       updated,
       removed,
       totalChanges: changes.length,
-      changes: changes.slice(0, 200),
+      changesJson: JSON.stringify(changes.slice(0, 200), null, 2),
       truncated: changes.length > 200,
     };
   });
