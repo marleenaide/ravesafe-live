@@ -13,6 +13,7 @@ import {
 import {
   adminGetStats,
   adminExportSnapshot,
+  adminPrepareSnapshot,
   adminImportSnapshot,
 } from "@/lib/adminContent.functions";
 import { toast } from "sonner";
@@ -20,6 +21,25 @@ import { toast } from "sonner";
 const GITHUB_REPO =
   (import.meta.env.VITE_GITHUB_REPO as string | undefined)?.trim() || "marleenaide/ravesafe-live";
 const GITHUB_URL = `https://github.com/${GITHUB_REPO}`;
+type SnapshotPlan = {
+  id: string;
+  mode: "merge" | "replace";
+  expiresInSeconds: number;
+  diff: Array<{
+    table: string;
+    added: number;
+    updated: number;
+    removed: number;
+    totalChanges: number;
+    truncated: boolean;
+    changes: Array<{
+      key: string;
+      before: Record<string, unknown> | null;
+      after: Record<string, unknown> | null;
+    }>;
+  }>;
+};
+
 const SUPABASE_PROJECT_ID =
   (import.meta.env.VITE_SUPABASE_PROJECT_ID as string | undefined)?.trim() || "(nicht gesetzt)";
 
@@ -33,6 +53,7 @@ export function AdminDevTab() {
   const [copied, setCopied] = useState<string | null>(null);
   const [snapBusy, setSnapBusy] = useState<"export" | "import" | null>(null);
   const [importMode, setImportMode] = useState<"merge" | "replace">("merge");
+  const [importPlan, setImportPlan] = useState<SnapshotPlan | null>(null);
 
   useEffect(() => {
     void (async () => {
@@ -88,35 +109,45 @@ export function AdminDevTab() {
 
   async function handleImportSnapshot(file: File) {
     setSnapBusy("import");
+    setImportPlan(null);
     try {
+      if (file.size > 5_000_000) throw new Error("Datei ist größer als 5 MB.");
       const text = await file.text();
       const parsed = JSON.parse(text);
-      if (parsed?.app !== "ravesafe" || parsed?.kind !== "content-snapshot") {
-        toast.error("Ungültige Datei — kein Ravesafe-Snapshot.");
-        return;
-      }
-      const confirmMsg =
-        importMode === "replace"
-          ? "REPLACE-Modus überschreibt ALLE Admin-Inhalte. Wirklich fortfahren?"
-          : "Snapshot jetzt einspielen (vorhandene Einträge werden aktualisiert)?";
-      if (!window.confirm(confirmMsg)) return;
-      const res = await adminImportSnapshot({
+      const plan = await adminPrepareSnapshot({
         data: {
-          app: parsed.app,
-          kind: parsed.kind,
-          version: parsed.version,
-          tables: parsed.tables,
+          ...parsed,
           mode: importMode,
         },
       });
-      if (!res.ok) {
-        toast.error("Nicht angemeldet — bitte Admin-Schlüssel erneut eingeben.");
-        return;
-      }
-      const total = Object.values(res.counts).reduce((s, n) => s + n, 0);
-      toast.success(`Snapshot eingespielt (${total} Einträge).`);
+      setImportPlan(plan as SnapshotPlan);
+      toast.success("Dry Run fertig. Bitte Änderungen prüfen und erst danach freigeben.");
     } catch (e) {
-      toast.error(`Import fehlgeschlagen: ${(e as Error).message}`);
+      toast.error(`Import-Vorschau fehlgeschlagen: ${(e as Error).message}`);
+    } finally {
+      setSnapBusy(null);
+    }
+  }
+
+  async function applyImportPlan() {
+    if (!importPlan) return;
+    if (
+      !window.confirm(
+        "Die angezeigten Änderungen jetzt atomar anwenden? Bei einem Fehler wird alles zurückgerollt.",
+      )
+    ) {
+      return;
+    }
+    setSnapBusy("import");
+    try {
+      const res = await adminImportSnapshot({
+        data: { id: importPlan.id, confirmation: "IMPORT" },
+      });
+      const total = Object.values(res.counts).reduce((sum, count) => sum + count, 0);
+      setImportPlan(null);
+      toast.success(`Snapshot atomar angewendet und geprüft (${total} Einträge).`);
+    } catch (e) {
+      toast.error(`Import nicht angewendet: ${(e as Error).message}`);
     } finally {
       setSnapBusy(null);
     }
@@ -227,6 +258,52 @@ export function AdminDevTab() {
             />
           </label>
         </div>
+
+        {importPlan && (
+          <div className="rounded-xl border border-primary/30 bg-background/40 p-4 space-y-3">
+            <div>
+              <p className="text-sm font-semibold">Dry Run · {importPlan.mode}</p>
+              <p className="text-xs text-muted-foreground">
+                Backup erstellt. Der Plan ist 15 Minuten gültig. Noch wurde kein Inhalt verändert.
+              </p>
+            </div>
+            <div className="space-y-2">
+              {importPlan.diff.map((item) => (
+                <details key={item.table} className="rounded-lg border border-border/60 p-2">
+                  <summary className="cursor-pointer text-xs font-medium">
+                    {item.table}: {item.added} neu · {item.updated} geändert · {item.removed} entfernt
+                  </summary>
+                  <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap text-[10px] text-muted-foreground">
+                    {JSON.stringify(item.changes, null, 2)}
+                  </pre>
+                  {item.truncated && (
+                    <p className="mt-1 text-[10px] text-muted-foreground">
+                      Vorschau auf 200 Änderungen begrenzt; Gesamtzahl: {item.totalChanges}.
+                    </p>
+                  )}
+                </details>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={snapBusy !== null}
+                onClick={() => void applyImportPlan()}
+                className="rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-50"
+              >
+                Geprüften Import freigeben
+              </button>
+              <button
+                type="button"
+                disabled={snapBusy !== null}
+                onClick={() => setImportPlan(null)}
+                className="rounded-lg border border-border px-3 py-2 text-xs"
+              >
+                Verwerfen
+              </button>
+            </div>
+          </div>
+        )}
 
         <div className="flex items-center gap-3 text-xs">
           <span className="text-muted-foreground">Import-Modus:</span>
