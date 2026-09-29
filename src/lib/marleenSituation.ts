@@ -119,7 +119,7 @@ export function classifyMarleenSituation(
   recognizedSubstanceIds: string[] = [],
 ): MarleenSituation {
   const text = String(input ?? "").slice(0, 8000);
-  const recentContext = [...previousUserTurns.slice(-2), text].join("\n").slice(-8000);
+  const hasFollowUpContext = previousUserTurns.length > 0;
   const emergency = emergencySignals(text);
   if (emergency.length > 0) {
     return result("emergency", "Akute Situation", "high", emergency, emergency, [
@@ -161,7 +161,9 @@ export function classifyMarleenSituation(
       [
         MIX.test(text)
           ? "Mischkonsum/Wechselwirkung erkannt"
-          : "mindestens zwei Stoffe im aktuellen Gesprächskontext erkannt",
+          : hasFollowUpContext
+            ? "mindestens zwei Stoffe über aktuelle Frage + Follow-up-Kontext erkannt"
+            : "mindestens zwei Stoffe in der aktuellen Frage erkannt",
       ],
       [],
       ["mix", "substance", "safety", "site_content"],
