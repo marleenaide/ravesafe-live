@@ -679,7 +679,7 @@ function AdminPage() {
                 <Icon
                   className={
                     "h-5 w-5 shrink-0 " +
-                  (tab === id ? "text-primary" : "text-muted-foreground")
+                    (tab === id ? "text-primary" : "text-muted-foreground")
                   }
                 />
                 <span className="min-w-0">
