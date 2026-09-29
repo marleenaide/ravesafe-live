@@ -10,21 +10,32 @@ const snapshot = (tables: unknown, mode = "merge") => ({
 });
 
 test("unknown tables and columns are discarded", () => {
-  const clean = cleanSnapshot(snapshot({
-    site_content: [{ key: "about", content: "Safe", secret: "discard" }],
-    admin_secrets: [],
-  }));
+  const clean = cleanSnapshot(
+    snapshot({
+      site_content: [{ key: "about", content: "Safe", secret: "discard" }],
+      admin_secrets: [],
+    }),
+  );
   expect(clean.tables).toEqual({ site_content: [{ key: "about", content: "Safe" }] });
 });
 
 test("invalid rows cannot reach the database", () => {
-  expect(() => cleanSnapshot(snapshot({ site_content: [{ key: "about", content: 42 }] }))).toThrow();
+  expect(() =>
+    cleanSnapshot(snapshot({ site_content: [{ key: "about", content: 42 }] })),
+  ).toThrow();
 });
 
 test("duplicate keys are rejected", () => {
-  expect(() => cleanSnapshot(snapshot({
-    site_content: [{ key: "about", content: "A" }, { key: "about", content: "B" }],
-  }))).toThrow("Doppelte");
+  expect(() =>
+    cleanSnapshot(
+      snapshot({
+        site_content: [
+          { key: "about", content: "A" },
+          { key: "about", content: "B" },
+        ],
+      }),
+    ),
+  ).toThrow("Doppelte");
 });
 
 test("replace removes only rows in explicitly supplied tables", () => {
@@ -39,7 +50,11 @@ test("replace removes only rows in explicitly supplied tables", () => {
 });
 
 test("snapshot import cannot disable emergency feature flags", () => {
-  expect(() => cleanSnapshot(snapshot({
-    feature_flags: [{ key: "notfall", page: "notfall", label: "Emergency", enabled: false }],
-  }))).toThrow();
+  expect(() =>
+    cleanSnapshot(
+      snapshot({
+        feature_flags: [{ key: "notfall", page: "notfall", label: "Emergency", enabled: false }],
+      }),
+    ),
+  ).toThrow();
 });
