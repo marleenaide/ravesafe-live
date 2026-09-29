@@ -65,7 +65,7 @@ export const adminPasskeyAuthVerify = createServerFn({ method: "POST" })
     const { verifyAuthentication } = await import("@/lib/adminPasskey.server");
     await verifyAuthentication(data.response as never, challenge);
     await session.clear();
-    await session.update({ admin: true, loginAt: Date.now(), role: "ceo" });
+    await session.update({ admin: true, loginAt: Date.now(), role: "ceo", stepUpAt: Date.now() });
     return { ok: true as const };
   });
 
