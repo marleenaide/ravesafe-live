@@ -187,13 +187,15 @@ export const designStudioOpenPr = createServerFn({ method: "POST" })
   });
 
 export const designStudioMergePr = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => z
+  .inputValidator((d: unknown) =>
+    z
       .object({
         number: z.number().int().positive(),
         expectedSha: z.string().regex(/^[a-f0-9]{40}$/),
         confirmation: z.literal("MERGE"),
       })
-      .parse(d))
+      .parse(d),
+  )
   .handler(async ({ data }) => {
     await (await import("@/lib/adminSession.server")).requireAdminStepUp("release_manage");
     await requireAdmin();
