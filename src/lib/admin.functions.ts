@@ -148,7 +148,7 @@ export const adminResetAccessKey = createServerFn({ method: "POST" }).handler(as
 });
 
 export const adminAccessKeyStatus = createServerFn({ method: "GET" }).handler(async () => {
-    await (await import("@/lib/adminSession.server")).requireAdminCapability("access_manage");
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("access_manage");
   const s = await useAdminSessionGate();
   if (!s) throw new Error("Nicht angemeldet");
   return {
@@ -174,7 +174,7 @@ export const adminWhoami = createServerFn({ method: "GET" }).handler(async () =>
 });
 
 export const adminListPosts = createServerFn({ method: "GET" }).handler(async () => {
-    await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
   if (!(await useAdminSessionGate())) return [];
   const { data, error } = await supabaseAdmin
     .from("posts")
@@ -321,7 +321,7 @@ export const submitReaderPost = createServerFn({ method: "POST" })
   });
 
 export const adminListSubmissions = createServerFn({ method: "GET" }).handler(async () => {
-    await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
   if (!(await useAdminSessionGate())) return [];
   const { data, error } = await supabaseAdmin
     .from("post_submissions")
