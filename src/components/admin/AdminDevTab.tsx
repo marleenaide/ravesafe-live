@@ -33,8 +33,9 @@ export function AdminDevTab() {
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState<string | null>(null);
   const [snapBusy, setSnapBusy] = useState<"export" | "import" | null>(null);
-  const [importPlan, setImportPlan] =
-    useState<Awaited<ReturnType<typeof adminPrepareSnapshot>> | null>(null);
+  const [importPlan, setImportPlan] = useState<Awaited<
+    ReturnType<typeof adminPrepareSnapshot>
+  > | null>(null);
   const [importMode, setImportMode] = useState<"merge" | "replace">("merge");
 
   useEffect(() => {
