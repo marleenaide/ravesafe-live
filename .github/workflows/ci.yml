@@ -39,6 +39,9 @@ jobs:
       - name: Typecheck
         run: bun run typecheck
 
+      - name: Admin RBAC security tests
+        run: bun test tests/security/admin-rbac.test.ts
+
       - name: Marleen Phase 11 smoke
         run: bun run test:marleen
 
