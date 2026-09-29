@@ -49,6 +49,7 @@ const ins = await fetch(`${SUPABASE_URL}/rest/v1/admin_device_tokens`, {
     label: LABEL,
     token_hash: tokenHash,
     expires_at: expiresAt,
+    role: "tech",
   }),
 });
 if (!ins.ok) {
@@ -66,4 +67,3 @@ if (summary) {
 }
 
 console.log("Release-Admin-Link rotiert.");
-console.log(url);
