@@ -54,9 +54,9 @@ begin
     raise exception 'failed transaction changed plan state';
   end if;
 end
-$$;
+$body$;
 
-do $$
+do $body$
 declare
   plan_id uuid;
 begin
@@ -83,9 +83,9 @@ begin
     raise exception 'concurrent content was overwritten';
   end if;
 end
-$$;
+$body$;
 
-do $$
+do $body$
 declare
   plan_id uuid;
   post_count bigint;
@@ -125,9 +125,9 @@ begin
       if sqlerrm not like '%Snapshot approval invalid or expired%' then raise; end if;
   end;
 end
-$$;
+$body$;
 
-do $$
+do $body$
 begin
   if has_function_privilege('anon', 'public.admin_content_snapshot()', 'EXECUTE') then
     raise exception 'anon can execute admin_content_snapshot';
@@ -150,6 +150,6 @@ begin
     raise exception 'authenticated can execute admin_apply_content_snapshot';
   end if;
 end
-$$;
+$body$;
 
 select 'snapshot transaction security passed' as result;
