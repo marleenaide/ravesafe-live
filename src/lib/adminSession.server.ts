@@ -145,13 +145,8 @@ export async function requireAdminStepUp(capability: AdminCapability = "access_m
   const session = await requireAdminCapability(capability);
   const at = session.data.stepUpAt;
   const now = Date.now();
-  if (
-    typeof at !== "number" ||
-    !Number.isFinite(at) ||
-    at > now ||
-    now - at >= ADMIN_STEP_UP_MS
-  ) {
-    throw new Error("Erneute Bestätigung erforderlich. Bitte Identität unter Sicherheit bestätigen.");
+  if (typeof at !== "number" || !Number.isFinite(at) || at > now || now - at >= ADMIN_STEP_UP_MS) {
+    throw new Error(\n      "Erneute Bestätigung erforderlich. Bitte Identität unter Sicherheit bestätigen.",\n    );
   }
   return session;
 }
