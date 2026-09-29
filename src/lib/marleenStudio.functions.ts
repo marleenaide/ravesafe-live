@@ -30,7 +30,7 @@ async function adminDependencies() {
 }
 
 export const studioLoadWorkspace = createServerFn({ method: "GET" }).handler(async () => {
-    await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
   const db = await adminDependencies();
   // eslint-disable-next-line prefer-const -- `conversation` wird unten neu zugewiesen
   let { data: conversation, error } = await db
@@ -178,7 +178,7 @@ export const studioCreatePromptVersion = createServerFn({ method: "POST" })
   });
 
 export const studioListPrompts = createServerFn({ method: "GET" }).handler(async () => {
-    await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
   const db = await adminDependencies();
   const { data, error } = await db
     .from("admin_ai_prompt_versions")
