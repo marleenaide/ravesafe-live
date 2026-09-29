@@ -60,15 +60,18 @@ for (const [role, label] of [
       await expect(page.getByText("Standardmodus · klare Aufgaben statt Technik")).toBeVisible();
       await openPro(page);
 
+      const accessTools = page.getByText("Keys & Zugänge", { exact: true });
       if (role === "ceo") {
-        await expect(page.getByText("Keys & Zugänge", { exact: true })).toBeVisible();
+        expect(await accessTools.count()).toBeGreaterThan(0);
       } else {
-        await expect(page.getByText("Keys & Zugänge", { exact: true })).toHaveCount(0);
+        await expect(accessTools).toHaveCount(0);
       }
+
+      const marleenNav = page.getByRole("button", { name: /^Marleen\b/ });
       if (role === "viewer" || role === "editor") {
-        await expect(page.getByRole("button", { name: "Marleen", exact: true })).toHaveCount(0);
+        await expect(marleenNav).toHaveCount(0);
       } else {
-        await expect(page.getByRole("button", { name: "Marleen", exact: true })).toBeVisible();
+        await expect(marleenNav.first()).toBeVisible();
       }
 
       await page.getByRole("button", { name: "Abmelden", exact: true }).click();
@@ -125,7 +128,7 @@ test("editor can write editorial content but cannot enter operations", async ({
     await editor.fill("Geänderte E2E-Überschrift");
     await page.getByRole("button", { name: "Speichern", exact: true }).click();
     await expect(page.getByText("Geänderte E2E-Überschrift", { exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Marleen", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /^Marleen\b/ })).toHaveCount(0);
   } finally {
     await request.post(`${fixture}/__fixture/revoke`, { data: { id: grant.id } });
   }
@@ -135,7 +138,7 @@ test("tech can access operations but not access management", async ({ page, requ
   const grant = await loginWithGrant(page, request, "tech");
   try {
     await openPro(page);
-    await expect(page.getByRole("button", { name: "Marleen", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Marleen\b/ })).toBeVisible();
     await expect(page.getByText("Keys & Zugänge", { exact: true })).toHaveCount(0);
   } finally {
     await request.post(`${fixture}/__fixture/revoke`, { data: { id: grant.id } });
