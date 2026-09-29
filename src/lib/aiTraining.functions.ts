@@ -19,7 +19,7 @@ const SourceEnum = z.enum(["substance", "mix", "safety", "site_content", "ui_tex
 const SourcesInput = z.object({ sources: z.array(SourceEnum).min(1) });
 
 export const trainingStatus = createServerFn({ method: "GET" }).handler(async () => {
-    await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
   await requireCopilotAdmin();
   const { trainingStatusInternal } = await import("@/lib/aiTraining.server");
   return trainingStatusInternal();
