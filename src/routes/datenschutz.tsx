@@ -243,10 +243,10 @@ function DatenschutzPage() {
             <Ext href="https://groq.com/privacy-policy/">Datenschutz bei Groq</Ext>.
           </li>
           <li>
-            Nur falls Groq nicht erreichbar ist und ein Ersatzdienst eingerichtet ist, kann die
-            Anfrage an <strong>OpenAI</strong> (OpenAI Ireland Ltd. bzw. OpenAI, L.L.C., USA) oder
-            einen konfigurierten KI-Gateway-Anbieter weitergeleitet werden. Derzeit ist
-            ausschließlich Groq aktiv.
+            Je nach Verfügbarkeit und Konfiguration kann die Anfrage über den serverseitigen
+            Provider-Fallback auch an <strong>Google Gemini</strong> oder einen konfigurierten
+            KI-Gateway-Anbieter übertragen werden. Welcher Anbieter antwortet, kann sich bei einem
+            Ausfall ändern; technische Zugangsdaten werden dabei nicht offengelegt.
           </li>
         </ul>
         <p>
