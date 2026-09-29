@@ -111,6 +111,7 @@ export const adminGetAnalytics = createServerFn({ method: "POST" })
       .parse(d ?? {}),
   )
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
     if (!(await isAdmin())) return { authRequired: true as const };
     const now = new Date();
     const days = { today: 1, "7d": 7, "30d": 30, "90d": 90 } as const;
