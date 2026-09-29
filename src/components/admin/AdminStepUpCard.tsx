@@ -1,9 +1,6 @@
 import { useState } from "react";
 import { adminConfirmAccess } from "@/lib/admin.functions";
-import {
-  adminPasskeyStepUpOptions,
-  adminPasskeyStepUpVerify,
-} from "@/lib/adminPasskey.functions";
+import { adminPasskeyStepUpOptions, adminPasskeyStepUpVerify } from "@/lib/adminPasskey.functions";
 
 /**
  * Re-Authentifizierung für sensible Admin-Aktionen.
