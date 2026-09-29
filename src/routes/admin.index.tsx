@@ -88,7 +88,6 @@ import { adminDeviceLogin } from "@/lib/adminDevice.functions";
 import { ADMIN_ROLE_LABEL, type AdminRole } from "@/lib/adminRoles";
 import { AdminStepUpCard } from "@/components/admin/AdminStepUpCard";
 
-const DEVICE_TOKEN_KEY = "ravesafe_admin_device_token";
 
 const ADMIN_FAILED_KEY = "ravesave_admin_failed_count";
 const ADMIN_LOCKOUT_KEY = "ravesave_admin_lockout_until";
@@ -384,11 +383,29 @@ function AdminPage() {
   }
 
   useEffect(() => {
-    if (authState === "in") {
-      void adminWhoami()
-        .then((identity) => setAdminRole(identity.role))
-        .catch(() => setAdminRole("ceo"));
-    }
+    if (authState !== "in") return;
+    let active = true;
+    const refreshIdentity = async () => {
+      try {
+        const identity = await adminWhoami();
+        if (!active) return;
+        setAdminRole(identity.role);
+        if (!identity.isAdmin) setAuthState("out");
+      } catch {
+        if (active) {
+          setAdminRole("viewer");
+          setAuthState("out");
+        }
+      }
+    };
+    void refreshIdentity();
+    const timer = window.setInterval(() => void refreshIdentity(), 30_000);
+    window.addEventListener("focus", refreshIdentity);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refreshIdentity);
+    };
   }, [authState]);
 
   useEffect(() => {
@@ -409,10 +426,7 @@ function AdminPage() {
     if (!token) return false;
     try {
       const r = await adminDeviceLogin({ data: { token } });
-      if (!r.ok) {
-        if (!fromUrl) writeLs(DEVICE_TOKEN_KEY, null);
-        return false;
-      }
+      if (!r.ok) return false;
       if (fromUrl) {
         url.searchParams.delete("dt");
         window.history.replaceState({}, "", url.pathname + url.search + url.hash);
