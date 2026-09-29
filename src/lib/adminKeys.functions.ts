@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireAdminSession } from "@/lib/adminSession.server";
 
 /**
  * Read-only Übersicht aller serverseitigen Keys/Zugänge. Es werden niemals
@@ -134,7 +133,7 @@ const KEYS: KeyDef[] = [
 export const adminGetKeyOverview = createServerFn({ method: "GET" }).handler(async () => {
   type Row = KeyDef & { set: boolean; last4: string; source: "env" | "admin" | "" };
   try {
-    await requireAdminSession();
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("access_manage");
   } catch {
     return { authenticated: false, keys: [] as Row[] };
   }
@@ -147,7 +146,7 @@ export const adminGetKeyOverview = createServerFn({ method: "GET" }).handler(asy
       return {
         ...k,
         set: v.length > 0,
-        last4: v.length >= 8 ? v.slice(-4) : "",
+        last4: "",
         source: stored ? ("admin" as const) : env ? ("env" as const) : ("" as const),
       };
     }),
