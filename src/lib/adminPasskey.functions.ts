@@ -24,6 +24,7 @@ export const adminPasskeyStatus = createServerFn({ method: "GET" }).handler(asyn
 });
 
 export const adminPasskeyRegisterOptions = createServerFn({ method: "POST" }).handler(async () => {
+    await (await import("@/lib/adminSession.server")).requireAdminStepUp("access_manage");
   const session = await requireAdminStepUp("access_manage");
   const { buildRegistrationOptions } = await import("@/lib/adminPasskey.server");
   const options = await buildRegistrationOptions();
@@ -36,6 +37,7 @@ export const adminPasskeyRegisterVerify = createServerFn({ method: "POST" })
     z.object({ response: z.unknown(), label: z.string().max(60).default("") }).parse(d),
   )
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminStepUp("access_manage");
     const session = await requireAdminStepUp("access_manage");
     const challenge = session.data.passkeyRegisterChallenge;
     await session.update({ passkeyRegisterChallenge: undefined });
@@ -91,6 +93,7 @@ export const adminPasskeyStepUpVerify = createServerFn({ method: "POST" })
 export const adminPasskeyDelete = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminStepUp("access_manage");
     await requireAdminStepUp("access_manage");
     const { deletePasskey } = await import("@/lib/adminPasskey.server");
     return deletePasskey(data.id);
