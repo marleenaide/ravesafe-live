@@ -649,7 +649,7 @@ export const adminListAuthUsers = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await (await import("@/lib/adminSession.server")).requireAdminCapability("access_manage");
     if (!(await useAdminSessionGate()))
-      return { authRequired: true as const, users: [], total: 0, adminIds: [] as string[] };
+      return { authRequired: true as const, users: [], total: 0, adminIds: [] as string[], adminRoles: {} as Record<string, string> };
     const { data: list, error } = await supabaseAdmin.auth.admin.listUsers({
       page: data.page,
       perPage: data.perPage,
@@ -666,13 +666,9 @@ export const adminListAuthUsers = createServerFn({ method: "POST" })
       .select("user_id,role,admin_role")
       .eq("role", "admin");
     const adminIds = (roles ?? []).map((r) => r.user_id);
+    const { normalizeAdminRole } = await import("@/lib/adminRoles");
     const adminRoles = Object.fromEntries(
-      (roles ?? []).map((row) => [
-        row.user_id,
-        (["ceo", "tech", "editor", "viewer"] as const).includes(row.admin_role as never)
-          ? row.admin_role
-          : "viewer",
-      ]),
+      (roles ?? []).map((row) => [row.user_id, normalizeAdminRole(row.admin_role)]),
     );
     return {
       authRequired: false as const,
