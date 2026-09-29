@@ -57,7 +57,7 @@ export const adminSecretDelete = createServerFn({ method: "POST" })
   });
 
 export const adminSecretTest = createServerFn({ method: "POST" }).handler(async () => {
-  await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("ops_apply");
   await requireAdminSession();
   const value = await resolveSecret("GITHUB_TOKEN");
   if (!value) return { ok: false, message: "Kein Token hinterlegt." };
