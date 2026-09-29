@@ -32,11 +32,7 @@ type SnapshotPlan = {
     removed: number;
     totalChanges: number;
     truncated: boolean;
-    changes: Array<{
-      key: string;
-      before: Record<string, unknown> | null;
-      after: Record<string, unknown> | null;
-    }>;
+    changesJson: string;
   }>;
 };
 
@@ -275,7 +271,7 @@ export function AdminDevTab() {
                     entfernt
                   </summary>
                   <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap text-[10px] text-muted-foreground">
-                    {JSON.stringify(item.changes, null, 2)}
+                    {item.changesJson}
                   </pre>
                   {item.truncated && (
                     <p className="mt-1 text-[10px] text-muted-foreground">
