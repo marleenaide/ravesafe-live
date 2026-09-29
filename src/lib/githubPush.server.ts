@@ -36,10 +36,16 @@ async function token(): Promise<string> {
 
 export function isAllowedPath(path: string): boolean {
   if (!path || path.includes("..") || path.startsWith("/") || path.includes("\\")) return false;
-  if (BLOCKED_PATHS.includes(path)) return false;
+  if (
+    BLOCKED_PATHS.includes(path) ||
+    path.startsWith("src/routes/api/") ||
+    /(?:^|\/)(?:admin|auth|notfall|akut)(?:[./-]|$)/i.test(path)
+  ) {
+    return false;
+  }
   return ALLOWED_PREFIXES.some((prefix) => {
-    const dir = prefix.endsWith("/") ? prefix.slice(0, -1) : prefix;
-    return path === dir || path.startsWith(dir + "/") || path.startsWith(prefix);
+    if (prefix.endsWith("/")) return path.startsWith(prefix);
+    return path === prefix;
   });
 }
 
@@ -144,8 +150,8 @@ export async function pushRepoFile(
   if (!isAllowedPath(path)) throw new GithubPushError("Datei nicht erlaubt.");
   const repo = await repositorySettings();
   const targetBranch = branch ?? repo.default_branch;
-  if (targetBranch === repo.default_branch) {
-    throw new GithubPushError("Direkt auf main ist gesperrt. Erst Vorschau-Branch.");
+  if (!targetBranch.startsWith(`${repo.work_branch_prefix}/`)) {
+    throw new GithubPushError("Schreibzugriff ist nur auf RaveSafe-Arbeitsbranches erlaubt.");
   }
   const current = sha ? { sha } : await getRepoFile(path, targetBranch);
   const data = await github<{ commit: { sha: string; html_url: string } }>(
@@ -171,7 +177,9 @@ export async function pushRepoFile(
 
 export async function openReviewPullRequest(branch: string, title: string, body: string) {
   const repo = await repositorySettings();
-  if (branch === repo.default_branch) throw new GithubPushError("Kein PR von main auf main.");
+  if (!branch.startsWith(`${repo.work_branch_prefix}/`)) {
+    throw new GithubPushError("Nur RaveSafe-Arbeitsbranches dürfen als Freigabe-PR geöffnet werden.");
+  }
   const pr = await github<{ number: number; html_url: string }>(
     `https://api.github.com/repos/${repo.owner}/${repo.repository}/pulls`,
     {
@@ -187,16 +195,60 @@ export async function openReviewPullRequest(branch: string, title: string, body:
   return { number: pr.number, url: pr.html_url, branch };
 }
 
-export async function mergeReviewPullRequest(number: number) {
+export async function mergeReviewPullRequest(number: number, expectedSha: string) {
   const repo = await repositorySettings();
+  const baseUrl = `https://api.github.com/repos/${repo.owner}/${repo.repository}`;
+  const pr = await github<{
+    state: string;
+    draft: boolean;
+    head: { sha: string; ref: string; repo: { full_name: string } };
+    base: { ref: string };
+  }>(`${baseUrl}/pulls/${number}`);
+
+  const fullName = `${repo.owner}/${repo.repository}`;
+  if (
+    pr.state !== "open" ||
+    pr.draft ||
+    pr.base.ref !== repo.default_branch ||
+    pr.head.sha !== expectedSha ||
+    pr.head.repo.full_name !== fullName ||
+    !pr.head.ref.startsWith(`${repo.work_branch_prefix}/`)
+  ) {
+    throw new GithubPushError("PR oder Commit stimmt nicht mehr mit der geprüften Vorschau überein.");
+  }
+
+  const [checks, status] = await Promise.all([
+    github<{
+      total_count: number;
+      check_runs: Array<{ status: string; conclusion: string | null }>;
+    }>(`${baseUrl}/commits/${expectedSha}/check-runs?per_page=100`),
+    github<{ total_count: number; state: string }>(
+      `${baseUrl}/commits/${expectedSha}/status`,
+    ),
+  ]);
+
+  if (
+    checks.total_count === 0 ||
+    checks.total_count > 100 ||
+    checks.check_runs.some(
+      (check) => check.status !== "completed" || check.conclusion !== "success",
+    ) ||
+    (status.total_count > 0 && status.state !== "success")
+  ) {
+    throw new GithubPushError(
+      "Release gesperrt: Alle CI- und Preview-Prüfungen müssen erfolgreich sein.",
+    );
+  }
+
   const merged = await github<{ merged: boolean; sha: string }>(
-    `https://api.github.com/repos/${repo.owner}/${repo.repository}/pulls/${number}/merge`,
+    `${baseUrl}/pulls/${number}/merge`,
     {
       method: "PUT",
-      body: JSON.stringify({ merge_method: "squash" }),
+      body: JSON.stringify({ merge_method: "squash", sha: expectedSha }),
     },
   );
-  return { merged: merged.merged, sha: merged.sha, repo: `${repo.owner}/${repo.repository}` };
+  if (!merged.merged) throw new GithubPushError("GitHub hat den Merge nicht bestätigt.");
+  return { merged: true as const, sha: merged.sha, repo: fullName };
 }
 
 export async function deleteWorkBranch(branch: string) {
