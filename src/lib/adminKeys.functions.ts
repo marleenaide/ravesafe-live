@@ -132,6 +132,7 @@ const KEYS: KeyDef[] = [
 ];
 
 export const adminGetKeyOverview = createServerFn({ method: "GET" }).handler(async () => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("access_manage");
   type Row = KeyDef & { set: boolean; last4: string; source: "env" | "admin" | "" };
   try {
     await requireAdminSession();
