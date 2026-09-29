@@ -1,3 +1,4 @@
+import { snapshotTables, substanceContentPatch } from "./adminSnapshot";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
@@ -339,7 +340,7 @@ const SubstancePatch = z.object({
     .min(1)
     .max(120)
     .regex(/^[a-zA-Z0-9._-]+$/),
-  patch: z.record(z.string(), z.unknown()),
+  patch: substanceContentPatch,
 });
 
 export const adminUpsertSubstanceOverride = createServerFn({ method: "POST" })
@@ -582,51 +583,6 @@ export const adminDeleteSiteContent = createServerFn({ method: "POST" })
 // CONTENT SNAPSHOT (Export / Import all admin-managed data as JSON)
 // ─────────────────────────────────────────────────────────────────────────
 
-const SNAPSHOT_TABLES = [
-  "feature_flags",
-  "ui_texts",
-  "site_content",
-  "substance_overrides",
-  "posts",
-] as const;
-
-/**
- * Nur diese Spalten dürfen beim Import geschrieben werden. Alles andere aus
- * einer hochgeladenen Datei wird verworfen, damit kein fremdes Feld in die
- * Tabellen gelangt.
- */
-const SNAPSHOT_COLUMNS: Record<(typeof SNAPSHOT_TABLES)[number], readonly string[]> = {
-  feature_flags: ["key", "page", "label", "description", "enabled"],
-  ui_texts: ["key", "value", "description", "category"],
-  site_content: ["key", "content"],
-  substance_overrides: ["slug", "patch"],
-  posts: [
-    "id",
-    "slug",
-    "title",
-    "excerpt",
-    "content",
-    "category",
-    "published",
-    "published_at",
-    "created_at",
-  ],
-};
-
-function pickAllowedColumns(
-  table: (typeof SNAPSHOT_TABLES)[number],
-  rows: Array<Record<string, unknown>>,
-): Array<Record<string, unknown>> {
-  const allowed = SNAPSHOT_COLUMNS[table];
-  return rows.map((row) => {
-    const out: Record<string, unknown> = {};
-    for (const col of allowed) {
-      if (Object.prototype.hasOwnProperty.call(row, col)) out[col] = row[col];
-    }
-    return out;
-  });
-}
-
 type JsonValue = string | number | boolean | null | { [k: string]: JsonValue } | JsonValue[];
 type JsonRow = { [k: string]: JsonValue };
 type SnapshotPayload = {
@@ -642,14 +598,12 @@ type SnapshotAuthFail = { ok: false; authRequired: true };
 export const adminExportSnapshot = createServerFn({ method: "POST" }).handler(
   async (): Promise<SnapshotPayload | SnapshotAuthFail> => {
     await (await import("@/lib/adminSession.server")).requireAdminCapability("access_manage");
-    if (!(await useAdminSessionGate())) {
-      return { ok: false, authRequired: true };
-    }
+    if (!(await useAdminSessionGate())) return { ok: false, authRequired: true };
     const out: Record<string, JsonRow[]> = {};
-    for (const t of SNAPSHOT_TABLES) {
-      const { data, error } = await supabaseAdmin.from(t).select("*");
-      if (error) throw new Error(`${t}: ${error.message}`);
-      out[t] = JSON.parse(JSON.stringify(data ?? [])) as JsonRow[];
+    for (const table of snapshotTables) {
+      const { data, error } = await supabaseAdmin.from(table).select("*");
+      if (error) throw new Error(`${table}: ${error.message}`);
+      out[table] = JSON.parse(JSON.stringify(data ?? [])) as JsonRow[];
     }
     return {
       ok: true,
@@ -662,62 +616,24 @@ export const adminExportSnapshot = createServerFn({ method: "POST" }).handler(
   },
 );
 
-const SnapshotInput = z.object({
-  app: z.literal("ravesafe"),
-  kind: z.literal("content-snapshot"),
-  version: z.literal(1),
-  tables: z.record(z.string(), z.array(z.record(z.string(), z.unknown()))),
-  mode: z.enum(["merge", "replace"]).default("merge"),
-});
+export const adminPrepareSnapshot = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => data)
+  .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("access_manage");
+    return (await import("./adminSnapshot.server")).prepareSnapshot(data);
+  });
 
 export const adminImportSnapshot = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => SnapshotInput.parse(d))
-  .handler(
-    async ({ data }): Promise<{ ok: true; counts: Record<string, number> } | SnapshotAuthFail> => {
+  .inputValidator((data: unknown) =>
+    z.object({ id: z.string().uuid(), confirmation: z.literal("IMPORT") }).parse(data),
+  )
+  .handler(async ({ data }) => {
     await (await import("@/lib/adminSession.server")).requireAdminStepUp("access_manage");
-      if (!(await useAdminSessionGate())) {
-        return { ok: false, authRequired: true };
-      }
-      const counts: Record<string, number> = {};
-      for (const t of SNAPSHOT_TABLES) {
-        const rows = data.tables[t];
-        if (!rows || rows.length === 0) {
-          counts[t] = 0;
-          continue;
-        }
-        if (data.mode === "replace") {
-          const guard =
-            t === "posts"
-              ? "id.neq.00000000-0000-0000-0000-000000000000"
-              : t === "substance_overrides"
-                ? "slug.neq.__never__"
-                : "key.neq.__never__";
-          const { error: delErr } = await supabaseAdmin.from(t).delete().or(guard);
-          if (delErr) throw new Error(`${t} clear: ${delErr.message}`);
-        }
-        const conflictKey = t === "posts" ? "id" : t === "substance_overrides" ? "slug" : "key";
-        // Nur erlaubte Spalten übernehmen – fremde Felder werden verworfen.
-        const safeRows = pickAllowedColumns(t, rows as Array<Record<string, unknown>>).filter(
-          (r) =>
-            Object.keys(r).length > 0 && r[conflictKey] !== undefined && r[conflictKey] !== null,
-        );
-        if (safeRows.length === 0) {
-          counts[t] = 0;
-          continue;
-        }
-        const { error } = await supabaseAdmin
-          .from(t)
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          .upsert(safeRows as any, { onConflict: conflictKey });
-        if (error) throw new Error(`${t}: ${error.message}`);
-        counts[t] = safeRows.length;
-      }
-      return { ok: true, counts };
-    },
-  );
+    return (await import("./adminSnapshot.server")).applySnapshot(data.id, data.confirmation);
+  });
 
 // ─────────────────────────────────────────────────────────────────────────
-// USER MANAGEMENT (Auth-Nutzer + Rollen)
+// // USER MANAGEMENT (Auth-Nutzer + Rollen)
 // ─────────────────────────────────────────────────────────────────────────
 
 export const adminListAuthUsers = createServerFn({ method: "POST" })
