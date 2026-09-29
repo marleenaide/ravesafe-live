@@ -1,17 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
-import {
-  useSession as getTanstackSession,
-  getRequestIP,
-  getRequestHeader,
-} from "@tanstack/react-start/server";
+import { getRequestIP, getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { createHash, timingSafeEqual } from "crypto";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import {
-  adminSessionConfig,
-  ADMIN_SESSION_MAX_AGE,
-  type AdminSession,
-} from "@/lib/adminSession.server";
 
 // Server-side brute-force protection (best-effort, per-isolate in-memory).
 // Acts in addition to any client-side UX lockout — cannot be bypassed by
@@ -65,12 +56,6 @@ function recordSuccess(key: string) {
   attempts.delete(key);
 }
 
-const SESSION_MAX_AGE = ADMIN_SESSION_MAX_AGE;
-
-async function getAdminSession() {
-  return getTanstackSession<AdminSession>(adminSessionConfig());
-}
-
 async function useAdminSessionGate() {
   const { validatedAdminSession } = await import("@/lib/adminSession.server");
   return validatedAdminSession();
@@ -115,6 +100,7 @@ export const adminLogin = createServerFn({ method: "POST" })
   .inputValidator((d: { key: string }) => z.object({ key: z.string().min(1).max(256) }).parse(d))
   .handler(async ({ data }) => {
     await verifyAccessKey(data.key);
+    const { getAdminSession } = await import("@/lib/adminSession.server");
     const session = await getAdminSession();
     await session.clear();
     await session.update({ admin: true, loginAt: Date.now(), role: "ceo" });
@@ -175,6 +161,7 @@ export const adminAccessKeyStatus = createServerFn({ method: "GET" }).handler(as
 });
 
 export const adminLogout = createServerFn({ method: "POST" }).handler(async () => {
+  const { getAdminSession } = await import("@/lib/adminSession.server");
   const s = await getAdminSession();
   await s.clear();
   return { ok: true };
