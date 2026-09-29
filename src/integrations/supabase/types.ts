@@ -323,6 +323,7 @@ export type Database = {
           id: string
           label: string
           last_used_at: string | null
+          role: string
           revoked: boolean
           token_hash: string
         }
@@ -332,6 +333,7 @@ export type Database = {
           id?: string
           label?: string
           last_used_at?: string | null
+          role?: string
           revoked?: boolean
           token_hash: string
         }
