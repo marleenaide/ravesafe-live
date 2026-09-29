@@ -10,7 +10,7 @@ import { requireAdminSession } from "@/lib/adminSession.server";
 const requireAdmin = requireAdminSession;
 
 export const adminGetAiKeyStatus = createServerFn({ method: "GET" }).handler(async () => {
-    await (await import("@/lib/adminSession.server")).requireAdminCapability("access_manage");
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("access_manage");
   try {
     await requireAdmin();
   } catch {
@@ -25,7 +25,7 @@ export const adminGetAiKeyStatus = createServerFn({ method: "GET" }).handler(asy
 });
 
 export const adminTestAiKey = createServerFn({ method: "POST" }).handler(async () => {
-    await (await import("@/lib/adminSession.server")).requireAdminCapability("ops_apply");
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("ops_apply");
   await requireAdmin();
   const key = process.env.GROQ_API_KEY?.trim() ?? "";
   if (!key) throw new Error("Kein GROQ_API_KEY in den Server-Umgebungsvariablen hinterlegt.");
