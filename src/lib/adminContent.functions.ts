@@ -272,7 +272,7 @@ export const adminGetStats = createServerFn({ method: "POST" })
 // ─────────────────────────────────────────────────────────────────────────
 
 export const adminListTexts = createServerFn({ method: "GET" }).handler(async () => {
-    await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
   if (!(await useAdminSessionGate())) return [];
   const { data, error } = await supabaseAdmin
     .from("ui_texts")
@@ -324,7 +324,7 @@ export const adminDeleteText = createServerFn({ method: "POST" })
 // ─────────────────────────────────────────────────────────────────────────
 
 export const adminListSubstanceOverrides = createServerFn({ method: "GET" }).handler(async () => {
-    await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
   if (!(await useAdminSessionGate())) return [];
   const { data, error } = await supabaseAdmin
     .from("substance_overrides")
@@ -376,7 +376,7 @@ export const adminDeleteSubstanceOverride = createServerFn({ method: "POST" })
 // ─────────────────────────────────────────────────────────────────────────
 
 export const adminListFeatureFlags = createServerFn({ method: "GET" }).handler(async () => {
-    await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
   if (!(await useAdminSessionGate())) return [];
   const { data, error } = await supabaseAdmin
     .from("feature_flags")
@@ -435,7 +435,7 @@ export const adminToggleFeatureFlag = createServerFn({ method: "POST" })
 // ─────────────────────────────────────────────────────────────────────────
 
 export const adminGetActiveSessions = createServerFn({ method: "GET" }).handler(async () => {
-    await (await import("@/lib/adminSession.server")).requireAdminCapability("access_manage");
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("access_manage");
   if (!(await useAdminSessionGate())) {
     return {
       authRequired: true as const,
@@ -536,7 +536,7 @@ export const adminGetActiveSessions = createServerFn({ method: "GET" }).handler(
 // ─────────────────────────────────────────────────────────────────────────
 
 export const adminListSiteContent = createServerFn({ method: "GET" }).handler(async () => {
-    await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
   if (!(await useAdminSessionGate())) return [];
   const { data, error } = await supabaseAdmin
     .from("site_content")
@@ -789,7 +789,7 @@ export const adminPurgeAnalytics = createServerFn({ method: "POST" })
   });
 
 export const adminAnalyticsSummary = createServerFn({ method: "GET" }).handler(async () => {
-    await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
   if (!(await useAdminSessionGate()))
     return { authRequired: true as const, views: 0, events: 0, oldestView: null };
   const [{ count: views }, { count: events }, { data: oldest }] = await Promise.all([
@@ -844,7 +844,7 @@ const InteractionInput = z.object({
 });
 
 export const adminListInteractionOverrides = createServerFn({ method: "GET" }).handler(async () => {
-    await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
   if (!(await useAdminSessionGate())) return [];
   const { data, error } = await supabaseAdmin
     .from("interaction_overrides")
