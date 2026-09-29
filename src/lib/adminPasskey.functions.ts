@@ -8,7 +8,6 @@ import { isAdminRequest, requireAdminSession, getAdminSession } from "@/lib/admi
  */
 
 export const adminPasskeyStatus = createServerFn({ method: "GET" }).handler(async () => {
-    await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
   const { countPasskeys, listPasskeys } = await import("@/lib/adminPasskey.server");
   const count = await countPasskeys();
   if (!(await isAdminRequest())) return { available: count > 0, devices: [] as never[] };
@@ -45,7 +44,8 @@ export const adminPasskeyAuthVerify = createServerFn({ method: "POST" })
     const { verifyAuthentication } = await import("@/lib/adminPasskey.server");
     await verifyAuthentication(data.response as never);
     const s = await getAdminSession();
-    await s.update({ admin: true, loginAt: Date.now() });
+    await s.clear();
+    await s.update({ admin: true, loginAt: Date.now(), role: "ceo" });
     return { ok: true as const };
   });
 
