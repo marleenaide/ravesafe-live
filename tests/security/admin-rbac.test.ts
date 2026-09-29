@@ -7,6 +7,7 @@ import {
 } from "../../src/lib/adminRoles";
 
 let sessionData: Record<string, unknown> = {};
+let deviceRow: Record<string, unknown> | null = null;
 const session = {
   get data() {
     return sessionData;
@@ -23,6 +24,20 @@ mock.module("@tanstack/react-start/server", () => ({
   useSession: async () => session,
 }));
 
+mock.module("@/integrations/supabase/client.server", () => ({
+  supabaseAdmin: {
+    from: (table: string) => {
+      if (table !== "admin_device_tokens") throw new Error("unexpected table in auth test");
+      const query = {
+        select: () => query,
+        eq: () => query,
+        maybeSingle: async () => ({ data: deviceRow, error: null }),
+      };
+      return query;
+    },
+  },
+}));
+
 process.env.ADMIN_SESSION_SECRET = "test-only-session-secret-that-is-never-production";
 const auth = await import("../../src/lib/adminSession.server");
 
@@ -35,6 +50,7 @@ const matrix: Record<AdminRole, AdminCapability[]> = {
 
 beforeEach(() => {
   sessionData = { admin: true, role: "ceo", loginAt: Date.now() - 10, stepUpAt: Date.now() - 10 };
+  deviceRow = null;
 });
 
 test("unknown or missing roles always fail closed to viewer", () => {
@@ -88,4 +104,43 @@ test("missing, future or expired login timestamps invalidate the session", async
     sessionData = { admin: true, role: "ceo", loginAt };
     expect(await auth.isAdminRequest()).toBe(false);
   }
+});
+
+
+test("revoked, missing or expired device grants invalidate an open session", async () => {
+  for (const row of [
+    null,
+    { id: "grant", revoked: true, expires_at: null, role: "viewer" },
+    { id: "grant", revoked: false, expires_at: new Date(0).toISOString(), role: "viewer" },
+    { id: "grant", revoked: false, expires_at: "invalid-date", role: "viewer" },
+  ]) {
+    sessionData = {
+      admin: true,
+      role: "viewer",
+      loginAt: Date.now(),
+      deviceTokenId: "grant",
+    };
+    deviceRow = row;
+    expect(await auth.isAdminRequest()).toBe(false);
+  }
+});
+
+test("device role changes are reloaded server-side without raising privileges", async () => {
+  sessionData = {
+    admin: true,
+    role: "tech",
+    loginAt: Date.now(),
+    deviceTokenId: "grant",
+    stepUpAt: Date.now(),
+  };
+  deviceRow = {
+    id: "grant",
+    revoked: false,
+    expires_at: new Date(Date.now() + 60_000).toISOString(),
+    role: "viewer",
+  };
+  await expect(auth.requireAdminCapability("read")).resolves.toBeDefined();
+  expect(sessionData.role).toBe("viewer");
+  expect(sessionData.stepUpAt).toBeUndefined();
+  await expect(auth.requireAdminCapability("ops_apply")).rejects.toThrow("Berechtigungen");
 });
