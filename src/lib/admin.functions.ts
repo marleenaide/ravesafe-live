@@ -198,7 +198,7 @@ const PostInput = z.object({
 export const adminUpsertPost = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => PostInput.parse(d))
   .handler(async ({ data }) => {
-    if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
+    await requireAdminCapability("content_write");
     const now = new Date().toISOString();
     if (data.id) {
       const { data: existing } = await supabaseAdmin
@@ -245,7 +245,7 @@ export const adminUpsertPost = createServerFn({ method: "POST" })
 export const adminTogglePublish = createServerFn({ method: "POST" })
   .inputValidator((d: { id: string }) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
-    if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
+    await requireAdminCapability("content_write");
     const { data: existing, error: e1 } = await supabaseAdmin
       .from("posts")
       .select("published, published_at")
@@ -270,7 +270,7 @@ export const adminTogglePublish = createServerFn({ method: "POST" })
 export const adminDeletePost = createServerFn({ method: "POST" })
   .inputValidator((d: { id: string }) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
-    if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
+    await requireAdminCapability("content_write");
     const { error } = await supabaseAdmin.from("posts").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
@@ -335,7 +335,7 @@ export const adminUpdateSubmission = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
-    if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
+    await requireAdminCapability("content_write");
     const patch: { status?: string; admin_note?: string | null } = {};
     if (data.status) patch.status = data.status;
     if (data.admin_note !== undefined) patch.admin_note = data.admin_note;
@@ -347,7 +347,7 @@ export const adminUpdateSubmission = createServerFn({ method: "POST" })
 export const adminDeleteSubmission = createServerFn({ method: "POST" })
   .inputValidator((d: { id: string }) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
-    if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
+    await requireAdminCapability("content_write");
     const { error } = await supabaseAdmin.from("post_submissions").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
@@ -357,7 +357,7 @@ export const adminDeleteSubmission = createServerFn({ method: "POST" })
 export const adminSubmissionToDraft = createServerFn({ method: "POST" })
   .inputValidator((d: { id: string }) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
-    if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
+    await requireAdminCapability("content_write");
     const { data: sub, error: e1 } = await supabaseAdmin
       .from("post_submissions")
       .select("*")
