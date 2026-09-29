@@ -187,12 +187,12 @@ export const designStudioOpenPr = createServerFn({ method: "POST" })
   });
 
 export const designStudioMergePr = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => z.object({ number: z.number().int().positive() }).parse(d))
+  .inputValidator((d: unknown) => z.object({ number: z.number().int().positive(), expectedSha: z.string().regex(/^[a-f0-9]{40}$/), confirmation: z.literal("MERGE") }).parse(d))
   .handler(async ({ data }) => {
     await (await import("@/lib/adminSession.server")).requireAdminStepUp("release_manage");
     await requireAdmin();
     try {
-      const result = await mergeReviewPullRequest(data.number);
+      const result = await mergeReviewPullRequest(data.number, data.expectedSha);
       await supabaseAdmin.from("admin_change_log").insert({
         tool: "design_studio_merge",
         target: `pr-${data.number}`,
