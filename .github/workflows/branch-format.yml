@@ -9,7 +9,6 @@ permissions:
 
 jobs:
   format:
-    if: ${{ !startsWith(github.event.head_commit.message, 'chore: format security hardening') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
