@@ -233,8 +233,8 @@ function DatenschutzPage() {
           bisherige Gesprächsverlauf der aktuellen Unterhaltung, die gewählte Detailtiefe und die
           Information, auf welcher Seite du gerade bist (z. B. welche Substanzen im Mix-Check
           ausgewählt sind), an unseren Server und von dort an den jeweils aktiven KI-Anbieter
-          übertragen, der die Antwort erzeugt. Profil-, Protokoll- und Safety-Plan-Daten werden nur mitgesendet, wenn du
-          das im Chat ausdrücklich einschaltest.
+          übertragen, der die Antwort erzeugt. Profil-, Protokoll- und Safety-Plan-Daten werden nur
+          mitgesendet, wenn du das im Chat ausdrücklich einschaltest.
         </p>
         <ul>
           <li>
@@ -253,8 +253,9 @@ function DatenschutzPage() {
         <p>
           Wir speichern die Inhalte deiner Gespräche <strong>nicht</strong> auf unseren Servern;
           protokolliert werden nur technische Metadaten wie Anbieter, Tokenverbrauch, Latenz und
-          erkannter Situationsmodus, jedoch keine Chattexte. Zur Speicherung beim KI-Anbieter gelten dessen Datenschutzhinweise. Bitte gib
-          keine Namen, Adressen oder anderen Angaben ein, die dich identifizieren.
+          erkannter Situationsmodus, jedoch keine Chattexte. Zur Speicherung beim KI-Anbieter gelten
+          dessen Datenschutzhinweise. Bitte gib keine Namen, Adressen oder anderen Angaben ein, die
+          dich identifizieren.
         </p>
         <p>
           Antworten sind <strong>KI-generiert</strong>, können Fehler enthalten und sind kein Ersatz
