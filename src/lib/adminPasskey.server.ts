@@ -49,24 +49,24 @@ async function saveChallenge(kind: "register" | "auth", challenge: string) {
     .from("admin_passkey_challenges")
     .delete()
     .lt("expires_at", new Date().toISOString());
-  await supabaseAdmin.from("admin_passkey_challenges").insert({
+  const { error } = await supabaseAdmin.from("admin_passkey_challenges").insert({
     challenge,
     kind,
     expires_at: new Date(Date.now() + CHALLENGE_TTL_MS).toISOString(),
   });
+  if (error) throw new Error("Sicherheits-Challenge konnte nicht gespeichert werden.");
 }
 
 /** Challenge einmalig einlösen — Replay ist damit ausgeschlossen. */
 async function consumeChallenge(kind: "register" | "auth", challenge: string): Promise<boolean> {
-  const { data } = await supabaseAdmin
+  const { data, error } = await supabaseAdmin
     .from("admin_passkey_challenges")
-    .select("id, expires_at")
+    .delete()
     .eq("kind", kind)
     .eq("challenge", challenge)
-    .maybeSingle();
-  if (!data) return false;
-  await supabaseAdmin.from("admin_passkey_challenges").delete().eq("id", data.id);
-  return new Date(data.expires_at).getTime() > Date.now();
+    .gt("expires_at", new Date().toISOString())
+    .select("id");
+  return !error && data?.length === 1;
 }
 
 export async function listPasskeys() {
@@ -106,11 +106,18 @@ export async function buildRegistrationOptions() {
   return options;
 }
 
-export async function verifyRegistration(response: RegistrationResponseJSON, label: string) {
+export async function verifyRegistration(
+  response: RegistrationResponseJSON,
+  label: string,
+  expectedChallenge: string,
+) {
   const { rpID, origin } = relyingParty();
   const challenge = JSON.parse(
     new TextDecoder().decode(fromB64Url(response.response.clientDataJSON)),
   ).challenge as string;
+  if (challenge !== expectedChallenge) {
+    throw new Error("Registrierung gehört zu einer anderen Sitzung.");
+  }
   if (!(await consumeChallenge("register", challenge))) {
     throw new Error("Anfrage abgelaufen. Bitte erneut versuchen.");
   }
@@ -149,11 +156,17 @@ export async function buildAuthenticationOptions() {
   return options;
 }
 
-export async function verifyAuthentication(response: AuthenticationResponseJSON) {
+export async function verifyAuthentication(
+  response: AuthenticationResponseJSON,
+  expectedChallenge: string,
+) {
   const { rpID, origin } = relyingParty();
   const challenge = JSON.parse(
     new TextDecoder().decode(fromB64Url(response.response.clientDataJSON)),
   ).challenge as string;
+  if (challenge !== expectedChallenge) {
+    throw new Error("Bestätigung gehört zu einer anderen Sitzung.");
+  }
   if (!(await consumeChallenge("auth", challenge))) {
     throw new Error("Anfrage abgelaufen. Bitte erneut versuchen.");
   }
@@ -183,14 +196,16 @@ export async function verifyAuthentication(response: AuthenticationResponseJSON)
   if (newCounter > 0 && newCounter <= Number(row.counter ?? 0)) {
     throw new Error("Sicherheitsprüfung fehlgeschlagen.");
   }
-  await supabaseAdmin
+  const { error: updateError } = await supabaseAdmin
     .from("admin_passkeys")
     .update({ counter: newCounter, last_used_at: new Date().toISOString() })
     .eq("id", row.id);
+  if (updateError) throw new Error("Passkey-Status konnte nicht aktualisiert werden.");
   return { ok: true as const };
 }
 
 export async function deletePasskey(id: string) {
-  await supabaseAdmin.from("admin_passkeys").delete().eq("id", id);
+  const { error } = await supabaseAdmin.from("admin_passkeys").delete().eq("id", id);
+  if (error) throw new Error("Passkey konnte nicht gelöscht werden.");
   return { ok: true as const };
 }
