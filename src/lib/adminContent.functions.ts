@@ -663,13 +663,22 @@ export const adminListAuthUsers = createServerFn({ method: "POST" })
       : (list?.users ?? []);
     const { data: roles } = await supabaseAdmin
       .from("user_roles")
-      .select("user_id,role")
+      .select("user_id,role,admin_role")
       .eq("role", "admin");
     const adminIds = (roles ?? []).map((r) => r.user_id);
+    const adminRoles = Object.fromEntries(
+      (roles ?? []).map((row) => [
+        row.user_id,
+        (["ceo", "tech", "editor", "viewer"] as const).includes(row.admin_role as never)
+          ? row.admin_role
+          : "viewer",
+      ]),
+    );
     return {
       authRequired: false as const,
       total: list?.users?.length ?? 0,
       adminIds,
+      adminRoles,
       users: filtered.map((u) => ({
         id: u.id,
         email: u.email ?? null,
@@ -722,8 +731,14 @@ export const adminSetUserBan = createServerFn({ method: "POST" })
   });
 
 export const adminSetAdminRole = createServerFn({ method: "POST" })
-  .inputValidator((d: { userId: string; isAdmin: boolean }) =>
-    z.object({ userId: z.string().uuid(), isAdmin: z.boolean() }).parse(d),
+  .inputValidator((d: { userId: string; isAdmin: boolean; adminRole?: string }) =>
+    z
+      .object({
+        userId: z.string().uuid(),
+        isAdmin: z.boolean(),
+        adminRole: z.enum(["ceo", "tech", "editor", "viewer"]).default("viewer"),
+      })
+      .parse(d),
   )
   .handler(async ({ data }) => {
     await (await import("@/lib/adminSession.server")).requireAdminStepUp("access_manage");
@@ -731,7 +746,10 @@ export const adminSetAdminRole = createServerFn({ method: "POST" })
     if (data.isAdmin) {
       const { error } = await supabaseAdmin
         .from("user_roles")
-        .upsert({ user_id: data.userId, role: "admin" }, { onConflict: "user_id,role" });
+        .upsert(
+          { user_id: data.userId, role: "admin", admin_role: data.adminRole },
+          { onConflict: "user_id,role" },
+        );
       if (error) throw new Error(error.message);
     } else {
       const { error } = await supabaseAdmin
