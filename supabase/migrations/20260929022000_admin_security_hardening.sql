@@ -18,6 +18,25 @@ alter table public.admin_device_tokens
   add constraint admin_device_tokens_role_check
   check (role in ('ceo', 'tech', 'editor', 'viewer'));
 
+
+alter table public.user_roles
+  add column if not exists admin_role text;
+
+update public.user_roles
+set admin_role = 'viewer'
+where role = 'admin'
+  and (admin_role is null or admin_role not in ('ceo', 'tech', 'editor', 'viewer'));
+
+alter table public.user_roles
+  drop constraint if exists user_roles_admin_role_check;
+
+alter table public.user_roles
+  add constraint user_roles_admin_role_check
+  check (
+    (role = 'admin' and admin_role in ('ceo', 'tech', 'editor', 'viewer'))
+    or (role <> 'admin' and admin_role is null)
+  );
+
 create or replace function public.admin_content_snapshot()
 returns jsonb
 language sql
