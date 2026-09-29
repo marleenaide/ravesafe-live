@@ -1,7 +1,11 @@
 import { z } from "zod";
 
 const text = z.string().max(100000);
-const key = z\n  .string()\n  .min(1)\n  .max(120)\n  .regex(/^[a-zA-Z0-9._-]+$/);
+const key = z
+  .string()
+  .min(1)
+  .max(120)
+  .regex(/^[a-zA-Z0-9._-]+$/);
 const nullableText = text.nullable().default(null);
 const dose = z.object({
   route: text,
@@ -44,7 +48,10 @@ export const substanceContentPatch = z.object({
   onset: text.optional(),
   afterEffects: text.optional(),
   doses: z.array(dose).max(100).optional(),
-  evidence: z\n    .array(z.object({ label: text, url: z.url().max(2000) }))\n    .max(100)\n    .optional(),
+  evidence: z
+    .array(z.object({ label: text, url: z.url().max(2000) }))
+    .max(100)
+    .optional(),
   warnings: z.array(text).max(100).optional(),
   __hidden: z.boolean().optional(),
   expert: z
