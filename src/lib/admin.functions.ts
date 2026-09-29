@@ -1,16 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
-import {
-  useSession as getTanstackSession,
-  getRequestIP,
-  getRequestHeader,
-} from "@tanstack/react-start/server";
+import { getRequestIP, getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { createHash, timingSafeEqual } from "crypto";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import {
-  adminSessionConfig,
-  ADMIN_SESSION_MAX_AGE,
-  type AdminSession,
+  getAdminSession,
+  validatedAdminSession,
+  requireAdminCapability,
+  requireAdminStepUp,
 } from "@/lib/adminSession.server";
 
 // Server-side brute-force protection (best-effort, per-isolate in-memory).
@@ -65,24 +62,7 @@ function recordSuccess(key: string) {
   attempts.delete(key);
 }
 
-const SESSION_MAX_AGE = ADMIN_SESSION_MAX_AGE;
-
-async function getAdminSession() {
-  return getTanstackSession<AdminSession>(adminSessionConfig());
-}
-
-async function useAdminSessionGate() {
-  const s = await getAdminSession();
-  if (!s.data.admin) {
-    return null;
-  }
-  // 24h enforce
-  if (s.data.loginAt && Date.now() - s.data.loginAt > SESSION_MAX_AGE * 1000) {
-    await s.clear();
-    return null;
-  }
-  return s;
-}
+const useAdminSessionGate = validatedAdminSession;
 
 const ACCESS_KEY_SECRET = "ADMIN_ACCESS_KEY_HASH";
 
@@ -121,8 +101,25 @@ export const adminLogin = createServerFn({ method: "POST" })
     }
     recordSuccess(ckey);
     const s = await getAdminSession();
+    await s.clear();
     await s.update({ admin: true, loginAt: Date.now(), role: "ceo" });
     return { ok: true };
+  });
+
+export const adminConfirmAccess = createServerFn({ method: "POST" })
+  .inputValidator((d: { key: string }) => z.object({ key: z.string().min(1).max(256) }).parse(d))
+  .handler(async ({ data }) => {
+    const session = await requireAdminCapability("read");
+    const storedHash = await readAccessKeyHash();
+    const expected = process.env.ADMIN_ACCESS_KEY?.trim();
+    if (!storedHash && !expected) throw new Error("Admin key not configured");
+    const a = createHash("sha256").update(data.key.trim()).digest();
+    const b = storedHash
+      ? Buffer.from(storedHash, "hex")
+      : createHash("sha256").update(expected!).digest();
+    if (b.length !== a.length || !timingSafeEqual(a, b)) throw new Error("Ungültiger Admin-Schlüssel");
+    await session.update({ stepUpAt: Date.now() });
+    return { ok: true, validForSeconds: 300 };
   });
 
 /** Neuen 6-stelligen Admin-Code setzen (nur mit aktiver Admin-Session). */
@@ -133,8 +130,7 @@ export const adminSetAccessKey = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const s = await useAdminSessionGate();
     if (!s) throw new Error("Nicht angemeldet");
-    const { requireAdminRole } = await import("@/lib/adminSession.server");
-    await requireAdminRole("ceo");
+    await requireAdminStepUp("access_manage");
     const hash = createHash("sha256").update(data.key).digest("hex");
     await supabaseAdmin
       .from("admin_secrets")
@@ -149,8 +145,7 @@ export const adminSetAccessKey = createServerFn({ method: "POST" })
 export const adminResetAccessKey = createServerFn({ method: "POST" }).handler(async () => {
   const s = await useAdminSessionGate();
   if (!s) throw new Error("Nicht angemeldet");
-  const { requireAdminRole } = await import("@/lib/adminSession.server");
-  await requireAdminRole("ceo");
+  await requireAdminStepUp("access_manage");
   await supabaseAdmin.from("admin_secrets").delete().eq("name", ACCESS_KEY_SECRET);
   return { ok: true, hasEnvKey: !!process.env.ADMIN_ACCESS_KEY?.trim() };
 });
@@ -171,11 +166,9 @@ export const adminLogout = createServerFn({ method: "POST" }).handler(async () =
 });
 
 export const adminWhoami = createServerFn({ method: "GET" }).handler(async () => {
-  const s = await getAdminSession();
-  const isAdmin =
-    !!s.data.admin && (!s.data.loginAt || Date.now() - s.data.loginAt <= SESSION_MAX_AGE * 1000);
+  const s = await validatedAdminSession();
   const { normalizeAdminRole } = await import("@/lib/adminRoles");
-  return { isAdmin, loginAt: s.data.loginAt ?? null, role: normalizeAdminRole(s.data.role) };
+  return { isAdmin: !!s, loginAt: s?.data.loginAt ?? null, role: normalizeAdminRole(s?.data.role) };
 });
 
 export const adminListPosts = createServerFn({ method: "GET" }).handler(async () => {
