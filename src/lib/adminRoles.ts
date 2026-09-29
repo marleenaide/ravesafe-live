@@ -18,11 +18,11 @@ const ROLE_CAPABILITIES: Record<AdminRole, readonly AdminCapability[]> = {
 };
 
 export function adminRoleCan(role: AdminRole, capability: AdminCapability): boolean {
-  return ROLE_CAPABILITIES[role].includes(capability);
+  return ROLE_CAPABILITIES[normalizeAdminRole(role)].includes(capability);
 }
 
 export function normalizeAdminRole(value: unknown): AdminRole {
   return value === "tech" || value === "editor" || value === "viewer" || value === "ceo"
     ? value
-    : "ceo";
+    : "viewer";
 }
