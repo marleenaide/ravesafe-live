@@ -34,3 +34,7 @@ pnpm-debug.log*
 .wrangler/
 
 package-lock.json
+
+# browser test artifacts
+playwright-report/
+test-results/
