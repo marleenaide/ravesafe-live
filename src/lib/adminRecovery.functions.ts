@@ -48,6 +48,6 @@ export const adminLoginWithRecoveryCode = createServerFn({ method: "POST" })
     if (!ok) throw new Error("Recovery-Code ungültig oder bereits verwendet.");
     const s = await getAdminSession();
     await s.clear();
-    await s.update({ admin: true, loginAt: Date.now(), role: "ceo" });
+    await s.update({ admin: true, loginAt: Date.now(), role: "ceo", stepUpAt: Date.now() });
     return { ok: true };
   });
