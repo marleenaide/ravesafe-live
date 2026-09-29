@@ -86,8 +86,7 @@ import { adminLoginWithRecoveryCode } from "@/lib/adminRecovery.functions";
 import { RecoveryRenewal } from "@/components/admin/RecoveryRenewal";
 import { adminDeviceLogin } from "@/lib/adminDevice.functions";
 import { ADMIN_ROLE_LABEL, type AdminRole } from "@/lib/adminRoles";
-
-const DEVICE_TOKEN_KEY = "ravesafe_admin_device_token";
+import { AdminStepUpCard } from "@/components/admin/AdminStepUpCard";
 
 const ADMIN_FAILED_KEY = "ravesave_admin_failed_count";
 const ADMIN_LOCKOUT_KEY = "ravesave_admin_lockout_until";
@@ -312,7 +311,7 @@ function AdminPage() {
   const [modeNotice, setModeNotice] = useState("");
   const [standardWorkflowPreset, setStandardWorkflowPreset] = useState<GuidedPresetId>("text");
   const [standardWorkflowTask, setStandardWorkflowTask] = useState("");
-  const [adminRole, setAdminRole] = useState<AdminRole>("ceo");
+  const [adminRole, setAdminRole] = useState<AdminRole>("viewer");
 
   const effectiveTab = viewMode === "standard" && !STANDARD_ALLOWED_TABS.has(tab) ? "system" : tab;
   const active = ALL_TABS.find((t) => t.id === effectiveTab) ?? ALL_TABS[0]!;
@@ -386,7 +385,7 @@ function AdminPage() {
     if (authState === "in") {
       void adminWhoami()
         .then((identity) => setAdminRole(identity.role))
-        .catch(() => setAdminRole("ceo"));
+        .catch(() => setAdminRole("viewer"));
     }
   }, [authState]);
 
@@ -404,15 +403,13 @@ function AdminPage() {
     if (typeof window === "undefined") return false;
     const url = new URL(window.location.href);
     const fromUrl = url.searchParams.get("dt");
-    const token = fromUrl || readLs(DEVICE_TOKEN_KEY);
+    const token = fromUrl;
     if (!token) return false;
     try {
       const r = await adminDeviceLogin({ data: { token } });
       if (!r.ok) {
-        if (!fromUrl) writeLs(DEVICE_TOKEN_KEY, null);
         return false;
       }
-      writeLs(DEVICE_TOKEN_KEY, token);
       if (fromUrl) {
         url.searchParams.delete("dt");
         window.history.replaceState({}, "", url.pathname + url.search + url.hash);
@@ -494,6 +491,7 @@ function AdminPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 space-y-5">
+      <AdminStepUpCard />
       <header className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">RaveSafe Admin</h1>
