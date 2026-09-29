@@ -12,14 +12,14 @@ const GROQ_BASE_URL = "https://api.groq.com/openai/v1";
 
 export const adminGroqStatus = createServerFn({ method: "GET" }).handler(async () => {
   const { requireAdminSession } = await import("@/lib/adminSession.server");
-  await requireAdminSession();
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("access_manage");
   const { readStoredSecret, resolveSecret } = await import("@/lib/adminSecrets.server");
   const stored = await readStoredSecret(GROQ_SECRET);
   const effective = await resolveSecret(GROQ_SECRET);
   return {
     storedInDb: stored.length > 0,
     set: effective.length > 0,
-    last4: effective.length >= 4 ? effective.slice(-4) : "",
+    last4: "",
   };
 });
 
@@ -27,7 +27,7 @@ export const adminGroqSave = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ value: z.string().min(20).max(300) }).parse(d))
   .handler(async ({ data }) => {
     const { requireAdminSession } = await import("@/lib/adminSession.server");
-    await requireAdminSession();
+    await (await import("@/lib/adminSession.server")).requireAdminStepUp("access_manage");
     const value = data.value.trim();
 
     const res = await fetch(`${GROQ_BASE_URL}/models`, {
@@ -39,12 +39,12 @@ export const adminGroqSave = createServerFn({ method: "POST" })
     await writeStoredSecret(GROQ_SECRET, value);
     const { invalidateAiSettingsCache } = await import("@/lib/aiSettings.server");
     invalidateAiSettingsCache();
-    return { ok: true, last4: value.slice(-4) };
+    return { ok: true, last4: "" };
   });
 
 export const adminGroqDelete = createServerFn({ method: "POST" }).handler(async () => {
   const { requireAdminSession } = await import("@/lib/adminSession.server");
-  await requireAdminSession();
+  await (await import("@/lib/adminSession.server")).requireAdminStepUp("access_manage");
   const { deleteStoredSecret } = await import("@/lib/adminSecrets.server");
   await deleteStoredSecret(GROQ_SECRET);
   const { invalidateAiSettingsCache } = await import("@/lib/aiSettings.server");
@@ -54,7 +54,7 @@ export const adminGroqDelete = createServerFn({ method: "POST" }).handler(async 
 
 export const adminGroqTest = createServerFn({ method: "POST" }).handler(async () => {
   const { requireAdminSession } = await import("@/lib/adminSession.server");
-  await requireAdminSession();
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("access_manage");
   const { resolveGroqApiKey } = await import("@/lib/resolveAiKey.server");
   const key = await resolveGroqApiKey();
   if (!key) return { ok: false, message: "Kein Groq-Schlüssel hinterlegt." };
