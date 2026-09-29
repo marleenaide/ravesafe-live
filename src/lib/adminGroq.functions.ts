@@ -4,14 +4,13 @@ import { z } from "zod";
 /**
  * Verwaltung des Groq-Zugangs (kostenfreie Modelle) direkt im Admin-Panel.
  * Der Schlüssel wird ausschliesslich serverseitig gespeichert und niemals
- * an den Browser zurückgegeben — nur Status und die letzten vier Zeichen.
+ * an den Browser zurückgegeben — nur Statusinformationen.
  */
 
 const GROQ_SECRET = "GROQ_API_KEY";
 const GROQ_BASE_URL = "https://api.groq.com/openai/v1";
 
 export const adminGroqStatus = createServerFn({ method: "GET" }).handler(async () => {
-  const { requireAdminSession } = await import("@/lib/adminSession.server");
   await (await import("@/lib/adminSession.server")).requireAdminCapability("access_manage");
   const { readStoredSecret, resolveSecret } = await import("@/lib/adminSecrets.server");
   const stored = await readStoredSecret(GROQ_SECRET);
@@ -26,7 +25,6 @@ export const adminGroqStatus = createServerFn({ method: "GET" }).handler(async (
 export const adminGroqSave = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ value: z.string().min(20).max(300) }).parse(d))
   .handler(async ({ data }) => {
-    const { requireAdminSession } = await import("@/lib/adminSession.server");
     await (await import("@/lib/adminSession.server")).requireAdminStepUp("access_manage");
     const value = data.value.trim();
 
@@ -43,7 +41,6 @@ export const adminGroqSave = createServerFn({ method: "POST" })
   });
 
 export const adminGroqDelete = createServerFn({ method: "POST" }).handler(async () => {
-  const { requireAdminSession } = await import("@/lib/adminSession.server");
   await (await import("@/lib/adminSession.server")).requireAdminStepUp("access_manage");
   const { deleteStoredSecret } = await import("@/lib/adminSecrets.server");
   await deleteStoredSecret(GROQ_SECRET);
@@ -53,7 +50,6 @@ export const adminGroqDelete = createServerFn({ method: "POST" }).handler(async 
 });
 
 export const adminGroqTest = createServerFn({ method: "POST" }).handler(async () => {
-  const { requireAdminSession } = await import("@/lib/adminSession.server");
   await (await import("@/lib/adminSession.server")).requireAdminCapability("access_manage");
   const { resolveGroqApiKey } = await import("@/lib/resolveAiKey.server");
   const key = await resolveGroqApiKey();
