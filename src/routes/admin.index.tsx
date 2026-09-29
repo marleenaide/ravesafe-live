@@ -85,7 +85,12 @@ import {
 import { adminLoginWithRecoveryCode } from "@/lib/adminRecovery.functions";
 import { RecoveryRenewal } from "@/components/admin/RecoveryRenewal";
 import { adminDeviceLogin } from "@/lib/adminDevice.functions";
-import { ADMIN_ROLE_LABEL, adminRoleCan, type AdminCapability, type AdminRole } from "@/lib/adminRoles";
+import {
+  ADMIN_ROLE_LABEL,
+  adminRoleCan,
+  type AdminCapability,
+  type AdminRole,
+} from "@/lib/adminRoles";
 import { AdminStepUpCard } from "@/components/admin/AdminStepUpCard";
 
 const ADMIN_FAILED_KEY = "ravesave_admin_failed_count";
@@ -348,7 +353,8 @@ function AdminPage() {
         : TAB_GROUPS.map((g) => ({
             ...g,
             items: g.items.filter(
-              (t) => STANDARD_ALLOWED_TABS.has(t.id) && adminRoleCan(adminRole, TAB_CAPABILITY[t.id]),
+              (t) =>
+                STANDARD_ALLOWED_TABS.has(t.id) && adminRoleCan(adminRole, TAB_CAPABILITY[t.id]),
             ),
           })).filter((g) => g.items.length > 0);
     const roleFiltered = groups
@@ -658,29 +664,30 @@ function AdminPage() {
           )
             .filter(([id]) => roleAllowsTab(id))
             .map(([id, label, desc, Icon]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => selectTab(id)}
-              aria-current={tab === id ? "page" : undefined}
-              className={
-                "flex min-h-12 items-center gap-3 border p-3 text-left transition-colors sm:min-h-20 sm:flex-col sm:items-start sm:justify-center " +
-                (tab === id
-                  ? "border-primary bg-primary/10"
-                  : "border-border hover:border-primary/50 hover:bg-muted/40")
-              }
-            >
-              <Icon
+              <button
+                key={id}
+                type="button"
+                onClick={() => selectTab(id)}
+                aria-current={tab === id ? "page" : undefined}
                 className={
-                  "h-5 w-5 shrink-0 " + (tab === id ? "text-primary" : "text-muted-foreground")
+                  "flex min-h-12 items-center gap-3 border p-3 text-left transition-colors sm:min-h-20 sm:flex-col sm:items-start sm:justify-center " +
+                  (tab === id
+                    ? "border-primary bg-primary/10"
+                    : "border-border hover:border-primary/50 hover:bg-muted/40")
                 }
-              />
-              <span className="min-w-0">
-                <span className="block text-sm font-semibold">{label}</span>
-                <span className="block text-[11px] text-muted-foreground">{desc}</span>
-              </span>
-            </button>
-          ))}
+              >
+                <Icon
+                  className={
+                    "h-5 w-5 shrink-0 " +
+                    (tab === id ? "text-primary" : "text-muted-foreground")
+                  }
+                />
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold">{label}</span>
+                  <span className="block text-[11px] text-muted-foreground">{desc}</span>
+                </span>
+              </button>
+            ))}
           <details className="relative border border-border">
             <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-3 text-sm font-semibold sm:min-h-20 sm:items-start sm:pt-4">
               {viewMode === "pro" ? "Alle Werkzeuge" : "Mehr Aufgaben"}
