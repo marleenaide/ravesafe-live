@@ -436,6 +436,14 @@ export async function executeTool(
   tool: ToolName,
   rawArgs: unknown,
 ): Promise<{ target: string; new_value: string }> {
+  const { requireAdminCapability } = await import("./adminSession.server");
+  await requireAdminCapability(
+    ["set_ui_text", "set_site_content", "set_substance_override", "set_interaction_override"].includes(
+      tool,
+    )
+      ? "content_write"
+      : "ops_apply",
+  );
   const args = TOOL_SCHEMAS[tool].parse(rawArgs) as Record<string, never>;
   const now = new Date().toISOString();
 
@@ -568,6 +576,10 @@ export async function revertChange(row: {
   target: string;
   old_value: string | null;
 }): Promise<void> {
+  const { requireAdminCapability } = await import("./adminSession.server");
+  await requireAdminCapability(
+    /^(text|content|substanz|mix)\./.test(row.target) ? "content_write" : "ops_apply",
+  );
   const [kind, ...rest] = row.target.split(".");
   const id = rest.join(".");
   const old = row.old_value ?? "";
