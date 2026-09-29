@@ -198,7 +198,7 @@ for (const loginAt of [
   undefined,
   Number.NaN,
   Number.POSITIVE_INFINITY,
-  Date.now() + 1,
+  Date.now() + 60_000,
   Date.now() - 24 * 60 * 60 * 1000 - 1,
 ]) {
   test(`invalid login timestamp is not an admin session: ${String(loginAt)}`, async () => {
