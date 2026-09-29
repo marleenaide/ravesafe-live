@@ -62,7 +62,9 @@ export function AdminDeviceLinksCard() {
     setBusy(true);
     setError(null);
     try {
-      const r = await adminCreateDeviceToken({ data: { label: label.trim() || "Gerät", days, role } });
+      const r = await adminCreateDeviceToken({
+        data: { label: label.trim() || "Gerät", days, role },
+      });
       const origin = typeof window !== "undefined" ? window.location.origin : "";
       setLink(`${origin}/admin?dt=${r.token}`);
       setLinkKind("device");
