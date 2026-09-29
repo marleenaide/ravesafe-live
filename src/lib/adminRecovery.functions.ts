@@ -26,7 +26,7 @@ export const adminCreateRecoveryCodes = createServerFn({ method: "POST" })
 
 /** Übersicht: nur Metadaten, niemals die Codes selbst. */
 export const adminListRecoveryCodes = createServerFn({ method: "GET" }).handler(async () => {
-    await (await import("@/lib/adminSession.server")).requireAdminCapability("access_manage");
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("access_manage");
   await requireAdminCapability("access_manage");
   return listRecoveryCodes();
 });
