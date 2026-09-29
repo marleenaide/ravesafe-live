@@ -26,6 +26,15 @@ export type MarleenSituation = {
 const CURRENT_CONTEXT =
   /\b(ich|mir|mich|mein(?:e|em|en|er|es)?|wir|uns|jemand|freund(?:in)?|kumpel|person|gerade|jetzt|eben|heute|aktuell)\b/i;
 
+const KNOWLEDGE_QUESTION =
+  /^\s*(?:was\s+(?:ist|sind|bedeutet|heißt)|warum\s+(?:kann|können|führt|führen|verursacht)|wie\s+(?:entsteht|entstehen|wirkt|wirken)|erklär(?:e)?(?:\s+mir)?|definiere)\b/i;
+
+const DIRECT_RED_FLAG =
+  /^(?:bewusstlos\b|atmet\s+(?:nicht|kaum|flach)\b|keine\s+atmung\b|blaue?\s+lippen\b|bläuliche\s+lippen\b|krampfanfall\b|krampft\b|nicht\s+aufweckbar\b|nicht\s+ansprechbar\b|reagiert\s+nicht\b)/i;
+
+const NEGATED_RED_FLAG =
+  /\b(?:nicht|kein(?:e|en|er|es)?)\s+(?:bewusstlos|brustschmerz(?:en)?|atemnot|überhitzt|überhitzung|verwirrt)\b/i;
+
 const EMERGENCY_PATTERNS: Array<[string, RegExp]> = [
   [
     "bewusstlos/nicht ansprechbar",
@@ -69,8 +78,28 @@ const SUBSTANCE =
   /\b(wirkung|wirkt|dauer|onset|halbwertszeit|rezeptor|pharmakolog|nebenwirkung|risiko|toxizität|dosis|dosierung|substanz|droge|stoff|mdma|ecstasy|xtc|molly|ketamin|keta|lsd|acid|amphetamin|speed|pep|kokain|koks|ghb|gbl|2-?mmc|3-?mmc|4-?mmc|mephedron|heroin|fentanyl|pilze|psilocybin)\b/i;
 
 function emergencySignals(text: string): string[] {
-  if (!CURRENT_CONTEXT.test(text)) return [];
-  return EMERGENCY_PATTERNS.filter(([, pattern]) => pattern.test(text)).map(([label]) => label);
+  const clauses = text
+    .split(/[.!?;\n]+/)
+    .map((clause) => clause.trim())
+    .filter(Boolean);
+
+  return [
+    ...new Set(
+      clauses.flatMap((clause) => {
+        const knowledgeOnly =
+          KNOWLEDGE_QUESTION.test(clause) &&
+          !/\b(jetzt|gerade|aktuell|plötzlich|hier)\b/i.test(clause);
+        if (knowledgeOnly || NEGATED_RED_FLAG.test(clause)) return [];
+
+        const direct = DIRECT_RED_FLAG.test(clause);
+        if (!direct && !CURRENT_CONTEXT.test(clause)) return [];
+
+        return EMERGENCY_PATTERNS.filter(([, pattern]) => pattern.test(clause)).map(
+          ([label]) => label,
+        );
+      }),
+    ),
+  ];
 }
 
 function result(
@@ -84,8 +113,13 @@ function result(
   return { id, label, confidence, reasons, emergencySignals: emergency, retrievalPriority };
 }
 
-export function classifyMarleenSituation(input: string): MarleenSituation {
+export function classifyMarleenSituation(
+  input: string,
+  previousUserTurns: string[] = [],
+  recognizedSubstanceIds: string[] = [],
+): MarleenSituation {
   const text = String(input ?? "").slice(0, 8000);
+  const recentContext = [...previousUserTurns.slice(-2), text].join("\n").slice(-8000);
   const emergency = emergencySignals(text);
   if (emergency.length > 0) {
     return result("emergency", "Akute Situation", "high", emergency, emergency, [
@@ -119,12 +153,16 @@ export function classifyMarleenSituation(input: string): MarleenSituation {
       ["safety", "site_content", "substance"],
     );
   }
-  if (MIX.test(text)) {
+  if (MIX.test(text) || new Set(recognizedSubstanceIds).size >= 2) {
     return result(
       "mix",
       "Mischkonsum",
       "high",
-      ["Mischkonsum/Wechselwirkung erkannt"],
+      [
+        MIX.test(text)
+          ? "Mischkonsum/Wechselwirkung erkannt"
+          : "mindestens zwei Stoffe im aktuellen Gesprächskontext erkannt",
+      ],
       [],
       ["mix", "substance", "safety", "site_content"],
     );
