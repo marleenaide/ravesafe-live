@@ -649,7 +649,13 @@ export const adminListAuthUsers = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await (await import("@/lib/adminSession.server")).requireAdminCapability("access_manage");
     if (!(await useAdminSessionGate()))
-      return { authRequired: true as const, users: [], total: 0, adminIds: [] as string[], adminRoles: {} as Record<string, string> };
+      return {
+        authRequired: true as const,
+        users: [],
+        total: 0,
+        adminIds: [] as string[],
+        adminRoles: {} as Record<string, string>,
+      };
     const { data: list, error } = await supabaseAdmin.auth.admin.listUsers({
       page: data.page,
       perPage: data.perPage,
