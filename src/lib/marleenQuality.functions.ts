@@ -19,6 +19,7 @@ export const runMarleenQuality = createServerFn({ method: "POST" })
     caseIds: Array.isArray(input?.caseIds) ? input.caseIds.slice(0, 40).map(String) : undefined,
   }))
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("ops_apply");
     const { requireCopilotAdmin } = await import("@/lib/copilotSession.server");
     await requireCopilotAdmin();
 
