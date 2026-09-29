@@ -36,6 +36,20 @@ function escapeRe(v: string) {
   return v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+function substanceIdsInText(text: string): string[] {
+  const q = text.toLowerCase();
+  return SUBSTANCES.filter((substance) =>
+    [substance.name, ...(substance.aliases ?? [])].some((name) => {
+      const normalized = name?.trim().toLowerCase();
+      if (!normalized || normalized.length < 2) return false;
+      return new RegExp(
+        `(^|[^\\p{L}\\p{N}])${escapeRe(normalized)}($|[^\\p{L}\\p{N}])`,
+        "u",
+      ).test(q);
+    }),
+  ).map((substance) => substance.id);
+}
+
 function relevantSubstanceBlock(text: string): string {
   const q = text.toLowerCase();
   if (!q.trim()) return "";
@@ -187,12 +201,17 @@ export const Route = createFileRoute("/api/chat")({
         }
 
         const attempts = await buildPublicMarleenAttempts();
-        const recentUserText = userMessages
-          .slice(-3)
-          .map((m) => turnText(m))
-          .join(" \n ")
-          .slice(0, 4000);
-        const situation = classifyMarleenSituation(recentUserText);
+        const currentUserText = turnText(userMessages[userMessages.length - 1]).slice(0, 4000);
+        const previousUserTurns = userMessages
+          .slice(-3, -1)
+          .map((message) => turnText(message))
+          .filter(Boolean);
+        const recentUserText = [...previousUserTurns, currentUserText].join(" \n ").slice(-8000);
+        const situation = classifyMarleenSituation(
+          currentUserText,
+          previousUserTurns,
+          substanceIdsInText(recentUserText),
+        );
         const mixWarnings = dangerousMixWarnings(recentUserText);
         const mixWarningList = mixWarnings.map((w) => `- ${w}`).join("\n");
         const emergencyFallback = emergencyOfflineReply(situation);
