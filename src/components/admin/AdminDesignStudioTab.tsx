@@ -175,7 +175,13 @@ export function AdminDesignStudioTab() {
     setBusy(true);
     setError(null);
     try {
-      await designStudioMergePr({ data: { number: review.prNumber } });
+      await designStudioMergePr({
+        data: {
+          number: review.prNumber,
+          expectedSha: review.sha,
+          confirmation: "MERGE",
+        },
+      });
       setReview({ ...review, merged: true });
       setOk("Deploy läuft.");
       setProposal(null);
