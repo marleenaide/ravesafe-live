@@ -1,0 +1,35 @@
+name: Branch formatter (temporary)
+
+on:
+  push:
+    branches: ["security/admin-rbac-stepup-hardening"]
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    if: ${{ !startsWith(github.event.head_commit.message, 'chore: format security hardening') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: security/admin-rbac-stepup-hardening
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - name: Prettier
+        run: bunx prettier --write src scripts tests package.json .github/workflows
+      - name: Commit formatting only
+        run: |
+          if git diff --quiet; then
+            echo "Nothing to format."
+            exit 0
+          fi
+          git config user.name "ravesafe-ci"
+          git config user.email "ravesafe-ci@users.noreply.github.com"
+          git add src scripts tests package.json .github/workflows
+          git commit -m "chore: format security hardening"
+          git push origin HEAD:security/admin-rbac-stepup-hardening
