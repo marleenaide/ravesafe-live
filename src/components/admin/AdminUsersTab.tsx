@@ -130,7 +130,6 @@ export function AdminUsersTab() {
     }
   }
 
-
   async function setAdminLevel(userId: string, adminRole: AdminRole) {
     setBusy(userId);
     try {
