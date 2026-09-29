@@ -19,6 +19,16 @@ const cases: Array<[string, MarleenSituationId]> = [
 
 const failures: string[] = [];
 
+for (const input of ["Bewusstlos, atmet flach", "Atmet nicht", "Blaue Lippen", "Krampfanfall", "Nicht aufweckbar"]) {
+  if (classifyMarleenSituation(input).id !== "emergency") failures.push(`Direkte Red Flag nicht erkannt: ${input}`);
+}
+for (const input of ["Was bedeutet Brustschmerz medizinisch?", "Warum können Opioide die Atmung verlangsamen?"]) {
+  if (classifyMarleenSituation(input).id === "emergency") failures.push(`Wissensfrage fälschlich eskaliert: ${input}`);
+}
+if (classifyMarleenSituation("Erklär mir Ketamin. Und Alkohol?").id !== "mix") {
+  failures.push("Impliziter Mischkonsum-Follow-up wurde nicht als Mix erkannt.");
+}
+
 for (const [input, expected] of cases) {
   const actual = classifyMarleenSituation(input);
   if (actual.id !== expected) {
