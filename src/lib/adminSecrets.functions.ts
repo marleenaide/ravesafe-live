@@ -1,6 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireAdminSession } from "@/lib/adminSession.server";
 import {
   deleteStoredSecret,
   isAdminManagedSecret,
