@@ -85,7 +85,7 @@ import {
 import { adminLoginWithRecoveryCode } from "@/lib/adminRecovery.functions";
 import { RecoveryRenewal } from "@/components/admin/RecoveryRenewal";
 import { adminDeviceLogin } from "@/lib/adminDevice.functions";
-import { ADMIN_ROLE_LABEL, type AdminRole } from "@/lib/adminRoles";
+import { ADMIN_ROLE_LABEL, adminRoleCan, type AdminCapability, type AdminRole } from "@/lib/adminRoles";
 import { AdminStepUpCard } from "@/components/admin/AdminStepUpCard";
 
 const ADMIN_FAILED_KEY = "ravesave_admin_failed_count";
@@ -163,6 +163,26 @@ type AdminViewMode = "standard" | "pro";
 const PRIMARY_TAB_IDS: Tab[] = ["system", "ai", "copilot"];
 const STANDARD_SECONDARY_TABS: Tab[] = ["posts", "submissions", "stats", "sessions"];
 const STANDARD_ALLOWED_TABS = new Set<Tab>(["system", "copilot", ...STANDARD_SECONDARY_TABS]);
+
+const TAB_CAPABILITY: Record<Tab, AdminCapability> = {
+  system: "read",
+  pages: "ops_apply",
+  copilot: "ops_apply",
+  autofix: "ops_apply",
+  info: "read",
+  sessions: "read",
+  stats: "read",
+  texts: "read",
+  substances: "read",
+  mix: "read",
+  posts: "read",
+  submissions: "read",
+  ai: "ops_apply",
+  quality: "ops_apply",
+  keys: "access_manage",
+  users: "access_manage",
+  dev: "access_manage",
+};
 
 type TabItem = { id: Tab; label: string; desc: string; icon: LucideIcon; keywords?: string };
 
@@ -313,7 +333,11 @@ function AdminPage() {
   const [standardWorkflowTask, setStandardWorkflowTask] = useState("");
   const [adminRole, setAdminRole] = useState<AdminRole>("viewer");
 
-  const effectiveTab = viewMode === "standard" && !STANDARD_ALLOWED_TABS.has(tab) ? "system" : tab;
+  const roleAllowsTab = (next: Tab) => adminRoleCan(adminRole, TAB_CAPABILITY[next]);
+  const effectiveTab =
+    (viewMode === "standard" && !STANDARD_ALLOWED_TABS.has(tab)) || !roleAllowsTab(tab)
+      ? "system"
+      : tab;
   const active = ALL_TABS.find((t) => t.id === effectiveTab) ?? ALL_TABS[0]!;
   const ActiveIcon = active.icon;
 
@@ -323,11 +347,19 @@ function AdminPage() {
         ? TAB_GROUPS
         : TAB_GROUPS.map((g) => ({
             ...g,
-            items: g.items.filter((t) => STANDARD_ALLOWED_TABS.has(t.id)),
+            items: g.items.filter(
+              (t) => STANDARD_ALLOWED_TABS.has(t.id) && adminRoleCan(adminRole, TAB_CAPABILITY[t.id]),
+            ),
           })).filter((g) => g.items.length > 0);
+    const roleFiltered = groups
+      .map((group) => ({
+        ...group,
+        items: group.items.filter((item) => adminRoleCan(adminRole, TAB_CAPABILITY[item.id])),
+      }))
+      .filter((group) => group.items.length > 0);
     const q = query.trim().toLowerCase();
-    if (!q) return groups;
-    return groups
+    if (!q) return roleFiltered;
+    return roleFiltered
       .map((g) => ({
         ...g,
         items: g.items.filter((t) =>
@@ -335,9 +367,15 @@ function AdminPage() {
         ),
       }))
       .filter((g) => g.items.length > 0);
-  }, [query, viewMode]);
+  }, [adminRole, query, viewMode]);
 
   function selectTab(next: Tab) {
+    if (!roleAllowsTab(next)) {
+      setModeNotice("Dieser Bereich ist für deine Admin-Rolle nicht freigegeben.");
+      setTab("system");
+      writeLs(TAB_KEY, "system");
+      return;
+    }
     setTab(next);
     writeLs(TAB_KEY, next);
     setQuery("");
@@ -617,7 +655,9 @@ function AdminPage() {
                 Sparkles,
               ],
             ] as [Tab, string, string, LucideIcon][]
-          ).map(([id, label, desc, Icon]) => (
+          )
+            .filter(([id]) => roleAllowsTab(id))
+            .map(([id, label, desc, Icon]) => (
             <button
               key={id}
               type="button"
@@ -648,10 +688,12 @@ function AdminPage() {
             </summary>
             <div className="border-t border-border p-2 sm:absolute sm:right-0 sm:top-full sm:z-50 sm:w-64 sm:bg-background sm:shadow-xl">
               <div className="grid gap-1">
-                {ALL_TABS.filter((t) =>
-                  viewMode === "pro"
-                    ? !PRIMARY_TAB_IDS.includes(t.id)
-                    : STANDARD_SECONDARY_TABS.includes(t.id),
+                {ALL_TABS.filter(
+                  (t) =>
+                    roleAllowsTab(t.id) &&
+                    (viewMode === "pro"
+                      ? !PRIMARY_TAB_IDS.includes(t.id)
+                      : STANDARD_SECONDARY_TABS.includes(t.id)),
                 ).map((t) => {
                   const Icon = t.icon;
                   return (
