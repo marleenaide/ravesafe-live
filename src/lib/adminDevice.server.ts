@@ -1,11 +1,7 @@
 import { createHash, randomBytes } from "crypto";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { normalizeAdminRole, type AdminRole } from "./adminRoles";
-import {
-  getAdminSession,
-  requireAdminCapability,
-  requireAdminStepUp,
-} from "./adminSession.server";
+import { getAdminSession, requireAdminCapability, requireAdminStepUp } from "./adminSession.server";
 
 export const RELEASE_DEVICE_LABEL = "Release-Link";
 
