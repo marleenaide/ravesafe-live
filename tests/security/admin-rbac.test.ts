@@ -1,11 +1,22 @@
 import { beforeEach, expect, mock, test } from "bun:test";
-import { adminRoleCan, normalizeAdminRole, type AdminCapability, type AdminRole } from "../../src/lib/adminRoles";
+import {
+  adminRoleCan,
+  normalizeAdminRole,
+  type AdminCapability,
+  type AdminRole,
+} from "../../src/lib/adminRoles";
 
 let sessionData: Record<string, unknown> = {};
 const session = {
-  get data() { return sessionData; },
-  clear: async () => { sessionData = {}; },
-  update: async (patch: Record<string, unknown>) => { Object.assign(sessionData, patch); },
+  get data() {
+    return sessionData;
+  },
+  clear: async () => {
+    sessionData = {};
+  },
+  update: async (patch: Record<string, unknown>) => {
+    Object.assign(sessionData, patch);
+  },
 };
 
 mock.module("@tanstack/react-start/server", () => ({
@@ -34,7 +45,13 @@ test("unknown or missing roles always fail closed to viewer", () => {
 });
 
 for (const role of Object.keys(matrix) as AdminRole[]) {
-  for (const capability of ["read", "content_write", "ops_apply", "access_manage", "release_manage"] as AdminCapability[]) {
+  for (const capability of [
+    "read",
+    "content_write",
+    "ops_apply",
+    "access_manage",
+    "release_manage",
+  ] as AdminCapability[]) {
     test(`${role}: ${capability}`, async () => {
       sessionData.role = role;
       if (matrix[role].includes(capability)) {
@@ -61,7 +78,13 @@ test("CEO still needs a fresh step-up for high-risk access actions", async () =>
 });
 
 test("missing, future or expired login timestamps invalidate the session", async () => {
-  for (const loginAt of [undefined, Number.NaN, Number.POSITIVE_INFINITY, Date.now() + 60_000, Date.now() - 86_400_001]) {
+  for (const loginAt of [
+    undefined,
+    Number.NaN,
+    Number.POSITIVE_INFINITY,
+    Date.now() + 60_000,
+    Date.now() - 86_400_001,
+  ]) {
     sessionData = { admin: true, role: "ceo", loginAt };
     expect(await auth.isAdminRequest()).toBe(false);
   }
