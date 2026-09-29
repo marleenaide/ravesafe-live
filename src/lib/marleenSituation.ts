@@ -107,7 +107,9 @@ const substanceMatchers = SUBSTANCES.map((substance) => ({
   id: substance.id,
   patterns: [...new Set([substance.name, ...(substance.aliases ?? [])])]
     .filter((name) => name.trim().length >= 3)
-    .map((name) => new RegExp(`(?:^|[^\\p{L}\\p{N}])${escapeRegex(name)}(?=$|[^\\p{L}\\p{N}])`, "iu")),
+    .map(
+      (name) => new RegExp(`(?:^|[^\\p{L}\\p{N}])${escapeRegex(name)}(?=$|[^\\p{L}\\p{N}])`, "iu"),
+    ),
 }));
 
 export function recognizedSubstanceIds(text: string): string[] {
