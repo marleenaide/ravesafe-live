@@ -68,9 +68,29 @@ const MENTAL =
 const SUBSTANCE =
   /\b(wirkung|wirkt|dauer|onset|halbwertszeit|rezeptor|pharmakolog|nebenwirkung|risiko|toxizität|dosis|dosierung|substanz|droge|stoff|mdma|ecstasy|xtc|molly|ketamin|keta|lsd|acid|amphetamin|speed|pep|kokain|koks|ghb|gbl|2-?mmc|3-?mmc|4-?mmc|mephedron|heroin|fentanyl|pilze|psilocybin)\b/i;
 
+const KNOWLEDGE_QUESTION =
+  /^(?:was (?:ist|sind|bedeutet|heißt)|warum (?:kann|können|führt|führen|verursacht)|wie (?:entsteht|entstehen|wirkt|wirken)|erklär(?:e)? (?:mir )?|definiere )/i;
+const DIRECT_RED_FLAG =
+  /^(?:bewusstlos|atmet (?:nicht|kaum|flach)|keine atmung|blaue lippen|bläuliche lippen|krampfanfall|nicht aufweckbar|nicht ansprechbar|reagiert nicht)(?:[.!?,;:]|\s|$)/i;
+
 function emergencySignals(text: string): string[] {
-  if (!CURRENT_CONTEXT.test(text)) return [];
-  return EMERGENCY_PATTERNS.filter(([, pattern]) => pattern.test(text)).map(([label]) => label);
+  const clauses = text.split(/[.!?;\n]+/).map((value) => value.trim()).filter(Boolean);
+  return [...new Set(clauses.flatMap((clause) => {
+    if (KNOWLEDGE_QUESTION.test(clause) && !/\b(jetzt|gerade|aktuell)\b/i.test(clause)) return [];
+    if (!CURRENT_CONTEXT.test(clause) && !DIRECT_RED_FLAG.test(clause)) return [];
+    return EMERGENCY_PATTERNS.filter(([, pattern]) => pattern.test(clause)).map(([label]) => label);
+  }))];
+}
+
+const CONTEXT_SUBSTANCES = [
+  /\bketamin|keta\b/i, /\balkohol|ethanol\b/i, /\bmdma|ecstasy|xtc|molly\b/i,
+  /\bamphetamin|speed|pep\b/i, /\bkokain|koks\b/i, /\bghb|gbl\b/i,
+  /\blsd|acid\b/i, /\b2-?mmc\b/i, /\b3-?mmc\b/i, /\b4-?mmc|mephedron\b/i,
+  /\bheroin\b/i, /\bfentanyl\b/i, /\bpsilocybin|pilze\b/i,
+];
+
+function hasContextMix(text: string): boolean {
+  return CONTEXT_SUBSTANCES.filter((pattern) => pattern.test(text)).length >= 2;
 }
 
 function result(
@@ -119,7 +139,7 @@ export function classifyMarleenSituation(input: string): MarleenSituation {
       ["safety", "site_content", "substance"],
     );
   }
-  if (MIX.test(text)) {
+  if (MIX.test(text) || hasContextMix(text)) {
     return result(
       "mix",
       "Mischkonsum",
