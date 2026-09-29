@@ -1,5 +1,10 @@
 import { useSession as getTanstackSession } from "@tanstack/react-start/server";
-import { normalizeAdminRole, type AdminRole } from "@/lib/adminRoles";
+import {
+  adminRoleCan,
+  normalizeAdminRole,
+  type AdminCapability,
+  type AdminRole,
+} from "@/lib/adminRoles";
 
 /**
  * Einheitliche Admin-Session für ALLE Admin-Server-Funktionen.
@@ -7,18 +12,27 @@ import { normalizeAdminRole, type AdminRole } from "@/lib/adminRoles";
  * gesetzte Cookie in anderen Modulen nicht entschlüsselt werden.
  */
 export const ADMIN_SESSION_MAX_AGE = 60 * 60 * 24; // 24h
+export const ADMIN_STEP_UP_MS = 5 * 60 * 1000;
+
 export type AdminSession = {
   admin?: boolean;
   loginAt?: number;
   /** Gesetzt, wenn die Sitzung über einen Gerätelink entstanden ist. */
   deviceTokenId?: string;
-  /** Rollenbasis. Bestehende Sessions ohne Wert werden als CEO behandelt. */
+  /** Fehlende oder unbekannte Rollen erhalten ausschließlich Leserechte. */
   role?: AdminRole;
+  /** Zeitpunkt der letzten starken Re-Authentifizierung. */
+  stepUpAt?: number;
+  /** Supabase-User-ID bei Magic-Login; wird bei jeder Prüfung revalidiert. */
+  userId?: string;
+  stepUpChallenge?: string;
+  passkeyAuthChallenge?: string;
+  passkeyRegisterChallenge?: string;
+  snapshotPlanId?: string;
 };
 
 export function adminSessionConfig() {
   const custom = process.env.ADMIN_SESSION_SECRET?.trim() ?? "";
-  // Zu kurze Secrets (<32 Zeichen) würden die Sitzungs-Verschlüsselung brechen.
   const password = custom.length >= 32 ? custom : process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!password || password.length < 32) throw new Error("Server session secret missing");
   return {
@@ -33,53 +47,119 @@ export async function getAdminSession() {
   return getTanstackSession<AdminSession>(adminSessionConfig());
 }
 
-/**
- * Gerätelink-Sitzungen werden bei JEDER Anfrage gegen die Datenbank geprüft.
- * So endet der Zugang sofort, wenn der Link widerrufen oder gelöscht wird.
- */
-async function deviceGrantStillValid(tokenId: string): Promise<boolean> {
+async function deviceGrantStillValid(tokenId: string): Promise<AdminRole | null> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data, error } = await supabaseAdmin
       .from("admin_device_tokens")
-      .select("id,revoked,expires_at")
+      .select("id,revoked,expires_at,role")
       .eq("id", tokenId)
       .maybeSingle();
-    if (error || !data || data.revoked) return false;
-    if (data.expires_at && new Date(data.expires_at).getTime() < Date.now()) return false;
-    return true;
+    if (error || !data || data.revoked) return null;
+    if (data.expires_at && !(new Date(data.expires_at).getTime() > Date.now())) return null;
+    return normalizeAdminRole(data.role);
   } catch {
-    return false;
+    return null;
   }
+}
+
+/**
+ * Einzige serverseitige Quelle für Admin-Identität.
+ * Ablauf, Widerruf, Rollenänderung und Magic-Login-Rechte werden hier zentral geprüft.
+ */
+export async function validatedAdminSession() {
+  const session = await getAdminSession();
+  const { admin, loginAt, deviceTokenId, userId } = session.data;
+  const now = Date.now();
+
+  let valid =
+    admin === true &&
+    typeof loginAt === "number" &&
+    Number.isFinite(loginAt) &&
+    loginAt <= now &&
+    now - loginAt < ADMIN_SESSION_MAX_AGE * 1000;
+
+  if (valid && deviceTokenId) {
+    const currentRole = await deviceGrantStillValid(deviceTokenId);
+    valid = currentRole !== null;
+    if (currentRole !== null && currentRole !== session.data.role) {
+      await session.update({ role: currentRole, stepUpAt: undefined });
+    }
+  }
+
+  if (valid && userId) {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const [{ data, error }, adminRole] = await Promise.all([
+      supabaseAdmin.auth.admin.getUserById(userId),
+      supabaseAdmin
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", userId)
+        .eq("role", "admin")
+        .maybeSingle(),
+    ]);
+    const bannedUntil = (data?.user as { banned_until?: string } | undefined)?.banned_until;
+    valid =
+      !error &&
+      !!data?.user?.email_confirmed_at &&
+      !adminRole.error &&
+      !!adminRole.data &&
+      !(bannedUntil && new Date(bannedUntil).getTime() > now);
+  }
+
+  if (!valid) {
+    if (admin) await session.clear();
+    return null;
+  }
+  return session;
 }
 
 export async function isAdminRequest(): Promise<boolean> {
   try {
-    const s = await getAdminSession();
-    if (!s.data.admin) return false;
-    if (s.data.loginAt && Date.now() - s.data.loginAt > ADMIN_SESSION_MAX_AGE * 1000) return false;
-    if (s.data.deviceTokenId && !(await deviceGrantStillValid(s.data.deviceTokenId))) {
-      await s.clear();
-      return false;
-    }
-    return true;
+    return !!(await validatedAdminSession());
   } catch {
     return false;
   }
 }
 
 export async function requireAdminSession() {
-  if (!(await isAdminRequest())) throw new Error("Nicht autorisiert.");
+  const session = await validatedAdminSession();
+  if (!session) throw new Error("Nicht autorisiert.");
+  return session;
 }
 
 export async function getAdminRole(): Promise<AdminRole> {
-  const session = await getAdminSession();
+  const session = await requireAdminSession();
   return normalizeAdminRole(session.data.role);
 }
 
+export async function requireAdminCapability(capability: AdminCapability) {
+  const session = await requireAdminSession();
+  if (!adminRoleCan(normalizeAdminRole(session.data.role), capability)) {
+    throw new Error("Für diese Admin-Aktion fehlen Berechtigungen.");
+  }
+  return session;
+}
+
+export async function requireAdminStepUp(capability: AdminCapability = "access_manage") {
+  const session = await requireAdminCapability(capability);
+  const at = session.data.stepUpAt;
+  const now = Date.now();
+  if (
+    typeof at !== "number" ||
+    !Number.isFinite(at) ||
+    at > now ||
+    now - at >= ADMIN_STEP_UP_MS
+  ) {
+    throw new Error("Erneute Bestätigung erforderlich. Bitte Identität unter Sicherheit bestätigen.");
+  }
+  return session;
+}
+
 export async function requireAdminRole(...allowed: AdminRole[]): Promise<AdminRole> {
-  await requireAdminSession();
   const role = await getAdminRole();
-  if (!allowed.includes(role)) throw new Error("Für diese Admin-Aktion fehlen Berechtigungen.");
+  if (!allowed.includes(role)) {
+    throw new Error("Für diese Admin-Aktion fehlen Berechtigungen.");
+  }
   return role;
 }
