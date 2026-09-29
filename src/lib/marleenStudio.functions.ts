@@ -30,6 +30,7 @@ async function adminDependencies() {
 }
 
 export const studioLoadWorkspace = createServerFn({ method: "GET" }).handler(async () => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
   const db = await adminDependencies();
   // eslint-disable-next-line prefer-const -- `conversation` wird unten neu zugewiesen
   let { data: conversation, error } = await db
@@ -88,6 +89,7 @@ export const studioLoadWorkspace = createServerFn({ method: "GET" }).handler(asy
 export const studioAppendMessage = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => MessageSchema.parse(input))
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("ops_apply");
     const db = await adminDependencies();
     const insert = await db
       .from("admin_ai_messages")
@@ -116,6 +118,7 @@ export const studioNewConversation = createServerFn({ method: "POST" })
     z.object({ title: z.string().trim().min(1).max(100).optional() }).parse(input ?? {}),
   )
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("ops_apply");
     const db = await adminDependencies();
     const now = new Date().toISOString();
     await db
@@ -146,6 +149,7 @@ export const studioCreatePromptVersion = createServerFn({ method: "POST" })
       .parse(input),
   )
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("ops_apply");
     const db = await adminDependencies();
     const { data: latest } = await db
       .from("admin_ai_prompt_versions")
@@ -174,6 +178,7 @@ export const studioCreatePromptVersion = createServerFn({ method: "POST" })
   });
 
 export const studioListPrompts = createServerFn({ method: "GET" }).handler(async () => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
   const db = await adminDependencies();
   const { data, error } = await db
     .from("admin_ai_prompt_versions")
