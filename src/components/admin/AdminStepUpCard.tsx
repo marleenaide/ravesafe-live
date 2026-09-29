@@ -1,10 +1,7 @@
 import { useState } from "react";
 import { Fingerprint, KeyRound, Loader2 } from "lucide-react";
 import { adminConfirmAccess } from "@/lib/admin.functions";
-import {
-  adminPasskeyStepUpOptions,
-  adminPasskeyStepUpVerify,
-} from "@/lib/adminPasskey.functions";
+import { adminPasskeyStepUpOptions, adminPasskeyStepUpVerify } from "@/lib/adminPasskey.functions";
 
 /**
  * Step-up confirmation for high-risk admin actions.

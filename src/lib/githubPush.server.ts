@@ -35,10 +35,7 @@ export class GithubPushError extends Error {
 async function token(): Promise<string> {
   const value = await resolveSecret("GITHUB_TOKEN");
   if (!value)
-    throw new GithubPushError(
-      "GITHUB_TOKEN fehlt. Bitte im Admin unter Keys hinterlegen.",
-      500,
-    );
+    throw new GithubPushError("GITHUB_TOKEN fehlt. Bitte im Admin unter Keys hinterlegen.", 500);
   return value;
 }
 
@@ -92,14 +89,12 @@ export async function listRepoPath(path = "src/routes"): Promise<RepoFile[]> {
   );
   return data
     .filter((item) => item.type === "file" || item.type === "dir")
-    .map(
-      (item): RepoFile => ({
-        path: item.path,
-        type: item.type === "dir" ? "dir" : "file",
-        size: item.size,
-        sha: item.sha,
-      }),
-    )
+    .map((item): RepoFile => ({
+      path: item.path,
+      type: item.type === "dir" ? "dir" : "file",
+      size: item.size,
+      sha: item.sha,
+    }))
     .sort((a, b) => a.path.localeCompare(b.path));
 }
 
@@ -115,7 +110,9 @@ export async function getRepoFile(
     encoding: string;
     content: string;
     type: string;
-  }>(`https://api.github.com/repos/${repo.owner}/${repo.repository}/contents/${encodeURI(path)}?ref=${branch ?? repo.default_branch}`);
+  }>(
+    `https://api.github.com/repos/${repo.owner}/${repo.repository}/contents/${encodeURI(path)}?ref=${branch ?? repo.default_branch}`,
+  );
   if (data.type !== "file") throw new GithubPushError("Kein Dateiinhalt.");
   const content =
     data.encoding === "base64"
@@ -219,7 +216,9 @@ export async function mergeReviewPullRequest(number: number, expectedSha: string
     pull.head.repo.full_name !== `${repo.owner}/${repo.repository}` ||
     !pull.head.ref.startsWith(`${repo.work_branch_prefix}/`)
   ) {
-    throw new GithubPushError("PR oder Commit stimmt nicht mehr mit der geprüften Vorschau überein.");
+    throw new GithubPushError(
+      "PR oder Commit stimmt nicht mehr mit der geprüften Vorschau überein.",
+    );
   }
 
   const [checks, status] = await Promise.all([

@@ -8,11 +8,7 @@ export const ADMIN_ROLE_LABEL: Record<AdminRole, string> = {
 };
 
 export type AdminCapability =
-  | "read"
-  | "content_write"
-  | "ops_apply"
-  | "access_manage"
-  | "release_manage";
+  "read" | "content_write" | "ops_apply" | "access_manage" | "release_manage";
 
 const ROLE_CAPABILITIES: Record<AdminRole, readonly AdminCapability[]> = {
   ceo: ["read", "content_write", "ops_apply", "access_manage", "release_manage"],

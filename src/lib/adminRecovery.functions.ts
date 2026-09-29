@@ -6,11 +6,7 @@ import {
   deleteRecoveryCode,
   redeemRecoveryCode,
 } from "./adminRecovery.server";
-import {
-  requireAdminCapability,
-  requireAdminStepUp,
-  getAdminSession,
-} from "./adminSession.server";
+import { requireAdminCapability, requireAdminStepUp, getAdminSession } from "./adminSession.server";
 
 /** Neue Recovery-Codes erzeugen (ersetzt optional alle bestehenden). */
 export const adminCreateRecoveryCodes = createServerFn({ method: "POST" })

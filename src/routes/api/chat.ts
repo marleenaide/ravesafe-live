@@ -42,10 +42,9 @@ function substanceIdsInText(text: string): string[] {
     [substance.name, ...(substance.aliases ?? [])].some((name) => {
       const normalized = name?.trim().toLowerCase();
       if (!normalized || normalized.length < 2) return false;
-      return new RegExp(
-        `(^|[^\\p{L}\\p{N}])${escapeRe(normalized)}($|[^\\p{L}\\p{N}])`,
-        "u",
-      ).test(q);
+      return new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(normalized)}($|[^\\p{L}\\p{N}])`, "u").test(
+        q,
+      );
     }),
   ).map((substance) => substance.id);
 }

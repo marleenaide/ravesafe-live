@@ -1,5 +1,10 @@
 import { beforeEach, expect, mock, test } from "bun:test";
-import { adminRoleCan, normalizeAdminRole, type AdminCapability, type AdminRole } from "../../src/lib/adminRoles";
+import {
+  adminRoleCan,
+  normalizeAdminRole,
+  type AdminCapability,
+  type AdminRole,
+} from "../../src/lib/adminRoles";
 
 let sessionData: Record<string, unknown> = {};
 let deviceGrant: { id: string; revoked: boolean; expires_at: string | null } | null = null;

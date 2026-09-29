@@ -1,7 +1,19 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 
-const policy: Record<string, Record<string, "read" | "content_write" | "ops_apply" | "access_manage" | "release_manage" | "step:access_manage" | "step:release_manage">> = {
+const policy: Record<
+  string,
+  Record<
+    string,
+    | "read"
+    | "content_write"
+    | "ops_apply"
+    | "access_manage"
+    | "release_manage"
+    | "step:access_manage"
+    | "step:release_manage"
+  >
+> = {
   "src/lib/adminContent.functions.ts": {
     adminGetStats: "read",
     adminListTexts: "read",

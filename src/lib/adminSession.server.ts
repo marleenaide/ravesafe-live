@@ -140,9 +140,7 @@ export async function requireAdminCapability(capability: AdminCapability) {
   return session;
 }
 
-export async function requireAdminStepUp(
-  capability: AdminCapability = "access_manage",
-) {
+export async function requireAdminStepUp(capability: AdminCapability = "access_manage") {
   const session = await requireAdminCapability(capability);
   const at = session.data.stepUpAt;
   const now = Date.now();
@@ -152,9 +150,7 @@ export async function requireAdminStepUp(
     at > now ||
     now - at >= ADMIN_STEP_UP_MAX_AGE * 1000
   ) {
-    throw new Error(
-      "Erneute Bestätigung erforderlich. Bitte Admin-Code oder Passkey bestätigen.",
-    );
+    throw new Error("Erneute Bestätigung erforderlich. Bitte Admin-Code oder Passkey bestätigen.");
   }
   return session;
 }

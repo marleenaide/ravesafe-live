@@ -254,12 +254,13 @@ function DatenschutzPage() {
           </li>
         </ul>
         <p>
-          Wir speichern die Inhalte deiner Gespräche <strong>nicht als Chatverlauf auf unseren
-          Servern</strong>. Für Betrieb und Qualität können ausschließlich technische Metadaten wie
-          verwendeter Anbieter, Tokenverbrauch, Latenz und erkannter Situationsmodus protokolliert
-          werden; der Chattext selbst wird dabei nicht in der Telemetrie gespeichert. Zur
-          Verarbeitung beim jeweils aktiven KI-Anbieter gelten dessen Datenschutzhinweise. Bitte
-          gib keine Namen, Adressen oder anderen Angaben ein, die dich identifizieren.
+          Wir speichern die Inhalte deiner Gespräche{" "}
+          <strong>nicht als Chatverlauf auf unseren Servern</strong>. Für Betrieb und Qualität
+          können ausschließlich technische Metadaten wie verwendeter Anbieter, Tokenverbrauch,
+          Latenz und erkannter Situationsmodus protokolliert werden; der Chattext selbst wird dabei
+          nicht in der Telemetrie gespeichert. Zur Verarbeitung beim jeweils aktiven KI-Anbieter
+          gelten dessen Datenschutzhinweise. Bitte gib keine Namen, Adressen oder anderen Angaben
+          ein, die dich identifizieren.
         </p>
         <p>
           Antworten sind <strong>KI-generiert</strong>, können Fehler enthalten und sind kein Ersatz

@@ -2,8 +2,16 @@ import { z } from "zod";
 
 const shortText = z.string().max(4_000);
 const longText = z.string().max(100_000);
-const key = z.string().min(1).max(120).regex(/^[a-zA-Z0-9._-]+$/);
-const slug = z.string().min(1).max(120).regex(/^[a-zA-Z0-9._-]+$/);
+const key = z
+  .string()
+  .min(1)
+  .max(120)
+  .regex(/^[a-zA-Z0-9._-]+$/);
+const slug = z
+  .string()
+  .min(1)
+  .max(120)
+  .regex(/^[a-zA-Z0-9._-]+$/);
 
 const doseRange = z
   .object({
@@ -115,7 +123,11 @@ const substanceRow = z.object({ slug, patch: substanceOverridePatchSchema }).str
 const postRow = z
   .object({
     id: z.string().uuid(),
-    slug: z.string().min(1).max(120).regex(/^[a-z0-9-]+$/),
+    slug: z
+      .string()
+      .min(1)
+      .max(120)
+      .regex(/^[a-z0-9-]+$/),
     title: z.string().min(1).max(300),
     excerpt: z.string().max(500).nullable().optional().default(null),
     content: longText,

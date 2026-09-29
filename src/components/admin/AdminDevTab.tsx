@@ -271,7 +271,8 @@ export function AdminDevTab() {
               {importPlan.diff.map((item) => (
                 <details key={item.table} className="rounded-lg border border-border/60 p-2">
                   <summary className="cursor-pointer text-xs font-medium">
-                    {item.table}: {item.added} neu · {item.updated} geändert · {item.removed} entfernt
+                    {item.table}: {item.added} neu · {item.updated} geändert · {item.removed}{" "}
+                    entfernt
                   </summary>
                   <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap text-[10px] text-muted-foreground">
                     {JSON.stringify(item.changes, null, 2)}

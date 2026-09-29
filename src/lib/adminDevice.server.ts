@@ -1,11 +1,7 @@
 import { createHash, randomBytes } from "crypto";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { normalizeAdminRole, type AdminRole } from "./adminRoles";
-import {
-  getAdminSession,
-  requireAdminCapability,
-  requireAdminStepUp,
-} from "./adminSession.server";
+import { getAdminSession, requireAdminCapability, requireAdminStepUp } from "./adminSession.server";
 
 export const RELEASE_DEVICE_LABEL = "Release-Link";
 const DEVICE_TOKEN_VERSION = "rsdt1";
@@ -42,11 +38,7 @@ export async function listDeviceTokens() {
   return data ?? [];
 }
 
-export async function createDeviceToken(
-  label: string,
-  days: number,
-  role: AdminRole = "viewer",
-) {
+export async function createDeviceToken(label: string, days: number, role: AdminRole = "viewer") {
   await requireAdminStepUp("access_manage");
   const token = createRawDeviceToken(role);
   const expiresAt = days > 0 ? new Date(Date.now() + days * 86_400_000).toISOString() : null;

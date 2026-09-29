@@ -442,9 +442,9 @@ export async function executeTool(
     "set_substance_override",
     "set_interaction_override",
   ];
-  await (await import("./adminSession.server")).requireAdminCapability(
-    contentTools.includes(tool) ? "content_write" : "ops_apply",
-  );
+  await (
+    await import("./adminSession.server")
+  ).requireAdminCapability(contentTools.includes(tool) ? "content_write" : "ops_apply");
   const args = TOOL_SCHEMAS[tool].parse(rawArgs) as Record<string, never>;
   const now = new Date().toISOString();
 
@@ -581,9 +581,9 @@ export async function revertChange(row: {
   old_value: string | null;
 }): Promise<void> {
   const contentTarget = /^(?:text|content|substanz|mix)\./.test(row.target);
-  await (await import("./adminSession.server")).requireAdminCapability(
-    contentTarget ? "content_write" : "ops_apply",
-  );
+  await (
+    await import("./adminSession.server")
+  ).requireAdminCapability(contentTarget ? "content_write" : "ops_apply");
   const [kind, ...rest] = row.target.split(".");
   const id = rest.join(".");
   const old = row.old_value ?? "";
