@@ -24,7 +24,7 @@ export const adminPasskeyStatus = createServerFn({ method: "GET" }).handler(asyn
 });
 
 export const adminPasskeyRegisterOptions = createServerFn({ method: "POST" }).handler(async () => {
-    await (await import("@/lib/adminSession.server")).requireAdminStepUp("access_manage");
+  await (await import("@/lib/adminSession.server")).requireAdminStepUp("access_manage");
   const session = await requireAdminStepUp("access_manage");
   const { buildRegistrationOptions } = await import("@/lib/adminPasskey.server");
   const options = await buildRegistrationOptions();
