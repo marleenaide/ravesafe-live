@@ -19,12 +19,14 @@ export const adminCreateRecoveryCodes = createServerFn({ method: "POST" })
       .parse(d ?? {}),
   )
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminStepUp("access_manage");
     await requireAdminSession();
     return generateRecoveryCodes(data.count, data.replaceAll);
   });
 
 /** Übersicht: nur Metadaten, niemals die Codes selbst. */
 export const adminListRecoveryCodes = createServerFn({ method: "GET" }).handler(async () => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("access_manage");
   await requireAdminSession();
   return listRecoveryCodes();
 });
@@ -32,6 +34,7 @@ export const adminListRecoveryCodes = createServerFn({ method: "GET" }).handler(
 export const adminDeleteRecoveryCode = createServerFn({ method: "POST" })
   .inputValidator((d: { id: string }) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminStepUp("access_manage");
     await requireAdminSession();
     await deleteRecoveryCode(data.id);
     return { ok: true };
