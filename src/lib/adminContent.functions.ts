@@ -80,6 +80,7 @@ export const adminGetStats = createServerFn({ method: "POST" })
     z.object({ days: z.number().int().min(1).max(365).default(30) }).parse(d ?? {}),
   )
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
     if (!(await useAdminSessionGate())) return emptyStats(data.days, true);
     const windowMs = data.days * 86400_000;
     const sinceDate = new Date(Date.now() - windowMs);
@@ -270,6 +271,7 @@ export const adminGetStats = createServerFn({ method: "POST" })
 // ─────────────────────────────────────────────────────────────────────────
 
 export const adminListTexts = createServerFn({ method: "GET" }).handler(async () => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
   if (!(await useAdminSessionGate())) return [];
   const { data, error } = await supabaseAdmin
     .from("ui_texts")
@@ -293,6 +295,7 @@ const TextInput = z.object({
 export const adminUpsertText = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => TextInput.parse(d))
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("content_write");
     if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
     const { error } = await supabaseAdmin.from("ui_texts").upsert({
       key: data.key,
@@ -308,6 +311,7 @@ export const adminUpsertText = createServerFn({ method: "POST" })
 export const adminDeleteText = createServerFn({ method: "POST" })
   .inputValidator((d: { key: string }) => z.object({ key: z.string().min(1).max(120) }).parse(d))
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("content_write");
     if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
     const { error } = await supabaseAdmin.from("ui_texts").delete().eq("key", data.key);
     if (error) throw new Error(error.message);
@@ -319,6 +323,7 @@ export const adminDeleteText = createServerFn({ method: "POST" })
 // ─────────────────────────────────────────────────────────────────────────
 
 export const adminListSubstanceOverrides = createServerFn({ method: "GET" }).handler(async () => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
   if (!(await useAdminSessionGate())) return [];
   const { data, error } = await supabaseAdmin
     .from("substance_overrides")
@@ -340,6 +345,7 @@ const SubstancePatch = z.object({
 export const adminUpsertSubstanceOverride = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => SubstancePatch.parse(d))
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("content_write");
     if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
     const { canonicalSubstanceSlug } = await import("@/lib/substanceSlug");
     const { error } = await supabaseAdmin.from("substance_overrides").upsert({
@@ -354,6 +360,7 @@ export const adminUpsertSubstanceOverride = createServerFn({ method: "POST" })
 export const adminDeleteSubstanceOverride = createServerFn({ method: "POST" })
   .inputValidator((d: { slug: string }) => z.object({ slug: z.string().min(1).max(120) }).parse(d))
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("content_write");
     if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
     const { error } = await supabaseAdmin
       .from("substance_overrides")
@@ -368,6 +375,7 @@ export const adminDeleteSubstanceOverride = createServerFn({ method: "POST" })
 // ─────────────────────────────────────────────────────────────────────────
 
 export const adminListFeatureFlags = createServerFn({ method: "GET" }).handler(async () => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
   if (!(await useAdminSessionGate())) return [];
   const { data, error } = await supabaseAdmin
     .from("feature_flags")
@@ -392,6 +400,7 @@ const FlagInput = z.object({
 export const adminUpsertFeatureFlag = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => FlagInput.parse(d))
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("ops_apply");
     if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
     const { error } = await supabaseAdmin.from("feature_flags").upsert({
       key: data.key,
@@ -410,6 +419,7 @@ export const adminToggleFeatureFlag = createServerFn({ method: "POST" })
     z.object({ key: z.string().min(1).max(120), enabled: z.boolean() }).parse(d),
   )
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("ops_apply");
     if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
     const { error } = await supabaseAdmin
       .from("feature_flags")
@@ -424,6 +434,7 @@ export const adminToggleFeatureFlag = createServerFn({ method: "POST" })
 // ─────────────────────────────────────────────────────────────────────────
 
 export const adminGetActiveSessions = createServerFn({ method: "GET" }).handler(async () => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("access_manage");
   if (!(await useAdminSessionGate())) {
     return {
       authRequired: true as const,
@@ -524,6 +535,7 @@ export const adminGetActiveSessions = createServerFn({ method: "GET" }).handler(
 // ─────────────────────────────────────────────────────────────────────────
 
 export const adminListSiteContent = createServerFn({ method: "GET" }).handler(async () => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
   if (!(await useAdminSessionGate())) return [];
   const { data, error } = await supabaseAdmin
     .from("site_content")
@@ -545,6 +557,7 @@ const SiteContentInput = z.object({
 export const adminUpsertSiteContent = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => SiteContentInput.parse(d))
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("content_write");
     if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
     const { error } = await supabaseAdmin.from("site_content").upsert({
       key: data.key,
@@ -558,6 +571,7 @@ export const adminUpsertSiteContent = createServerFn({ method: "POST" })
 export const adminDeleteSiteContent = createServerFn({ method: "POST" })
   .inputValidator((d: { key: string }) => z.object({ key: z.string().min(1).max(120) }).parse(d))
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("content_write");
     if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
     const { error } = await supabaseAdmin.from("site_content").delete().eq("key", data.key);
     if (error) throw new Error(error.message);
@@ -627,6 +641,7 @@ type SnapshotAuthFail = { ok: false; authRequired: true };
 
 export const adminExportSnapshot = createServerFn({ method: "POST" }).handler(
   async (): Promise<SnapshotPayload | SnapshotAuthFail> => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("access_manage");
     if (!(await useAdminSessionGate())) {
       return { ok: false, authRequired: true };
     }
@@ -659,6 +674,7 @@ export const adminImportSnapshot = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => SnapshotInput.parse(d))
   .handler(
     async ({ data }): Promise<{ ok: true; counts: Record<string, number> } | SnapshotAuthFail> => {
+    await (await import("@/lib/adminSession.server")).requireAdminStepUp("access_manage");
       if (!(await useAdminSessionGate())) {
         return { ok: false, authRequired: true };
       }
@@ -715,6 +731,7 @@ export const adminListAuthUsers = createServerFn({ method: "POST" })
       .parse(d ?? {}),
   )
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("access_manage");
     if (!(await useAdminSessionGate()))
       return { authRequired: true as const, users: [], total: 0, adminIds: [] as string[] };
     const { data: list, error } = await supabaseAdmin.auth.admin.listUsers({
@@ -752,6 +769,7 @@ export const adminListAuthUsers = createServerFn({ method: "POST" })
 export const adminDeleteAuthUser = createServerFn({ method: "POST" })
   .inputValidator((d: { userId: string }) => z.object({ userId: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminStepUp("access_manage");
     if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
     const { error } = await supabaseAdmin.auth.admin.deleteUser(data.userId);
     if (error) throw new Error(error.message);
@@ -763,6 +781,7 @@ export const adminSendPasswordReset = createServerFn({ method: "POST" })
     z.object({ email: z.string().email().max(320) }).parse(d),
   )
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("access_manage");
     if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
     const { error } = await supabaseAdmin.auth.admin.generateLink({
       type: "recovery",
@@ -777,6 +796,7 @@ export const adminSetUserBan = createServerFn({ method: "POST" })
     z.object({ userId: z.string().uuid(), banned: z.boolean() }).parse(d),
   )
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminStepUp("access_manage");
     if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
     const { error } = await supabaseAdmin.auth.admin.updateUserById(data.userId, {
       ban_duration: data.banned ? "876000h" : "none", // ~100 Jahre
@@ -790,6 +810,7 @@ export const adminSetAdminRole = createServerFn({ method: "POST" })
     z.object({ userId: z.string().uuid(), isAdmin: z.boolean() }).parse(d),
   )
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminStepUp("access_manage");
     if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
     if (data.isAdmin) {
       const { error } = await supabaseAdmin
@@ -825,6 +846,7 @@ export const adminPurgeAnalytics = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminStepUp("access_manage");
     if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
     let deletedViews = 0;
     let deletedEvents = 0;
@@ -851,6 +873,7 @@ export const adminPurgeAnalytics = createServerFn({ method: "POST" })
   });
 
 export const adminAnalyticsSummary = createServerFn({ method: "GET" }).handler(async () => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
   if (!(await useAdminSessionGate()))
     return { authRequired: true as const, views: 0, events: 0, oldestView: null };
   const [{ count: views }, { count: events }, { data: oldest }] = await Promise.all([
@@ -878,6 +901,7 @@ export const adminAnalyticsSummary = createServerFn({ method: "GET" }).handler(a
 export const adminDeleteFeatureFlag = createServerFn({ method: "POST" })
   .inputValidator((d: { key: string }) => z.object({ key: z.string().min(1).max(120) }).parse(d))
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("ops_apply");
     if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
     const { error } = await supabaseAdmin.from("feature_flags").delete().eq("key", data.key);
     if (error) throw new Error(error.message);
@@ -904,6 +928,7 @@ const InteractionInput = z.object({
 });
 
 export const adminListInteractionOverrides = createServerFn({ method: "GET" }).handler(async () => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
   if (!(await useAdminSessionGate())) return [];
   const { data, error } = await supabaseAdmin
     .from("interaction_overrides")
@@ -917,6 +942,7 @@ export const adminListInteractionOverrides = createServerFn({ method: "GET" }).h
 export const adminUpsertInteractionOverride = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => InteractionInput.parse(d))
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("content_write");
     if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
     if (data.slug_a === data.slug_b) throw new Error("Bitte zwei verschiedene Substanzen wählen.");
     const [a, b] = [data.slug_a, data.slug_b].sort();
@@ -939,6 +965,7 @@ export const adminUpsertInteractionOverride = createServerFn({ method: "POST" })
 export const adminDeleteInteractionOverride = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("content_write");
     if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
     const { error } = await supabaseAdmin.from("interaction_overrides").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
