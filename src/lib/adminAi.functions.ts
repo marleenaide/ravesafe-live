@@ -42,6 +42,7 @@ async function providerStatus(): Promise<AdminAiState["providers"]> {
 
 export const adminGetAiSettings = createServerFn({ method: "GET" }).handler(
   async (): Promise<AdminAiState | null> => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
     const { isAdminRequest } = await import("@/lib/adminSession.server");
     if (!(await isAdminRequest())) return null;
 
@@ -65,6 +66,7 @@ export const adminGetAiSettings = createServerFn({ method: "GET" }).handler(
 export const adminUpdateAiSettings = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => SettingsSchema.parse(d))
   .handler(async ({ data }): Promise<AdminAiState> => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("ops_apply");
     const { requireAdminSession } = await import("@/lib/adminSession.server");
     await requireAdminSession();
 
@@ -115,6 +117,7 @@ export const adminTestAiSettings = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }): Promise<{ ok: boolean; via: string; sample: string }> => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("ops_apply");
     const { requireAdminSession } = await import("@/lib/adminSession.server");
     await requireAdminSession();
 
@@ -197,6 +200,7 @@ export const adminTestAiSettings = createServerFn({ method: "POST" })
 /** Setzt alle Werte auf die Standardkonfiguration zurück. */
 export const adminResetAiSettings = createServerFn({ method: "POST" }).handler(
   async (): Promise<AdminAiState> => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("ops_apply");
     const { requireAdminSession } = await import("@/lib/adminSession.server");
     await requireAdminSession();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
