@@ -112,3 +112,39 @@ jobs:
             echo "$matches"
             exit 1
           fi
+
+
+  snapshot-db:
+    name: Snapshot DB transaction
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ravesafe-ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGPASSWORD: ravesafe-ci
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGDATABASE: postgres
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Apply isolated fixture
+        run: psql -v ON_ERROR_STOP=1 -f tests/security/snapshot-fixture.sql
+
+      - name: Apply admin security migration
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20260929022000_admin_security_hardening.sql
+
+      - name: Verify transaction and privileges
+        run: psql -v ON_ERROR_STOP=1 -f tests/security/snapshot-transaction.sql
