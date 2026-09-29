@@ -16,7 +16,9 @@ export async function prepareSnapshot(input: unknown) {
   const clean = cleanSnapshot(input);
   const { data: before, error } = await supabaseAdmin.rpc("admin_content_snapshot");
   if (error || !before) {
-    throw new Error(\n      "Sichere Snapshot-Funktion nicht verfügbar. Migration prüfen; nichts geändert.",\n    );
+    throw new Error(
+      "Sichere Snapshot-Funktion nicht verfügbar. Migration prüfen; nichts geändert.",
+    );
   }
   const diff = snapshotDiff(before as never, clean.tables, clean.mode);
   const binding = sessionBinding(session);
