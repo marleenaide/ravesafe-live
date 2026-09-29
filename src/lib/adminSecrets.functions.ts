@@ -13,7 +13,7 @@ import { repositorySettings } from "@/lib/githubPush.server";
 const nameSchema = z.object({ name: z.string().min(3).max(64) });
 
 export const adminSecretStatus = createServerFn({ method: "GET" }).handler(async () => {
-    await (await import("@/lib/adminSession.server")).requireAdminCapability("access_manage");
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("access_manage");
   await requireAdminSession();
   const stored = await readStoredSecret("GITHUB_TOKEN");
   const effective = await resolveSecret("GITHUB_TOKEN");
@@ -57,7 +57,7 @@ export const adminSecretDelete = createServerFn({ method: "POST" })
   });
 
 export const adminSecretTest = createServerFn({ method: "POST" }).handler(async () => {
-    await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
   await requireAdminSession();
   const value = await resolveSecret("GITHUB_TOKEN");
   if (!value) return { ok: false, message: "Kein Token hinterlegt." };
