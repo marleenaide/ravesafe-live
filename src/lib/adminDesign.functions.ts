@@ -42,7 +42,7 @@ function parseJsonObject(raw: string) {
 }
 
 export const designStudioStatus = createServerFn({ method: "GET" }).handler(async () => {
-    await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
   await requireAdmin();
   return {
     githubReady: await githubReady(),
