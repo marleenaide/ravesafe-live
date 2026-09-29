@@ -112,7 +112,10 @@ test("viewer cannot write content even by using the rendered editor", async ({ p
   }
 });
 
-test("editor can write editorial content but cannot enter operations", async ({ page, request }) => {
+test("editor can write editorial content but cannot enter operations", async ({
+  page,
+  request,
+}) => {
   const grant = await loginWithGrant(page, request, "editor");
   try {
     await openPro(page);
