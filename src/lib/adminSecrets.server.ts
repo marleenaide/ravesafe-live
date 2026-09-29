@@ -28,13 +28,15 @@ export async function readStoredSecret(name: string): Promise<string> {
 }
 
 export async function writeStoredSecret(name: string, value: string): Promise<void> {
-  await supabaseAdmin
+  const { error } = await supabaseAdmin
     .from("admin_secrets")
     .upsert({ name, value, updated_at: new Date().toISOString() }, { onConflict: "name" });
+  if (error) throw new Error("Secret konnte nicht gespeichert werden.");
 }
 
 export async function deleteStoredSecret(name: string): Promise<void> {
-  await supabaseAdmin.from("admin_secrets").delete().eq("name", name);
+  const { error } = await supabaseAdmin.from("admin_secrets").delete().eq("name", name);
+  if (error) throw new Error("Secret konnte nicht gelöscht werden.");
 }
 
 /** Gespeicherter Wert hat Vorrang, damit der Admin ohne Deploy nachtragen kann. */
