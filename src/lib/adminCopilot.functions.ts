@@ -38,7 +38,7 @@ import { isCopilotAdmin, requireCopilotAdmin } from "@/lib/copilotSession.server
 /* ------------------------------------------------------------------ Theme */
 
 export const copilotGetTheme = createServerFn({ method: "GET" }).handler(async () => {
-    await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
   if (!(await isCopilotAdmin())) return null;
   const { data } = await supabaseAdmin.from("site_theme").select("key, value, label, category");
   const rows = (data ?? []) as {
@@ -479,7 +479,7 @@ export const copilotAnalyze = createServerFn({ method: "POST" })
 
 /** Kompakter Systemüberblick ohne KI („RaveSafe verstehen“). */
 export const copilotSystemOverview = createServerFn({ method: "GET" }).handler(async () => {
-    await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
   if (!(await isCopilotAdmin())) return null;
   return buildSnapshot("voll");
 });
