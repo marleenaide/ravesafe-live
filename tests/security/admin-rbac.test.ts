@@ -106,7 +106,6 @@ test("missing, future or expired login timestamps invalidate the session", async
   }
 });
 
-
 test("revoked, missing or expired device grants invalidate an open session", async () => {
   for (const row of [
     null,
