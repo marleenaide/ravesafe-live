@@ -704,10 +704,6 @@ export type Database = {
         Row: {
           country: string | null
           created_at: string
-          device: string | null
-          internal_reason: string | null
-          is_bot: boolean
-          is_internal: boolean
           id: string
           path: string
           referrer: string | null
@@ -716,10 +712,6 @@ export type Database = {
         Insert: {
           country?: string | null
           created_at?: string
-          device?: string | null
-          internal_reason?: string | null
-          is_bot?: boolean
-          is_internal?: boolean
           id?: string
           path: string
           referrer?: string | null
@@ -728,10 +720,6 @@ export type Database = {
         Update: {
           country?: string | null
           created_at?: string
-          device?: string | null
-          internal_reason?: string | null
-          is_bot?: boolean
-          is_internal?: boolean
           id?: string
           path?: string
           referrer?: string | null
@@ -916,8 +904,6 @@ export type Database = {
           detail: string | null
           event_type: string
           id: string
-          is_bot: boolean
-          is_internal: boolean
           session_id: string | null
         }
         Insert: {
@@ -925,8 +911,6 @@ export type Database = {
           detail?: string | null
           event_type: string
           id?: string
-          is_bot?: boolean
-          is_internal?: boolean
           session_id?: string | null
         }
         Update: {
@@ -934,8 +918,6 @@ export type Database = {
           detail?: string | null
           event_type?: string
           id?: string
-          is_bot?: boolean
-          is_internal?: boolean
           session_id?: string | null
         }
         Relationships: []
@@ -966,10 +948,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      admin_analytics: {
-        Args: { p_from: string; p_to: string; p_include_internal?: boolean }
-        Returns: Json
-      }
       api_rate_hit: { Args: { p_bucket: string }; Returns: number }
       has_role: {
         Args: {
