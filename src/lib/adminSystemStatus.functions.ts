@@ -19,7 +19,8 @@ function detectProvider(): AdminSystemSnapshot["provider"] {
 }
 
 function deploymentMetadata(provider: AdminSystemSnapshot["provider"]) {
-  const configuredSite = process.env.RAVESAFE_PUBLIC_URL?.trim() || process.env.PUBLIC_SITE_URL?.trim();
+  const configuredSite =
+    process.env.RAVESAFE_PUBLIC_URL?.trim() || process.env.PUBLIC_SITE_URL?.trim();
 
   if (provider === "railway") {
     const host = process.env.RAILWAY_PUBLIC_DOMAIN?.trim();
@@ -35,7 +36,8 @@ function deploymentMetadata(provider: AdminSystemSnapshot["provider"]) {
   if (provider === "render") {
     const url = process.env.RENDER_EXTERNAL_URL?.trim() || null;
     return {
-      environment: process.env.NODE_ENV === "production" ? "production" : process.env.NODE_ENV || "local",
+      environment:
+        process.env.NODE_ENV === "production" ? "production" : process.env.NODE_ENV || "local",
       branch: process.env.RENDER_GIT_BRANCH?.trim() || null,
       commit: process.env.RENDER_GIT_COMMIT?.trim().slice(0, 12) || null,
       productionUrl: configuredSite || url,
@@ -59,7 +61,8 @@ function deploymentMetadata(provider: AdminSystemSnapshot["provider"]) {
   }
 
   return {
-    environment: process.env.NODE_ENV === "production" ? "production" : process.env.NODE_ENV || "local",
+    environment:
+      process.env.NODE_ENV === "production" ? "production" : process.env.NODE_ENV || "local",
     branch: process.env.GIT_BRANCH?.trim() || null,
     commit: process.env.GIT_COMMIT_SHA?.trim().slice(0, 12) || null,
     productionUrl: configuredSite || null,
