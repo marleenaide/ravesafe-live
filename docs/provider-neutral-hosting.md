@@ -18,9 +18,10 @@ The container binds to `0.0.0.0` and respects the hosting provider's `PORT`.
 
 The root `Dockerfile` is the canonical portable deployment artifact.
 
-Only public `VITE_*` values are accepted as Docker build arguments. Server-side credentials
-such as `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_ACCESS_KEY`, AI provider keys and GitHub tokens
-must be injected at runtime and must never be Docker build arguments.
+The image does not require environment-specific build arguments. Public Supabase values are
+read from runtime environment variables by the server and injected into the SSR HTML before
+hydration. Server-side credentials such as `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_ACCESS_KEY`,
+AI provider keys and GitHub tokens remain runtime-only and are never written into the image.
 
 ## Railway
 
@@ -29,16 +30,18 @@ the release branch, configure the variables from `.env.example`, and expose the 
 service domain. No `railway.json` is committed because Railway's legacy Config as Code flow is
 deprecated for new services.
 
-Use the same required variables as production. Public `VITE_*` variables are available to the
-Docker build when declared as `ARG` in the Dockerfile; secrets remain runtime-only.
+Use the same required variables as production. Public and private configuration is supplied to
+the running container; rebuilding the image is not required just to change a public Supabase URL
+or publishable key.
 
 ## Render
 
 `render.yaml` defines a Docker web service and uses `/notfall` as the health check. Values marked
 `sync: false` must be entered in Render and are not stored in Git.
 
-Render exposes service variables as Docker build arguments. The Dockerfile consumes only public
-`VITE_*` arguments. Server secrets remain runtime environment variables.
+Render may expose service variables to Docker builds, but the RaveSafe Dockerfile deliberately
+does not consume environment-specific build arguments. Public and private configuration is read
+only by the running service.
 
 ## DNS cutover
 
