@@ -13,7 +13,7 @@ export const Route = createFileRoute("/datenschutz")({
     }),
 });
 
-const STAND = "26. September 2026";
+const STAND = "30. September 2026";
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
@@ -145,7 +145,7 @@ function DatenschutzPage() {
 
       <Section id="statistik" title="4. Reichweitenmessung ohne Cookies">
         <p>
-          Wir möchten wissen, welche Inhalte genutzt werden. Dafür setzen wir zwei Verfahren ein:
+          Wir möchten wissen, welche Inhalte genutzt werden. Dafür verwenden wir unsere eigene Besuchsstatistik:
         </p>
         <ul>
           <li>
@@ -163,17 +163,7 @@ function DatenschutzPage() {
             Kennung lässt sich nicht auf dich zurückführen und nicht über mehrere Tage verknüpfen.
             In deinem Browser wird dafür nichts gespeichert oder ausgelesen.
           </li>
-          <li>
-            <strong>Vercel Web Analytics und Speed Insights:</strong> Diese Dienste von Vercel
-            erfassen Seitenaufrufe sowie Ladezeit-Messwerte (z. B. wie schnell eine Seite sichtbar
-            wird), Gerätetyp, Browser, Land und die aufgerufene Seite. Sie arbeiten ohne Cookies;
-            Besucher werden nach Angaben von Vercel über einen Hash der Anfrage erkannt, der nach 24
-            Stunden verworfen wird. Die Skripte werden von unserer eigenen Domain geladen. Mehr:{" "}
-            <Ext href="https://vercel.com/docs/analytics/privacy-policy">
-              Datenschutz bei Vercel Analytics
-            </Ext>
-            .
-          </li>
+
         </ul>
         <p>
           Rechtsgrundlage ist unser berechtigtes Interesse an einer datensparsamen Auswertung und
