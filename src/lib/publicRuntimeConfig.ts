@@ -3,7 +3,6 @@ export type PublicRuntimeConfig = {
   supabasePublishableKey?: string;
   supabaseProjectId?: string;
   githubRepo?: string;
-  vercelTelemetry?: boolean;
 };
 
 declare global {
@@ -49,18 +48,11 @@ export function readPublicRuntimeConfig(): PublicRuntimeConfig {
     clean(serverEnv?.VITE_GITHUB_REPO) ||
     clean(import.meta.env.VITE_GITHUB_REPO);
 
-  const telemetryRaw =
-    injected?.vercelTelemetry ??
-    clean(serverEnv?.VITE_ENABLE_VERCEL_ANALYTICS) ??
-    clean(import.meta.env.VITE_ENABLE_VERCEL_ANALYTICS) ??
-    (serverEnv?.VERCEL ? "true" : "false");
-
   return {
     supabaseUrl,
     supabasePublishableKey,
     supabaseProjectId,
     githubRepo,
-    vercelTelemetry: telemetryRaw === true || telemetryRaw === "true",
   };
 }
 
