@@ -17,12 +17,12 @@ import {
   adminImportSnapshot,
 } from "@/lib/adminContent.functions";
 import { toast } from "sonner";
+import { readPublicRuntimeConfig } from "@/lib/publicRuntimeConfig";
 
-const GITHUB_REPO =
-  (import.meta.env.VITE_GITHUB_REPO as string | undefined)?.trim() || "marleenaide/ravesafe-live";
+const PUBLIC_RUNTIME = readPublicRuntimeConfig();
+const GITHUB_REPO = PUBLIC_RUNTIME.githubRepo || "marleenaide/ravesafe-live";
 const GITHUB_URL = `https://github.com/${GITHUB_REPO}`;
-const SUPABASE_PROJECT_ID =
-  (import.meta.env.VITE_SUPABASE_PROJECT_ID as string | undefined)?.trim() || "(nicht gesetzt)";
+const SUPABASE_PROJECT_ID = PUBLIC_RUNTIME.supabaseProjectId || "(nicht gesetzt)";
 
 export function AdminDevTab() {
   const [installs, setInstalls] = useState<{
@@ -138,9 +138,9 @@ export function AdminDevTab() {
           <h2 className="text-lg font-semibold">Quellcode (GitHub)</h2>
         </div>
         <p className="text-sm text-muted-foreground">
-          Der vollständige TypeScript-Quellcode liegt im GitHub-Repository. Jeder Push auf{" "}
+          Der vollständige TypeScript-Quellcode liegt im GitHub-Repository. Releases werden aus{" "}
           <code className="rounded bg-background/60 px-1 py-0.5 font-mono text-[11px]">main</code>{" "}
-          wird automatisch über Vercel deployt.
+          über den jeweils aktiven Hosting-Anbieter gebaut. Vercel ist optional, nicht mehr Voraussetzung.
         </p>
         <div className="grid gap-2 sm:grid-cols-2">
           <a
@@ -332,7 +332,7 @@ export function AdminDevTab() {
           Editor-Setup nötig. Drücke einfach{" "}
           <kbd className="px-1.5 py-0.5 rounded bg-muted text-[11px]">.</kbd> (Punkt-Taste) auf der
           GitHub-Seite deines Repos und du landest in einem vollwertigen VS-Code im Browser.
-          Änderungen committen → Vercel baut und deployt automatisch.
+          Änderungen committen → CI prüft den Stand; der aktive Hosting-Anbieter übernimmt den Release.
         </p>
       </section>
 
