@@ -145,7 +145,8 @@ function DatenschutzPage() {
 
       <Section id="statistik" title="4. Reichweitenmessung ohne Cookies">
         <p>
-          Wir möchten wissen, welche Inhalte genutzt werden. Dafür verwenden wir unsere eigene Besuchsstatistik:
+          Wir möchten wissen, welche Inhalte genutzt werden. Dafür verwenden wir unsere eigene
+          Besuchsstatistik:
         </p>
         <ul>
           <li>
@@ -163,7 +164,6 @@ function DatenschutzPage() {
             Kennung lässt sich nicht auf dich zurückführen und nicht über mehrere Tage verknüpfen.
             In deinem Browser wird dafür nichts gespeichert oder ausgelesen.
           </li>
-
         </ul>
         <p>
           Rechtsgrundlage ist unser berechtigtes Interesse an einer datensparsamen Auswertung und
