@@ -38,10 +38,10 @@ import { Route as StatsRouteImport } from './routes/stats'
 import { Route as SubstancesRouteImport } from './routes/substances'
 import { Route as ToleranceRouteImport } from './routes/tolerance'
 import { Route as WissenRouteImport } from './routes/wissen'
-import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAiKeysRouteImport } from './routes/admin.ai-keys'
+import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as ApiAkutCoachRouteImport } from './routes/api/akut-coach'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiSttRouteImport } from './routes/api/stt'
@@ -194,19 +194,14 @@ const SubstancesRoute = SubstancesRouteImport.update({
   path: '/substances',
   getParentRoute: () => rootRouteImport,
 } as any)
-const WissenRoute = WissenRouteImport.update({
-  id: '/wissen',
-  path: '/wissen',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminLoginRoute = AdminLoginRouteImport.update({
-  id: '/admin/login',
-  path: '/login',
-  getParentRoute: () => AdminRoute,
-} as any)
 const ToleranceRoute = ToleranceRouteImport.update({
   id: '/tolerance',
   path: '/tolerance',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WissenRoute = WissenRouteImport.update({
+  id: '/wissen',
+  path: '/wissen',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Char91DotwellKnownChar93OauthProtectedResourceRoute =
@@ -223,6 +218,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
 const AdminAiKeysRoute = AdminAiKeysRouteImport.update({
   id: '/ai-keys',
   path: '/ai-keys',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => AdminRoute,
 } as any)
 const ApiAkutCoachRoute = ApiAkutCoachRouteImport.update({
@@ -385,8 +385,10 @@ export interface FileRoutesByTo {
   '/stats': typeof StatsRoute
   '/substances': typeof SubstancesRoute
   '/tolerance': typeof ToleranceRoute
+  '/wissen': typeof WissenRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin/ai-keys': typeof AdminAiKeysRoute
+  '/admin/login': typeof AdminLoginRoute
   '/api/akut-coach': typeof ApiAkutCoachRoute
   '/api/chat': typeof ApiChatRoute
   '/api/stt': typeof ApiSttRoute
@@ -435,8 +437,10 @@ export interface FileRoutesById {
   '/stats': typeof StatsRoute
   '/substances': typeof SubstancesRoute
   '/tolerance': typeof ToleranceRoute
+  '/wissen': typeof WissenRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin/ai-keys': typeof AdminAiKeysRoute
+  '/admin/login': typeof AdminLoginRoute
   '/api/akut-coach': typeof ApiAkutCoachRoute
   '/api/chat': typeof ApiChatRoute
   '/api/stt': typeof ApiSttRoute
@@ -486,8 +490,10 @@ export interface FileRouteTypes {
     | '/stats'
     | '/substances'
     | '/tolerance'
+    | '/wissen'
     | '/.well-known/oauth-protected-resource'
     | '/admin/ai-keys'
+    | '/admin/login'
     | '/api/akut-coach'
     | '/api/chat'
     | '/api/stt'
@@ -534,8 +540,10 @@ export interface FileRouteTypes {
     | '/stats'
     | '/substances'
     | '/tolerance'
+    | '/wissen'
     | '/.well-known/oauth-protected-resource'
     | '/admin/ai-keys'
+    | '/admin/login'
     | '/api/akut-coach'
     | '/api/chat'
     | '/api/stt'
@@ -583,8 +591,10 @@ export interface FileRouteTypes {
     | '/stats'
     | '/substances'
     | '/tolerance'
+    | '/wissen'
     | '/.well-known/oauth-protected-resource'
     | '/admin/ai-keys'
+    | '/admin/login'
     | '/api/akut-coach'
     | '/api/chat'
     | '/api/stt'
@@ -633,6 +643,7 @@ export interface RootRouteChildren {
   StatsRoute: typeof StatsRoute
   SubstancesRoute: typeof SubstancesRoute
   ToleranceRoute: typeof ToleranceRoute
+  WissenRoute: typeof WissenRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   ApiAkutCoachRoute: typeof ApiAkutCoachRoute
   ApiChatRoute: typeof ApiChatRoute
@@ -843,18 +854,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SubstancesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/wissen': {
-      id: '/wissen'
-      path: '/wissen'
-      fullPath: '/wissen'
-      preLoaderRoute: typeof WissenRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/tolerance': {
       id: '/tolerance'
       path: '/tolerance'
       fullPath: '/tolerance'
       preLoaderRoute: typeof ToleranceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wissen': {
+      id: '/wissen'
+      path: '/wissen'
+      fullPath: '/wissen'
+      preLoaderRoute: typeof WissenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/.well-known/oauth-protected-resource': {
@@ -871,18 +882,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/login': {
-      id: '/admin/login'
-      path: '/login'
-      fullPath: '/admin/login'
-      preLoaderRoute: typeof AdminLoginRouteImport
-      parentRoute: typeof AdminRoute
-    }
     '/admin/ai-keys': {
       id: '/admin/ai-keys'
       path: '/ai-keys'
       fullPath: '/admin/ai-keys'
       preLoaderRoute: typeof AdminAiKeysRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/login': {
+      id: '/admin/login'
+      path: '/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
       parentRoute: typeof AdminRoute
     }
     '/api/akut-coach': {
@@ -1002,6 +1013,7 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteChildren {
   AdminAiKeysRoute: typeof AdminAiKeysRoute
+  AdminLoginRoute: typeof AdminLoginRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
@@ -1043,11 +1055,9 @@ const rootRouteChildren: RootRouteChildren = {
   SubstancesRoute: SubstancesRoute,
   ToleranceRoute: ToleranceRoute,
   WissenRoute: WissenRoute,
-  WissenRoute: WissenRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   ApiAkutCoachRoute: ApiAkutCoachRoute,
-  AdminLoginRoute: AdminLoginRoute,
   ApiChatRoute: ApiChatRoute,
   ApiSttRoute: ApiSttRoute,
   ApiTtsRoute: ApiTtsRoute,
