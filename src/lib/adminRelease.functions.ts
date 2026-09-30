@@ -183,7 +183,7 @@ export const adminGetReleaseOperationsSnapshot = createServerFn({ method: "GET" 
         deployments: [],
         rollbackCandidates: [],
         runtime: null,
-        note: "Für Deployment-Historie und Runtime-Signale ist serverseitig VERCEL_API_TOKEN oder VERCEL_TOKEN nötig. Der Wert wird niemals an den Browser ausgegeben.",
+        note: "Die optionale Vercel-Deployment-Historie ist nicht verbunden. RaveSafe selbst benötigt diese Telemetrie nicht; auf Railway, Render oder Node/Docker bleibt der Betrieb vollständig verfügbar.",
       };
     }
 
