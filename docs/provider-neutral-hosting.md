@@ -59,8 +59,7 @@ After DNS cutover, run the production smoke suite again against `https://ravesaf
 ## Vercel compatibility
 
 Vercel remains supported. On Vercel, Nitro uses the `vercel` preset and the existing Frankfurt
-function placement hint. Vercel Analytics/Speed Insights render only when
-`VITE_ENABLE_VERCEL_ANALYTICS=true` (automatically enabled for normal Vercel builds).
+function placement hint. No Vercel-specific client telemetry is required for application runtime.
 
 A hosting-provider suspension must never be worked around by moving the same suspended account or
 billing obligation to another account. The portable path exists for ordinary provider migration,
