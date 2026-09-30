@@ -23,7 +23,9 @@
     "test:marleen": "bun scripts/marleen-phase11-smoke.ts",
     "test:security": "bun test tests/security",
     "start": "node .output/server/index.mjs",
-    "build:portable": "NITRO_PRESET=node-server vite build"
+    "build:portable": "NITRO_PRESET=node_server vite build",
+    "build:vercel": "NITRO_PRESET=vercel vite build",
+    "predeploy:portable": "bun run security:check && bun run typecheck && bun run test:marleen && bun run test:security && bun run build:portable"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^2.0.47",
