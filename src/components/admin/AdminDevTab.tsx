@@ -140,7 +140,8 @@ export function AdminDevTab() {
         <p className="text-sm text-muted-foreground">
           Der vollständige TypeScript-Quellcode liegt im GitHub-Repository. Releases werden aus{" "}
           <code className="rounded bg-background/60 px-1 py-0.5 font-mono text-[11px]">main</code>{" "}
-          über den jeweils aktiven Hosting-Anbieter gebaut. Vercel ist optional, nicht mehr Voraussetzung.
+          über den jeweils aktiven Hosting-Anbieter gebaut. Vercel ist optional, nicht mehr
+          Voraussetzung.
         </p>
         <div className="grid gap-2 sm:grid-cols-2">
           <a
@@ -332,7 +333,8 @@ export function AdminDevTab() {
           Editor-Setup nötig. Drücke einfach{" "}
           <kbd className="px-1.5 py-0.5 rounded bg-muted text-[11px]">.</kbd> (Punkt-Taste) auf der
           GitHub-Seite deines Repos und du landest in einem vollwertigen VS-Code im Browser.
-          Änderungen committen → CI prüft den Stand; der aktive Hosting-Anbieter übernimmt den Release.
+          Änderungen committen → CI prüft den Stand; der aktive Hosting-Anbieter übernimmt den
+          Release.
         </p>
       </section>
 
