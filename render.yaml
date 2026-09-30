@@ -5,8 +5,6 @@ services:
     dockerfilePath: ./Dockerfile
     healthCheckPath: /notfall
     envVars:
-      - key: VITE_ENABLE_VERCEL_ANALYTICS
-        value: "false"
       - key: VITE_SUPABASE_URL
         sync: false
       - key: VITE_SUPABASE_PUBLISHABLE_KEY
