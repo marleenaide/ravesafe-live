@@ -22,12 +22,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Build portable production image
-        run: |
-          docker build \
-            --build-arg VITE_SUPABASE_URL=https://example.supabase.co \
-            --build-arg VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_ci_placeholder \
-            --build-arg VITE_SUPABASE_PROJECT_ID=example \
-            -t ravesafe-portable-ci .
+        run: docker build -t ravesafe-portable-ci .
 
       - name: Start container
         run: |
@@ -37,6 +32,10 @@ jobs:
             -e PORT=3000 \
             -e HOST=0.0.0.0 \
             -e NITRO_HOST=0.0.0.0 \
+            -e VITE_SUPABASE_URL=https://example.supabase.co \
+            -e VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_ci_placeholder \
+            -e VITE_SUPABASE_PROJECT_ID=example \
+            -e VITE_ENABLE_VERCEL_ANALYTICS=false \
             ravesafe-portable-ci
 
       - name: Wait for HTTP readiness
@@ -52,7 +51,9 @@ jobs:
 
       - name: Critical route smoke
         run: |
-          curl --fail --silent http://127.0.0.1:3000/ | grep -q "RaveSafe"
+          root="$(curl --fail --silent http://127.0.0.1:3000/)"
+          echo "$root" | grep -q "RaveSafe"
+          echo "$root" | grep -q "https://example.supabase.co"
           curl --fail --silent http://127.0.0.1:3000/notfall | grep -q "112"
 
       - name: Container logs on failure
