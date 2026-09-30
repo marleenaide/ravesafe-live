@@ -1,3 +1,4 @@
+import { ADMIN_ROLE_LABEL, type AdminRole } from "@/lib/adminRoles";
 import { useEffect, useState } from "react";
 import { Copy, Check, Smartphone, Trash2, Ban, Loader2, RefreshCw } from "lucide-react";
 import {
@@ -15,6 +16,7 @@ type Row = {
   last_used_at: string | null;
   expires_at: string | null;
   revoked: boolean;
+  role: AdminRole;
 };
 
 function fmt(v: string | null) {
@@ -26,6 +28,7 @@ export function AdminDeviceLinksCard() {
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [label, setLabel] = useState("Admin-Tablet");
+  const [role, setRole] = useState<AdminRole>("viewer");
   const [days, setDays] = useState(30);
   const [link, setLink] = useState<string | null>(null);
   const [linkKind, setLinkKind] = useState<"device" | "release" | null>(null);
@@ -59,7 +62,9 @@ export function AdminDeviceLinksCard() {
     setBusy(true);
     setError(null);
     try {
-      const r = await adminCreateDeviceToken({ data: { label: label.trim() || "Gerät", days } });
+      const r = await adminCreateDeviceToken({
+        data: { label: label.trim() || "Gerät", days, role },
+      });
       const origin = typeof window !== "undefined" ? window.location.origin : "";
       setLink(`${origin}/admin?dt=${r.token}`);
       setLinkKind("device");
@@ -154,6 +159,21 @@ export function AdminDeviceLinksCard() {
 
       <div className="flex flex-wrap items-end gap-3">
         <label className="text-xs text-muted-foreground">
+          Rolle
+          <select
+            aria-label="Rolle des Gerätelinks"
+            value={role}
+            onChange={(event) => setRole(event.target.value as AdminRole)}
+            className="mt-1 block border border-border bg-background px-3 py-2 text-sm text-foreground"
+          >
+            {Object.entries(ADMIN_ROLE_LABEL).map(([value, roleLabel]) => (
+              <option key={value} value={value}>
+                {roleLabel}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="text-xs text-muted-foreground">
           Bezeichnung
           <input
             value={label}
@@ -226,7 +246,8 @@ export function AdminDeviceLinksCard() {
             >
               <div>
                 <p className="font-medium">
-                  {r.label} {r.revoked && <span className="text-destructive">· widerrufen</span>}
+                  {r.label} · {ADMIN_ROLE_LABEL[r.role]}{" "}
+                  {r.revoked && <span className="text-destructive">· widerrufen</span>}
                 </p>
                 <p className="text-xs text-muted-foreground">
                   erstellt {fmt(r.created_at)} · zuletzt genutzt {fmt(r.last_used_at)} · gültig bis{" "}

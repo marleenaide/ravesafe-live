@@ -21,6 +21,7 @@ import {
   adminAnalyticsSummary,
 } from "@/lib/adminContent.functions";
 import { toast } from "sonner";
+import { ADMIN_ROLE_LABEL, type AdminRole } from "@/lib/adminRoles";
 
 type UsersData = Awaited<ReturnType<typeof adminListAuthUsers>>;
 type SummaryData = Awaited<ReturnType<typeof adminAnalyticsSummary>>;
@@ -117,8 +118,23 @@ export function AdminUsersTab() {
     if (!window.confirm(message)) return;
     setBusy(userId);
     try {
-      await adminSetAdminRole({ data: { userId, isAdmin: !isAdmin } });
+      await adminSetAdminRole({
+        data: { userId, isAdmin: !isAdmin, adminRole: "viewer" },
+      });
       toast.success(isAdmin ? "Admin-Rolle entfernt" : "Admin-Rolle vergeben");
+      void load();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function setAdminLevel(userId: string, adminRole: AdminRole) {
+    setBusy(userId);
+    try {
+      await adminSetAdminRole({ data: { userId, isAdmin: true, adminRole } });
+      toast.success(`Admin-Rolle auf ${ADMIN_ROLE_LABEL[adminRole]} gesetzt`);
       void load();
     } catch (e) {
       toast.error((e as Error).message);
@@ -216,7 +232,8 @@ export function AdminUsersTab() {
                       </span>
                       {isAdmin && (
                         <span className="text-[10px] rounded-full bg-primary/20 text-primary px-2 py-0.5 inline-flex items-center gap-1">
-                          <Shield className="h-3 w-3" /> Admin
+                          <Shield className="h-3 w-3" /> Admin ·{" "}
+                          {ADMIN_ROLE_LABEL[(data.adminRoles[u.id] ?? "viewer") as AdminRole]}
                         </span>
                       )}
                       {u.banned && (
@@ -243,6 +260,23 @@ export function AdminUsersTab() {
                     </div>
                   </div>
                   <div className="flex items-center gap-1 flex-wrap">
+                    {isAdmin ? (
+                      <select
+                        aria-label={`Admin-Rolle für ${u.email ?? u.id}`}
+                        value={data.adminRoles[u.id] ?? "viewer"}
+                        disabled={isBusy}
+                        onChange={(event) =>
+                          void setAdminLevel(u.id, event.target.value as AdminRole)
+                        }
+                        className="border border-border bg-background px-2 py-1 text-xs"
+                      >
+                        {Object.entries(ADMIN_ROLE_LABEL).map(([value, label]) => (
+                          <option key={value} value={value}>
+                            {label}
+                          </option>
+                        ))}
+                      </select>
+                    ) : null}
                     <button
                       onClick={() => void toggleAdmin(u.id, isAdmin)}
                       disabled={isBusy}

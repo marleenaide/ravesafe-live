@@ -13,6 +13,7 @@ import { repositorySettings } from "@/lib/githubPush.server";
 const nameSchema = z.object({ name: z.string().min(3).max(64) });
 
 export const adminSecretStatus = createServerFn({ method: "GET" }).handler(async () => {
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("access_manage");
   await requireAdminSession();
   const stored = await readStoredSecret("GITHUB_TOKEN");
   const effective = await resolveSecret("GITHUB_TOKEN");
@@ -29,6 +30,7 @@ export const adminSecretSave = createServerFn({ method: "POST" })
     nameSchema.extend({ value: z.string().min(20).max(500) }).parse(d),
   )
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminStepUp("access_manage");
     await requireAdminSession();
     if (!isAdminManagedSecret(data.name)) throw new Error("Secret nicht erlaubt.");
     const value = data.value.trim();
@@ -47,6 +49,7 @@ export const adminSecretSave = createServerFn({ method: "POST" })
 export const adminSecretDelete = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => nameSchema.parse(d))
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminStepUp("access_manage");
     await requireAdminSession();
     if (!isAdminManagedSecret(data.name)) throw new Error("Secret nicht erlaubt.");
     await deleteStoredSecret(data.name);
@@ -54,6 +57,7 @@ export const adminSecretDelete = createServerFn({ method: "POST" })
   });
 
 export const adminSecretTest = createServerFn({ method: "POST" }).handler(async () => {
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("ops_apply");
   await requireAdminSession();
   const value = await resolveSecret("GITHUB_TOKEN");
   if (!value) return { ok: false, message: "Kein Token hinterlegt." };

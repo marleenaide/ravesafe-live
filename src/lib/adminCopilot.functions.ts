@@ -38,6 +38,7 @@ import { isCopilotAdmin, requireCopilotAdmin } from "@/lib/copilotSession.server
 /* ------------------------------------------------------------------ Theme */
 
 export const copilotGetTheme = createServerFn({ method: "GET" }).handler(async () => {
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
   if (!(await isCopilotAdmin())) return null;
   const { data } = await supabaseAdmin.from("site_theme").select("key, value, label, category");
   const rows = (data ?? []) as {
@@ -56,6 +57,7 @@ const ThemeInput = z.object({
 export const copilotSaveTheme = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => ThemeInput.parse(d))
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("ops_apply");
     await requireCopilotAdmin();
     const now = new Date().toISOString();
     for (const [key, value] of Object.entries(data.values)) {
@@ -96,6 +98,7 @@ const HistoryInput = z.object({
 export const copilotHistory = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => HistoryInput.parse(d ?? {}))
   .handler(async ({ data }): Promise<LogRow[] | null> => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
     if (!(await isCopilotAdmin())) return null;
     let q = supabaseAdmin
       .from("admin_change_log")
@@ -130,6 +133,7 @@ export const copilotHistory = createServerFn({ method: "POST" })
 export const copilotRevert = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("ops_apply");
     await requireCopilotAdmin();
     const { data: row } = await supabaseAdmin
       .from("admin_change_log")
@@ -192,6 +196,7 @@ const PlanInput = z.object({
 export const copilotPlan = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => PlanInput.parse(d))
   .handler(async ({ data }): Promise<PlanResult> => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("ops_apply");
     await requireCopilotAdmin();
     const scope = scopeFor(data.prompt);
     const snapshot = await buildSnapshot(scope);
@@ -435,6 +440,7 @@ const AnalyzeInput = z.object({ prompt: z.string().trim().min(2).max(1000) });
 export const copilotAnalyze = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => AnalyzeInput.parse(d))
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("ops_apply");
     await requireCopilotAdmin();
     const scope = scopeFor(data.prompt);
     const snapshot = await buildSnapshot(scope);
@@ -473,6 +479,7 @@ export const copilotAnalyze = createServerFn({ method: "POST" })
 
 /** Kompakter Systemüberblick ohne KI („RaveSafe verstehen“). */
 export const copilotSystemOverview = createServerFn({ method: "GET" }).handler(async () => {
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
   if (!(await isCopilotAdmin())) return null;
   return buildSnapshot("voll");
 });
@@ -503,6 +510,7 @@ const ApplyInput = z.object({
 export const copilotApply = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => ApplyInput.parse(d))
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("ops_apply");
     await requireCopilotAdmin();
     const { requireAdminRole } = await import("@/lib/adminSession.server");
     await requireAdminRole("ceo", "tech");
@@ -619,6 +627,7 @@ export type CheckResult = {
 /** Prüft Konfiguration, Anbieter und Datenstand — reine Lesevorgänge. */
 export const copilotSelfCheck = createServerFn({ method: "GET" }).handler(
   async (): Promise<CheckResult[] | null> => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("ops_apply");
     if (!(await isCopilotAdmin())) return null;
     const out: CheckResult[] = [];
 

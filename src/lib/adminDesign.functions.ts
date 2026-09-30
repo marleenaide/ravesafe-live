@@ -42,6 +42,7 @@ function parseJsonObject(raw: string) {
 }
 
 export const designStudioStatus = createServerFn({ method: "GET" }).handler(async () => {
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
   await requireAdmin();
   return {
     githubReady: await githubReady(),
@@ -54,6 +55,7 @@ export const designStudioList = createServerFn({ method: "GET" })
     z.object({ path: z.string().default("src/routes") }).parse(d ?? {}),
   )
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
     await requireAdmin();
     return listRepoPath(data.path);
   });
@@ -61,6 +63,7 @@ export const designStudioList = createServerFn({ method: "GET" })
 export const designStudioRead = createServerFn({ method: "GET" })
   .inputValidator((d: unknown) => z.object({ path: z.string() }).parse(d))
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("read");
     await requireAdmin();
     return getRepoFile(data.path);
   });
@@ -70,6 +73,7 @@ export const designStudioPropose = createServerFn({ method: "POST" })
     z.object({ path: z.string(), prompt: z.string().min(8).max(2000) }).parse(d),
   )
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("ops_apply");
     await requireAdmin();
     if (!isAllowedPath(data.path)) throw new Error("Datei nicht erlaubt (verbotene Zone).");
     const file = await getRepoFile(data.path);
@@ -128,6 +132,7 @@ export const designStudioPush = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("ops_apply");
     await requireAdmin();
     try {
       const work = await createWorkBranch(data.message);
@@ -159,6 +164,7 @@ export const designStudioOpenPr = createServerFn({ method: "POST" })
     z.object({ branch: z.string().min(3).max(120), title: z.string().min(4).max(80) }).parse(d),
   )
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("ops_apply");
     await requireAdmin();
     try {
       const pr = await openReviewPullRequest(
@@ -181,11 +187,20 @@ export const designStudioOpenPr = createServerFn({ method: "POST" })
   });
 
 export const designStudioMergePr = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => z.object({ number: z.number().int().positive() }).parse(d))
+  .inputValidator((d: unknown) =>
+    z
+      .object({
+        number: z.number().int().positive(),
+        expectedSha: z.string().regex(/^[a-f0-9]{40}$/),
+        confirmation: z.literal("MERGE"),
+      })
+      .parse(d),
+  )
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminStepUp("release_manage");
     await requireAdmin();
     try {
-      const result = await mergeReviewPullRequest(data.number);
+      const result = await mergeReviewPullRequest(data.number, data.expectedSha);
       await supabaseAdmin.from("admin_change_log").insert({
         tool: "design_studio_merge",
         target: `pr-${data.number}`,
@@ -207,6 +222,7 @@ export const designStudioMergePr = createServerFn({ method: "POST" })
 export const designStudioDiscard = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ branch: z.string().min(3).max(120) }).parse(d))
   .handler(async ({ data }) => {
+    await (await import("@/lib/adminSession.server")).requireAdminCapability("ops_apply");
     await requireAdmin();
     try {
       const result = await deleteWorkBranch(data.branch);

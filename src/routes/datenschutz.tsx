@@ -232,9 +232,9 @@ function DatenschutzPage() {
           Wenn du Marleen eine Frage stellst oder den Akut-Coach nutzt, werden deine Eingabe, der
           bisherige Gesprächsverlauf der aktuellen Unterhaltung, die gewählte Detailtiefe und die
           Information, auf welcher Seite du gerade bist (z. B. welche Substanzen im Mix-Check
-          ausgewählt sind), an unseren Server und von dort an einen KI-Dienst übertragen, der die
-          Antwort erzeugt. Profil-, Protokoll- und Safety-Plan-Daten werden nur mitgesendet, wenn du
-          das im Chat ausdrücklich einschaltest.
+          ausgewählt sind), an unseren Server und von dort an den jeweils aktiven KI-Anbieter
+          übertragen, der die Antwort erzeugt. Profil-, Protokoll- und Safety-Plan-Daten werden nur
+          mitgesendet, wenn du das im Chat ausdrücklich einschaltest.
         </p>
         <ul>
           <li>
@@ -243,17 +243,19 @@ function DatenschutzPage() {
             <Ext href="https://groq.com/privacy-policy/">Datenschutz bei Groq</Ext>.
           </li>
           <li>
-            Nur falls Groq nicht erreichbar ist und ein Ersatzdienst eingerichtet ist, kann die
-            Anfrage an <strong>OpenAI</strong> (OpenAI Ireland Ltd. bzw. OpenAI, L.L.C., USA) oder
-            einen konfigurierten KI-Gateway-Anbieter weitergeleitet werden. Derzeit ist
-            ausschließlich Groq aktiv.
+            Je nach Verfügbarkeit und Konfiguration kann die Anfrage über den serverseitigen
+            Provider-Fallback auch von einem anderen eingerichteten KI-Anbieter beantwortet werden,
+            insbesondere <strong>Google Gemini</strong>. Dabei wird nur die für die konkrete Antwort
+            benötigte Anfrage übertragen. Mehr:{" "}
+            <Ext href="https://policies.google.com/privacy">Datenschutz bei Google</Ext>.
           </li>
         </ul>
         <p>
           Wir speichern die Inhalte deiner Gespräche <strong>nicht</strong> auf unseren Servern;
-          protokolliert wird nur, welches Modell geantwortet hat und wie viele Tokens verbraucht
-          wurden. Zur Speicherung beim KI-Anbieter gelten dessen Datenschutzhinweise. Bitte gib
-          keine Namen, Adressen oder anderen Angaben ein, die dich identifizieren.
+          protokolliert werden nur technische Metadaten wie Anbieter, Tokenverbrauch, Latenz und
+          erkannter Situationsmodus, jedoch keine Chattexte. Zur Speicherung beim KI-Anbieter gelten
+          dessen Datenschutzhinweise. Bitte gib keine Namen, Adressen oder anderen Angaben ein, die
+          dich identifizieren.
         </p>
         <p>
           Antworten sind <strong>KI-generiert</strong>, können Fehler enthalten und sind kein Ersatz

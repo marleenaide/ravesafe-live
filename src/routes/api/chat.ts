@@ -187,12 +187,12 @@ export const Route = createFileRoute("/api/chat")({
         }
 
         const attempts = await buildPublicMarleenAttempts();
-        const recentUserText = userMessages
-          .slice(-3)
-          .map((m) => turnText(m))
-          .join(" \n ")
-          .slice(0, 4000);
-        const situation = classifyMarleenSituation(recentUserText);
+        const recentUserTurns = userMessages.slice(-3).map((m) => turnText(m));
+        const recentUserText = recentUserTurns.join(" \n ").slice(0, 4000);
+        const situation = classifyMarleenSituation(
+          recentUserTurns.at(-1) ?? "",
+          recentUserTurns.slice(0, -1),
+        );
         const mixWarnings = dangerousMixWarnings(recentUserText);
         const mixWarningList = mixWarnings.map((w) => `- ${w}`).join("\n");
         const emergencyFallback = emergencyOfflineReply(situation);

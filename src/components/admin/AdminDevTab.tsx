@@ -13,6 +13,7 @@ import {
 import {
   adminGetStats,
   adminExportSnapshot,
+  adminPrepareSnapshot,
   adminImportSnapshot,
 } from "@/lib/adminContent.functions";
 import { toast } from "sonner";
@@ -32,6 +33,9 @@ export function AdminDevTab() {
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState<string | null>(null);
   const [snapBusy, setSnapBusy] = useState<"export" | "import" | null>(null);
+  const [importPlan, setImportPlan] = useState<Awaited<
+    ReturnType<typeof adminPrepareSnapshot>
+  > | null>(null);
   const [importMode, setImportMode] = useState<"merge" | "replace">("merge");
 
   useEffect(() => {
@@ -89,34 +93,37 @@ export function AdminDevTab() {
   async function handleImportSnapshot(file: File) {
     setSnapBusy("import");
     try {
-      const text = await file.text();
-      const parsed = JSON.parse(text);
-      if (parsed?.app !== "ravesafe" || parsed?.kind !== "content-snapshot") {
-        toast.error("Ungültige Datei — kein Ravesafe-Snapshot.");
-        return;
+      if (file.size > 5_000_000) throw new Error("Datei ist größer als 5 MB.");
+      const parsed = JSON.parse(await file.text()) as Record<string, unknown>;
+      if (parsed.app !== "ravesafe" || parsed.kind !== "content-snapshot") {
+        throw new Error("Ungültige Datei — kein RaveSafe-Snapshot.");
       }
-      const confirmMsg =
-        importMode === "replace"
-          ? "REPLACE-Modus überschreibt ALLE Admin-Inhalte. Wirklich fortfahren?"
-          : "Snapshot jetzt einspielen (vorhandene Einträge werden aktualisiert)?";
-      if (!window.confirm(confirmMsg)) return;
-      const res = await adminImportSnapshot({
-        data: {
-          app: parsed.app,
-          kind: parsed.kind,
-          version: parsed.version,
-          tables: parsed.tables,
-          mode: importMode,
-        },
+      const plan = await adminPrepareSnapshot({
+        data: { ...parsed, mode: importMode },
       });
-      if (!res.ok) {
-        toast.error("Nicht angemeldet — bitte Admin-Schlüssel erneut eingeben.");
-        return;
-      }
-      const total = Object.values(res.counts).reduce((s, n) => s + n, 0);
-      toast.success(`Snapshot eingespielt (${total} Einträge).`);
-    } catch (e) {
-      toast.error(`Import fehlgeschlagen: ${(e as Error).message}`);
+      setImportPlan(plan);
+      toast.success("Snapshot geprüft. Bitte Diff kontrollieren und anschließend freigeben.");
+    } catch (error) {
+      toast.error(`Import-Prüfung fehlgeschlagen: ${(error as Error).message}`);
+      setImportPlan(null);
+    } finally {
+      setSnapBusy(null);
+    }
+  }
+
+  async function applyImportPlan() {
+    if (!importPlan) return;
+    if (!window.confirm("Diese geprüften Änderungen jetzt verbindlich anwenden?")) return;
+    setSnapBusy("import");
+    try {
+      const res = await adminImportSnapshot({
+        data: { id: importPlan.id, confirmation: "IMPORT" },
+      });
+      const total = Object.values(res.counts).reduce((sum, count) => sum + Number(count), 0);
+      toast.success(`Snapshot atomar angewendet und geprüft (${total} Datensätze).`);
+      setImportPlan(null);
+    } catch (error) {
+      toast.error(`Import nicht angewendet: ${(error as Error).message}`);
     } finally {
       setSnapBusy(null);
     }
@@ -247,6 +254,45 @@ export function AdminDevTab() {
             <span className="text-destructive">Replace (alles ersetzen)</span>
           </label>
         </div>
+        {importPlan && (
+          <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 space-y-3">
+            <div>
+              <h3 className="font-semibold">Import-Vorschau · {importPlan.mode}</h3>
+              <p className="text-xs text-muted-foreground">
+                Eine Sicherung wurde erstellt. Die Datenbank bleibt bis zur Freigabe unverändert.
+                Ändert sich der Inhalt zwischen Vorschau und Apply, wird der Import abgebrochen.
+              </p>
+            </div>
+            {importPlan.diff.map((item) => (
+              <details key={item.table} className="rounded-lg border border-border p-2">
+                <summary className="cursor-pointer text-sm">
+                  {item.table}: {item.added} neu · {item.updated} geändert · {item.removed} entfernt
+                </summary>
+                <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap text-[11px]">
+                  {item.changes}
+                </pre>
+              </details>
+            ))}
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={snapBusy !== null}
+                onClick={() => void applyImportPlan()}
+                className="rounded-lg border border-destructive/40 px-3 py-2 text-sm font-medium disabled:opacity-50"
+              >
+                Geprüften Import freigeben
+              </button>
+              <button
+                type="button"
+                disabled={snapBusy !== null}
+                onClick={() => setImportPlan(null)}
+                className="rounded-lg border border-border px-3 py-2 text-sm"
+              >
+                Abbrechen
+              </button>
+            </div>
+          </div>
+        )}
       </section>
 
       {/* PWA-Installationen */}

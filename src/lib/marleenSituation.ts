@@ -1,3 +1,5 @@
+import { SUBSTANCES } from "./substances";
+
 /**
  * Marleen 2.0 — deterministic situation preflight.
  * Client-safe: no secrets and no database access.
@@ -68,9 +70,52 @@ const MENTAL =
 const SUBSTANCE =
   /\b(wirkung|wirkt|dauer|onset|halbwertszeit|rezeptor|pharmakolog|nebenwirkung|risiko|toxizität|dosis|dosierung|substanz|droge|stoff|mdma|ecstasy|xtc|molly|ketamin|keta|lsd|acid|amphetamin|speed|pep|kokain|koks|ghb|gbl|2-?mmc|3-?mmc|4-?mmc|mephedron|heroin|fentanyl|pilze|psilocybin)\b/i;
 
+const KNOWLEDGE_QUESTION =
+  /^(?:was (?:ist|sind|bedeutet|heißt)|warum (?:kann|können|führt|führen|verursacht)|wie (?:entsteht|entstehen|wirkt|wirken)|erklär(?:e)? (?:mir )?|definiere )/i;
+const DIRECT_RED_FLAG =
+  /^(?:bewusstlos|atmet (?:nicht|kaum|flach)|keine atmung|blaue lippen|bläuliche lippen|krampfanfall|nicht aufweckbar|nicht ansprechbar)(?:[.!?,;:]|\s|$)/i;
+
 function emergencySignals(text: string): string[] {
-  if (!CURRENT_CONTEXT.test(text)) return [];
-  return EMERGENCY_PATTERNS.filter(([, pattern]) => pattern.test(text)).map(([label]) => label);
+  const clauses = text
+    .split(/[.!?;\n]+/)
+    .map((value) => value.trim())
+    .filter(Boolean);
+
+  return [
+    ...new Set(
+      clauses.flatMap((clause) => {
+        if (KNOWLEDGE_QUESTION.test(clause) && !/\b(jetzt|gerade|aktuell)\b/i.test(clause)) {
+          return [];
+        }
+        if (!CURRENT_CONTEXT.test(clause) && !DIRECT_RED_FLAG.test(clause)) return [];
+        return EMERGENCY_PATTERNS.filter(([, pattern]) => {
+          const match = pattern.exec(clause);
+          if (!match) return false;
+          const prefix = clause.slice(Math.max(0, match.index - 24), match.index);
+          return !/(?:nicht|kein(?:e|en)?|ohne)\s*$/i.test(prefix);
+        }).map(([label]) => label);
+      }),
+    ),
+  ];
+}
+
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+const substanceMatchers = SUBSTANCES.map((substance) => ({
+  id: substance.id,
+  patterns: [...new Set([substance.name, ...(substance.aliases ?? [])])]
+    .filter((name) => name.trim().length >= 3)
+    .map(
+      (name) => new RegExp(`(?:^|[^\\p{L}\\p{N}])${escapeRegex(name)}(?=$|[^\\p{L}\\p{N}])`, "iu"),
+    ),
+}));
+
+export function recognizedSubstanceIds(text: string): string[] {
+  return substanceMatchers
+    .filter((substance) => substance.patterns.some((pattern) => pattern.test(text)))
+    .map((substance) => substance.id);
 }
 
 function result(
@@ -84,7 +129,10 @@ function result(
   return { id, label, confidence, reasons, emergencySignals: emergency, retrievalPriority };
 }
 
-export function classifyMarleenSituation(input: string): MarleenSituation {
+export function classifyMarleenSituation(
+  input: string,
+  previousUserTurns: string[] = [],
+): MarleenSituation {
   const text = String(input ?? "").slice(0, 8000);
   const emergency = emergencySignals(text);
   if (emergency.length > 0) {
@@ -119,7 +167,8 @@ export function classifyMarleenSituation(input: string): MarleenSituation {
       ["safety", "site_content", "substance"],
     );
   }
-  if (MIX.test(text)) {
+  const mixContext = [...previousUserTurns.slice(-2), text].join("\n").slice(0, 8000);
+  if (MIX.test(text) || recognizedSubstanceIds(mixContext).length >= 2) {
     return result(
       "mix",
       "Mischkonsum",

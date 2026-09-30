@@ -3,7 +3,7 @@ import { requireAdminSession } from "@/lib/adminSession.server";
 
 /**
  * Read-only Übersicht aller serverseitigen Keys/Zugänge. Es werden niemals
- * Werte ausgegeben — nur "gesetzt / nicht gesetzt" und die letzten 4 Zeichen.
+ * Werte oder Teilwerte ausgegeben — nur "gesetzt / nicht gesetzt".
  *
  * status:
  *  - "required"   Pflicht
@@ -132,6 +132,7 @@ const KEYS: KeyDef[] = [
 ];
 
 export const adminGetKeyOverview = createServerFn({ method: "GET" }).handler(async () => {
+  await (await import("@/lib/adminSession.server")).requireAdminCapability("access_manage");
   type Row = KeyDef & { set: boolean; last4: string; source: "env" | "admin" | "" };
   try {
     await requireAdminSession();
@@ -147,7 +148,7 @@ export const adminGetKeyOverview = createServerFn({ method: "GET" }).handler(asy
       return {
         ...k,
         set: v.length > 0,
-        last4: v.length >= 8 ? v.slice(-4) : "",
+        last4: "",
         source: stored ? ("admin" as const) : env ? ("env" as const) : ("" as const),
       };
     }),
