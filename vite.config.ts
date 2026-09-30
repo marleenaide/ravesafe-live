@@ -13,7 +13,6 @@ import tsConfigPaths from "vite-tsconfig-paths";
 // Realtime), Gemini-Live-Sprachmodus (WebSocket zu Google), Vercel Analytics/Speed
 // Provider-unabhängige APIs. 'unsafe-inline' für Skripte ist nötig, weil
 // TanStack Start die SSR-Hydration-Daten als Inline-Skript ausliefert.
-const SUPABASE_HOST = "kgwefsnmprekxcxyxrdn.supabase.co";
 const CSP = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
@@ -22,8 +21,6 @@ const CSP = [
   "font-src 'self' data:",
   [
     "connect-src 'self'",
-    `https://${SUPABASE_HOST}`,
-    `wss://${SUPABASE_HOST}`,
     "https://*.supabase.co",
     "wss://*.supabase.co",
     "wss://generativelanguage.googleapis.com",
