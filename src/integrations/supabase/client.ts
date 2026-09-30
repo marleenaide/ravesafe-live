@@ -17,7 +17,7 @@ function createSupabaseClient() {
       ...(!SUPABASE_URL ? ["VITE_SUPABASE_URL"] : []),
       ...(!SUPABASE_PUBLISHABLE_KEY ? ["VITE_SUPABASE_PUBLISHABLE_KEY"] : []),
     ];
-    const message = `Missing Supabase environment variable(s): ${missing.join(", ")}. Set them in Vercel (Project → Settings → Environment Variables) or in .env and rebuild.`;
+    const message = `Missing Supabase environment variable(s): ${missing.join(", ")}. Set them in your hosting provider's environment variables or in .env and rebuild.`;
     console.error(`[Supabase] ${message}`);
     throw new Error(message);
   }
