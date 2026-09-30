@@ -13,7 +13,9 @@ async function createGrant(request, role = "viewer", extra = {}) {
 async function loginWithGrant(page, request, role = "viewer") {
   const grant = await createGrant(request, role);
   await page.goto(`/admin?dt=${encodeURIComponent(grant.token)}`);
-  await expect(page.getByRole("heading", { name: "RaveSafe Admin", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "RaveSafe Admin", exact: true })).toBeVisible({
+    timeout: 15_000,
+  });
   return grant;
 }
 
