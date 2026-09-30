@@ -32,7 +32,7 @@ import { initFeatureFlags, refreshFeatureFlags } from "@/lib/featureFlags";
 import { initTheme, refreshTheme } from "@/lib/theme";
 import { PathFeatureGate } from "@/components/FeatureGate";
 import { StudioRouteNote } from "@/components/StudioRouteNote";
-import { publicRuntimeConfigScript, readPublicRuntimeConfig } from "@/lib/publicRuntimeConfig";
+import { publicRuntimeConfigScript } from "@/lib/publicRuntimeConfig";
 
 function NotFoundComponent() {
   const links = [
@@ -211,6 +211,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
     <html lang="de">
       <head>
         <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: publicRuntimeConfigScript() }} />
       </head>
       <body>
         {children}
