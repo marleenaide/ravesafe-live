@@ -12,12 +12,14 @@ export default defineConfig({
     baseURL: remoteURL || "http://127.0.0.1:4173",
     trace: "retain-on-failure",
   },
-  webServer: remoteURL ? undefined : {
-    command: "node tests/e2e/start-local.mjs",
-    url: "http://127.0.0.1:4173/admin",
-    reuseExistingServer: false,
-    timeout: 120_000,
-  },
+  webServer: remoteURL
+    ? undefined
+    : {
+        command: "node tests/e2e/start-local.mjs",
+        url: "http://127.0.0.1:4173/admin",
+        reuseExistingServer: false,
+        timeout: 120_000,
+      },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", use: { ...devices["iPhone 15"], browserName: "chromium" } },
