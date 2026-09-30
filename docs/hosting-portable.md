@@ -30,3 +30,5 @@ Optional feature-provider secrets remain server-side and degrade gracefully when
 ## Release policy
 
 A non-Vercel deployment path must pass dependency/security checks, typecheck, Marleen regression tests, browser E2E, a portable Node build, and critical-route smoke checks before becoming the production fallback.
+
+Railway is the first independent fallback deployment target; additional providers can reuse the same Docker image.
