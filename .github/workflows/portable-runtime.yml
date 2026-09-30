@@ -35,7 +35,6 @@ jobs:
             -e VITE_SUPABASE_URL=https://example.supabase.co \
             -e VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_ci_placeholder \
             -e VITE_SUPABASE_PROJECT_ID=example \
-            -e VITE_ENABLE_VERCEL_ANALYTICS=false \
             ravesafe-portable-ci
 
       - name: Wait for HTTP readiness
