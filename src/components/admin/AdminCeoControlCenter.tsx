@@ -312,6 +312,16 @@ export function AdminCeoControlCenter({
     snapshot.system?.environment === "production"
       ? "Production"
       : snapshot.system?.environment || "Status offen";
+  const providerLabel =
+    snapshot.system?.provider === "railway"
+      ? "Railway"
+      : snapshot.system?.provider === "render"
+        ? "Render"
+        : snapshot.system?.provider === "vercel"
+          ? "Vercel"
+          : snapshot.system?.provider === "node"
+            ? "Node/Docker"
+            : "Hosting offen";
   const commitLabel = snapshot.system?.commit ? ` · ${snapshot.system.commit}` : "";
   const lastChangeLabel = lastChange
     ? new Date(lastChange.created_at).toLocaleString("de-DE", {
@@ -476,6 +486,7 @@ export function AdminCeoControlCenter({
               <div className="border border-border/60 p-2">
                 <dt className="text-muted-foreground">Release-Metadaten</dt>
                 <dd className="mt-1 text-muted-foreground">
+                  {providerLabel} ·{" "}
                   {snapshot.system?.deploymentUrl ??
                     snapshot.system?.productionUrl ??
                     "lokal / nicht verfügbar"}

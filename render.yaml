@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: ravesafe
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /notfall
+    envVars:
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: VITE_SUPABASE_PROJECT_ID
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: ADMIN_ACCESS_KEY
+        sync: false
+      - key: ADMIN_SESSION_SECRET
+        sync: false

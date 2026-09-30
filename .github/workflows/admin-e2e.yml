@@ -1,6 +1,8 @@
 name: Admin browser E2E
 
 on:
+  push:
+    branches: ["infra/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:

@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, "fix/**"]
+    branches: [main, "fix/**", "infra/**"]
   pull_request:
     branches: [main]
 
@@ -45,8 +45,8 @@ jobs:
       - name: Admin RBAC & Marleen safety regressions
         run: bun run test:security
 
-      - name: Build
-        run: bun run build
+      - name: Portable Node build
+        run: bun run build:portable
 
   security:
     name: Dependency & Secret Checks

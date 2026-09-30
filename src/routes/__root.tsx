@@ -11,8 +11,6 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { Analytics } from "@vercel/analytics/react";
-import { SpeedInsights } from "@vercel/speed-insights/react";
 
 import appCss from "../styles.css?url";
 import logo64Webp from "@/assets/brand/logo-64.webp";
@@ -34,6 +32,7 @@ import { initFeatureFlags, refreshFeatureFlags } from "@/lib/featureFlags";
 import { initTheme, refreshTheme } from "@/lib/theme";
 import { PathFeatureGate } from "@/components/FeatureGate";
 import { StudioRouteNote } from "@/components/StudioRouteNote";
+import { publicRuntimeConfigScript } from "@/lib/publicRuntimeConfig";
 
 function NotFoundComponent() {
   const links = [
@@ -212,12 +211,11 @@ function RootShell({ children }: { children: React.ReactNode }) {
     <html lang="de">
       <head>
         <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: publicRuntimeConfigScript() }} />
       </head>
       <body>
         {children}
         <Scripts />
-        <Analytics />
-        <SpeedInsights />
       </body>
     </html>
   );

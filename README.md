@@ -3,12 +3,12 @@
 RaveSafe is a harm-reduction web application for safer nightlife and informed decisions.
 
 Stack: [TanStack Start](https://tanstack.com/start) (React 19, Vite 7) · [Nitro](https://nitro.build) server ·
-[Supabase](https://supabase.com) (Postgres, Auth, pgvector) · deployed on [Vercel](https://vercel.com).
+[Supabase](https://supabase.com) (Postgres, Auth, pgvector) · portable Nitro deployment on Vercel or a standard Node/Docker host.
 
 ## Requirements
 
 - Node.js **22+**
-- npm or [Bun](https://bun.sh) (the committed lockfile is `bun.lock`; CI and Vercel use Bun)
+- npm or [Bun](https://bun.sh) (the committed lockfile is `bun.lock`; CI builds with Bun)
 
 ## Development
 
@@ -23,30 +23,39 @@ Never commit `.env` files or production credentials.
 ## Verification
 
 ```bash
-npm run lint
-npm run typecheck
-NITRO_PRESET=vercel npm run build   # writes .vercel/output (Build Output API v3)
+bun run lint
+bun run typecheck
+bun run build:portable              # standalone Node server in .output/
+bun run build:vercel                # Vercel Build Output API
 ```
 
-Without `NITRO_PRESET`, Nitro auto-detects the platform (Vercel sets it automatically; locally it
-builds a Node server into `.output/`, start it with `node .output/server/index.mjs`).
+The canonical portable runtime is `node_server` and starts with `bun run start`.
+The root Dockerfile packages that output without baking server-side secrets into the image.
+See [provider-neutral hosting](docs/provider-neutral-hosting.md).
 
-## Deployment (Vercel)
+## Deployment
+
+### Vercel
 
 1. Import the GitHub repository in Vercel. The framework preset should be detected as
    _TanStack Start_ (Nitro applies its `vercel` preset automatically and emits `.vercel/output`) —
    no `vercel.json` needed. Node.js version: 22.x.
 2. Add the environment variables from [`.env.example`](.env.example) under
-   _Project → Settings → Environment Variables_. `VITE_*` values are baked into the client at build
-   time, so redeploy after changing them.
+   _Project → Settings → Environment Variables_. Public Supabase values are injected into the SSR HTML at runtime; Vercel still applies environment changes through a new deployment.
 3. Custom domain: add it in Vercel and configure the DNS records at the domain provider.
+
+### Portable Node / Docker
+
+Railway and Render can deploy the root `Dockerfile` directly. Render also has a checked-in
+`render.yaml` blueprint. Configure the same variables from [`.env.example`](.env.example), keeping
+server secrets runtime-only. Before DNS cutover, run `RAVESAFE_SMOKE_URL=https://<candidate> bun run test:production`.
 
 ### Required environment variables
 
 | Variable                        | Scope           | Purpose                       |
 | ------------------------------- | --------------- | ----------------------------- |
-| `VITE_SUPABASE_URL`             | build + server  | Supabase project URL          |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | build + server  | Supabase publishable/anon key |
+| `VITE_SUPABASE_URL`             | public runtime  | Supabase project URL          |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | public runtime  | Supabase publishable/anon key |
 | `SUPABASE_SERVICE_ROLE_KEY`     | server (secret) | Admin/server-side DB access   |
 | `ADMIN_ACCESS_KEY`              | server (secret) | Admin login                   |
 

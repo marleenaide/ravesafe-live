@@ -1,23 +1,18 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "./types";
+import { readPublicRuntimeConfig } from "@/lib/publicRuntimeConfig";
 
 function createSupabaseClient() {
-  // Use import.meta.env for client-side (Vite build-time replacement)
-  // Fall back to process.env for SSR (server-side rendering)
-  const serverEnv = typeof process !== "undefined" ? process.env : undefined;
-  const SUPABASE_URL =
-    import.meta.env.VITE_SUPABASE_URL || serverEnv?.SUPABASE_URL || serverEnv?.VITE_SUPABASE_URL;
-  const SUPABASE_PUBLISHABLE_KEY =
-    import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-    serverEnv?.SUPABASE_PUBLISHABLE_KEY ||
-    serverEnv?.VITE_SUPABASE_PUBLISHABLE_KEY;
+  const runtime = readPublicRuntimeConfig();
+  const SUPABASE_URL = runtime.supabaseUrl;
+  const SUPABASE_PUBLISHABLE_KEY = runtime.supabasePublishableKey;
 
   if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
     const missing = [
       ...(!SUPABASE_URL ? ["VITE_SUPABASE_URL"] : []),
       ...(!SUPABASE_PUBLISHABLE_KEY ? ["VITE_SUPABASE_PUBLISHABLE_KEY"] : []),
     ];
-    const message = `Missing Supabase environment variable(s): ${missing.join(", ")}. Set them in Vercel (Project → Settings → Environment Variables) or in .env and rebuild.`;
+    const message = `Missing Supabase environment variable(s): ${missing.join(", ")}. Set them in your hosting provider's runtime environment or in .env.`;
     console.error(`[Supabase] ${message}`);
     throw new Error(message);
   }
