@@ -1,6 +1,6 @@
 // Plain TanStack Start + Vite config.
-// Deployment: Nitro. On Vercel the `vercel` preset is picked automatically
-// (or explicitly via NITRO_PRESET=vercel); locally Nitro defaults to node-server.
+// Deployment: Nitro. Vercel uses the `vercel` preset automatically; every other
+// provider defaults to the portable `node-server` preset unless NITRO_PRESET overrides it.
 import { defineConfig, loadEnv } from "vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import { nitro } from "nitro/vite";
@@ -11,7 +11,7 @@ import tsConfigPaths from "vite-tsconfig-paths";
 // Sicherheits-Header für alle Antworten (SSR, API und statische Dateien).
 // CSP: alles, was die Seite tatsächlich lädt — eigene Assets, Supabase (REST/Auth/
 // Realtime), Gemini-Live-Sprachmodus (WebSocket zu Google), Vercel Analytics/Speed
-// Insights (same-origin /_vercel/*). 'unsafe-inline' für Skripte ist nötig, weil
+// Provider-unabhängige APIs. 'unsafe-inline' für Skripte ist nötig, weil
 // TanStack Start die SSR-Hydration-Daten als Inline-Skript ausliefert.
 const SUPABASE_HOST = "kgwefsnmprekxcxyxrdn.supabase.co";
 const CSP = [
@@ -27,7 +27,6 @@ const CSP = [
     "https://*.supabase.co",
     "wss://*.supabase.co",
     "wss://generativelanguage.googleapis.com",
-    "https://vitals.vercel-insights.com",
   ].join(" "),
   "media-src 'self' blob: data:",
   "worker-src 'self' blob:",
@@ -76,7 +75,8 @@ export default defineConfig(({ command, mode }) => {
   }
   if (projectId) define["import.meta.env.VITE_SUPABASE_PROJECT_ID"] = JSON.stringify(projectId);
 
-  const nitroPreset = process.env.NITRO_PRESET || (process.env.VERCEL ? "vercel" : undefined);
+  const isVercel = Boolean(process.env.VERCEL);
+  const nitroPreset = process.env.NITRO_PRESET || (isVercel ? "vercel" : "node-server");
 
   return {
     define,
@@ -114,9 +114,13 @@ export default defineConfig(({ command, mode }) => {
       ...(command === "build"
         ? [
             nitro({
-              ...(nitroPreset ? { preset: nitroPreset } : {}),
-              // Serverfunktionen in Frankfurt (nahe an Supabase eu-central-1, EU-Verarbeitung).
-              vercel: { functions: { regions: ["fra1"] } },
+              preset: nitroPreset,
+              ...(isVercel
+                ? {
+                    // Serverfunktionen in Frankfurt (nahe an Supabase eu-central-1, EU-Verarbeitung).
+                    vercel: { functions: { regions: ["fra1"] } },
+                  }
+                : {}),
               routeRules: {
                 "/**": { headers: SECURITY_HEADERS },
                 "/sw.js": {
