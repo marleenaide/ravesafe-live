@@ -1,0 +1,78 @@
+name: Portable runtime
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "infra/**"]
+
+concurrency:
+  group: portable-runtime-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    name: Docker node-server smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build portable production image
+        run: |
+          docker build \
+            --build-arg VITE_SUPABASE_URL=https://example.supabase.co \
+            --build-arg VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_ci_placeholder \
+            --build-arg VITE_SUPABASE_PROJECT_ID=example \
+            -t ravesafe-portable-ci .
+
+      - name: Verify runtime configuration contract
+        run: |
+          docker run --rm --entrypoint node ravesafe-portable-ci -e '
+            const assert = require("node:assert/strict");
+            assert.equal(process.env.VITE_SUPABASE_URL, "https://example.supabase.co");
+            assert.equal(process.env.VITE_SUPABASE_PUBLISHABLE_KEY, "sb_publishable_ci_placeholder");
+            assert.equal(process.env.VITE_SUPABASE_PROJECT_ID, "example");
+            for (const key of ["SUPABASE_SERVICE_ROLE_KEY", "ADMIN_ACCESS_KEY", "ADMIN_SESSION_SECRET"]) {
+              assert.equal(process.env[key], undefined, key + " must only be injected at runtime");
+            }
+          '
+
+      - name: Start container
+        run: |
+          docker run -d \
+            --name ravesafe-portable-ci \
+            -p 3000:3000 \
+            -e PORT=3000 \
+            -e HOST=0.0.0.0 \
+            -e NITRO_HOST=0.0.0.0 \
+            ravesafe-portable-ci
+
+      - name: Wait for HTTP readiness
+        run: |
+          for i in $(seq 1 40); do
+            if curl --fail --silent --max-time 5 http://127.0.0.1:3000/ >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs ravesafe-portable-ci
+          exit 1
+
+      - name: Critical route smoke
+        run: |
+          curl --fail --silent --show-error --max-time 20 http://127.0.0.1:3000/ -o /tmp/ravesafe-home.html
+          grep -q "RaveSafe" /tmp/ravesafe-home.html
+          curl --fail --silent --show-error --max-time 20 http://127.0.0.1:3000/notfall -o /tmp/ravesafe-emergency.html
+          grep -q "112" /tmp/ravesafe-emergency.html
+
+      - name: Container logs on failure
+        if: failure()
+        run: docker logs ravesafe-portable-ci || true
+
+      - name: Clean up container
+        if: always()
+        run: docker rm -f ravesafe-portable-ci || true

@@ -20,7 +20,9 @@
     "predeploy": "bun run security:check && bun run typecheck && bun run build",
     "reembed:knowledge": "node scripts/reembed-knowledge.mjs",
     "test:production": "node scripts/production-smoke.mjs",
-    "test:marleen": "bun scripts/marleen-phase11-smoke.ts"
+    "test:marleen": "bun scripts/marleen-phase11-smoke.ts",
+    "start": "node .output/server/index.mjs",
+    "build:portable": "NITRO_PRESET=node-server vite build"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^2.0.47",
