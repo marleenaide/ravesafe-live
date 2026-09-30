@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const remoteURL = process.env.RAVESAFE_E2E_URL;
+
 export default defineConfig({
   testDir: "./tests/e2e",
   timeout: 45_000,
@@ -7,10 +9,10 @@ export default defineConfig({
   workers: 1,
   reporter: "line",
   use: {
-    baseURL: "http://127.0.0.1:4173",
+    baseURL: remoteURL || "http://127.0.0.1:4173",
     trace: "retain-on-failure",
   },
-  webServer: {
+  webServer: remoteURL ? undefined : {
     command: "node tests/e2e/start-local.mjs",
     url: "http://127.0.0.1:4173/admin",
     reuseExistingServer: false,
