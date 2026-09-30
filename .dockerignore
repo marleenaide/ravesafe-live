@@ -1,0 +1,16 @@
+.git
+.github
+.vercel
+node_modules
+.output
+.nitro
+.tanstack
+.vite
+dist
+build
+playwright-report
+test-results
+*.log
+.env
+.env.*
+!.env.example
