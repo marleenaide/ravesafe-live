@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, "fix/**"]
+    branches: [main, "fix/**", "infra/**"]
   pull_request:
     branches: [main]
 
@@ -45,8 +45,8 @@ jobs:
       - name: Admin RBAC & Marleen safety regressions
         run: bun run test:security
 
-      - name: Build
-        run: bun run build
+      - name: Portable Node build
+        run: bun run build:portable
 
   security:
     name: Dependency & Secret Checks
@@ -148,3 +148,21 @@ jobs:
 
       - name: Verify transaction and privileges
         run: psql -v ON_ERROR_STOP=1 -f tests/security/snapshot-transaction.sql
+
+  portable-container:
+    name: Portable Docker image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build portable image
+        run: |
+          docker build \
+            --build-arg VITE_SUPABASE_URL=https://example.supabase.co \
+            --build-arg VITE_SUPABASE_PUBLISHABLE_KEY=public-ci-placeholder \
+            --build-arg VITE_SUPABASE_PROJECT_ID=example \
+            --build-arg VITE_ENABLE_VERCEL_ANALYTICS=false \
+            -t ravesafe-portable-ci .
+
