@@ -7,7 +7,6 @@ export type PublicRuntimeConfig = {
 
 declare global {
   // Public values only. Never place service-role keys, admin credentials or AI keys here.
-  // eslint-disable-next-line no-var
   var __RAVESAFE_PUBLIC_CONFIG__: PublicRuntimeConfig | undefined;
 }
 
