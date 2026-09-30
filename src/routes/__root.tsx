@@ -32,8 +32,7 @@ import { initFeatureFlags, refreshFeatureFlags } from "@/lib/featureFlags";
 import { initTheme, refreshTheme } from "@/lib/theme";
 import { PathFeatureGate } from "@/components/FeatureGate";
 import { StudioRouteNote } from "@/components/StudioRouteNote";
-
-const VERCEL_TELEMETRY_ENABLED = import.meta.env.VITE_ENABLE_VERCEL_ANALYTICS === "true";
+import { publicRuntimeConfigScript, readPublicRuntimeConfig } from "@/lib/publicRuntimeConfig";
 
 function NotFoundComponent() {
   const links = [
