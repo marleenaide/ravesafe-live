@@ -41,8 +41,7 @@ See [provider-neutral hosting](docs/provider-neutral-hosting.md).
    _TanStack Start_ (Nitro applies its `vercel` preset automatically and emits `.vercel/output`) —
    no `vercel.json` needed. Node.js version: 22.x.
 2. Add the environment variables from [`.env.example`](.env.example) under
-   _Project → Settings → Environment Variables_. `VITE_*` values are baked into the client at build
-   time, so redeploy after changing them.
+   _Project → Settings → Environment Variables_. Public Supabase values are injected into the SSR HTML at runtime; Vercel still applies environment changes through a new deployment.
 3. Custom domain: add it in Vercel and configure the DNS records at the domain provider.
 
 ### Portable Node / Docker
@@ -55,8 +54,8 @@ server secrets runtime-only. Before DNS cutover, run `RAVESAFE_SMOKE_URL=https:/
 
 | Variable                        | Scope           | Purpose                       |
 | ------------------------------- | --------------- | ----------------------------- |
-| `VITE_SUPABASE_URL`             | build + server  | Supabase project URL          |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | build + server  | Supabase publishable/anon key |
+| `VITE_SUPABASE_URL`             | public runtime  | Supabase project URL          |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | public runtime  | Supabase publishable/anon key |
 | `SUPABASE_SERVICE_ROLE_KEY`     | server (secret) | Admin/server-side DB access   |
 | `ADMIN_ACCESS_KEY`              | server (secret) | Admin login                   |
 
