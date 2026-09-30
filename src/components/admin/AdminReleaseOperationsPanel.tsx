@@ -53,7 +53,7 @@ export function AdminReleaseOperationsPanel() {
         <div className="flex items-start gap-2 border border-amber-500/30 bg-amber-500/5 p-3 text-xs">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
           <div>
-            <p className="font-semibold">Vercel-Telemetrie noch nicht serverseitig verbunden</p>
+            <p className="font-semibold">Externe Deployment-Telemetrie nicht verbunden</p>
             <p className="mt-1 text-muted-foreground">{data.note}</p>
           </div>
         </div>
