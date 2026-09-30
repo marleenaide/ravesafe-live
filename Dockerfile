@@ -10,22 +10,9 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# Public client configuration only. Railway/Render expose these as Docker
-# build arguments. Never add server-side secrets to this stage.
-ARG VITE_SUPABASE_URL
-ARG VITE_SUPABASE_PUBLISHABLE_KEY
-ARG VITE_SUPABASE_PROJECT_ID
-ARG VITE_CUSTOM_TTS_URL
-ARG VITE_GITHUB_REPO
-ARG VITE_ENABLE_VERCEL_ANALYTICS=false
-
-ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL \
-    VITE_SUPABASE_PUBLISHABLE_KEY=$VITE_SUPABASE_PUBLISHABLE_KEY \
-    VITE_SUPABASE_PROJECT_ID=$VITE_SUPABASE_PROJECT_ID \
-    VITE_CUSTOM_TTS_URL=$VITE_CUSTOM_TTS_URL \
-    VITE_GITHUB_REPO=$VITE_GITHUB_REPO \
-    VITE_ENABLE_VERCEL_ANALYTICS=$VITE_ENABLE_VERCEL_ANALYTICS \
-    NITRO_PRESET=node_server
+# The image is provider-neutral. Public Supabase configuration is injected into
+# SSR HTML from runtime environment variables; server secrets are runtime-only.
+ENV NITRO_PRESET=node_server
 
 RUN bun run build:portable
 
