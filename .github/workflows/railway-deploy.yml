@@ -1,0 +1,38 @@
+name: Railway production deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: railway-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Upload source to Railway
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: No-op until Railway project token is configured
+        if: env.RAILWAY_TOKEN == ''
+        run: |
+          echo "::notice::RAILWAY_TOKEN is not configured. Portable deployment is ready but inactive."
+
+      - name: Deploy main source through Railway CLI
+        if: env.RAILWAY_TOKEN != ''
+        run: |
+          npx -y @railway/cli@latest up \
+            --project c5411964-ca6f-42d1-a410-2ef28117bba9 \
+            --environment production \
+            --service ravesafe-web-main \
+            --ci
