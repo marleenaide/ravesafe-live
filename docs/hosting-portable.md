@@ -39,3 +39,16 @@ Optional feature-provider secrets remain server-side and degrade gracefully when
 A non-Vercel deployment path must pass dependency/security checks, typecheck, Marleen regression tests, browser E2E, a portable Node build, and critical-route smoke checks before becoming the production fallback.
 
 Railway is the first independent fallback deployment target; additional providers can reuse the same Docker image.
+
+
+## GitHub Actions direct upload
+
+RaveSafe can deploy to Railway without Railway's GitHub App reading the private repository.
+
+The workflow `.github/workflows/railway-deploy.yml` uploads the checked-out `main` source directly with the official Railway CLI.
+
+One-time requirement:
+
+- add a Railway **Project Token** as the GitHub Actions secret `RAILWAY_TOKEN`
+
+The token is environment-scoped and must never be committed. Until the secret exists, the workflow exits successfully without deploying. Once configured, every push to `main` can deploy through `railway up`.
