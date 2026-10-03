@@ -11,6 +11,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect } from "react";
+import { initLocale, useLocale, useTranslation } from "@/lib/locale";
 
 import appCss from "../styles.css?url";
 import logo64Webp from "@/assets/brand/logo-64.webp";
@@ -34,22 +35,23 @@ import { PathFeatureGate } from "@/components/FeatureGate";
 import { StudioRouteNote } from "@/components/StudioRouteNote";
 
 function NotFoundComponent() {
+  const tx = useTranslation();
   const links = [
-    { to: "/", label: "Startseite" },
-    { to: "/notfall", label: "Notfall" },
-    { to: "/substances", label: "Substanz-Wiki" },
+    { to: "/", label: tx("Startseite", "Home") },
+    { to: "/notfall", label: tx("Notfall", "Emergency") },
+    { to: "/substances", label: tx("Substanz-Wiki", "Substance wiki") },
     { to: "/mix", label: "Mix-Check" },
   ] as const;
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <span className="tag-label">Fehler 404</span>
+        <span className="tag-label">{tx("Fehler 404", "Error 404")}</span>
         <h1 className="mt-3 text-5xl font-extrabold tracking-tight text-foreground">
-          Seite nicht gefunden
+          {tx("Seite nicht gefunden", "Page not found")}
         </h1>
         <p className="mt-3 text-sm text-muted-foreground">
-          Diese Seite existiert nicht (mehr) oder wurde verschoben. Im Notfall gilt immer:{" "}
-          <strong className="text-foreground">112 anrufen</strong>.
+          {tx("Diese Seite existiert nicht (mehr) oder wurde verschoben. Im Notfall gilt immer:", "This page no longer exists or has moved. In an emergency, always:")}{" "}
+          <strong className="text-foreground">{tx("112 anrufen", "Call 112")}</strong>.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           {links.map((l) => (
@@ -68,16 +70,17 @@ function NotFoundComponent() {
 }
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
+  const tx = useTranslation();
   console.error(error);
   const router = useRouter();
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
+          {tx("Diese Seite konnte nicht geladen werden", "This page didn't load")}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+          {tx("Etwas ist schiefgelaufen. Versuche es erneut oder gehe zur Startseite.", "Something went wrong on our end. You can try refreshing or head back home.")}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -87,13 +90,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Try again
+            {tx("Erneut versuchen", "Try again")}
           </button>
           <a
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
-            Go home
+            {tx("Zur Startseite", "Go home")}
           </a>
         </div>
       </div>
@@ -183,7 +186,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
               "@type": "WebSite",
               name: "RaveSafe",
               url: "https://ravesafe.app",
-              inLanguage: "de",
+              inLanguage: ["de", "en"],
               description:
                 "Harm-Reduction-Begleiter: Substanz-Wiki, Mix-Check, Notfallhilfe und KI-Coach. Protokoll und Profil bleiben im Browser gespeichert.",
             },
@@ -206,8 +209,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: React.ReactNode }) {
+  const locale = useLocale();
   return (
-    <html lang="de">
+    <html lang={locale}>
       <head>
         <HeadContent />
       </head>
@@ -243,6 +247,7 @@ function RootComponent() {
 
   useEffect(() => {
     initI18n();
+    initLocale();
     initSubstanceOverrides();
     initInteractionOverrides();
     initFeatureFlags();
