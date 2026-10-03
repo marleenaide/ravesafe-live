@@ -1,0 +1,52 @@
+name: Post-deploy verification
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: post-deploy-verification
+  cancel-in-progress: true
+
+jobs:
+  verify-production:
+    name: Verify canonical production release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Wait until ravesafe.app serves this commit
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 60); do
+            release="$(
+              curl --silent --show-error --fail                 --max-time 15                 --dump-header -                 --output /dev/null                 https://ravesafe.app/               | tr -d '\r'               | awk -F': ' 'tolower($1) == "x-ravesafe-release" { print tolower($2); exit }'
+            )" || release=""
+
+            echo "attempt=$attempt release=${release:-missing} expected=$EXPECTED_SHA"
+            if [ "$release" = "${EXPECTED_SHA,,}" ]; then
+              exit 0
+            fi
+            sleep 15
+          done
+
+          echo "::error::Production did not converge to $EXPECTED_SHA within 15 minutes."
+          exit 1
+
+      - name: Run full production smoke against exact release
+        env:
+          RAVESAFE_SMOKE_URL: https://ravesafe.app
+          RAVESAFE_SMOKE_TIMEOUT_MS: '15000'
+          RAVESAFE_EXPECTED_RELEASE: ${{ github.sha }}
+        run: node scripts/production-smoke.mjs
