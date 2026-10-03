@@ -54,9 +54,9 @@ function InstallPage() {
 
   async function handlePreload() {
     setProgress({ done: 0, total: 1 });
-    await preloadOffline((done, total) => setProgress({ done, total }));
-    setReady(true);
-    setReadyAt(new Date().toISOString());
+    const offlineReady = await preloadOffline((done, total) => setProgress({ done, total }));
+    setReady(offlineReady);
+    setReadyAt(offlineReady ? offlineReadyAt() : null);
     setProgress(null);
   }
 

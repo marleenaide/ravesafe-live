@@ -7,7 +7,7 @@
  * - Sonstige statische Dateien (Icons, Fonts, Bilder): Cache, im Hintergrund aktualisieren.
  * - API, Serverfunktionen, Admin und fremde Domains: nie angefasst.
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const PAGES = `rs-pages-${VERSION}`;
 const ASSETS = `rs-assets-${VERSION}`;
 const STATIC = `rs-static-${VERSION}`;
@@ -105,6 +105,18 @@ function timeout(ms) {
   return new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms));
 }
 
+function shouldUseCachedPage(status) {
+  return status === 402 || status === 408 || status === 425 || status === 429 || status >= 500;
+}
+
+async function cachedPageOrOffline(cache, path) {
+  return (
+    (await cache.match(path)) ||
+    (await caches.match(OFFLINE_URL)) ||
+    new Response("Offline", { status: 503, headers: { "Content-Type": "text/plain" } })
+  );
+}
+
 async function handlePage(request, path) {
   const cache = await caches.open(PAGES);
   try {
@@ -122,13 +134,20 @@ async function handlePage(request, path) {
           return cacheAssetsFromHtml(html);
         })
         .catch(() => {});
+      return res;
     }
+
+    // Hosting-/Rate-Limit-/Serverfehler sind echte Ausfallzustände, auch wenn
+    // fetch() technisch erfolgreich aufgelöst wurde. In diesem Fall lieber die
+    // letzte lokal gespeicherte Seite als eine Provider-Fehlerseite zeigen.
+    if (res && shouldUseCachedPage(res.status)) {
+      const fallback = await cache.match(path);
+      return fallback || (await caches.match(OFFLINE_URL)) || res;
+    }
+
     return res;
   } catch {
-    const hit = (await cache.match(path)) || (await caches.match(OFFLINE_URL));
-    return (
-      hit || new Response("Offline", { status: 503, headers: { "Content-Type": "text/plain" } })
-    );
+    return cachedPageOrOffline(cache, path);
   }
 }
 
