@@ -13,6 +13,12 @@ const routes = [
   { path: "/mix", mustInclude: ["Mix"] },
   { path: "/festival", mustInclude: ["112 anrufen"] },
   { path: "/notfall", mustInclude: ["112"] },
+  { path: "/offline.html", mustInclude: ["Offline-Notfallhilfe", "112 anrufen"] },
+  {
+    path: "/sw.js",
+    mustInclude: ["shouldUseCachedPage", "status === 402"],
+    headers: { "service-worker-allowed": "/" },
+  },
   { path: "/reagenztest" },
   { path: "/safety-plan" },
   { path: "/tolerance" },
