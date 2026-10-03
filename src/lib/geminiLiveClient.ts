@@ -10,7 +10,9 @@
  */
 
 type LiveSession = {
-  sendRealtimeInput: (p: { audio: { data: string; mimeType: string } }) => void;
+  sendRealtimeInput: (
+    p: { audio: { data: string; mimeType: string } } | { audioStreamEnd: true },
+  ) => void;
   sendToolResponse: (p: {
     functionResponses: { id?: string; name?: string; response: Record<string, unknown> }[];
   }) => void;
@@ -91,10 +93,19 @@ export class GeminiLiveVoice {
 
   /** Mutes input only; the session and response playback stay active. */
   setMicMuted(muted: boolean) {
+    const changed = this.micMuted !== muted;
     this.micMuted = muted;
     this.micStream?.getAudioTracks().forEach((track) => {
       track.enabled = !muted;
     });
+    if (changed && muted && this.session && !this.closed) {
+      try {
+        // Flush the current input turn without closing the live session.
+        this.session.sendRealtimeInput({ audioStreamEnd: true });
+      } catch {
+        /* connection already closed */
+      }
+    }
   }
 
   /** Verbindet mit Modell `attempt` der Kette; wirft bei Fehlschlag. */
