@@ -21,4 +21,5 @@ jobs:
         env:
           RAVESAFE_SMOKE_URL: https://ravesafe.app
           RAVESAFE_SMOKE_TIMEOUT_MS: '15000'
+          RAVESAFE_EXPECTED_RELEASE: ${{ github.sha }}
         run: node scripts/production-smoke.mjs
