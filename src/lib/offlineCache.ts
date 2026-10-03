@@ -53,29 +53,42 @@ export function offlineReadyAt(): string | null {
  */
 export async function preloadOffline(
   onProgress?: (done: number, total: number) => void,
-): Promise<void> {
-  if (typeof window === "undefined") return;
+): Promise<boolean> {
+  if (typeof window === "undefined") return false;
   const total = OFFLINE_ROUTES.length;
   let done = 0;
+  let successful = 0;
 
   for (const path of OFFLINE_ROUTES) {
     try {
       // Läuft über den Service Worker (/sw.js): Er speichert die Seite samt
       // JS/CSS-Dateien, damit sie ohne Netz geöffnet werden kann.
-      await fetch(path, { credentials: "same-origin", headers: { Accept: "text/html" } });
+      const res = await fetch(path, {
+        credentials: "same-origin",
+        headers: { Accept: "text/html" },
+      });
+      if (res.ok) successful++;
     } catch {
-      /* offline mid-preload → skip */
+      /* offline mid-preload → nicht als erfolgreich markieren */
     }
     done++;
     onProgress?.(done, total);
   }
 
+  const ready = successful === total;
   try {
-    localStorage.setItem(READY_KEY, "1");
-    localStorage.setItem(READY_AT_KEY, new Date().toISOString());
+    if (ready) {
+      localStorage.setItem(READY_KEY, "1");
+      localStorage.setItem(READY_AT_KEY, new Date().toISOString());
+    } else {
+      localStorage.removeItem(READY_KEY);
+      localStorage.removeItem(READY_AT_KEY);
+    }
   } catch {
     /* ignore */
   }
+
+  return ready;
 }
 
 export const OFFLINE_PRELOAD_ROUTES = OFFLINE_ROUTES;
