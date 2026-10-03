@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useLocale, useTranslation } from "@/lib/locale";
+import { contentText } from "@/lib/substanceLocale";
 import { useEffect, useState } from "react";
 import { Activity, ArrowLeft, Droplets, AlertTriangle } from "lucide-react";
 import { getActiveSessions, formatMin, unmarkActive } from "@/lib/session";
@@ -28,12 +30,14 @@ export const Route = createFileRoute("/session/active")({
 });
 
 function ActiveSessionPage() {
+  const tx = useTranslation();
+  const locale = useLocale();
   const [sessions, setSessions] = useState(() => getActiveSessions());
   useEffect(() => {
     const tick = () => setSessions(getActiveSessions());
     const id = window.setInterval(tick, 15_000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [locale]);
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 space-y-6">
@@ -41,20 +45,20 @@ function ActiveSessionPage() {
         to="/log"
         className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="h-4 w-4" /> zum Log
+        <ArrowLeft className="h-4 w-4" /> {tx("zum Log", "back to log")}
       </Link>
       <div className="flex items-center gap-2">
         <Activity className="h-5 w-5 text-secondary" />
-        <h1 className="text-2xl font-bold">Aktive Session</h1>
+        <h1 className="text-2xl font-bold">{tx("Aktive Session", "Active session")}</h1>
       </div>
 
       {sessions.length === 0 && (
         <div className="rounded-2xl glass p-6 text-sm text-muted-foreground">
-          Keine aktive Session. Markiere im{" "}
+          {tx("Keine aktive Session. Markiere im", "No active session. Mark an entry in the")}{" "}
           <Link to="/log" className="text-secondary underline">
-            Protokoll
+            {tx("Protokoll", "Log")}
           </Link>{" "}
-          einen Eintrag als „aktiv".
+          {tx("einen Eintrag als „aktiv“.", "as “active”.")}
         </div>
       )}
 
@@ -64,16 +68,16 @@ function ActiveSessionPage() {
           <div key={entry.id} className="rounded-2xl glass p-5 space-y-4">
             <div className="flex items-start justify-between">
               <div>
-                <div className="text-lg font-semibold">{sub?.name ?? entry.substanceId}</div>
+                <div className="text-lg font-semibold">{contentText(sub?.name ?? entry.substanceId)}</div>
                 <div className="text-xs text-muted-foreground">
-                  {entry.dose} {entry.unit} · {entry.route} · seit {formatMin(info.elapsedMin)}
+                  {entry.dose} {entry.unit} · {entry.route} · {tx("seit", "elapsed")} {formatMin(info.elapsedMin)}
                 </div>
               </div>
               <button
                 onClick={() => unmarkActive(entry.id)}
                 className="text-xs rounded-full px-3 py-1.5 bg-muted/40 hover:bg-muted/60"
               >
-                Beenden
+                {tx("Beenden", "Finish")}
               </button>
             </div>
 
@@ -93,9 +97,9 @@ function ActiveSessionPage() {
                 />
               </div>
               <div className="grid grid-cols-3 text-[10px] text-muted-foreground pt-1">
-                <span>Anflug bis {formatMin(info.onsetEndMin)}</span>
+                <span>{tx("Anflug bis", "Onset until")} {formatMin(info.onsetEndMin)}</span>
                 <span className="text-center">Peak/Plateau</span>
-                <span className="text-right">Ende ~{formatMin(info.peakEndMin)}</span>
+                <span className="text-right">{tx("Ende", "Ends")} ~{formatMin(info.peakEndMin)}</span>
               </div>
             </div>
 
@@ -103,24 +107,24 @@ function ActiveSessionPage() {
               <button
                 onClick={() =>
                   alert(
-                    "💧 Glas Wasser, in Ruhe. Über die Stunden verteilt — keine Liter auf einmal.",
+                    tx("💧 Glas Wasser, in Ruhe. Über die Stunden verteilt — keine Liter auf einmal.", "💧 Have a glass of water calmly. Spread drinks over the hours; do not drink litres at once."),
                   )
                 }
                 className="rounded-lg bg-muted/30 hover:bg-muted/50 px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5"
               >
-                <Droplets className="h-3.5 w-3.5" /> Wasser-Erinnerung
+                <Droplets className="h-3.5 w-3.5" /> {tx("Wasser-Erinnerung", "Water reminder")}
               </button>
               <Link
                 to="/aftercare"
                 className="rounded-lg bg-muted/30 hover:bg-muted/50 px-3 py-2 text-xs text-center"
               >
-                Aftercare lesen
+                {tx("Aftercare lesen", "Read aftercare")}
               </Link>
               <button
                 onClick={() => window.dispatchEvent(new CustomEvent("ravesave:open-emergency"))}
                 className="rounded-lg bg-destructive/20 text-destructive hover:bg-destructive/30 px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5"
               >
-                <AlertTriangle className="h-3.5 w-3.5" /> Notfall
+                <AlertTriangle className="h-3.5 w-3.5" /> {tx("Notfall", "Emergency")}
               </button>
             </div>
           </div>
