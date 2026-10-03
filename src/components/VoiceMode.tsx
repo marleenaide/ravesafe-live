@@ -669,9 +669,8 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
             ? "Ich höre zu…"
             : "Hört zu"
           : "Hört zu";
-  const visibleStatus = micMuted && phase !== "speaking" && phase !== "thinking"
-    ? "Mikrofon stumm"
-    : statusLabel;
+  const visibleStatus =
+    micMuted && phase !== "speaking" && phase !== "thinking" ? "Mikrofon stumm" : statusLabel;
 
   const isActive = engine !== null;
 
@@ -696,8 +695,10 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
               >
                 {statusLabel === "Marleen denkt nach…" ? (
                   <Loader2 className="h-8 w-8 animate-spin" />
+                ) : micMuted ? (
+                  <MicOff className="h-8 w-8" />
                 ) : (
-                  micMuted ? <MicOff className="h-8 w-8" /> : <Mic className="h-8 w-8" />
+                  <Mic className="h-8 w-8" />
                 )}
               </div>
             </div>
