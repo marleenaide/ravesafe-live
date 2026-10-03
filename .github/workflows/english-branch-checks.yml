@@ -1,4 +1,5 @@
 name: English branch validation
+# Verify the integrated language modules.
 
 on:
   push:
