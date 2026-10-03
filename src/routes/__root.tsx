@@ -10,7 +10,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { initLocale, useLocale, useTranslation } from "@/lib/locale";
 
 import appCss from "../styles.css?url";
@@ -225,6 +225,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const [localeReady, setLocaleReady] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isAdminRoute = pathname.startsWith("/admin");
   const isFestivalRoute = pathname === "/festival";
@@ -248,6 +249,7 @@ function RootComponent() {
   useEffect(() => {
     initI18n();
     initLocale();
+    setLocaleReady(true);
     initSubstanceOverrides();
     initInteractionOverrides();
     initFeatureFlags();
@@ -306,8 +308,8 @@ function RootComponent() {
         {showSiteChrome && <EmergencyButton />}
         {showSiteChrome && <AiAskButtonLazy />}
         {showSiteChrome && <BottomNav />}
-        {showSiteChrome && <WelcomeOnboarding />}
-        {showSiteChrome && <SplashGreeting />}
+        {showSiteChrome && localeReady && <WelcomeOnboarding />}
+        {showSiteChrome && localeReady && <SplashGreeting />}
         {showSiteChrome && <SpotlightLazy />}
       </div>
     </QueryClientProvider>
