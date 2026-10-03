@@ -36,7 +36,7 @@ jobs:
           if [ -f .english-format-ready ]; then
             git diff --name-only --diff-filter=ACMR origin/main...HEAD -z -- '*.ts' '*.tsx' '*.js' '*.mjs' '*.json' '*.html' '*.yml' | xargs -0 -r bunx prettier --write
             if ! git diff --quiet; then
-              git add -- src scripts tests .github/workflows
+              git add -- src scripts tests public .github/workflows
               git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'style: format English language implementation'
               git push origin HEAD:fix/english-language-option
             fi
