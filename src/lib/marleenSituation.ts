@@ -69,7 +69,13 @@ const SUBSTANCE =
   /\b(wirkung|wirkt|dauer|onset|halbwertszeit|rezeptor|pharmakolog|nebenwirkung|risiko|toxizität|dosis|dosierung|substanz|droge|stoff|mdma|ecstasy|xtc|molly|ketamin|keta|lsd|acid|amphetamin|speed|pep|kokain|koks|ghb|gbl|2-?mmc|3-?mmc|4-?mmc|mephedron|heroin|fentanyl|pilze|psilocybin)\b/i;
 
 function emergencySignals(text: string): string[] {
-  if (!CURRENT_CONTEXT.test(text) && !/^(?:bewusstlos|nicht ansprechbar|nicht aufweckbar|atmet nicht|keine (?:normale )?atmung|schnappatmung)(?:\\s|[.!?,;:]|$)/i.test(text.trim())) return [];
+  if (
+    !CURRENT_CONTEXT.test(text) &&
+    !/^(?:bewusstlos|nicht ansprechbar|nicht aufweckbar|atmet nicht|keine (?:normale )?atmung|schnappatmung)(?:\s|[.!?,;:]|$)/i.test(
+      text.trim(),
+    )
+  )
+    return [];
   return EMERGENCY_PATTERNS.filter(([, pattern]) => pattern.test(text)).map(([label]) => label);
 }
 
