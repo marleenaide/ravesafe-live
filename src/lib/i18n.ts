@@ -15,6 +15,7 @@
  *      list shows every key seen by `t()` so you don't have to.
  */
 import { useSyncExternalStore } from "react";
+import { getLocale, subscribeLocale, useLocale } from "@/lib/locale";
 import { supabase } from "@/integrations/supabase/client";
 import { ADMIN_TEXT_CATALOG } from "@/lib/adminTextCatalog";
 
@@ -98,20 +99,24 @@ export async function refreshI18n(): Promise<void> {
 }
 
 /** Synchronous lookup with fallback. */
-export function t(key: string, fallback: string): string {
+export function t(key: string, fallback: string, englishFallback?: string): string {
   rememberSeen(key, fallback);
-  const v = texts[key];
+  const selected = getLocale();
+  const v = texts[selected === "en" ? `${key}.en` : key];
+  if (selected === "en") return v?.trim() ? v : englishFallback ?? fallback;
   return v && v.length > 0 ? v : fallback;
 }
 
 /** Reactive variant for components. */
-export function useText(key: string, fallback: string): string {
+export function useText(key: string, fallback: string, englishFallback?: string): string {
+  const selected = useLocale();
   return useSyncExternalStore(
     (cb) => {
       listeners.add(cb);
-      return () => listeners.delete(cb);
+      const unsubscribe = subscribeLocale(cb);
+      return () => { listeners.delete(cb); unsubscribe(); };
     },
-    () => t(key, fallback),
+    () => t(key, fallback, selected === "en" ? englishFallback : undefined),
     () => fallback,
   );
 }
