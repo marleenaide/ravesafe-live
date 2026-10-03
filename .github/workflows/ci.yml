@@ -45,6 +45,9 @@ jobs:
       - name: Live microphone mute smoke
         run: bun scripts/voice-mute-smoke.mjs
 
+      - name: Language preference smoke
+        run: bun scripts/language-smoke.ts
+
       - name: Build
         run: bun run build
 
