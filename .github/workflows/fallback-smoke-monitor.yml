@@ -1,0 +1,25 @@
+name: Fallback smoke monitor
+
+on:
+  schedule:
+    - cron: '47 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lovable-fallback:
+    name: Verify Lovable fallback
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check fallback routes
+        env:
+          RAVESAFE_SMOKE_URL: https://ravesafe-live.lovable.app
+          RAVESAFE_SMOKE_TIMEOUT_MS: '15000'
+        run: node scripts/production-smoke.mjs
