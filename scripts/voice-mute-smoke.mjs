@@ -8,16 +8,40 @@ const node = { connect() {}, disconnect() {} };
 class FakeContext {
   sampleRate = 16000;
   destination = {};
-  createMediaStreamSource() { return node; }
-  createScriptProcessor() { return processor = { ...node, onaudioprocess: null }; }
-  createGain() { return { ...node, gain: { value: 1 } }; }
+  createMediaStreamSource() {
+    return node;
+  }
+  createScriptProcessor() {
+    return (processor = { ...node, onaudioprocess: null });
+  }
+  createGain() {
+    return { ...node, gain: { value: 1 } };
+  }
 }
 globalThis.window = { AudioContext: FakeContext };
 const voice = new GeminiLiveVoice();
-voice.session = { sendRealtimeInput() { sent++; } };
-voice.sources.add({ stop() { stopped++; } });
-voice.startMic({ getAudioTracks() { return [track]; } });
-const event = { inputBuffer: { getChannelData() { return new Float32Array(4096); } } };
+voice.session = {
+  sendRealtimeInput() {
+    sent++;
+  },
+};
+voice.sources.add({
+  stop() {
+    stopped++;
+  },
+});
+voice.startMic({
+  getAudioTracks() {
+    return [track];
+  },
+});
+const event = {
+  inputBuffer: {
+    getChannelData() {
+      return new Float32Array(4096);
+    },
+  },
+};
 processor.onaudioprocess(event);
 assert.equal(sent, 1);
 voice.setMicMuted(true);
