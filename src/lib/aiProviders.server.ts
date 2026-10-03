@@ -361,7 +361,10 @@ function noteProviderRateLimit(a: ProviderAttempt, retryMs: number | null): numb
   // concurrent requests from landing exactly on the reset boundary.
   const delay = Math.min(Math.max((retryMs ?? 5_000) + 1_500, 5_000), 120_000);
   const until = Date.now() + delay;
-  providerCooldownUntil.set(a.provider, Math.max(providerCooldownUntil.get(a.provider) ?? 0, until));
+  providerCooldownUntil.set(
+    a.provider,
+    Math.max(providerCooldownUntil.get(a.provider) ?? 0, until),
+  );
   return delay;
 }
 function isDailyLimit(body: unknown): boolean {
@@ -448,9 +451,7 @@ export function createFallbackModel(
           return r;
         } catch (e) {
           const st = statusOf(e);
-          console.warn(
-            `[ai:${tag}] ${a.provider}:${a.model} generate failed (${st ?? "err"})`,
-          );
+          console.warn(`[ai:${tag}] ${a.provider}:${a.model} generate failed (${st ?? "err"})`);
           if (st === 429) {
             const err = e as {
               responseHeaders?: Record<string, string>;
