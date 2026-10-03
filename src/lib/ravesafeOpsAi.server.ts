@@ -9,7 +9,16 @@ import { buildProviderChain, chatCompletionWithFallback } from "@/lib/aiProvider
 import { OPS_CHANGE_TOOLS, OPENAI_TOOLS } from "@/lib/copilotTools.server";
 
 export async function buildOpsProviderChain() {
-  return buildProviderChain();
+  const attempts = await buildProviderChain();
+
+  // Keep internal Ops traffic off Groq while a healthy independent gateway is
+  // available. Ops can fan out into several completions per run; making the
+  // gateway primary prevents those bursts from consuming the same Groq
+  // rate-limit budget used by public Marleen. Groq remains an automatic
+  // fallback if the gateway is unavailable.
+  const gateway = attempts.filter((attempt) => attempt.provider === "gateway");
+  const remaining = attempts.filter((attempt) => attempt.provider !== "gateway");
+  return [...gateway, ...remaining];
 }
 
 export async function opsChatCompletion(
