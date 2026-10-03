@@ -101,6 +101,7 @@ export async function refreshI18n(): Promise<void> {
 /** Synchronous lookup with fallback. */
 export function t(key: string, fallback: string, englishFallback?: string): string {
   rememberSeen(key, fallback);
+  if (englishFallback) rememberSeen(`${key}.en`, englishFallback);
   const selected = getLocale();
   const v = texts[selected === "en" ? `${key}.en` : key];
   if (selected === "en") return v?.trim() ? v : englishFallback ?? fallback;
