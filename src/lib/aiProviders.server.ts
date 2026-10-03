@@ -292,10 +292,11 @@ export async function chatCompletionWithFallback(
           }),
         );
         noteCooldown(a, retryMs, raw);
-        // Groq TPM is shared across the organisation/model family. Cool down
-        // the whole provider so routing can fail over to an independent one.
-        const delay = Math.min(Math.max(retryMs ?? 5_000, 2_000), 60_000);
-        providerCooldownUntil.set(a.provider, Date.now() + delay);
+        // Rate limits are provider-wide often enough that immediately trying
+        // the same provider again on the next request creates a retry storm.
+        // Keep a small headroom beyond Retry-After and let an independent
+        // provider handle traffic while the cooldown is active.
+        noteProviderRateLimit(a, retryMs);
       }
       continue;
     } catch (e) {
@@ -354,6 +355,15 @@ function retryAfterMs(headers: Record<string, string> | Headers | undefined | nu
 const cooldownUntil = new Map<string, number>();
 const providerCooldownUntil = new Map<ProviderName, number>();
 const attemptKey = (a: ProviderAttempt) => `${a.provider}:${a.model}`;
+
+function noteProviderRateLimit(a: ProviderAttempt, retryMs: number | null): number {
+  // Retry-After is a lower bound. A short safety margin prevents a burst of
+  // concurrent requests from landing exactly on the reset boundary.
+  const delay = Math.min(Math.max((retryMs ?? 5_000) + 1_500, 5_000), 120_000);
+  const until = Date.now() + delay;
+  providerCooldownUntil.set(a.provider, Math.max(providerCooldownUntil.get(a.provider) ?? 0, until));
+  return delay;
+}
 function isDailyLimit(body: unknown): boolean {
   return typeof body === "string" && /per day|\(TPD\)|\(RPD\)|daily/i.test(body);
 }
@@ -437,9 +447,19 @@ export function createFallbackModel(
           used = `${a.provider}:${a.model}`;
           return r;
         } catch (e) {
+          const st = statusOf(e);
           console.warn(
-            `[ai:${tag}] ${a.provider}:${a.model} generate failed (${statusOf(e) ?? "err"})`,
+            `[ai:${tag}] ${a.provider}:${a.model} generate failed (${st ?? "err"})`,
           );
+          if (st === 429) {
+            const err = e as {
+              responseHeaders?: Record<string, string>;
+              responseBody?: string;
+            };
+            const retryMs = retryAfterMs(err.responseHeaders);
+            noteCooldown(a, retryMs, err.responseBody);
+            noteProviderRateLimit(a, retryMs);
+          }
           if (options.abortSignal?.aborted) throw e;
         } finally {
           clearTimeout(timer);
@@ -551,6 +571,7 @@ export function createFallbackModel(
               const w = retryAfterMs(err.responseHeaders);
               if (noteCooldown(a, w, err.responseBody)) dailyCount++;
               else if (w != null) waitMs = waitMs == null ? w : Math.min(waitMs, w);
+              noteProviderRateLimit(a, w);
             }
           } finally {
             clearTimeout(timer);
