@@ -79,6 +79,7 @@ export class GeminiLiveVoice {
   private playHead = 0;
   private sources = new Set<AudioBufferSourceNode>();
   private closed = false;
+  private micMuted = false;
   private userBuf = "";
   /** Watchdog: Person hat gesprochen, aber keine Antwort kommt → Verbindung gilt als tot. */
   private awaitingSince = 0;
@@ -87,6 +88,14 @@ export class GeminiLiveVoice {
   model = "";
 
   constructor(private readonly cb: LiveCallbacks = {}) {}
+
+  /** Mutes input only; the session and response playback stay active. */
+  setMicMuted(muted: boolean) {
+    this.micMuted = muted;
+    this.micStream?.getAudioTracks().forEach((track) => {
+      track.enabled = !muted;
+    });
+  }
 
   /** Verbindet mit Modell `attempt` der Kette; wirft bei Fehlschlag. */
   async connect(stream: MediaStream, attempt = 0): Promise<void> {
@@ -175,13 +184,14 @@ export class GeminiLiveVoice {
       window.AudioContext ||
       (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     this.micStream = stream;
+    this.setMicMuted(this.micMuted);
     this.inCtx = new Ctx();
     const src = this.inCtx.createMediaStreamSource(stream);
     // ScriptProcessor: funktioniert überall und braucht keine Worklet-Datei.
     this.processor = this.inCtx.createScriptProcessor(4096, 1, 1);
     const rate = this.inCtx.sampleRate;
     this.processor.onaudioprocess = (ev) => {
-      if (this.closed || !this.session) return;
+      if (this.closed || this.micMuted || !this.session) return;
       const pcm = toPcm16(ev.inputBuffer.getChannelData(0), rate);
       try {
         this.session.sendRealtimeInput({
