@@ -1,6 +1,7 @@
 // Plain TanStack Start + Vite config.
 // Deployment: Nitro. Vercel uses the `vercel` preset automatically; every other
 // provider defaults to the portable `node-server` preset unless NITRO_PRESET overrides it.
+import { execFileSync } from "node:child_process";
 import { defineConfig, loadEnv } from "vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import { nitro } from "nitro/vite";
@@ -39,6 +40,17 @@ const CSP = [
   "upgrade-insecure-requests",
 ].join("; ");
 
+function checkoutGitSha() {
+  try {
+    return execFileSync("git", ["rev-parse", "HEAD"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  } catch {
+    return undefined;
+  }
+}
+
 const SECURITY_HEADERS: Record<string, string> = {
   "Content-Security-Policy": CSP,
   "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
@@ -74,6 +86,21 @@ export default defineConfig(({ command, mode }) => {
     define["import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY"] = JSON.stringify(supabaseKey);
   }
   if (projectId) define["import.meta.env.VITE_SUPABASE_PROJECT_ID"] = JSON.stringify(projectId);
+
+  const releaseCandidate =
+    pick(
+      "RAVESAFE_BUILD_SHA",
+      "VERCEL_GIT_COMMIT_SHA",
+      "RAILWAY_GIT_COMMIT_SHA",
+      "GITHUB_SHA",
+    ) || checkoutGitSha();
+  const releaseSha =
+    releaseCandidate && /^[0-9a-f]{7,40}$/i.test(releaseCandidate)
+      ? releaseCandidate.toLowerCase()
+      : undefined;
+  const responseHeaders = releaseSha
+    ? { ...SECURITY_HEADERS, "X-RaveSafe-Release": releaseSha }
+    : SECURITY_HEADERS;
 
   const isVercel = Boolean(process.env.VERCEL);
   const nitroPreset = process.env.NITRO_PRESET || (isVercel ? "vercel" : "node-server");
@@ -122,10 +149,10 @@ export default defineConfig(({ command, mode }) => {
                   }
                 : {}),
               routeRules: {
-                "/**": { headers: SECURITY_HEADERS },
+                "/**": { headers: responseHeaders },
                 "/sw.js": {
                   headers: {
-                    ...SECURITY_HEADERS,
+                    ...responseHeaders,
                     "Cache-Control": "no-cache, max-age=0",
                     "Service-Worker-Allowed": "/",
                   },
