@@ -21,6 +21,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Stamp portable source with Git commit
+        run: printf '%s\n' "$GITHUB_SHA" > .ravesafe-release
+
       - name: Build portable production image
         run: |
           docker build \
@@ -64,8 +67,12 @@ jobs:
 
       - name: Critical route smoke
         run: |
-          curl --fail --silent --show-error --max-time 20 http://127.0.0.1:3000/ -o /tmp/ravesafe-home.html
+          curl --fail --silent --show-error --max-time 20 \
+            --dump-header /tmp/ravesafe-headers.txt \
+            http://127.0.0.1:3000/ -o /tmp/ravesafe-home.html
           grep -q "RaveSafe" /tmp/ravesafe-home.html
+          tr -d '\r' < /tmp/ravesafe-headers.txt \
+            | grep -i -q "^x-ravesafe-release: $GITHUB_SHA$"
           curl --fail --silent --show-error --max-time 20 http://127.0.0.1:3000/notfall -o /tmp/ravesafe-emergency.html
           grep -q "112" /tmp/ravesafe-emergency.html
 
