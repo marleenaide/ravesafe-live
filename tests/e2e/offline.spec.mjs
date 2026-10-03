@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test";
 
-test("Notfallseite bleibt nach Hosting-/Netzausfall offline erreichbar", async ({ page, context }) => {
+test("Notfallseite bleibt nach Hosting-/Netzausfall offline erreichbar", async ({
+  page,
+  context,
+}) => {
   await page.goto("/");
 
   await page.evaluate(async () => {
