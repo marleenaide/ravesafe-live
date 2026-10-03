@@ -108,7 +108,7 @@ function SettingsPage() {
     try {
       const bundle = await readBackupFile(file);
       const mode = confirm(
-        "Backup importieren:\n\nOK = Mit aktuellen Daten zusammenführen\nAbbrechen = Vorhandene App-Daten ersetzen",
+        tx("Backup importieren:\n\nOK = Mit aktuellen Daten zusammenführen\nAbbrechen = Vorhandene App-Daten ersetzen", "Import backup:\n\nOK = Merge with current data\nCancel = Replace existing app data"),
       )
         ? "merge"
         : "replace";
@@ -139,7 +139,7 @@ function SettingsPage() {
             to="/onboarding"
             className="inline-flex items-center gap-1.5 rounded-full glass px-3 py-1.5 text-xs"
           >
-            <Edit3 className="h-3.5 w-3.5" /> Bearbeiten
+            <Edit3 className="h-3.5 w-3.5" /> {tx("Bearbeiten", "Edit")}
           </Link>
         </div>
 
@@ -154,7 +154,7 @@ function SettingsPage() {
           <>
             <div className="rounded-xl bg-muted/10 p-4 space-y-3">
               <div className="flex items-center gap-2 text-sm font-medium">
-                <GraduationCap className="h-4 w-4 text-secondary" /> Detailtiefe & Fachsprache
+                <GraduationCap className="h-4 w-4 text-secondary" /> {tx("Detailtiefe & Fachsprache", "Detail level & terminology")}
               </div>
               <p className="text-xs text-muted-foreground">
                 {tx("Bestimmt, wie ausführlich Mischkonsum-Risiken erklärt werden — und auf welchem Niveau die KI antwortet. Aktuell:", "Controls how much detail is used to explain mixing risks and in AI replies. Currently:")}{" "}
@@ -217,7 +217,7 @@ function SettingsPage() {
 
             <details className="rounded-xl bg-muted/10 p-4">
               <summary className="cursor-pointer text-sm font-medium inline-flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-secondary" /> Was die KI sieht
+                <Sparkles className="h-4 w-4 text-secondary" /> {tx("Was die KI sieht", "What the AI sees")}
               </summary>
               <pre className="mt-3 whitespace-pre-wrap text-xs text-muted-foreground">
                 {summarizeProfile(p) || tx("(Profil-Sharing ist deaktiviert)", "(Profile sharing is disabled)")}
@@ -229,13 +229,13 @@ function SettingsPage() {
                 onClick={exportLog}
                 className="inline-flex items-center gap-2 rounded-full bg-secondary/20 px-4 py-2 text-sm text-secondary hover:bg-secondary/30"
               >
-                <Download className="h-4 w-4" /> Backup exportieren
+                <Download className="h-4 w-4" /> {tx("Backup exportieren", "Export backup")}
               </button>
               <button
                 onClick={() => fileInputRef.current?.click()}
                 className="inline-flex items-center gap-2 rounded-full bg-muted/30 px-4 py-2 text-sm hover:bg-muted/50"
               >
-                <Upload className="h-4 w-4" /> Backup importieren
+                <Upload className="h-4 w-4" /> {tx("Backup importieren", "Import backup")}
               </button>
               <input
                 ref={fileInputRef}
@@ -252,7 +252,7 @@ function SettingsPage() {
                 onClick={reset}
                 className="inline-flex items-center gap-2 rounded-full bg-destructive/20 px-4 py-2 text-sm text-destructive hover:bg-destructive/30"
               >
-                <Trash2 className="h-4 w-4" /> Profil löschen
+                <Trash2 className="h-4 w-4" /> {tx("Profil löschen", "Delete profile")}
               </button>
             </div>
           </>
@@ -265,7 +265,7 @@ function SettingsPage() {
             onClick={exportLog}
             className="inline-flex items-center gap-2 rounded-full bg-secondary/20 px-4 py-2 text-sm text-secondary hover:bg-secondary/30"
           >
-            <Download className="h-4 w-4" /> Konsum-Protokoll exportieren (JSON)
+            <Download className="h-4 w-4" /> {tx("Konsum-Protokoll exportieren (JSON)", "Export substance-use log (JSON)")}
           </button>
           <p className="mt-2 text-xs text-muted-foreground">
             {tx("Lädt alle lokal gespeicherten Log-Einträge als Backup-Datei herunter.", "Downloads all locally stored log entries as a backup file.")}
@@ -287,7 +287,7 @@ function SettingsPage() {
           />
           <span>
             <strong className="inline-flex items-center gap-1.5">
-              <Volume2 className="h-4 w-4 text-secondary" /> Soundeffekte
+              <Volume2 className="h-4 w-4 text-secondary" /> {tx("Soundeffekte", "Sound effects")}
             </strong>
             <span className="block text-muted-foreground mt-1">
               {tx("Sehr leise Töne bei Aufnahme-Start/-Ende und nach Marleens Sprachantwort. System-Lautstärke wird respektiert.", "Quiet sounds when recording starts or ends and after Marleen speaks. Your system volume is respected.")}
@@ -297,7 +297,7 @@ function SettingsPage() {
 
         <div className="rounded-xl bg-muted/10 p-4 space-y-2 text-sm">
           <div className="font-medium inline-flex items-center gap-1.5">
-            <HistoryIcon className="h-4 w-4 text-secondary" /> Chat-Verlauf
+            <HistoryIcon className="h-4 w-4 text-secondary" /> {tx("Chat-Verlauf", "Chat history")}
           </div>
           <p className="text-xs text-muted-foreground">
             {tx(`Verläufe mit Marleen werden lokal in deinem Browser gespeichert (${historyCount} gespeichert). Sie verlassen dein Gerät nicht.`, `Marleen chat histories are saved locally in your browser (${historyCount} saved). They stay on your device.`)}
@@ -306,7 +306,7 @@ function SettingsPage() {
             onClick={clearHistory}
             className="inline-flex items-center gap-2 rounded-full bg-destructive/20 px-4 py-2 text-sm text-destructive hover:bg-destructive/30"
           >
-            <Trash2 className="h-4 w-4" /> Alle Verläufe löschen
+            <Trash2 className="h-4 w-4" /> {tx("Alle Verläufe löschen", "Delete all histories")}
           </button>
         </div>
 
@@ -321,7 +321,7 @@ function SettingsPage() {
             onClick={replayOnboarding}
             className="inline-flex items-center gap-2 rounded-full bg-secondary/20 px-4 py-2 text-sm text-secondary hover:bg-secondary/30"
           >
-            <BookOpen className="h-4 w-4" /> Onboarding erneut anzeigen
+            <BookOpen className="h-4 w-4" /> {tx("Onboarding erneut anzeigen", "Show onboarding again")}
           </button>
         </div>
       </section>
