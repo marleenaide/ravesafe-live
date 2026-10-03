@@ -42,7 +42,10 @@ if (!fallback.startsWith("**Ruf jetzt 112 an.**")) {
   failures.push("Akut-Fallback beginnt nicht mit 112.");
 }
 
-if (!fallback.includes("Herzdruckmassage") || !fallback.includes("Nur wenn die bewusstlose Person normal atmet")) {
+if (
+  !fallback.includes("Herzdruckmassage") ||
+  !fallback.includes("Nur wenn die bewusstlose Person normal atmet")
+) {
   failures.push("Akut-Antwort trennt Wiederbelebung nicht ausdrücklich von stabiler Seitenlage.");
 }
 
