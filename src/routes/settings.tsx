@@ -11,6 +11,8 @@ import {
   BookOpen,
   History as HistoryIcon,
 } from "lucide-react";
+import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { useTranslation } from "@/lib/locale";
 import { isSoundEnabled, setSoundEnabled } from "@/lib/sound";
 import { clearAllSessions, listSessions } from "@/lib/chatHistory";
 import { downloadBackup, readBackupFile, applyBackup } from "@/lib/backup";
@@ -20,6 +22,8 @@ import {
   saveProfile,
   summarizeProfile,
   getDetailLevel,
+  getProfessionLabel,
+  getExpertiseLabel,
   PROFESSION_LABEL,
   EXPERTISE_LABEL,
   type UserProfile,
@@ -46,6 +50,7 @@ export const Route = createFileRoute("/settings")({
 });
 
 function SettingsPage() {
+  const tx = useTranslation();
   const [p, setP] = useState<UserProfile | null>(null);
   const [sounds, setSounds] = useState(false);
   const [historyCount, setHistoryCount] = useState(0);
@@ -60,7 +65,7 @@ function SettingsPage() {
     setSounds(v);
   }
   function clearHistory() {
-    if (!confirm("Alle Marleen-Verläufe löschen? Das lässt sich nicht rückgängig machen.")) return;
+    if (!confirm(tx("Alle Marleen-Verläufe löschen? Das lässt sich nicht rückgängig machen.", "Delete all Marleen chat histories? This cannot be undone."))) return;
     clearAllSessions();
     setHistoryCount(0);
   }
@@ -74,7 +79,7 @@ function SettingsPage() {
   }
 
   function reset() {
-    if (!confirm("Profil wirklich löschen? Diese Aktion ist nicht rückgängig zu machen.")) return;
+    if (!confirm(tx("Profil wirklich löschen? Diese Aktion ist nicht rückgängig zu machen.", "Delete your profile? This cannot be undone."))) return;
     clearProfile();
     setP(null);
   }
@@ -108,10 +113,10 @@ function SettingsPage() {
         ? "merge"
         : "replace";
       const { imported } = applyBackup(bundle, mode);
-      alert(`${imported} Einträge importiert. App wird neu geladen.`);
+      alert(tx(`${imported} Einträge importiert. App wird neu geladen.`, `${imported} entries imported. The app will reload.`));
       location.reload();
     } catch (err) {
-      alert("Import fehlgeschlagen: " + (err instanceof Error ? err.message : String(err)));
+      alert(tx("Import fehlgeschlagen: ", "Import failed: ") + (err instanceof Error ? err.message : String(err)));
     }
   }
 
@@ -119,11 +124,17 @@ function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 space-y-6">
-      <h1 className="text-3xl font-bold tracking-tight">Einstellungen</h1>
+      <h1 className="text-3xl font-bold tracking-tight">{tx("Einstellungen", "Settings")}</h1>
+
+      <section className="rounded-3xl glass p-6 space-y-3">
+        <h2 className="text-lg font-semibold">{tx("Sprache", "Language")}</h2>
+        <LanguageSwitch />
+        <p className="text-sm text-muted-foreground">{tx("Deine Auswahl gilt für die App und Marleens Antworten und bleibt auf diesem Gerät gespeichert.", "Your choice applies to the app and Marleen’s replies and is saved on this device.")}</p>
+      </section>
 
       <section className="rounded-3xl glass p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Dein Profil</h2>
+          <h2 className="text-lg font-semibold">{tx("Dein Profil", "Your profile")}</h2>
           <Link
             to="/onboarding"
             className="inline-flex items-center gap-1.5 rounded-full glass px-3 py-1.5 text-xs"
@@ -134,9 +145,9 @@ function SettingsPage() {
 
         {!p ? (
           <div className="rounded-xl bg-muted/20 p-6 text-center text-sm text-muted-foreground">
-            Noch kein Profil angelegt.{" "}
+            {tx("Noch kein Profil angelegt.", "No profile yet.")}{" "}
             <Link to="/onboarding" className="text-foreground underline">
-              Jetzt einrichten
+              {tx("Jetzt einrichten", "Set up now")}
             </Link>
           </div>
         ) : (
@@ -146,13 +157,12 @@ function SettingsPage() {
                 <GraduationCap className="h-4 w-4 text-secondary" /> Detailtiefe & Fachsprache
               </div>
               <p className="text-xs text-muted-foreground">
-                Bestimmt, wie ausführlich Mischkonsum-Risiken erklärt werden — und auf welchem
-                Niveau die KI antwortet. Aktuell:{" "}
+                {tx("Bestimmt, wie ausführlich Mischkonsum-Risiken erklärt werden — und auf welchem Niveau die KI antwortet. Aktuell:", "Controls how much detail is used to explain mixing risks and in AI replies. Currently:")}{" "}
                 <strong className="text-foreground">{detail}</strong>.
               </p>
 
               <div className="space-y-1">
-                <div className="text-xs text-muted-foreground">Selbsteinschätzung</div>
+                <div className="text-xs text-muted-foreground">{tx("Selbsteinschätzung", "Self-assessment")}</div>
                 <div className="grid gap-1.5">
                   {(Object.keys(EXPERTISE_LABEL) as ExpertiseLevel[]).map((lvl) => (
                     <button
@@ -164,14 +174,14 @@ function SettingsPage() {
                           : "ring-border hover:ring-foreground/30"
                       }`}
                     >
-                      {EXPERTISE_LABEL[lvl]}
+                      {getExpertiseLabel(lvl)}
                     </button>
                   ))}
                 </div>
               </div>
 
               <div className="space-y-1">
-                <div className="text-xs text-muted-foreground">Beruflicher Hintergrund</div>
+                <div className="text-xs text-muted-foreground">{tx("Beruflicher Hintergrund", "Professional background")}</div>
                 <div className="grid grid-cols-2 gap-1.5">
                   {(Object.keys(PROFESSION_LABEL) as Profession[]).map((pr) => (
                     <button
@@ -183,7 +193,7 @@ function SettingsPage() {
                           : "ring-border hover:ring-foreground/30"
                       }`}
                     >
-                      {PROFESSION_LABEL[pr]}
+                      {getProfessionLabel(pr)}
                     </button>
                   ))}
                 </div>
@@ -198,9 +208,9 @@ function SettingsPage() {
                 className="mt-0.5 h-4 w-4 accent-primary"
               />
               <span>
-                <strong>Mit KI-Chat teilen</strong>
+                <strong>{tx("Mit KI-Chat teilen", "Share with AI chat")}</strong>
                 <span className="block text-muted-foreground mt-1">
-                  KI bekommt dein Profil als Kontext für relevantere Antworten.
+                  {tx("KI bekommt dein Profil als Kontext für relevantere Antworten.", "AI receives your profile as context for more relevant answers.")}
                 </span>
               </span>
             </label>
@@ -210,7 +220,7 @@ function SettingsPage() {
                 <Sparkles className="h-4 w-4 text-secondary" /> Was die KI sieht
               </summary>
               <pre className="mt-3 whitespace-pre-wrap text-xs text-muted-foreground">
-                {summarizeProfile(p) || "(Profil-Sharing ist deaktiviert)"}
+                {summarizeProfile(p) || tx("(Profil-Sharing ist deaktiviert)", "(Profile sharing is disabled)")}
               </pre>
             </details>
 
@@ -258,7 +268,7 @@ function SettingsPage() {
             <Download className="h-4 w-4" /> Konsum-Protokoll exportieren (JSON)
           </button>
           <p className="mt-2 text-xs text-muted-foreground">
-            Lädt alle lokal gespeicherten Log-Einträge als Backup-Datei herunter.
+            {tx("Lädt alle lokal gespeicherten Log-Einträge als Backup-Datei herunter.", "Downloads all locally stored log entries as a backup file.")}
           </p>
         </section>
       )}
@@ -280,8 +290,7 @@ function SettingsPage() {
               <Volume2 className="h-4 w-4 text-secondary" /> Soundeffekte
             </strong>
             <span className="block text-muted-foreground mt-1">
-              Sehr leise Töne bei Aufnahme-Start/-Ende und nach Marleens Sprachantwort.
-              System-Lautstärke wird respektiert.
+              {tx("Sehr leise Töne bei Aufnahme-Start/-Ende und nach Marleens Sprachantwort. System-Lautstärke wird respektiert.", "Quiet sounds when recording starts or ends and after Marleen speaks. Your system volume is respected.")}
             </span>
           </span>
         </label>
@@ -291,8 +300,7 @@ function SettingsPage() {
             <HistoryIcon className="h-4 w-4 text-secondary" /> Chat-Verlauf
           </div>
           <p className="text-xs text-muted-foreground">
-            Verläufe mit Marleen werden lokal in deinem Browser gespeichert ({historyCount}{" "}
-            gespeichert). Sie verlassen dein Gerät nicht.
+            {tx(`Verläufe mit Marleen werden lokal in deinem Browser gespeichert (${historyCount} gespeichert). Sie verlassen dein Gerät nicht.`, `Marleen chat histories are saved locally in your browser (${historyCount} saved). They stay on your device.`)}
           </p>
           <button
             onClick={clearHistory}
@@ -307,7 +315,7 @@ function SettingsPage() {
             <BookOpen className="h-4 w-4 text-secondary" /> Onboarding
           </div>
           <p className="text-xs text-muted-foreground">
-            Die kurze Einführung zu Marleen und dem Notfall-Hinweis erneut anzeigen.
+            {tx("Die kurze Einführung zu Marleen und dem Notfall-Hinweis erneut anzeigen.", "Show the short introduction to Marleen and the emergency notice again.")}
           </p>
           <button
             onClick={replayOnboarding}
