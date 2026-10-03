@@ -88,12 +88,8 @@ export default defineConfig(({ command, mode }) => {
   if (projectId) define["import.meta.env.VITE_SUPABASE_PROJECT_ID"] = JSON.stringify(projectId);
 
   const releaseCandidate =
-    pick(
-      "RAVESAFE_BUILD_SHA",
-      "VERCEL_GIT_COMMIT_SHA",
-      "RAILWAY_GIT_COMMIT_SHA",
-      "GITHUB_SHA",
-    ) || checkoutGitSha();
+    pick("RAVESAFE_BUILD_SHA", "VERCEL_GIT_COMMIT_SHA", "RAILWAY_GIT_COMMIT_SHA", "GITHUB_SHA") ||
+    checkoutGitSha();
   const releaseSha =
     releaseCandidate && /^[0-9a-f]{7,40}$/i.test(releaseCandidate)
       ? releaseCandidate.toLowerCase()
