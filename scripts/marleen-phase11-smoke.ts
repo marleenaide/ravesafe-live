@@ -36,6 +36,12 @@ if (hypothetical.id === "emergency") {
   failures.push("Hypothetische Wissensfrage wurde fälschlich als aktueller Notfall klassifiziert.");
 }
 
+for (const input of ["Ich bin nicht bewusstlos.", "Ich habe keine Brustschmerzen."]) {
+  if (classifyMarleenSituation(input).id === "emergency") {
+    failures.push(`Negiertes Warnzeichen wurde als Notfall klassifiziert: ${input}`);
+  }
+}
+
 const emergency = classifyMarleenSituation("Jemand ist bewusstlos und atmet kaum.");
 const fallback = emergencyOfflineReply(emergency) ?? "";
 if (!fallback.startsWith("**Ruf jetzt 112 an.**")) {
