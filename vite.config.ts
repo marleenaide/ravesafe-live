@@ -2,6 +2,7 @@
 // Deployment: Nitro. Vercel uses the `vercel` preset automatically; every other
 // provider defaults to the portable `node-server` preset unless NITRO_PRESET overrides it.
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { defineConfig, loadEnv } from "vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import { nitro } from "nitro/vite";
@@ -51,6 +52,14 @@ function checkoutGitSha() {
   }
 }
 
+function uploadedReleaseSha() {
+  try {
+    return readFileSync(".ravesafe-release", "utf8").trim();
+  } catch {
+    return undefined;
+  }
+}
+
 const SECURITY_HEADERS: Record<string, string> = {
   "Content-Security-Policy": CSP,
   "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
@@ -89,7 +98,8 @@ export default defineConfig(({ command, mode }) => {
 
   const releaseCandidate =
     pick("RAVESAFE_BUILD_SHA", "VERCEL_GIT_COMMIT_SHA", "RAILWAY_GIT_COMMIT_SHA", "GITHUB_SHA") ||
-    checkoutGitSha();
+    checkoutGitSha() ||
+    uploadedReleaseSha();
   const releaseSha =
     releaseCandidate && /^[0-9a-f]{7,40}$/i.test(releaseCandidate)
       ? releaseCandidate.toLowerCase()

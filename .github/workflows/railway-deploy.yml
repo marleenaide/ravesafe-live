@@ -28,6 +28,10 @@ jobs:
         run: |
           echo "::notice::RAILWAY_TOKEN is not configured. Portable deployment is ready but inactive."
 
+      - name: Stamp uploaded source with Git commit
+        if: env.RAILWAY_TOKEN != ''
+        run: printf '%s\n' "$GITHUB_SHA" > .ravesafe-release
+
       - name: Deploy main source through Railway CLI
         if: env.RAILWAY_TOKEN != ''
         run: |
