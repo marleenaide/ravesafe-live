@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useLocale, useTranslation } from "@/lib/locale";
+import { contentText } from "@/lib/substanceLocale";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Hourglass } from "lucide-react";
 import { allToleranceStatuses, STATUS_META } from "@/lib/tolerance";
@@ -21,8 +23,10 @@ export const Route = createFileRoute("/tolerance")({
 });
 
 function TolerancePage() {
+  const tx = useTranslation();
+  const locale = useLocale();
   const [items, setItems] = useState<ReturnType<typeof allToleranceStatuses>>([]);
-  useEffect(() => setItems(allToleranceStatuses()), []);
+  useEffect(() => setItems(allToleranceStatuses()), [locale]);
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 space-y-6">
@@ -30,17 +34,17 @@ function TolerancePage() {
         to="/"
         className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="h-4 w-4" /> zur Startseite
+        <ArrowLeft className="h-4 w-4" /> {tx("zur Startseite", "back home")}
       </Link>
       <div>
         <div className="flex items-center gap-2">
           <Hourglass className="h-5 w-5 text-secondary" />
-          <h1 className="text-2xl font-bold">Toleranz & Cooldowns</h1>
+          <h1 className="text-2xl font-bold">{tx("Toleranz & Cooldowns", "Tolerance & cooldowns")}</h1>
         </div>
         <p className="mt-2 text-sm text-muted-foreground max-w-prose">
-          Pausen schützen Körper und Wirkung. Werte stammen aus deinem lokalen{" "}
+          {tx("Pausen schützen Körper und Wirkung. Werte stammen aus deinem lokalen", "Breaks help protect your body and reduce tolerance. Values are based on your local")}{" "}
           <Link to="/log" className="text-secondary underline">
-            Konsum-Protokoll
+            {tx("Konsum-Protokoll", "Substance-use log")}
           </Link>
           .
         </p>
@@ -54,7 +58,7 @@ function TolerancePage() {
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <Link to="/substances" hash={id} className="font-semibold hover:text-secondary">
-                    {name}
+                    {contentText(name)}
                   </Link>
                   <div className="text-xs text-muted-foreground mt-0.5">{status.message}</div>
                 </div>
@@ -66,11 +70,11 @@ function TolerancePage() {
               </div>
               {status.cooldown && (
                 <p className="text-[11px] text-muted-foreground mt-2 italic">
-                  Empfohlen ≥ {status.cooldown.minDays} Tage · ideal {status.cooldown.idealDays} ·{" "}
+                  {tx("Empfohlen", "Recommended")} ≥ {status.cooldown.minDays} {tx("Tage", "days")} · {tx("ideal", "ideal")} {status.cooldown.idealDays} ·{" "}
                   {status.cooldown.reason}{" "}
                   {status.cooldown.idealDays >= 90 && (
                     <Link to="/blog/3-monats-regel" className="underline text-secondary not-italic">
-                      Warum 3 Monate?
+                      {tx("Warum 3 Monate?", "Why three months?")}
                     </Link>
                   )}
                 </p>
