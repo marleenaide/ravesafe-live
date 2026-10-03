@@ -1,23 +1,24 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, CheckCircle2, ListChecks, RotateCcw } from "lucide-react";
 import { DetailGate } from "@/components/DetailGate";
 import { DetailLevelSwitch } from "@/components/DetailLevelSwitch";
+import { localize, useTranslation } from "@/lib/locale";
 
 export const Route = createFileRoute("/checkliste")({
   component: ChecklistePage,
   head: () => ({
     meta: [
-      { title: "Pre-Rave-Checkliste — RaveSafe" },
+      { title: localize("Pre-Rave-Checkliste — RaveSafe", "Pre-rave checklist — RaveSafe") },
       {
         name: "description",
         content:
-          "Kurze Checkliste vor dem Rave: gegessen, Wasser, Buddy, Heimweg, Notfall — alles in 2 Minuten.",
+          localize("Kurze Checkliste vor dem Rave: gegessen, Wasser, Buddy, Heimweg, Notfall — alles in 2 Minuten.", "A quick checklist before your rave: food, water, buddy, journey home, emergencies — all in 2 minutes."),
       },
-      { property: "og:title", content: "Pre-Rave-Checkliste · RaveSafe" },
+      { property: "og:title", content: localize("Pre-Rave-Checkliste · RaveSafe", "Pre-rave checklist · RaveSafe") },
       {
         property: "og:description",
-        content: "Vor dem Rave kurz durchgehen — sicherer und entspannter starten.",
+        content: localize("Vor dem Rave kurz durchgehen — sicherer und entspannter starten.", "Check these before your rave — start safer and more relaxed."),
       },
       { property: "og:url", content: "https://ravesafe.app/checkliste" },
     ],
@@ -32,117 +33,120 @@ type Item = {
   expert?: string;
 };
 
-const SECTIONS: { title: string; subtitle: string; items: Item[] }[] = [
+function getSections(tx: (de: string, en: string) => string): { title: string; subtitle: string; items: Item[] }[] {
+  return [
   {
-    title: "Körper",
-    subtitle: "Damit du nicht auf leerem Tank startest.",
+    title: tx("Körper", "Body"),
+    subtitle: tx("Damit du nicht auf leerem Tank startest.", "So you do not start on an empty tank."),
     items: [
       {
         id: "food",
-        label: "In den letzten 3–4 h gegessen",
-        why: "Stimulanzien dämpfen Hunger — Unterzucker auf der Tanzfläche fühlt sich an wie Kreislaufkollaps.",
+        label: tx("In den letzten 3–4 h gegessen", "Eaten in the last 3–4 hours"),
+        why: tx("Stimulanzien dämpfen Hunger — Unterzucker auf der Tanzfläche fühlt sich an wie Kreislaufkollaps.", "Stimulants suppress hunger — low blood sugar on the dance floor can feel like a circulatory collapse."),
         expert:
-          "Niedriger Glukose-Spiegel verstärkt Sympathikus-Aktivität und kann mit serotonerger Aktivität Übelkeit, Tremor und Synkopen begünstigen.",
+          tx("Niedriger Glukose-Spiegel verstärkt Sympathikus-Aktivität und kann mit serotonerger Aktivität Übelkeit, Tremor und Synkopen begünstigen.", "Low glucose increases sympathetic activity and, together with serotonergic activity, may contribute to nausea, tremor and fainting."),
       },
       {
         id: "water",
-        label: "Wasserflasche dabei (oder im Club kostenlos)",
-        why: "Schluckweise trinken — nicht literweise, vor allem auf MDMA.",
+        label: tx("Wasserflasche dabei (oder im Club kostenlos)", "Water bottle packed (or free water at the club)"),
+        why: tx("Schluckweise trinken — nicht literweise, vor allem auf MDMA.", "Drink in small sips — not litres at once, especially on MDMA."),
         expert:
-          "MDMA → SIADH-ähnliche ADH-Sekretion. Richtwert: 250–500 ml/h bei moderater Bewegung, weniger im Stand.",
+          tx("MDMA → SIADH-ähnliche ADH-Sekretion. Richtwert: 250–500 ml/h bei moderater Bewegung, weniger im Stand.", "MDMA → SIADH-like ADH secretion. Guideline: 250–500 ml/hour with moderate activity, less when standing still."),
       },
       {
         id: "rested",
-        label: "Halbwegs ausgeschlafen",
-        why: "Schlafmangel verstärkt Angst, Paranoia und Comedown deutlich.",
+        label: tx("Halbwegs ausgeschlafen", "Reasonably well rested"),
+        why: tx("Schlafmangel verstärkt Angst, Paranoia und Comedown deutlich.", "Lack of sleep significantly increases anxiety, paranoia and comedown symptoms."),
       },
       {
         id: "meds",
-        label: "Medikamente / Wechselwirkungen geprüft",
-        why: "SSRIs, MAO-Hemmer, Lithium, Tramadol, einige Migräne-Mittel — das gehört vorher gecheckt.",
+        label: tx("Medikamente / Wechselwirkungen geprüft", "Medication / interactions checked"),
+        why: tx("SSRIs, MAO-Hemmer, Lithium, Tramadol, einige Migräne-Mittel — das gehört vorher gecheckt.", "SSRIs, MAO inhibitors, lithium, tramadol and some migraine medicines — check these beforehand."),
         expert:
-          "Klassische Risikokombis: SSRI/SNRI + MDMA → Serotonin-Syndrom; MAOI + Stimulanzien → hypertensive Krise; Tramadol senkt Krampfschwelle.",
+          tx("Klassische Risikokombis: SSRI/SNRI + MDMA → Serotonin-Syndrom; MAOI + Stimulanzien → hypertensive Krise; Tramadol senkt Krampfschwelle.", "Common high-risk combinations: SSRI/SNRI + MDMA → serotonin syndrome; MAOI + stimulants → hypertensive crisis; tramadol lowers the seizure threshold."),
       },
     ],
   },
   {
-    title: "Substanz",
-    subtitle: "Wenn überhaupt — dann mit Plan.",
+    title: tx("Substanz", "Substance"),
+    subtitle: tx("Wenn überhaupt — dann mit Plan.", "If you do use — have a plan."),
     items: [
       {
         id: "test",
-        label: "Substanz getestet (Drug-Checking oder Reagenz)",
-        why: "Pillen sind häufig nicht das, was draufsteht. Drug-Checking ist anonym.",
+        label: tx("Substanz getestet (Drug-Checking oder Reagenz)", "Substance tested (drug checking or reagent)"),
+        why: tx("Pillen sind häufig nicht das, was draufsteht. Drug-Checking ist anonym.", "Pills often do not contain what the label suggests. Drug checking is anonymous."),
       },
       {
         id: "dose",
-        label: "Dosis festgelegt — und niedriger als gedacht",
-        why: "Start low, go slow. Nachlegen ist immer einfacher als zu reduzieren.",
+        label: tx("Dosis festgelegt — und niedriger als gedacht", "Dose decided — lower than you first planned"),
+        why: tx("Start low, go slow. Nachlegen ist immer einfacher als zu reduzieren.", "Start low, go slow. Taking more is always easier than undoing a dose."),
         expert:
-          "Lineare Dosisannahme bei MDMA gilt nur eingeschränkt — CYP2D6-Polymorphismen erzeugen 5–10-fach Plasmaspiegel-Unterschiede.",
+          tx("Lineare Dosisannahme bei MDMA gilt nur eingeschränkt — CYP2D6-Polymorphismen erzeugen 5–10-fach Plasmaspiegel-Unterschiede.", "A linear dose assumption for MDMA has limits — CYP2D6 polymorphisms cause 5–10-fold differences in plasma levels."),
       },
       {
         id: "mix",
-        label: "Mix-Risiko bewusst (Alkohol zählt)",
-        why: "Alkohol + Stimulanzien = mehr Hitze, weniger Wahrnehmung. Keine smarte Kombi.",
+        label: tx("Mix-Risiko bewusst (Alkohol zählt)", "Aware of mixing risks (alcohol counts)"),
+        why: tx("Alkohol + Stimulanzien = mehr Hitze, weniger Wahrnehmung. Keine smarte Kombi.", "Alcohol + stimulants = more heat, less awareness. A risky combination."),
       },
       {
         id: "naloxon",
-        label: "Bei Opioiden: Naloxon dabei",
-        why: "Nasenspray rettet Leben. Kostenlos bei vielen Drogenhilfen.",
+        label: tx("Bei Opioiden: Naloxon dabei", "For opioids: naloxone packed"),
+        why: tx("Nasenspray rettet Leben. Kostenlos bei vielen Drogenhilfen.", "Nasal spray saves lives. Free from many drug support services."),
         expert:
-          "Naloxon (0,4–2 mg intranasal) verdrängt µ-Opioid-Agonisten kompetitiv. HWZ kürzer als Heroin/Methadon — Nachsorge nötig.",
+          tx("Naloxon (0,4–2 mg intranasal) verdrängt µ-Opioid-Agonisten kompetitiv. HWZ kürzer als Heroin/Methadon — Nachsorge nötig.", "Naloxone (0.4–2 mg intranasally) competitively displaces µ-opioid agonists. Its half-life is shorter than heroin/methadone — follow-up care is needed."),
       },
     ],
   },
   {
-    title: "Crew & Ort",
-    subtitle: "Niemand sollte allein heimgehen.",
+    title: tx("Crew & Ort", "Crew & place"),
+    subtitle: tx("Niemand sollte allein heimgehen.", "Nobody should go home alone."),
     items: [
       {
         id: "buddy",
-        label: "Mindestens eine Person, die weiß was du nimmst",
-        why: "Im Notfall zählt jede Sekunde. Schweigepflicht gilt für Sanitäter:innen.",
+        label: tx("Mindestens eine Person, die weiß was du nimmst", "At least one person knows what you are taking"),
+        why: tx("Im Notfall zählt jede Sekunde. Schweigepflicht gilt für Sanitäter:innen.", "Every second counts in an emergency. Paramedics are bound by confidentiality."),
       },
       {
         id: "meet",
-        label: "Treffpunkt & Uhrzeit ausgemacht",
-        why: "Handy-Akku stirbt zuverlässig um 3 Uhr.",
+        label: tx("Treffpunkt & Uhrzeit ausgemacht", "Meeting point & time agreed"),
+        why: tx("Handy-Akku stirbt zuverlässig um 3 Uhr.", "Phone batteries have a habit of dying at 3 am."),
       },
       {
         id: "exit",
-        label: "Heimweg geklärt (Bahn, Taxi, Fahrer:in)",
-        why: "Nicht selbst Auto fahren. Punkt.",
+        label: tx("Heimweg geklärt (Bahn, Taxi, Fahrer:in)", "Journey home arranged (train, taxi, driver)"),
+        why: tx("Nicht selbst Auto fahren. Punkt.", "Do not drive yourself. Period."),
       },
       {
         id: "id",
-        label: "Ausweis und etwas Bargeld dabei",
-        why: "Für Einlass und Notfall — wenn das Handy aus ist.",
+        label: tx("Ausweis und etwas Bargeld dabei", "ID and some cash packed"),
+        why: tx("Für Einlass und Notfall — wenn das Handy aus ist.", "For entry and emergencies — when your phone is off."),
       },
     ],
   },
   {
-    title: "Notfall",
-    subtitle: "Hoffentlich nie — aber dann sofort.",
+    title: tx("Notfall", "Emergency"),
+    subtitle: tx("Hoffentlich nie — aber dann sofort.", "Hopefully never — but act immediately if it happens."),
     items: [
       {
         id: "112",
-        label: "Notruf 112 — keine Polizei automatisch",
-        why: "Sanitäter:innen haben Schweigepflicht. Lieber einmal zu früh anrufen.",
+        label: tx("Notruf 112 — keine Polizei automatisch", "Emergency number 112 — police are not sent automatically"),
+        why: tx("Sanitäter:innen haben Schweigepflicht. Lieber einmal zu früh anrufen.", "Paramedics are bound by confidentiality. Better to call a little too early."),
       },
       {
         id: "signs",
-        label: "Notfallzeichen kenne ich",
-        why: "Bewusstlosigkeit, Krampf, blaue Lippen, sehr hohe Temperatur, Brustschmerz.",
+        label: tx("Notfallzeichen kenne ich", "I know the warning signs"),
+        why: tx("Bewusstlosigkeit, Krampf, blaue Lippen, sehr hohe Temperatur, Brustschmerz.", "Unconsciousness, seizures, blue lips, very high temperature, chest pain."),
       },
     ],
   },
 ];
-
+}
 const STORAGE_KEY = "ravesave.checkliste.v1";
 
 function ChecklistePage() {
-  const allIds = useMemo(() => SECTIONS.flatMap((s) => s.items.map((i) => i.id)), []);
+  const tx = useTranslation();
+  const sections = getSections(tx);
+  const allIds = sections.flatMap((s) => s.items.map((i) => i.id));
   const [checked, setChecked] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
@@ -175,18 +179,17 @@ function ChecklistePage() {
         to="/"
         className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="h-4 w-4" /> zur Startseite
+        <ArrowLeft className="h-4 w-4" /> {tx("zur Startseite", "back to home")}
       </Link>
 
       <header className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <div className="flex items-center gap-2">
             <ListChecks className="h-5 w-5 text-secondary" />
-            <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Pre-Rave-Checkliste</h1>
+            <h1 className="text-2xl md:text-3xl font-bold tracking-tight">{tx("Pre-Rave-Checkliste", "Pre-rave checklist")}</h1>
           </div>
           <p className="mt-2 text-sm text-muted-foreground max-w-prose">
-            Zwei Minuten, einmal durchklicken. Wird nur in deinem Browser gespeichert und nicht an
-            unseren Server gesendet.
+            {tx("Zwei Minuten, einmal durchklicken. Wird nur in deinem Browser gespeichert und nicht an unseren Server gesendet.", "Two minutes to check through. Stored only in your browser and never sent to our server.")}
           </p>
         </div>
         <DetailLevelSwitch size="sm" />
@@ -224,24 +227,24 @@ function ChecklistePage() {
             <span className="font-semibold tabular-nums">
               {doneCount} / {total}
             </span>{" "}
-            erledigt
+            {tx("erledigt", "completed")}
           </p>
           <p className="text-xs text-muted-foreground">
-            Du musst nicht alle haken — aber Notfallzeichen und Buddy lohnen sich immer.
+            {tx("Du musst nicht alle haken — aber Notfallzeichen und Buddy lohnen sich immer.", "You do not have to tick everything — but knowing warning signs and having a buddy always helps.")}
           </p>
         </div>
         <button
           type="button"
           onClick={reset}
           className="inline-flex items-center gap-1.5 rounded-full glass px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground"
-          aria-label="Liste zurücksetzen"
+          aria-label={tx("Liste zurücksetzen", "Reset checklist")}
         >
           <RotateCcw className="h-3.5 w-3.5" />
           Reset
         </button>
       </div>
 
-      {SECTIONS.map((section) => (
+      {sections.map((section) => (
         <section key={section.title} className="space-y-2">
           <header>
             <h2 className="text-xs uppercase tracking-wider text-muted-foreground">
@@ -281,7 +284,7 @@ function ChecklistePage() {
                         {item.expert && (
                           <DetailGate min="expert">
                             <p className="text-[11px] text-muted-foreground/80 leading-relaxed border-l-2 border-secondary/60 pl-2">
-                              <span className="font-semibold text-secondary">Fachebene:</span>{" "}
+                              <span className="font-semibold text-secondary">{tx("Fachebene:", "Expert detail:")}</span>{" "}
                               {item.expert}
                             </p>
                           </DetailGate>
@@ -297,13 +300,13 @@ function ChecklistePage() {
       ))}
 
       <p className="text-xs text-muted-foreground">
-        Im Notfall: <strong>112</strong>. Brauchst du jetzt Hilfe? →{" "}
+        {tx("Im Notfall:", "In an emergency:")} <strong>112</strong>. {tx("Brauchst du jetzt Hilfe? →", "Need help now? →")}{" "}
         <Link to="/akut" className="underline text-secondary">
-          Akute Hilfe
+          {tx("Akute Hilfe", "Immediate help")}
         </Link>{" "}
         ·{" "}
         <Link to="/notfall" className="underline text-secondary">
-          Notfall-Seite
+          {tx("Notfall-Seite", "Emergency page")}
         </Link>
       </p>
     </div>
