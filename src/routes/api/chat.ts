@@ -186,13 +186,12 @@ export const Route = createFileRoute("/api/chat")({
           return new Response("no valid messages", { status: 400 });
         }
 
-        const attempts = await buildPublicMarleenAttempts();
         const recentUserText = userMessages
           .slice(-3)
           .map((m) => turnText(m))
           .join(" \n ")
           .slice(0, 4000);
-        const situation = classifyMarleenSituation(recentUserText);
+        const situation = classifyMarleenSituation(turnText(userMessages.at(-1)));
         const mixWarnings = dangerousMixWarnings(recentUserText);
         const mixWarningList = mixWarnings.map((w) => `- ${w}`).join("\n");
         const emergencyFallback = emergencyOfflineReply(situation);
@@ -204,6 +203,8 @@ export const Route = createFileRoute("/api/chat")({
               "\n\n" +
               OFFLINE_REPLY_DE
             : OFFLINE_REPLY_DE);
+        // Emergency guidance must not be rewritten by a generative provider.
+        const attempts = emergencyFallback ? [] : await buildPublicMarleenAttempts();
         const model = createFallbackModel(attempts, {
           tag: "chat",
           firstTokenTimeoutMs: 12_000,
