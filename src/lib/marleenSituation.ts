@@ -76,7 +76,12 @@ function emergencySignals(text: string): string[] {
     )
   )
     return [];
-  return EMERGENCY_PATTERNS.filter(([, pattern]) => pattern.test(text)).map(([label]) => label);
+  return EMERGENCY_PATTERNS.filter(([, pattern]) => {
+    const match = pattern.exec(text);
+    if (!match) return false;
+    const prefix = text.slice(Math.max(0, match.index - 24), match.index);
+    return !/(?:nicht|kein(?:e|en)?|ohne)\s*$/i.test(prefix);
+  }).map(([label]) => label);
 }
 
 function result(
