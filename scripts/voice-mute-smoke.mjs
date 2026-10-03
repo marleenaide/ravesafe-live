@@ -4,6 +4,7 @@ const track = { enabled: true };
 let processor;
 let sent = 0;
 let stopped = 0;
+let ended = 0;
 const node = { connect() {}, disconnect() {} };
 class FakeContext {
   sampleRate = 16000;
@@ -21,8 +22,9 @@ class FakeContext {
 globalThis.window = { AudioContext: FakeContext };
 const voice = new GeminiLiveVoice();
 voice.session = {
-  sendRealtimeInput() {
-    sent++;
+  sendRealtimeInput(input) {
+    if (input.audio) sent++;
+    else if (input.audioStreamEnd) ended++;
   },
 };
 voice.sources.add({
@@ -46,6 +48,9 @@ processor.onaudioprocess(event);
 assert.equal(sent, 1);
 voice.setMicMuted(true);
 assert.equal(track.enabled, false);
+assert.equal(ended, 1, "muting flushes the current audio turn");
+voice.setMicMuted(true);
+assert.equal(ended, 1, "reapplying mute does not flush twice");
 processor.onaudioprocess(event);
 assert.equal(sent, 1, "muted input must not reach the live session");
 assert.equal(stopped, 0, "muting must preserve response playback");
