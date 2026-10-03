@@ -1,8 +1,13 @@
 #!/usr/bin/env node
 
 const base = (process.env.RAVESAFE_SMOKE_URL || "https://ravesafe.app").replace(/\/$/, "");
+const expectedRelease = (process.env.RAVESAFE_EXPECTED_RELEASE || "").trim().toLowerCase();
 const routes = [
-  { path: "/", mustInclude: ["RaveSafe"] },
+  {
+    path: "/",
+    mustInclude: ["RaveSafe"],
+    headers: expectedRelease ? { "x-ravesafe-release": expectedRelease } : {},
+  },
   { path: "/wissen" },
   { path: "/substances" },
   { path: "/mix", mustInclude: ["Mix"] },
@@ -66,6 +71,7 @@ async function check(route) {
         latency_ms: latency,
         content_assertions: mustInclude.length,
         header_assertions: Object.keys(headers).length,
+        release: path === "/" ? res.headers.get("x-ravesafe-release") : undefined,
         ok,
       }),
     );
