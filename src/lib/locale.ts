@@ -32,6 +32,11 @@ export function setLocale(value: Locale): void {
   const next = normalizeLocale(value);
   try { localStorage.setItem(LOCALE_STORAGE_KEY, next); } catch { /* private browsing */ }
   updateLocale(next);
+  const url = new URL(window.location.href);
+  if (url.searchParams.has("lang") && window.history?.replaceState) {
+    url.searchParams.set("lang", next);
+    window.history.replaceState(window.history.state, "", url);
+  }
 }
 
 /** Read after hydration so the first client render matches the server. */
