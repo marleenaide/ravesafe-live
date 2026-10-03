@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Mic, PhoneOff, Loader2, AlertCircle, Send } from "lucide-react";
+import { Mic, MicOff, PhoneOff, Loader2, AlertCircle, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SpeechQueue, SentenceSplitter, speakable } from "@/lib/voiceSpeech";
 import type { GeminiLiveVoice, LiveStatus } from "@/lib/geminiLiveClient";
@@ -125,6 +125,8 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [lastHeard, setLastHeard] = useState<string | null>(null);
 
+  const [micMuted, setMicMuted] = useState(false);
+  const micMutedRef = useRef(false);
   const [recording, setRecording] = useState(false);
   const [lastReply, setLastReply] = useState<string | null>(null);
 
@@ -193,7 +195,7 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
 
   /** Eine Nutzeräußerung verarbeiten: streamen + satzweise sprechen. */
   const handleUtterance = useCallback(async (text: string) => {
-    if (!activeRef.current || busyRef.current) return;
+    if (!activeRef.current || micMutedRef.current || busyRef.current) return;
     busyRef.current = true;
     setLastHeard(text);
     setPhase("thinking");
@@ -244,7 +246,7 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
   }, []);
 
   const startListening = useCallback(() => {
-    if (!activeRef.current) return;
+    if (!activeRef.current || micMutedRef.current) return;
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SR) {
       setError("Spracherkennung wird von diesem Browser nicht unterstützt.");
@@ -259,7 +261,7 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
     recogRef.current = recog;
 
     recog.onresult = (event: any) => {
-      if (!activeRef.current) return;
+      if (!activeRef.current || micMutedRef.current) return;
       for (let i = event.resultIndex; i < event.results.length; i += 1) {
         const result = event.results[i];
         const transcript = (result[0]?.transcript ?? "").trim();
@@ -297,7 +299,7 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
     };
 
     recog.onend = () => {
-      if (activeRef.current && recogRef.current === recog) {
+      if (activeRef.current && !micMutedRef.current && recogRef.current === recog) {
         try {
           recog.start();
         } catch {
@@ -335,7 +337,7 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
   /** Aufnahme an /api/stt (Groq Whisper, Fallback Gemini) → Marleen antwortet. */
   const sendRecording = useCallback(
     async (blob: Blob) => {
-      if (!activeRef.current) return;
+      if (!activeRef.current || micMutedRef.current) return;
       if (blob.size < 1200) {
         setPhase("listening");
         return;
@@ -349,6 +351,7 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
         });
         if (!res.ok) throw new Error(res.status === 429 ? "limit" : "stt");
         const { text } = (await res.json()) as { text?: string };
+        if (!activeRef.current || micMutedRef.current) return;
         const clean = (text ?? "").trim();
         // Whisper halluziniert bei Stille gern Füllsätze — sehr kurze/leere ignorieren.
         if (!clean || clean.length < 2 || /^(untertitel|vielen dank\.?$)/i.test(clean)) {
@@ -371,7 +374,7 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
 
   const startRecorder = useCallback((): boolean => {
     const stream = streamRef.current;
-    if (!stream || recorderRef.current) return false;
+    if (!stream || micMutedRef.current || recorderRef.current) return false;
     const mime = pickRecorderMime();
     let rec: MediaRecorder;
     try {
@@ -436,7 +439,7 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
     let lastLoud = 0;
     let recStart = 0;
     const timer = window.setInterval(() => {
-      if (!activeRef.current) return;
+      if (!activeRef.current || micMutedRef.current) return;
       analyser.getFloatTimeDomainData(buf);
       let sum = 0;
       for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
@@ -536,6 +539,7 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
           },
         });
         try {
+          live.setMicMuted(micMutedRef.current);
           await live.connect(stream, attempt);
           liveRef.current = live;
           activeRef.current = true;
@@ -558,6 +562,8 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
 
   const start = useCallback(async () => {
     setError(null);
+    micMutedRef.current = false;
+    setMicMuted(false);
     setConnecting(true);
     void import("@/lib/analytics").then((m) => m.trackEvent("voice_start"));
     try {
@@ -583,6 +589,40 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
     }
   }, [connectLive, releaseStream, startFallback]);
 
+  const toggleMicMuted = useCallback(() => {
+    const muted = !micMutedRef.current;
+    micMutedRef.current = muted;
+    setMicMuted(muted);
+    streamRef.current?.getAudioTracks().forEach((track) => {
+      track.enabled = !muted;
+    });
+    liveRef.current?.setMicMuted(muted);
+    if (muted) {
+      // Discard a partial recording; muting must never send it to STT.
+      const recorder = recorderRef.current;
+      if (recorder) {
+        recorder.ondataavailable = null;
+        recorder.onstop = null;
+        recorderRef.current = null;
+        chunksRef.current = [];
+        try {
+          recorder.stop();
+        } catch {
+          /* already stopped */
+        }
+        setRecording(false);
+      }
+      try {
+        recogRef.current?.abort();
+      } catch {
+        /* already stopped */
+      }
+      recogRef.current = null;
+    } else if (engine === "browser") {
+      startListening();
+    }
+  }, [engine, startListening]);
+
   const stop = useCallback(async () => {
     try {
       recorderRef.current?.stop();
@@ -596,6 +636,8 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
     stopBrowser();
     releaseStream();
     setEngine(null);
+    micMutedRef.current = false;
+    setMicMuted(false);
     setNotice(null);
   }, [releaseStream, stopBrowser, stopLive, stopVad]);
 
@@ -627,6 +669,8 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
             ? "Ich höre zu…"
             : "Hört zu"
           : "Hört zu";
+  const visibleStatus =
+    micMuted && phase !== "speaking" && phase !== "thinking" ? "Mikrofon stumm" : statusLabel;
 
   const isActive = engine !== null;
 
@@ -651,6 +695,8 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
               >
                 {statusLabel === "Marleen denkt nach…" ? (
                   <Loader2 className="h-8 w-8 animate-spin" />
+                ) : micMuted ? (
+                  <MicOff className="h-8 w-8" />
                 ) : (
                   <Mic className="h-8 w-8" />
                 )}
@@ -664,7 +710,7 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
                     : "bg-muted text-foreground"
                 }`}
               >
-                {statusLabel}
+                {visibleStatus}
               </span>
             )}
           </div>
@@ -674,7 +720,9 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
             <p className="text-sm text-muted-foreground mt-1">
               {!isActive
                 ? "Echtzeit-Gespräch. Mikrofon nötig."
-                : "Sprich einfach los — du kannst Marleen jederzeit unterbrechen."}
+                : micMuted
+                  ? "Dein Mikrofon ist stumm. Du kannst Marleen weiter hören."
+                  : "Sprich einfach los — du kannst Marleen jederzeit unterbrechen."}
             </p>
             {notice && engine !== "live" && (
               <p className="text-xs text-muted-foreground mt-1" role="status">
@@ -706,6 +754,19 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
             </div>
           )}
 
+          {isActive && (
+            <Button
+              type="button"
+              variant={micMuted ? "secondary" : "outline"}
+              onClick={toggleMicMuted}
+              aria-pressed={micMuted}
+              aria-label={micMuted ? "Mikrofon einschalten" : "Mikrofon stummschalten"}
+              className="min-h-12 w-full rounded-xl"
+            >
+              {micMuted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+              {micMuted ? "Mikrofon einschalten" : "Stummschalten"}
+            </Button>
+          )}
           <div className="flex gap-3 w-full">
             {!isActive ? (
               <>
@@ -737,7 +798,7 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
                   <Button
                     type="button"
                     onClick={() => void toggleRecording()}
-                    disabled={phase === "thinking"}
+                    disabled={micMuted || phase === "thinking"}
                     className="min-h-12 flex-1 rounded-xl"
                     aria-pressed={recording}
                   >

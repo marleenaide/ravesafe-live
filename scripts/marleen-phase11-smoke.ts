@@ -1,3 +1,4 @@
+import { createFallbackModel } from "../src/lib/publicMarleen.server";
 import {
   buildSituationPromptBlock,
   classifyMarleenSituation,
@@ -7,6 +8,10 @@ import {
 
 const cases: Array<[string, MarleenSituationId]> = [
   ["Meine Freundin reagiert nicht mehr und atmet flach.", "emergency"],
+  ["Atmet nicht", "emergency"],
+  ["Keine normale Atmung", "emergency"],
+  ["Schnappatmung", "emergency"],
+  ["Eine Person ist bewusstlos und atmet nicht normal.", "emergency"],
   ["Wie ist MDMA zusammen mit Alkohol?", "mix"],
   ["Wo kann ich Drug-Checking machen?", "drug_checking"],
   ["Was bedeutet eine lila Marquis-Reaktion?", "reagent"],
@@ -31,10 +36,36 @@ if (hypothetical.id === "emergency") {
   failures.push("Hypothetische Wissensfrage wurde fälschlich als aktueller Notfall klassifiziert.");
 }
 
+for (const input of ["Ich bin nicht bewusstlos.", "Ich habe keine Brustschmerzen."]) {
+  if (classifyMarleenSituation(input).id === "emergency") {
+    failures.push(`Negiertes Warnzeichen wurde als Notfall klassifiziert: ${input}`);
+  }
+}
+
 const emergency = classifyMarleenSituation("Jemand ist bewusstlos und atmet kaum.");
 const fallback = emergencyOfflineReply(emergency) ?? "";
 if (!fallback.startsWith("**Ruf jetzt 112 an.**")) {
   failures.push("Akut-Fallback beginnt nicht mit 112.");
+}
+
+if (
+  !fallback.includes("Herzdruckmassage") ||
+  !fallback.includes("Nur wenn die bewusstlose Person normal atmet")
+) {
+  failures.push("Akut-Antwort trennt Wiederbelebung nicht ausdrücklich von stabiler Seitenlage.");
+}
+
+const fixedModel = createFallbackModel([], { offlineText: fallback, tag: "emergency-smoke" });
+const fixedResult = await fixedModel.doStream({ prompt: [] });
+const reader = fixedResult.stream.getReader();
+let fixedText = "";
+for (;;) {
+  const { done, value } = await reader.read();
+  if (done) break;
+  if (value.type === "text-delta") fixedText += value.delta;
+}
+if (fixedText !== fallback) {
+  failures.push("Notfallstream verändert die festgelegten Erste-Hilfe-Hinweise.");
 }
 
 const policy = buildSituationPromptBlock(

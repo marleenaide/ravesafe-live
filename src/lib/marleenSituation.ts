@@ -33,7 +33,7 @@ const EMERGENCY_PATTERNS: Array<[string, RegExp]> = [
   ],
   [
     "kritische Atmung",
-    /\b(atmet nicht|keine atmung|atmet kaum|atmet flach|sehr langsam(?:e)? atmung|atemnot|blaue lippen|bläuliche lippen)\b/i,
+    /\b(atmet nicht(?: normal)?|atmet (?:nicht mehr|nur noch schnappend)|keine (?:normale )?atmung|schnappatmung|atmet kaum|atmet flach|sehr langsam(?:e)? atmung|atemnot|blaue lippen|bläuliche lippen)\b/i,
   ],
   ["Krampfanfall", /\b(krampfanfall|krampft|krämpfe|seizure)\b/i],
   ["Brustschmerz", /\b(brustschmerz|brustschmerzen|druck auf der brust|chest pain)\b/i],
@@ -69,8 +69,19 @@ const SUBSTANCE =
   /\b(wirkung|wirkt|dauer|onset|halbwertszeit|rezeptor|pharmakolog|nebenwirkung|risiko|toxizität|dosis|dosierung|substanz|droge|stoff|mdma|ecstasy|xtc|molly|ketamin|keta|lsd|acid|amphetamin|speed|pep|kokain|koks|ghb|gbl|2-?mmc|3-?mmc|4-?mmc|mephedron|heroin|fentanyl|pilze|psilocybin)\b/i;
 
 function emergencySignals(text: string): string[] {
-  if (!CURRENT_CONTEXT.test(text)) return [];
-  return EMERGENCY_PATTERNS.filter(([, pattern]) => pattern.test(text)).map(([label]) => label);
+  if (
+    !CURRENT_CONTEXT.test(text) &&
+    !/^(?:bewusstlos|nicht ansprechbar|nicht aufweckbar|atmet nicht|keine (?:normale )?atmung|schnappatmung)(?:\s|[.!?,;:]|$)/i.test(
+      text.trim(),
+    )
+  )
+    return [];
+  return EMERGENCY_PATTERNS.filter(([, pattern]) => {
+    const match = pattern.exec(text);
+    if (!match) return false;
+    const prefix = text.slice(Math.max(0, match.index - 24), match.index);
+    return !/(?:nicht|kein(?:e|en)?|ohne)\s*$/i.test(prefix);
+  }).map(([label]) => label);
 }
 
 function result(
@@ -263,8 +274,8 @@ export function emergencyOfflineReply(situation: MarleenSituation): string | nul
   return [
     "**Ruf jetzt 112 an.**",
     "",
-    "Wenn die Person bewusstlos ist, aber normal atmet: stabile Seitenlage und Atmung laufend beobachten.",
-    "Wenn sie nicht normal atmet: Wiederbelebung beginnen und den Anweisungen der Leitstelle folgen.",
+    "Wenn die Person bewusstlos ist und nicht normal atmet (auch bei Schnappatmung): sofort Wiederbelebung mit Herzdruckmassage beginnen und den Anweisungen der Leitstelle folgen. Einen AED holen lassen und seinen Ansagen folgen.",
+    "Nur wenn die bewusstlose Person normal atmet: stabile Seitenlage und Atmung laufend beobachten.",
     "Nichts zu essen oder zu trinken geben und die Person nicht allein lassen.",
     "",
     "[Notfall-Schritte öffnen](/notfall)",
