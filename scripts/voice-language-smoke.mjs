@@ -21,4 +21,9 @@ assert.match(voiceMode, /language === "en" \? "en-US" : "de-DE"/);
 assert.match(voiceMode, /new GeminiLiveVoice\([\s\S]*language,[\s\S]*\);/);
 assert.match(voiceMode, /new SpeechQueue\([\s\S]*language,[\s\S]*\);/);
 
+const chatApi = readFileSync(new URL("../src/routes/api/chat.ts", import.meta.url), "utf8");
+assert.match(chatApi, /const VOICE_BLOCK_EN/);
+assert.match(chatApi, /Respond in English unless the user explicitly asks to switch languages/);
+assert.match(chatApi, /responseLanguage === "en"[\s\S]*VOICE_BLOCK_EN/);
+
 console.log("Marleen live voice language propagation checks passed.");
