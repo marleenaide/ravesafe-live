@@ -184,7 +184,7 @@ export const Route = createFileRoute("/api/chat")({
           return new Response("no valid messages", { status: 400 });
         }
 
-        const responseLanguage = resolveResponseLanguage(language, userMessages.map(turnText).join("\n"));
+        const responseLanguage = resolveResponseLanguage(language, language === "de" || language === "en" ? turnText(userMessages.at(-1)) : userMessages.map(turnText).join("\n"));
         if (!settings.enabled) {
           return new Response(responseLanguage === "en" ? "Marleen is temporarily unavailable. For immediate danger, call 112." : settings.disabled_message, { status: 503 });
         }
