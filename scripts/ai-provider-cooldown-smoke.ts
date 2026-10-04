@@ -58,7 +58,9 @@ try {
 
   if (!secondFailed) failures.push("Cooldown request did not fail fast.");
   if (secondAttempts !== 0) {
-    failures.push(`Cooldown request reported ${secondAttempts ?? "unknown"} provider attempts instead of 0.`);
+    failures.push(
+      `Cooldown request reported ${secondAttempts ?? "unknown"} provider attempts instead of 0.`,
+    );
   }
   if (fetchCalls !== 1) {
     failures.push(`Provider was called again during cooldown (fetches=${fetchCalls}).`);
