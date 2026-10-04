@@ -292,9 +292,9 @@ function SubstanceDetailPage() {
           <Clock className="h-3.5 w-3.5" /> Stand der Angaben: {formatDate(data.updated)}
         </p>
         <p className="text-xs text-muted-foreground">
-          <Link to="/wissen" className="text-secondary hover:underline">
+          <a href="/wissen" className="text-secondary hover:underline">
             Wie RaveSafe Quellen, Evidenz und Aktualität bewertet
-          </Link>
+          </a>
         </p>
         {s.evidence.length > 0 ? (
           <ul className="space-y-1 text-sm">
