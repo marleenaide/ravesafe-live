@@ -19,6 +19,14 @@ test("explicit English choice survives navigation and reload on desktop and mobi
   expect(await page.evaluate(() => localStorage.getItem("rs_language_v1"))).toBe("en");
   await page.reload();
   await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
+
+  await page.goto("/chat");
+  await page.getByRole("button", { name: "Start live voice conversation with Marleen" }).click();
+  await expect(page.getByRole("heading", { name: "Live voice with Marleen" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start conversation" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Close" })).toBeVisible();
+  await page.getByRole("button", { name: "Close" }).click();
+
   await page.goto("/notfall");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(/Emergency/i);

@@ -3,6 +3,7 @@ import { Mic, MicOff, PhoneOff, Loader2, AlertCircle, Send } from "lucide-react"
 import { Button } from "@/components/ui/button";
 import { SpeechQueue, SentenceSplitter, speakable } from "@/lib/voiceSpeech";
 import type { GeminiLiveVoice, LiveStatus } from "@/lib/geminiLiveClient";
+import { localize, useLocale, type Locale } from "@/lib/locale";
 
 interface VoiceModeProps {
   open: boolean;
@@ -27,14 +28,22 @@ async function streamChatReply(
   history: ChatMsg[],
   signal: AbortSignal,
   onSentence: (sentence: string) => void,
+  language: Locale,
 ): Promise<string> {
   const res = await fetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ messages: history.slice(-12), voice: true }),
+    body: JSON.stringify({ messages: history.slice(-12), voice: true, language }),
     signal,
   });
-  if (!res.ok || !res.body) throw new Error("Marleen ist gerade nicht erreichbar.");
+  if (!res.ok || !res.body)
+    throw new Error(
+      localize(
+        "Marleen ist gerade nicht erreichbar.",
+        "Marleen is currently unavailable.",
+        language,
+      ),
+    );
 
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
@@ -96,7 +105,8 @@ async function streamChatReply(
   if (pending) onSentence(pending);
 
   const cleanFull = speakable(full);
-  if (!cleanFull) throw new Error("Keine Antwort erhalten.");
+  if (!cleanFull)
+    throw new Error(localize("Keine Antwort erhalten.", "No response received.", language));
   return cleanFull;
 }
 
@@ -119,6 +129,8 @@ function pickRecorderMime(): string {
 }
 
 function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
+  const language = useLocale();
+  const tr = useCallback((de: string, en: string) => localize(de, en, language), [language]);
   const [error, setError] = useState<string | null>(null);
   const [connecting, setConnecting] = useState(false);
   const [engine, setEngine] = useState<VoiceEngine | null>(null);
@@ -194,67 +206,76 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
   }, [stopSpeaking]);
 
   /** Eine Nutzeräußerung verarbeiten: streamen + satzweise sprechen. */
-  const handleUtterance = useCallback(async (text: string) => {
-    if (!activeRef.current || micMutedRef.current || busyRef.current) return;
-    busyRef.current = true;
-    setLastHeard(text);
-    setPhase("thinking");
-    historyRef.current.push({ role: "user", parts: [{ type: "text", text }] });
-    spokenWordsRef.current = new Set();
-    partialReplyRef.current = "";
+  const handleUtterance = useCallback(
+    async (text: string) => {
+      if (!activeRef.current || micMutedRef.current || busyRef.current) return;
+      busyRef.current = true;
+      setLastHeard(text);
+      setPhase("thinking");
+      historyRef.current.push({ role: "user", parts: [{ type: "text", text }] });
+      spokenWordsRef.current = new Set();
+      partialReplyRef.current = "";
 
-    const queue = new SpeechQueue((speaking) => {
-      if (!activeRef.current) return;
-      if (!speaking) speechEndedAtRef.current = Date.now();
-      setPhase(speaking ? "speaking" : "listening");
-    });
-    queueRef.current = queue;
+      const queue = new SpeechQueue((speaking) => {
+        if (!activeRef.current) return;
+        if (!speaking) speechEndedAtRef.current = Date.now();
+        setPhase(speaking ? "speaking" : "listening");
+      }, language);
+      queueRef.current = queue;
 
-    try {
-      abortRef.current = new AbortController();
-      const reply = await streamChatReply(
-        historyRef.current,
-        abortRef.current.signal,
-        (sentence) => {
-          partialReplyRef.current += (partialReplyRef.current ? " " : "") + sentence;
-          for (const w of normalizeWords(sentence)) spokenWordsRef.current.add(w);
-          queue.push(sentence);
-        },
-      );
-      historyRef.current.push({ role: "assistant", parts: [{ type: "text", text: reply }] });
-      setLastReply(reply);
-      await queue.waitUntilDone();
-    } catch (e: any) {
-      if (e?.name === "AbortError") {
-        // Nutzer hat unterbrochen: bereits Gesagtes im Verlauf behalten.
-        const partial = partialReplyRef.current.trim();
-        if (partial) {
-          historyRef.current.push({
-            role: "assistant",
-            parts: [{ type: "text", text: partial }],
-          });
+      try {
+        abortRef.current = new AbortController();
+        const reply = await streamChatReply(
+          historyRef.current,
+          abortRef.current.signal,
+          (sentence) => {
+            partialReplyRef.current += (partialReplyRef.current ? " " : "") + sentence;
+            for (const w of normalizeWords(sentence)) spokenWordsRef.current.add(w);
+            queue.push(sentence);
+          },
+          language,
+        );
+        historyRef.current.push({ role: "assistant", parts: [{ type: "text", text: reply }] });
+        setLastReply(reply);
+        await queue.waitUntilDone();
+      } catch (e: any) {
+        if (e?.name === "AbortError") {
+          // Nutzer hat unterbrochen: bereits Gesagtes im Verlauf behalten.
+          const partial = partialReplyRef.current.trim();
+          if (partial) {
+            historyRef.current.push({
+              role: "assistant",
+              parts: [{ type: "text", text: partial }],
+            });
+          }
+        } else if (activeRef.current) {
+          setError(e?.message || "Antwort fehlgeschlagen");
         }
-      } else if (activeRef.current) {
-        setError(e?.message || "Antwort fehlgeschlagen");
+      } finally {
+        busyRef.current = false;
+        if (queueRef.current === queue) queueRef.current = null;
+        speechEndedAtRef.current = Date.now();
+        if (activeRef.current) setPhase("listening");
       }
-    } finally {
-      busyRef.current = false;
-      if (queueRef.current === queue) queueRef.current = null;
-      speechEndedAtRef.current = Date.now();
-      if (activeRef.current) setPhase("listening");
-    }
-  }, []);
+    },
+    [language],
+  );
 
   const startListening = useCallback(() => {
     if (!activeRef.current || micMutedRef.current) return;
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SR) {
-      setError("Spracherkennung wird von diesem Browser nicht unterstützt.");
+      setError(
+        tr(
+          "Spracherkennung wird von diesem Browser nicht unterstützt.",
+          "Speech recognition is not supported by this browser.",
+        ),
+      );
       stopBrowser();
       return;
     }
     const recog = new SR();
-    recog.lang = "de-DE";
+    recog.lang = language === "en" ? "en-US" : "de-DE";
     // Dauerlauf + Zwischenergebnisse: erlaubt Barge-in und spart Neustart-Zeit.
     recog.interimResults = true;
     recog.continuous = true;
@@ -292,7 +313,12 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
     recog.onerror = (event: any) => {
       if (!activeRef.current) return;
       if (event?.error === "not-allowed" || event?.error === "service-not-allowed") {
-        setError("Mikrofon-Zugriff verweigert. Bitte im Browser erlauben.");
+        setError(
+          tr(
+            "Mikrofon-Zugriff verweigert. Bitte im Browser erlauben.",
+            "Microphone access was denied. Please allow it in your browser.",
+          ),
+        );
         stopBrowser();
       }
       // "no-speech"/"aborted" → onend startet neu
@@ -314,7 +340,7 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
     } catch {
       /* ignore */
     }
-  }, [handleUtterance, looksLikeEcho, stopBrowser, stopSpeaking]);
+  }, [handleUtterance, language, looksLikeEcho, stopBrowser, stopSpeaking, tr]);
 
   const startBrowser = useCallback(() => {
     activeRef.current = true;
@@ -344,9 +370,12 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
       }
       setPhase("thinking");
       try {
-        const res = await fetch("/api/stt", {
+        const res = await fetch(`/api/stt?language=${language}`, {
           method: "POST",
-          headers: { "Content-Type": (blob.type || "audio/webm").split(";")[0] },
+          headers: {
+            "Content-Type": (blob.type || "audio/webm").split(";")[0],
+            "X-RaveSafe-Language": language,
+          },
           body: blob,
         });
         if (!res.ok) throw new Error(res.status === 429 ? "limit" : "stt");
@@ -354,7 +383,11 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
         if (!activeRef.current || micMutedRef.current) return;
         const clean = (text ?? "").trim();
         // Whisper halluziniert bei Stille gern Füllsätze — sehr kurze/leere ignorieren.
-        if (!clean || clean.length < 2 || /^(untertitel|vielen dank\.?$)/i.test(clean)) {
+        if (
+          !clean ||
+          clean.length < 2 ||
+          /^(untertitel|vielen dank|subtitles|thank you)\.?$/i.test(clean)
+        ) {
           setPhase("listening");
           return;
         }
@@ -364,12 +397,18 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
         setPhase("listening");
         setError(
           (e as Error)?.message === "limit"
-            ? "Zu viele Anfragen — bitte kurz warten."
-            : "Spracherkennung gerade nicht erreichbar. Bitte nochmal versuchen.",
+            ? tr(
+                "Zu viele Anfragen — bitte kurz warten.",
+                "Too many requests — please wait a moment.",
+              )
+            : tr(
+                "Spracherkennung gerade nicht erreichbar. Bitte nochmal versuchen.",
+                "Speech recognition is currently unavailable. Please try again.",
+              ),
         );
       }
     },
-    [handleUtterance],
+    [handleUtterance, language, tr],
   );
 
   const startRecorder = useCallback((): boolean => {
@@ -510,34 +549,40 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
       const { GeminiLiveVoice } = await import("@/lib/geminiLiveClient");
       for (let attempt = 0; attempt < 3; attempt++) {
         const startedAt = Date.now();
-        const live: GeminiLiveVoice = new GeminiLiveVoice({
-          onStatus: (st: LiveStatus) => {
-            if (st === "speaking") setPhase("speaking");
-            else if (st === "listening") setPhase("listening");
-            else if (st === "closed" && liveRef.current === live) {
-              // Verbindung mitten im Gespräch weg (Limit, Netz, Timeout).
-              liveRef.current = null;
-              live.close(false);
-              setError(null);
-              const longSession = Date.now() - startedAt > 90_000;
-              void (async () => {
-                if (longSession && activeRef.current && streamRef.current) {
-                  setPhase("thinking");
-                  if (await connectLiveRef.current(streamRef.current)) return;
-                }
-                if (!activeRef.current) return;
-                startFallback(
-                  "Echtzeit-Verbindung unterbrochen — Marleen hört jetzt im Ersatzmodus zu.",
-                );
-              })();
-            }
+        const live: GeminiLiveVoice = new GeminiLiveVoice(
+          {
+            onStatus: (st: LiveStatus) => {
+              if (st === "speaking") setPhase("speaking");
+              else if (st === "listening") setPhase("listening");
+              else if (st === "closed" && liveRef.current === live) {
+                // Verbindung mitten im Gespräch weg (Limit, Netz, Timeout).
+                liveRef.current = null;
+                live.close(false);
+                setError(null);
+                const longSession = Date.now() - startedAt > 90_000;
+                void (async () => {
+                  if (longSession && activeRef.current && streamRef.current) {
+                    setPhase("thinking");
+                    if (await connectLiveRef.current(streamRef.current)) return;
+                  }
+                  if (!activeRef.current) return;
+                  startFallback(
+                    tr(
+                      "Echtzeit-Verbindung unterbrochen — Marleen hört jetzt im Ersatzmodus zu.",
+                      "The real-time connection was interrupted — Marleen is listening in fallback mode now.",
+                    ),
+                  );
+                })();
+              }
+            },
+            onUserText: (t) => setLastHeard(t),
+            onModelText: (t) => setLastReply(t),
+            onError: () => {
+              /* wird über den automatischen Ersatzmodus abgefangen */
+            },
           },
-          onUserText: (t) => setLastHeard(t),
-          onModelText: (t) => setLastReply(t),
-          onError: () => {
-            /* wird über den automatischen Ersatzmodus abgefangen */
-          },
-        });
+          language,
+        );
         try {
           live.setMicMuted(micMutedRef.current);
           await live.connect(stream, attempt);
@@ -555,7 +600,7 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
       }
       return false;
     },
-    [startFallback],
+    [language, startFallback, tr],
   );
   const connectLiveRef = useRef(connectLive);
   connectLiveRef.current = connectLive;
@@ -568,7 +613,12 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
     void import("@/lib/analytics").then((m) => m.trackEvent("voice_start"));
     try {
       if (!navigator.mediaDevices?.getUserMedia) {
-        throw new Error("Sprachgespräche werden von diesem Browser nicht unterstützt.");
+        throw new Error(
+          tr(
+            "Sprachgespräche werden von diesem Browser nicht unterstützt.",
+            "Voice conversations are not supported by this browser.",
+          ),
+        );
       }
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
@@ -580,14 +630,25 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
 
       // 2) Ersatzmodus (automatisch, freihändig): Whisper → Marleen → Stimme;
       // 3) ohne MediaRecorder: Browser-Spracherkennung.
-      startFallback("Echtzeit gerade nicht verfügbar — Marleen hört im Ersatzmodus zu.");
+      startFallback(
+        tr(
+          "Echtzeit gerade nicht verfügbar — Marleen hört im Ersatzmodus zu.",
+          "Real-time voice is currently unavailable — Marleen is listening in fallback mode.",
+        ),
+      );
     } catch (e: any) {
       releaseStream();
-      setError(e?.message || "Mikrofon-Zugriff oder Verbindung fehlgeschlagen");
+      setError(
+        e?.message ||
+          tr(
+            "Mikrofon-Zugriff oder Verbindung fehlgeschlagen",
+            "Microphone access or connection failed",
+          ),
+      );
     } finally {
       setConnecting(false);
     }
-  }, [connectLive, releaseStream, startFallback]);
+  }, [connectLive, releaseStream, startFallback, tr]);
 
   const toggleMicMuted = useCallback(() => {
     const muted = !micMutedRef.current;
@@ -661,16 +722,20 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
 
   const statusLabel =
     phase === "thinking"
-      ? "Marleen denkt nach…"
+      ? tr("Marleen denkt nach…", "Marleen is thinking…")
       : phase === "speaking"
-        ? "Marleen spricht"
+        ? tr("Marleen spricht", "Marleen is speaking")
         : engine === "ptt"
           ? recording
-            ? "Ich höre zu…"
-            : "Hört zu"
-          : "Hört zu";
+            ? tr("Ich höre zu…", "Listening…")
+            : tr("Hört zu", "Listening")
+          : tr("Hört zu", "Listening");
+  const speakingLabel = tr("Marleen spricht", "Marleen is speaking");
+  const thinkingLabel = tr("Marleen denkt nach…", "Marleen is thinking…");
   const visibleStatus =
-    micMuted && phase !== "speaking" && phase !== "thinking" ? "Mikrofon stumm" : statusLabel;
+    micMuted && phase !== "speaking" && phase !== "thinking"
+      ? tr("Mikrofon stumm", "Microphone muted")
+      : statusLabel;
 
   const isActive = engine !== null;
 
@@ -682,7 +747,7 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
             <div
               className={`h-32 w-32 rounded-full flex items-center justify-center transition-all ${
                 isActive
-                  ? statusLabel === "Marleen spricht"
+                  ? statusLabel === speakingLabel
                     ? "bg-primary/20 scale-110"
                     : "bg-primary/10"
                   : "bg-muted"
@@ -693,7 +758,7 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
                   isActive ? "bg-primary text-primary-foreground" : "bg-muted-foreground/20"
                 }`}
               >
-                {statusLabel === "Marleen denkt nach…" ? (
+                {statusLabel === thinkingLabel ? (
                   <Loader2 className="h-8 w-8 animate-spin" />
                 ) : micMuted ? (
                   <MicOff className="h-8 w-8" />
@@ -705,7 +770,7 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
             {isActive && (
               <span
                 className={`absolute -bottom-1 left-1/2 -translate-x-1/2 text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${
-                  statusLabel === "Marleen spricht"
+                  statusLabel === speakingLabel
                     ? "bg-primary text-primary-foreground"
                     : "bg-muted text-foreground"
                 }`}
@@ -716,13 +781,24 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
           </div>
 
           <div>
-            <h2 className="text-lg font-semibold">Sprachmodus mit Marleen</h2>
+            <h2 className="text-lg font-semibold">
+              {tr("Sprachmodus mit Marleen", "Live voice with Marleen")}
+            </h2>
             <p className="text-sm text-muted-foreground mt-1">
               {!isActive
-                ? "Echtzeit-Gespräch. Mikrofon nötig."
+                ? tr(
+                    "Echtzeit-Gespräch. Mikrofon nötig.",
+                    "Real-time conversation. Microphone required.",
+                  )
                 : micMuted
-                  ? "Dein Mikrofon ist stumm. Du kannst Marleen weiter hören."
-                  : "Sprich einfach los — du kannst Marleen jederzeit unterbrechen."}
+                  ? tr(
+                      "Dein Mikrofon ist stumm. Du kannst Marleen weiter hören.",
+                      "Your microphone is muted. You can still hear Marleen.",
+                    )
+                  : tr(
+                      "Sprich einfach los — du kannst Marleen jederzeit unterbrechen.",
+                      "Just start talking — you can interrupt Marleen at any time.",
+                    )}
             </p>
             {notice && engine !== "live" && (
               <p className="text-xs text-muted-foreground mt-1" role="status">
@@ -731,14 +807,17 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
             )}
             {engine === "browser" && (
               <p className="text-xs text-muted-foreground mt-1">
-                Kostenloser Modus: Browser-Erkennung + Marleen-Stimme.
+                {tr(
+                  "Kostenloser Modus: Browser-Erkennung + Marleen-Stimme.",
+                  "Free mode: browser speech recognition + Marleen voice.",
+                )}
               </p>
             )}
           </div>
 
           {lastHeard && isActive && (
             <p className="text-xs text-muted-foreground bg-muted/60 rounded-lg px-3 py-2 w-full">
-              Zuletzt gehört: „{lastHeard}“
+              {tr("Zuletzt gehört", "Last heard")}: “{lastHeard}”
             </p>
           )}
           {lastReply && isActive && (
@@ -760,11 +839,17 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
               variant={micMuted ? "secondary" : "outline"}
               onClick={toggleMicMuted}
               aria-pressed={micMuted}
-              aria-label={micMuted ? "Mikrofon einschalten" : "Mikrofon stummschalten"}
+              aria-label={
+                micMuted
+                  ? tr("Mikrofon einschalten", "Unmute microphone")
+                  : tr("Mikrofon stummschalten", "Mute microphone")
+              }
               className="min-h-12 w-full rounded-xl"
             >
               {micMuted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-              {micMuted ? "Mikrofon einschalten" : "Stummschalten"}
+              {micMuted
+                ? tr("Mikrofon einschalten", "Unmute microphone")
+                : tr("Stummschalten", "Mute")}
             </Button>
           )}
           <div className="flex gap-3 w-full">
@@ -776,7 +861,7 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
                   onClick={onClose}
                   className="min-h-12 flex-1 rounded-xl"
                 >
-                  Schließen
+                  {tr("Schließen", "Close")}
                 </Button>
                 <Button
                   type="button"
@@ -789,7 +874,9 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
                   ) : (
                     <Mic className="h-4 w-4" />
                   )}
-                  {connecting ? "Verbinde…" : "Gespräch starten"}
+                  {connecting
+                    ? tr("Verbinde…", "Connecting…")
+                    : tr("Gespräch starten", "Start conversation")}
                 </Button>
               </>
             ) : (
@@ -803,7 +890,7 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
                     aria-pressed={recording}
                   >
                     {recording ? <Send className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-                    {recording ? "Jetzt senden" : "Sprechen"}
+                    {recording ? tr("Jetzt senden", "Send now") : tr("Sprechen", "Speak")}
                   </Button>
                 )}
                 <Button
@@ -816,7 +903,7 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
                   className="min-h-12 flex-1 rounded-xl"
                 >
                   <PhoneOff className="h-4 w-4" />
-                  Beenden
+                  {tr("Beenden", "End")}
                 </Button>
               </>
             )}
@@ -824,10 +911,19 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
 
           <p className="text-xs text-muted-foreground">
             {engine === "live"
-              ? "Audio wird in Echtzeit über Google Gemini verarbeitet. Keine Speicherung des Gesprächs in der App."
+              ? tr(
+                  "Audio wird in Echtzeit über Google Gemini verarbeitet. Keine Speicherung des Gesprächs in der App.",
+                  "Audio is processed in real time by Google Gemini. The app does not store the conversation.",
+                )
               : engine === "ptt"
-                ? "Aufnahmen werden nur zur Erkennung übertragen (Groq/Google) und nicht gespeichert."
-                : "Sprache wird im Browser erkannt, Antworten laufen über Marleens Online-Stimme. Keine Speicherung."}
+                ? tr(
+                    "Aufnahmen werden nur zur Erkennung übertragen (Groq/Google) und nicht gespeichert.",
+                    "Recordings are sent only for speech recognition (Groq/Google) and are not stored.",
+                  )
+                : tr(
+                    "Sprache wird im Browser erkannt, Antworten laufen über Marleens Online-Stimme. Keine Speicherung.",
+                    "Speech is recognized in your browser and replies use Marleen’s online voice. Nothing is stored.",
+                  )}
           </p>
         </div>
       </div>
