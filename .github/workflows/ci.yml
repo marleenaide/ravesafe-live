@@ -36,6 +36,9 @@ jobs:
       - name: Lint
         run: bun run lint
 
+      - name: Evidence quality audit
+        run: bun run audit:evidence
+
       - name: Typecheck
         run: bun run typecheck
 
