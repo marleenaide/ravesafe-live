@@ -1,9 +1,6 @@
 #!/usr/bin/env bun
 
-import {
-  chatCompletionWithFallback,
-  type ProviderAttempt,
-} from "../src/lib/aiProviders.server";
+import { chatCompletionWithFallback, type ProviderAttempt } from "../src/lib/aiProviders.server";
 
 const originalFetch = globalThis.fetch;
 const failures: string[] = [];
