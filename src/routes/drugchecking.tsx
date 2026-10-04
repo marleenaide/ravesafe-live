@@ -185,9 +185,7 @@ function DrugCheckingPage() {
                   : "bg-muted/40 hover:bg-muted/60"
               }`}
             >
-              {item === "all"
-                ? tx("Alle", "All")
-                : tx(COUNTRY_LABEL[item], COUNTRY_LABEL_EN[item])}
+              {item === "all" ? tx("Alle", "All") : tx(COUNTRY_LABEL[item], COUNTRY_LABEL_EN[item])}
             </button>
           ))}
         </div>
