@@ -81,15 +81,26 @@ export function lastUseDays(substanceId: string, entries?: LogEntry[]): number |
 export function getToleranceStatus(substanceId: string, entries?: LogEntry[]): ToleranceStatus {
   const days = lastUseDays(substanceId, entries);
   const original = COOLDOWNS[substanceId];
-  const cd = original && getLocale() === "en" ? { ...original, reason: COOLDOWN_EN[substanceId] ?? original.reason } : original;
+  const cd =
+    original && getLocale() === "en"
+      ? { ...original, reason: COOLDOWN_EN[substanceId] ?? original.reason }
+      : original;
   if (days === null) {
-    return { status: "go", daysSinceLast: null, cooldown: cd, message: localize("Kein Eintrag im Log.", "No log entry.") };
+    return {
+      status: "go",
+      daysSinceLast: null,
+      cooldown: cd,
+      message: localize("Kein Eintrag im Log.", "No log entry."),
+    };
   }
   if (!cd) {
     return {
       status: "go",
       daysSinceLast: days,
-      message: localize(`Letztes Mal vor ${days} Tagen. Keine spezifische Cooldown-Regel hinterlegt.`, `Last used ${days} days ago. No specific cooldown guideline is available.`),
+      message: localize(
+        `Letztes Mal vor ${days} Tagen. Keine spezifische Cooldown-Regel hinterlegt.`,
+        `Last used ${days} days ago. No specific cooldown guideline is available.`,
+      ),
     };
   }
   if (days < cd.minDays)
@@ -97,20 +108,29 @@ export function getToleranceStatus(substanceId: string, entries?: LogEntry[]): T
       status: "wait",
       daysSinceLast: days,
       cooldown: cd,
-      message: localize(`Letztes Mal vor ${days} Tagen — empfohlen mindestens ${cd.minDays} Tage.`, `Last used ${days} days ago — at least ${cd.minDays} days are recommended.`),
+      message: localize(
+        `Letztes Mal vor ${days} Tagen — empfohlen mindestens ${cd.minDays} Tage.`,
+        `Last used ${days} days ago — at least ${cd.minDays} days are recommended.`,
+      ),
     };
   if (days < cd.idealDays)
     return {
       status: "watch",
       daysSinceLast: days,
       cooldown: cd,
-      message: localize(`Vor ${days} Tagen — Mindestpause erfüllt, ideal wären ${cd.idealDays} Tage.`, `${days} days ago — minimum interval reached; ${cd.idealDays} days would be ideal.`),
+      message: localize(
+        `Vor ${days} Tagen — Mindestpause erfüllt, ideal wären ${cd.idealDays} Tage.`,
+        `${days} days ago — minimum interval reached; ${cd.idealDays} days would be ideal.`,
+      ),
     };
   return {
     status: "go",
     daysSinceLast: days,
     cooldown: cd,
-    message: localize(`Vor ${days} Tagen — gut erholt.`, `${days} days ago — suggested interval reached.`),
+    message: localize(
+      `Vor ${days} Tagen — gut erholt.`,
+      `${days} days ago — suggested interval reached.`,
+    ),
   };
 }
 
@@ -153,16 +173,16 @@ export function allToleranceStatuses(): { id: string; name: string; status: Tole
 }
 
 const COOLDOWN_EN: Record<string, string> = {
-  "mdma": "Serotonergic recovery and reducing neurotoxicity risk (three-month rule).",
-  "mda": "As for MDMA: serotonergic strain.",
-  "lsd": "5-HT2A tolerance develops quickly and usually normalizes after about 14 days.",
-  "psilocybin": "Cross-tolerance with other 5-HT2A agonists.",
+  mdma: "Serotonergic recovery and reducing neurotoxicity risk (three-month rule).",
+  mda: "As for MDMA: serotonergic strain.",
+  lsd: "5-HT2A tolerance develops quickly and usually normalizes after about 14 days.",
+  psilocybin: "Cross-tolerance with other 5-HT2A agonists.",
   "2c-b": "5-HT2A tolerance.",
-  "amphetamine": "Dopaminergic recovery; sleep matters.",
-  "methamphetamine": "Higher neurotoxicity risk; longer recovery is needed.",
-  "cocaine": "Rapid tolerance; frequent use increases addiction risk.",
-  "mephedrone": "Combined serotonin/dopamine tolerance; craving risk.",
-  "ketamine": "Bladder toxicity with frequent use (K-bladder).",
-  "ghb": "High dependence potential with daily use.",
-  "alcohol": "Liver recovery."
+  amphetamine: "Dopaminergic recovery; sleep matters.",
+  methamphetamine: "Higher neurotoxicity risk; longer recovery is needed.",
+  cocaine: "Rapid tolerance; frequent use increases addiction risk.",
+  mephedrone: "Combined serotonin/dopamine tolerance; craving risk.",
+  ketamine: "Bladder toxicity with frequent use (K-bladder).",
+  ghb: "High dependence potential with daily use.",
+  alcohol: "Liver recovery.",
 };

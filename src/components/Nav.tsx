@@ -206,38 +206,38 @@ function groupForPath(path: string): string | null {
 
 const NAV_ENGLISH: Record<string, string> = {
   "Akute Hilfe": "Immediate help",
-  "Akut": "Help",
+  Akut: "Help",
   "Ruhig werden": "Calm down",
   "Notfall & 112": "Emergency & 112",
-  "Risiken": "Risks",
+  Risiken: "Risks",
   "Vor dem Rave": "Before the rave",
-  "Vorher": "Before",
-  "Checkliste": "Checklist",
+  Vorher: "Before",
+  Checkliste: "Checklist",
   "Safety-Plan": "Safety plan",
   "Drug-Checking": "Drug checking",
-  "Reagenztest": "Reagent testing",
-  "Toleranz": "Tolerance",
-  "Während": "During",
+  Reagenztest: "Reagent testing",
+  Toleranz: "Tolerance",
+  Während: "During",
   "Festival-Modus": "Festival mode",
   "Aktive Session": "Active session",
   "Mix-Check": "Mix check",
-  "Knigge": "Etiquette",
+  Knigge: "Etiquette",
   "KI-Chat": "AI chat",
-  "Danach": "After",
-  "Protokoll": "Log",
-  "Statistik": "Statistics",
-  "Wissen": "Knowledge",
-  "Substanzen": "Substances",
+  Danach: "After",
+  Protokoll: "Log",
+  Statistik: "Statistics",
+  Wissen: "Knowledge",
+  Substanzen: "Substances",
   "Für andere": "Helping others",
-  "Andere": "Others",
+  Andere: "Others",
   "Erste Hilfe": "First aid",
   "Beruhigen & begleiten": "Calm & support",
   "Marleen fragen": "Ask Marleen",
   "Über uns": "About us",
   "App installieren": "Install app",
-  "Profil": "Profile",
-  "Datenschutz": "Privacy",
-  "Mehr": "More"
+  Profil: "Profile",
+  Datenschutz: "Privacy",
+  Mehr: "More",
 };
 
 export function Nav() {
@@ -430,11 +430,17 @@ export function Footer() {
       <div className="space-y-3 border-t border-border/50 pt-6 text-xs">
         <p className="inline-flex items-center gap-2 border border-secondary/40 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-secondary">
           <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-          {tx("Kein Konto · Protokoll & Profil bleiben im Browser", "No account · Log & profile stay in your browser")}
+          {tx(
+            "Kein Konto · Protokoll & Profil bleiben im Browser",
+            "No account · Log & profile stay in your browser",
+          )}
         </p>
         <p className="leading-relaxed">
           <strong className="text-foreground">RaveSafe</strong>{" "}
-          {tx("ist ein Harm-Reduction-Companion — aktuell in der Open Beta. Dosis-Angaben sind grobe Orientierungswerte aus PsychonautWiki, TripSit, EMCDDA und Fachliteratur — keine medizinische Empfehlung. Start low, go slow. Teste, was du nimmst. Sei nicht allein. Im Notfall:", "is a harm reduction companion, currently in Open Beta. Dose information gives rough reference ranges from PsychonautWiki, TripSit, EMCDDA and research literature, not medical recommendations. Start low, go slow. Test what you take. Have someone with you. In an emergency:")}{" "}
+          {tx(
+            "ist ein Harm-Reduction-Companion — aktuell in der Open Beta. Dosis-Angaben sind grobe Orientierungswerte aus PsychonautWiki, TripSit, EMCDDA und Fachliteratur — keine medizinische Empfehlung. Start low, go slow. Teste, was du nimmst. Sei nicht allein. Im Notfall:",
+            "is a harm reduction companion, currently in Open Beta. Dose information gives rough reference ranges from PsychonautWiki, TripSit, EMCDDA and research literature, not medical recommendations. Start low, go slow. Test what you take. Have someone with you. In an emergency:",
+          )}{" "}
           <strong className="text-foreground">112</strong>.
         </p>
         <p className="flex flex-wrap gap-x-4">

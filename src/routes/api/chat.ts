@@ -158,7 +158,8 @@ export const Route = createFileRoute("/api/chat")({
         });
         if (blocked) return blocked;
 
-        const { messages, profile, appContext, mode, voice, language } = (await request.json()) as ChatBody;
+        const { messages, profile, appContext, mode, voice, language } =
+          (await request.json()) as ChatBody;
         if (!Array.isArray(messages)) return new Response("messages required", { status: 400 });
         if (messages.length > 2000) return new Response("too many messages", { status: 413 });
         let recentMessages = messages.slice(-Math.min(MAX_MESSAGES, settings.max_messages));
@@ -184,9 +185,19 @@ export const Route = createFileRoute("/api/chat")({
           return new Response("no valid messages", { status: 400 });
         }
 
-        const responseLanguage = resolveResponseLanguage(language, language === "de" || language === "en" ? turnText(userMessages.at(-1)) : userMessages.map(turnText).join("\n"));
+        const responseLanguage = resolveResponseLanguage(
+          language,
+          language === "de" || language === "en"
+            ? turnText(userMessages.at(-1))
+            : userMessages.map(turnText).join("\n"),
+        );
         if (!settings.enabled) {
-          return new Response(responseLanguage === "en" ? "Marleen is temporarily unavailable. For immediate danger, call 112." : settings.disabled_message, { status: 503 });
+          return new Response(
+            responseLanguage === "en"
+              ? "Marleen is temporarily unavailable. For immediate danger, call 112."
+              : settings.disabled_message,
+            { status: 503 },
+          );
         }
         const recentUserText = userMessages
           .slice(-3)
@@ -194,14 +205,16 @@ export const Route = createFileRoute("/api/chat")({
           .join(" \n ")
           .slice(0, 4000);
         const situation = classifyMarleenSituation(turnText(userMessages.at(-1)), responseLanguage);
-        const mixWarnings = dangerousMixWarnings(recentUserText,responseLanguage);
+        const mixWarnings = dangerousMixWarnings(recentUserText, responseLanguage);
         const mixWarningList = mixWarnings.map((w) => `- ${w}`).join("\n");
-        const emergencyFallback = emergencyOfflineReply(situation,responseLanguage);
+        const emergencyFallback = emergencyOfflineReply(situation, responseLanguage);
         const unavailableText = responseLanguage === "en" ? OFFLINE_REPLY_EN : OFFLINE_REPLY_DE;
         const offlineText =
           emergencyFallback ??
           (mixWarnings.length
-            ? (responseLanguage === "en" ? "**Warning — dangerous combination:**\n" : "**Achtung — gefährliche Kombination:**\n") +
+            ? (responseLanguage === "en"
+                ? "**Warning — dangerous combination:**\n"
+                : "**Achtung — gefährliche Kombination:**\n") +
               mixWarningList +
               "\n\n" +
               unavailableText
@@ -326,9 +339,9 @@ export const Route = createFileRoute("/api/chat")({
             temperature: settings.temperature,
             system:
               SYSTEM_PROMPT +
-              buildSituationPromptBlock(situation,responseLanguage) +
+              buildSituationPromptBlock(situation, responseLanguage) +
               relevantSubstanceBlock(recentUserText) +
-              dangerousMixBlock(recentUserText,responseLanguage) +
+              dangerousMixBlock(recentUserText, responseLanguage) +
               learnedBlock +
               profileBlock +
               ctxBlock +
@@ -343,7 +356,12 @@ export const Route = createFileRoute("/api/chat")({
             originalMessages: safeMessages as UIMessage[],
             onError: (e) => {
               console.error("[Chat] stream error", e);
-              return emergencyFallback ?? (responseLanguage === "en" ? "Marleen is currently overloaded. Please try again shortly. For immediate danger, call 112." : "Marleen ist gerade überlastet — bitte versuch es gleich noch einmal. Bei akuter Gefahr: 112.");
+              return (
+                emergencyFallback ??
+                (responseLanguage === "en"
+                  ? "Marleen is currently overloaded. Please try again shortly. For immediate danger, call 112."
+                  : "Marleen ist gerade überlastet — bitte versuch es gleich noch einmal. Bei akuter Gefahr: 112.")
+              );
             },
           });
         } catch (e: any) {

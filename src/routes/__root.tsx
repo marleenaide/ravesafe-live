@@ -50,7 +50,10 @@ function NotFoundComponent() {
           {tx("Seite nicht gefunden", "Page not found")}
         </h1>
         <p className="mt-3 text-sm text-muted-foreground">
-          {tx("Diese Seite existiert nicht (mehr) oder wurde verschoben. Im Notfall gilt immer:", "This page no longer exists or has moved. In an emergency, always:")}{" "}
+          {tx(
+            "Diese Seite existiert nicht (mehr) oder wurde verschoben. Im Notfall gilt immer:",
+            "This page no longer exists or has moved. In an emergency, always:",
+          )}{" "}
           <strong className="text-foreground">{tx("112 anrufen", "Call 112")}</strong>.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
@@ -80,7 +83,10 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           {tx("Diese Seite konnte nicht geladen werden", "This page didn't load")}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          {tx("Etwas ist schiefgelaufen. Versuche es erneut oder gehe zur Startseite.", "Something went wrong on our end. You can try refreshing or head back home.")}
+          {tx(
+            "Etwas ist schiefgelaufen. Versuche es erneut oder gehe zur Startseite.",
+            "Something went wrong on our end. You can try refreshing or head back home.",
+          )}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button

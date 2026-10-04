@@ -78,12 +78,36 @@ const ILLUSTRATION_LABEL_EN: Record<IllusKey, string> = {
 type Translate = (de: string, en: string) => string;
 
 const getScenarios = (tx: Translate): { label: string; to: string; hint: string }[] => [
-  { label: tx("Opioid-Überdosis (Atemstillstand)", "Opioid overdose (not breathing)"), to: "/substances", hint: tx("Naloxon, Atemspende", "Naloxone, rescue breaths") },
-  { label: tx("Serotonin-Syndrom", "Serotonin syndrome"), to: "/risks", hint: tx("MDMA + SSRI/MAOI", "MDMA + SSRI/MAOI") },
-  { label: tx("GHB + Alkohol (Bewusstlosigkeit)", "GHB + alcohol (unconsciousness)"), to: "/mix", hint: tx("Atemdepression", "Respiratory depression") },
-  { label: tx("Bad Trip (Psychedelika)", "Bad trip (psychedelics)"), to: "/substances", hint: tx("Set & Setting, Talkdown", "Set & setting, talkdown") },
-  { label: tx("Stimulanzien-Überhitzung", "Stimulant overheating"), to: "/risks", hint: tx("Hyperthermie, Wasser, Pause", "Hyperthermia, water, rest") },
-  { label: tx("Benzo/Alkohol-Mix", "Benzo/alcohol mix"), to: "/mix", hint: tx("Atemdepression", "Respiratory depression") },
+  {
+    label: tx("Opioid-Überdosis (Atemstillstand)", "Opioid overdose (not breathing)"),
+    to: "/substances",
+    hint: tx("Naloxon, Atemspende", "Naloxone, rescue breaths"),
+  },
+  {
+    label: tx("Serotonin-Syndrom", "Serotonin syndrome"),
+    to: "/risks",
+    hint: tx("MDMA + SSRI/MAOI", "MDMA + SSRI/MAOI"),
+  },
+  {
+    label: tx("GHB + Alkohol (Bewusstlosigkeit)", "GHB + alcohol (unconsciousness)"),
+    to: "/mix",
+    hint: tx("Atemdepression", "Respiratory depression"),
+  },
+  {
+    label: tx("Bad Trip (Psychedelika)", "Bad trip (psychedelics)"),
+    to: "/substances",
+    hint: tx("Set & Setting, Talkdown", "Set & setting, talkdown"),
+  },
+  {
+    label: tx("Stimulanzien-Überhitzung", "Stimulant overheating"),
+    to: "/risks",
+    hint: tx("Hyperthermie, Wasser, Pause", "Hyperthermia, water, rest"),
+  },
+  {
+    label: tx("Benzo/Alkohol-Mix", "Benzo/alcohol mix"),
+    to: "/mix",
+    hint: tx("Atemdepression", "Respiratory depression"),
+  },
 ];
 
 const POISON: { region: string; number: string }[] = [
@@ -117,7 +141,10 @@ const getSymptoms = (tx: Translate): Symptom[] => [
     id: "unconscious",
     icon: Brain,
     label: tx("Bewusstlos / nicht ansprechbar", "Unconscious / unresponsive"),
-    hint: tx("reagiert nicht auf Anrufen oder Schmerzreiz", "does not respond to voice or a painful stimulus"),
+    hint: tx(
+      "reagiert nicht auf Anrufen oder Schmerzreiz",
+      "does not respond to voice or a painful stimulus",
+    ),
     severity: "critical",
   },
   {
@@ -167,58 +194,101 @@ const getGuides = (tx: Translate): Record<SymptomId, Guide> => ({
   no_breathing: {
     title: tx("Atemstillstand / Atemdepression", "Not breathing / respiratory depression"),
     call112: true,
-    intro: tx("Lebensbedrohlich. Jede Sekunde zählt — meistens Opioide, Benzos, GHB oder Mischkonsum.", "Life-threatening. Every second counts — often opioids, benzodiazepines, GHB or mixing substances."),
+    intro: tx(
+      "Lebensbedrohlich. Jede Sekunde zählt — meistens Opioide, Benzos, GHB oder Mischkonsum.",
+      "Life-threatening. Every second counts — often opioids, benzodiazepines, GHB or mixing substances.",
+    ),
     steps: [
-      { do: tx("112 anrufen", "Call 112"), detail: tx("Lautsprecher an, Adresse zuerst.", "Turn on speakerphone. Give the address first."), illus: "phone112" },
       {
-        do: tx("Auf den Rücken legen, Kopf überstrecken, Kinn anheben", "Lay them on their back, tilt the head back, lift the chin"),
+        do: tx("112 anrufen", "Call 112"),
+        detail: tx(
+          "Lautsprecher an, Adresse zuerst.",
+          "Turn on speakerphone. Give the address first.",
+        ),
+        illus: "phone112",
+      },
+      {
+        do: tx(
+          "Auf den Rücken legen, Kopf überstrecken, Kinn anheben",
+          "Lay them on their back, tilt the head back, lift the chin",
+        ),
         detail: tx("Atemweg frei machen.", "Open the airway."),
         illus: "airway",
       },
       {
-        do: tx("Keine normale Atmung? Sofort Herzdruckmassage: 30× drücken, dann 2 Atemstöße", "Not breathing normally? Start CPR immediately: 30 compressions, then 2 rescue breaths"),
-        detail:
-          tx("Mitte Brustkorb, 5–6 cm tief, 100–120/min. Ohne Beatmung: einfach durchgehend drücken. Defi (AED) holen lassen.", "Centre of the chest, 5–6 cm deep, 100–120/min. If you cannot give rescue breaths, keep compressing. Ask someone to get an AED."),
+        do: tx(
+          "Keine normale Atmung? Sofort Herzdruckmassage: 30× drücken, dann 2 Atemstöße",
+          "Not breathing normally? Start CPR immediately: 30 compressions, then 2 rescue breaths",
+        ),
+        detail: tx(
+          "Mitte Brustkorb, 5–6 cm tief, 100–120/min. Ohne Beatmung: einfach durchgehend drücken. Defi (AED) holen lassen.",
+          "Centre of the chest, 5–6 cm deep, 100–120/min. If you cannot give rescue breaths, keep compressing. Ask someone to get an AED.",
+        ),
         illus: "cpr",
       },
       {
-        do: tx("Falls Naloxon (Nyxoid/Narcan) da ist: 1 Sprühstoß in ein Nasenloch", "If naloxone (Nyxoid/Narcan) is available: 1 spray into one nostril"),
-        detail:
-          tx("Bei Opioid-Verdacht. Nach 2–3 min ohne Besserung neues Spray ins andere Nasenloch. Herzdruckmassage dafür nur kurz unterbrechen.", "If opioids are suspected. After 2–3 min without improvement, use a new spray in the other nostril. Interrupt chest compressions only briefly."),
+        do: tx(
+          "Falls Naloxon (Nyxoid/Narcan) da ist: 1 Sprühstoß in ein Nasenloch",
+          "If naloxone (Nyxoid/Narcan) is available: 1 spray into one nostril",
+        ),
+        detail: tx(
+          "Bei Opioid-Verdacht. Nach 2–3 min ohne Besserung neues Spray ins andere Nasenloch. Herzdruckmassage dafür nur kurz unterbrechen.",
+          "If opioids are suspected. After 2–3 min without improvement, use a new spray in the other nostril. Interrupt chest compressions only briefly.",
+        ),
         illus: "naloxone",
       },
       {
-        do: tx("Nicht aufhören, bis Rettung übernimmt", "Keep going until emergency responders take over"),
+        do: tx(
+          "Nicht aufhören, bis Rettung übernimmt",
+          "Keep going until emergency responders take over",
+        ),
         detail: tx("Auch wenn es ewig wirkt.", "Even if it feels like forever."),
         illus: "dontStop",
       },
     ],
-    followup: { label: tx("Mehr zu Opioiden & Naloxon", "More about opioids & naloxone"), to: "/substances" },
+    followup: {
+      label: tx("Mehr zu Opioiden & Naloxon", "More about opioids & naloxone"),
+      to: "/substances",
+    },
   },
   unconscious: {
     title: tx("Bewusstlos, aber atmet", "Unconscious, but breathing"),
     call112: true,
-    intro: tx("Stabile Seitenlage rettet Leben — verhindert Ersticken an Erbrochenem.", "The recovery position saves lives — it prevents choking on vomit."),
+    intro: tx(
+      "Stabile Seitenlage rettet Leben — verhindert Ersticken an Erbrochenem.",
+      "The recovery position saves lives — it prevents choking on vomit.",
+    ),
     steps: [
       {
-        do: tx("Ansprechen, Schulter rütteln, Schmerzreiz (Brustbein reiben)", "Speak to them, shake the shoulder, apply a painful stimulus (rub the breastbone)"),
+        do: tx(
+          "Ansprechen, Schulter rütteln, Schmerzreiz (Brustbein reiben)",
+          "Speak to them, shake the shoulder, apply a painful stimulus (rub the breastbone)",
+        ),
         detail: tx("Wirklich bewusstlos?", "Are they really unconscious?"),
         illus: "shake",
       },
       {
         do: tx("112 anrufen", "Call 112"),
-        detail: tx("Substanz(en) und Zeitpunkt ehrlich nennen.", "Be honest about the substance(s) and when they were taken."),
+        detail: tx(
+          "Substanz(en) und Zeitpunkt ehrlich nennen.",
+          "Be honest about the substance(s) and when they were taken.",
+        ),
         illus: "phone112",
       },
       {
         do: tx("Atmung 10 Sek prüfen", "Check breathing for 10 seconds"),
-        detail: tx("Hören, sehen, fühlen. Keine Atmung → Herzdruckmassage.", "Listen, look and feel. No breathing → chest compressions."),
+        detail: tx(
+          "Hören, sehen, fühlen. Keine Atmung → Herzdruckmassage.",
+          "Listen, look and feel. No breathing → chest compressions.",
+        ),
         illus: "checkBreath",
       },
       {
         do: tx("Stabile Seitenlage", "Recovery position"),
-        detail:
-          tx("Arm 90°, andere Hand an Wange, fernes Bein anwinkeln, zu dir drehen, Kopf überstrecken.", "Arm at 90°, other hand against the cheek, bend the far leg, roll towards you, tilt the head back."),
+        detail: tx(
+          "Arm 90°, andere Hand an Wange, fernes Bein anwinkeln, zu dir drehen, Kopf überstrecken.",
+          "Arm at 90°, other hand against the cheek, bend the far leg, roll towards you, tilt the head back.",
+        ),
         illus: "recovery",
       },
       {
@@ -231,32 +301,48 @@ const getGuides = (tx: Translate): Record<SymptomId, Guide> => ({
   seizure: {
     title: tx("Krampfanfall", "Seizure"),
     call112: true,
-    intro:
-      tx("Häufig bei Stimulanzien-Überdosis, GHB-Entzug, Tramadol, Mischkonsum oder unbekannter RC.", "Often caused by stimulant overdose, GHB withdrawal, tramadol, mixed substance use or an unknown research chemical."),
+    intro: tx(
+      "Häufig bei Stimulanzien-Überdosis, GHB-Entzug, Tramadol, Mischkonsum oder unbekannter RC.",
+      "Often caused by stimulant overdose, GHB withdrawal, tramadol, mixed substance use or an unknown research chemical.",
+    ),
     steps: [
       {
         do: tx("Person nicht festhalten", "Do not restrain the person"),
-        detail: tx("Krampf nicht stoppen wollen — Verletzungsgefahr.", "Do not try to stop the seizure — risk of injury."),
+        detail: tx(
+          "Krampf nicht stoppen wollen — Verletzungsgefahr.",
+          "Do not try to stop the seizure — risk of injury.",
+        ),
         illus: "dontHold",
       },
       {
-        do: tx("Umgebung sichern: harte Kanten weg, Kopf weich polstern", "Make the area safe: move hard objects away, cushion the head"),
+        do: tx(
+          "Umgebung sichern: harte Kanten weg, Kopf weich polstern",
+          "Make the area safe: move hard objects away, cushion the head",
+        ),
         detail: tx("Jacke unter den Kopf.", "Place a jacket under the head."),
         illus: "seizurePad",
       },
       {
         do: tx("Nichts in den Mund stecken", "Do not put anything in their mouth"),
-        detail: tx("Kein Löffel, kein Finger — Erstickungs- und Bissgefahr.", "No spoon, no fingers — risk of choking and bites."),
+        detail: tx(
+          "Kein Löffel, kein Finger — Erstickungs- und Bissgefahr.",
+          "No spoon, no fingers — risk of choking and bites.",
+        ),
         illus: "noMouth",
       },
       {
         do: tx("112 rufen und Zeit messen", "Call 112 and time the seizure"),
-        detail:
-          tx("Nach Drogenkonsum immer 112 — besonders bei erstem Anfall, >2–3 Min oder mehreren Anfällen.", "Always call 112 after drug use — especially for a first seizure, one lasting >2–3 min, or repeated seizures."),
+        detail: tx(
+          "Nach Drogenkonsum immer 112 — besonders bei erstem Anfall, >2–3 Min oder mehreren Anfällen.",
+          "Always call 112 after drug use — especially for a first seizure, one lasting >2–3 min, or repeated seizures.",
+        ),
         illus: "stopwatch",
       },
       {
-        do: tx("Nach dem Krampf: stabile Seitenlage, ansprechen, ruhig bleiben", "After the seizure: recovery position, speak to them, stay calm"),
+        do: tx(
+          "Nach dem Krampf: stabile Seitenlage, ansprechen, ruhig bleiben",
+          "After the seizure: recovery position, speak to them, stay calm",
+        ),
         detail: tx("Verwirrung danach ist normal.", "Confusion afterwards is normal."),
         illus: "recovery",
       },
@@ -266,27 +352,47 @@ const getGuides = (tx: Translate): Record<SymptomId, Guide> => ({
   overheating: {
     title: tx("Überhitzung / Hyperthermie", "Overheating / hyperthermia"),
     call112: true,
-    intro:
-      tx("Klassiker bei MDMA, Amphetamin, Kokain, 2C-B + Tanzen + warmer Raum. Ab 40 °C lebensbedrohlich.", "Common with MDMA, amphetamine, cocaine, 2C-B + dancing + a warm room. Life-threatening from 40 °C."),
+    intro: tx(
+      "Klassiker bei MDMA, Amphetamin, Kokain, 2C-B + Tanzen + warmer Raum. Ab 40 °C lebensbedrohlich.",
+      "Common with MDMA, amphetamine, cocaine, 2C-B + dancing + a warm room. Life-threatening from 40 °C.",
+    ),
     steps: [
       {
-        do: tx("Verwirrt, Krampf, heiße Haut oder kaum ansprechbar? Sofort 112", "Confusion, seizure, hot skin or barely responsive? Call 112 immediately"),
-        detail: tx("Das sind Zeichen eines Hitzschlags — lebensgefährlich.", "These are signs of heatstroke — life-threatening."),
+        do: tx(
+          "Verwirrt, Krampf, heiße Haut oder kaum ansprechbar? Sofort 112",
+          "Confusion, seizure, hot skin or barely responsive? Call 112 immediately",
+        ),
+        detail: tx(
+          "Das sind Zeichen eines Hitzschlags — lebensgefährlich.",
+          "These are signs of heatstroke — life-threatening.",
+        ),
         illus: "phone112",
       },
       {
         do: tx("Sofort raus aus der Hitze", "Get out of the heat immediately"),
-        detail: tx("Kühler Raum, Schatten, vor den Lüfter.", "Cool room, shade, in front of a fan."),
+        detail: tx(
+          "Kühler Raum, Schatten, vor den Lüfter.",
+          "Cool room, shade, in front of a fan.",
+        ),
         illus: "coolRoom",
       },
       {
         do: tx("Kleidung lockern, Haut nass machen", "Loosen clothing and wet the skin"),
-        detail: tx("Lauwarmes Wasser auf Hals, Achseln, Leisten. Fächeln.", "Lukewarm water on the neck, armpits and groin. Fan them."),
+        detail: tx(
+          "Lauwarmes Wasser auf Hals, Achseln, Leisten. Fächeln.",
+          "Lukewarm water on the neck, armpits and groin. Fan them.",
+        ),
         illus: "cooling",
       },
       {
-        do: tx("Schluckweise Wasser oder isotonisches Getränk", "Small sips of water or an isotonic drink"),
-        detail: tx("Max ~500 ml/h — kein Wasser ex, sonst Hyponatriämie.", "Max ~500 ml/h — do not gulp down water; risk of hyponatraemia."),
+        do: tx(
+          "Schluckweise Wasser oder isotonisches Getränk",
+          "Small sips of water or an isotonic drink",
+        ),
+        detail: tx(
+          "Max ~500 ml/h — kein Wasser ex, sonst Hyponatriämie.",
+          "Max ~500 ml/h — do not gulp down water; risk of hyponatraemia.",
+        ),
         illus: "hydrate",
       },
       {
@@ -300,17 +406,28 @@ const getGuides = (tx: Translate): Record<SymptomId, Guide> => ({
   chest_pain: {
     title: tx("Brustschmerz / Herzrasen extrem", "Chest pain / extremely fast heartbeat"),
     call112: true,
-    intro:
-      tx("Stimulanzien (Kokain, Speed, MDMA) + Vorerkrankung oder hohe Dosis können Herzinfarkt auslösen.", "Stimulants (cocaine, speed, MDMA) plus an existing condition or high dose can trigger a heart attack."),
+    intro: tx(
+      "Stimulanzien (Kokain, Speed, MDMA) + Vorerkrankung oder hohe Dosis können Herzinfarkt auslösen.",
+      "Stimulants (cocaine, speed, MDMA) plus an existing condition or high dose can trigger a heart attack.",
+    ),
     steps: [
       {
         do: tx("112 anrufen", "Call 112"),
-        detail: tx("Genau sagen: Brustschmerz, Substanz, Dosis.", "Be specific: chest pain, substance, dose."),
+        detail: tx(
+          "Genau sagen: Brustschmerz, Substanz, Dosis.",
+          "Be specific: chest pain, substance, dose.",
+        ),
         illus: "phone112",
       },
       {
-        do: tx("Hinsetzen, Oberkörper hoch, beruhigen", "Sit them down, keep the upper body upright, reassure them"),
-        detail: tx("Nicht hinlegen — erleichtert die Atmung.", "Do not lie them flat — this makes breathing easier."),
+        do: tx(
+          "Hinsetzen, Oberkörper hoch, beruhigen",
+          "Sit them down, keep the upper body upright, reassure them",
+        ),
+        detail: tx(
+          "Nicht hinlegen — erleichtert die Atmung.",
+          "Do not lie them flat — this makes breathing easier.",
+        ),
         illus: "sitUp",
       },
       {
@@ -320,7 +437,10 @@ const getGuides = (tx: Translate): Record<SymptomId, Guide> => ({
       },
       {
         do: tx("Wenn Atmung aussetzt: Herzdruckmassage", "If breathing stops: chest compressions"),
-        detail: tx("100–120/min, ohne Pause bis Rettung kommt.", "100–120/min, without stopping until emergency responders arrive."),
+        detail: tx(
+          "100–120/min, ohne Pause bis Rettung kommt.",
+          "100–120/min, without stopping until emergency responders arrive.",
+        ),
         illus: "cpr",
       },
     ],
@@ -328,36 +448,62 @@ const getGuides = (tx: Translate): Record<SymptomId, Guide> => ({
   panic: {
     title: tx("Bad Trip / akute Panik", "Bad trip / acute panic"),
     call112: false,
-    intro:
-      tx("Meistens psychisch, nicht akut lebensgefährlich — solange Atmung und Bewusstsein stabil sind.", "Usually psychological, with no immediate danger to life — as long as breathing and consciousness remain stable."),
+    intro: tx(
+      "Meistens psychisch, nicht akut lebensgefährlich — solange Atmung und Bewusstsein stabil sind.",
+      "Usually psychological, with no immediate danger to life — as long as breathing and consciousness remain stable.",
+    ),
     steps: [
       {
         do: tx("Ruhigen, vertrauten Ort aufsuchen", "Find a quiet, familiar place"),
-        detail: tx("Weg von Crowd, Stroboskop, lauter Musik.", "Away from the crowd, strobe lights and loud music."),
+        detail: tx(
+          "Weg von Crowd, Stroboskop, lauter Musik.",
+          "Away from the crowd, strobe lights and loud music.",
+        ),
         illus: "quietRoom",
       },
       {
         do: tx("Atem führen: 4 Sek ein, 6 Sek aus", "Guide breathing: 4 seconds in, 6 seconds out"),
-        detail: tx("Gemeinsam atmen, sanft Hand auf den Bauch.", "Breathe together, gently place a hand on the belly."),
+        detail: tx(
+          "Gemeinsam atmen, sanft Hand auf den Bauch.",
+          "Breathe together, gently place a hand on the belly.",
+        ),
         illus: "breath",
       },
       {
-        do: tx("Sätze wie 'Das geht vorbei. Du bist sicher. Ich bleibe da.'", "Say things like 'This will pass. You are safe. I am staying here.'"),
-        detail: tx("Talkdown — nicht diskutieren, nicht widersprechen.", "Talkdown — do not argue or contradict them."),
+        do: tx(
+          "Sätze wie 'Das geht vorbei. Du bist sicher. Ich bleibe da.'",
+          "Say things like 'This will pass. You are safe. I am staying here.'",
+        ),
+        detail: tx(
+          "Talkdown — nicht diskutieren, nicht widersprechen.",
+          "Talkdown — do not argue or contradict them.",
+        ),
         illus: "talkdown",
       },
       {
-        do: tx("Wasser, evtl. Süßes, warme Decke", "Water, possibly something sweet, a warm blanket"),
+        do: tx(
+          "Wasser, evtl. Süßes, warme Decke",
+          "Water, possibly something sweet, a warm blanket",
+        ),
         detail: tx("Erdung über den Körper.", "Grounding through the body."),
         illus: "blanket",
       },
       {
-        do: tx("Bei Atemnot, Krampf, Bewusstlosigkeit → 112", "Difficulty breathing, seizure, unconsciousness → 112"),
-        detail: tx("Auch bei Suizidgedanken sofort Hilfe holen.", "Get help immediately for suicidal thoughts too."),
+        do: tx(
+          "Bei Atemnot, Krampf, Bewusstlosigkeit → 112",
+          "Difficulty breathing, seizure, unconsciousness → 112",
+        ),
+        detail: tx(
+          "Auch bei Suizidgedanken sofort Hilfe holen.",
+          "Get help immediately for suicidal thoughts too.",
+        ),
         illus: "phone112",
       },
     ],
-    followup: { label: tx("Drogenknigge & Awareness", "Drug etiquette & awareness"), to: "/knigge" },
+    followup: {
+      label: tx("Drogenknigge & Awareness", "Drug etiquette & awareness"),
+      to: "/knigge",
+    },
   },
 });
 
@@ -422,8 +568,14 @@ export function EmergencyButton() {
           </DialogTitle>
           <DialogDescription>
             {guide
-              ? tx("Schritt-für-Schritt-Anleitung. Ruhig bleiben.", "Step-by-step guide. Stay calm.")
-              : tx("Ruhig bleiben. Atmen. Person nicht allein lassen.", "Stay calm. Breathe. Do not leave the person alone.")}
+              ? tx(
+                  "Schritt-für-Schritt-Anleitung. Ruhig bleiben.",
+                  "Step-by-step guide. Stay calm.",
+                )
+              : tx(
+                  "Ruhig bleiben. Atmen. Person nicht allein lassen.",
+                  "Stay calm. Breathe. Do not leave the person alone.",
+                )}
           </DialogDescription>
         </DialogHeader>
 
@@ -437,10 +589,18 @@ export function EmergencyButton() {
             <Phone className="h-6 w-6" /> {tx("112 anrufen", "Call 112")}
           </a>
           <p className="text-center text-xs text-muted-foreground">
-            {tx("Oder ruf jetzt direkt ", "Or call ")}<strong className="text-foreground">112</strong>{tx(" an — kostenlos, EU-weit, ohne Guthaben.", " now — free across the EU, even without phone credit.")}
+            {tx("Oder ruf jetzt direkt ", "Or call ")}
+            <strong className="text-foreground">112</strong>
+            {tx(
+              " an — kostenlos, EU-weit, ohne Guthaben.",
+              " now — free across the EU, even without phone credit.",
+            )}
           </p>
           <p className="text-center text-xs text-muted-foreground/80">
-            {tx("↓ Weiter unten: Symptom-Check, stabile Seitenlage, Hotlines.", "↓ Below: symptom check, recovery position, helplines.")}
+            {tx(
+              "↓ Weiter unten: Symptom-Check, stabile Seitenlage, Hotlines.",
+              "↓ Below: symptom check, recovery position, helplines.",
+            )}
           </p>
         </div>
 
@@ -453,9 +613,14 @@ export function EmergencyButton() {
         {!guide && (
           <>
             <section className="space-y-2">
-              <h3 className="text-sm font-semibold">{tx("Symptom-Quickcheck", "Quick symptom check")}</h3>
+              <h3 className="text-sm font-semibold">
+                {tx("Symptom-Quickcheck", "Quick symptom check")}
+              </h3>
               <p className="text-xs text-muted-foreground">
-                {tx("Was siehst du bei der betroffenen Person? Wähle das auffälligste Symptom.", "What do you notice about the person? Select the most prominent symptom.")}
+                {tx(
+                  "Was siehst du bei der betroffenen Person? Wähle das auffälligste Symptom.",
+                  "What do you notice about the person? Select the most prominent symptom.",
+                )}
               </p>
               <div className="grid gap-1.5">
                 {getSymptoms(tx).map((s) => {
@@ -485,26 +650,38 @@ export function EmergencyButton() {
 
             <section className="rounded-2xl bg-muted/20 p-4 space-y-2">
               <h3 className="flex items-center gap-2 text-sm font-semibold">
-                <HeartPulse className="h-4 w-4 text-destructive" /> {tx("Stabile Seitenlage — 4 Schritte", "Recovery position — 4 steps")}
+                <HeartPulse className="h-4 w-4 text-destructive" />{" "}
+                {tx("Stabile Seitenlage — 4 Schritte", "Recovery position — 4 steps")}
               </h3>
               <ol className="space-y-1.5 text-sm leading-relaxed list-decimal pl-5">
                 <li>
-                  {tx("Naheliegenden Arm im 90°-Winkel ", "Bend the nearest arm at 90° ")}<strong>{tx("nach oben", "pointing upwards")}</strong>{tx(" anwinkeln.", ".")}
+                  {tx("Naheliegenden Arm im 90°-Winkel ", "Bend the nearest arm at 90° ")}
+                  <strong>{tx("nach oben", "pointing upwards")}</strong>
+                  {tx(" anwinkeln.", ".")}
                 </li>
                 <li>
-                  {tx("Anderen Arm über die Brust, ", "Bring the other arm across the chest, ")}<strong>{tx("Handrücken an die Wange", "back of the hand against the cheek")}</strong>.
+                  {tx("Anderen Arm über die Brust, ", "Bring the other arm across the chest, ")}
+                  <strong>
+                    {tx("Handrücken an die Wange", "back of the hand against the cheek")}
+                  </strong>
+                  .
                 </li>
                 <li>
-                  {tx("Fernes Bein anwinkeln, am Knie ", "Bend the far leg and use the knee to ")}<strong>{tx("zur Seite ziehen", "roll them onto their side")}</strong>.
+                  {tx("Fernes Bein anwinkeln, am Knie ", "Bend the far leg and use the knee to ")}
+                  <strong>{tx("zur Seite ziehen", "roll them onto their side")}</strong>.
                 </li>
                 <li>
-                  {tx("Kopf ", "")}<strong>{tx("leicht überstrecken", "Tilt the head back slightly")}</strong>{tx(", Mund öffnen — Atemweg frei.", ", open the mouth — keep the airway clear.")}
+                  {tx("Kopf ", "")}
+                  <strong>{tx("leicht überstrecken", "Tilt the head back slightly")}</strong>
+                  {tx(", Mund öffnen — Atemweg frei.", ", open the mouth — keep the airway clear.")}
                 </li>
               </ol>
             </section>
 
             <section className="space-y-2">
-              <h3 className="text-sm font-semibold">{tx("Szenario nachschlagen", "Look up a scenario")}</h3>
+              <h3 className="text-sm font-semibold">
+                {tx("Szenario nachschlagen", "Look up a scenario")}
+              </h3>
               <div className="grid gap-1.5">
                 {getScenarios(tx).map((s) => (
                   <Link
@@ -524,7 +701,9 @@ export function EmergencyButton() {
             </section>
 
             <section className="rounded-2xl bg-muted/10 p-4 space-y-2 text-xs">
-              <h3 className="text-sm font-semibold text-foreground">{tx("Hotlines & Giftnotruf", "Helplines & poison information")}</h3>
+              <h3 className="text-sm font-semibold text-foreground">
+                {tx("Hotlines & Giftnotruf", "Helplines & poison information")}
+              </h3>
               <ul className="space-y-1">
                 <li>
                   {tx("Sucht- & Drogen-Hotline DE:", "Addiction & drug helpline (Germany):")}{" "}
@@ -552,7 +731,17 @@ export function EmergencyButton() {
                 <ul className="mt-1 space-y-0.5">
                   {POISON.map((p) => (
                     <li key={p.region}>
-                      {tx(p.region, ({ "München": "Munich", "Wien (AT)": "Vienna (AT)", "Zürich (CH)": "Zurich (CH)" } as Record<string, string>)[p.region] ?? p.region)}:{" "}
+                      {tx(
+                        p.region,
+                        (
+                          {
+                            München: "Munich",
+                            "Wien (AT)": "Vienna (AT)",
+                            "Zürich (CH)": "Zurich (CH)",
+                          } as Record<string, string>
+                        )[p.region] ?? p.region,
+                      )}
+                      :{" "}
                       <a className="underline" href={`tel:${p.number.replace(/\s/g, "")}`}>
                         {p.number}
                       </a>
@@ -570,7 +759,8 @@ export function EmergencyButton() {
               onClick={reset}
               className="inline-flex items-center gap-1.5 min-h-11 px-3 -ml-3 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-muted/40"
             >
-              <ArrowLeft className="h-4 w-4" /> {tx("Zurück zum Symptom-Check", "Back to symptom check")}
+              <ArrowLeft className="h-4 w-4" />{" "}
+              {tx("Zurück zum Symptom-Check", "Back to symptom check")}
             </button>
 
             <div className="rounded-2xl bg-destructive/10 ring-1 ring-destructive/30 p-4 space-y-2">
@@ -578,7 +768,10 @@ export function EmergencyButton() {
               <p className="text-sm leading-relaxed">{guide.intro}</p>
               {guide.call112 && (
                 <p className="text-xs font-semibold text-destructive">
-                  {tx("▸ Jetzt 112 anrufen, dann Schritte abarbeiten.", "▸ Call 112 now, then follow the steps.")}
+                  {tx(
+                    "▸ Jetzt 112 anrufen, dann Schritte abarbeiten.",
+                    "▸ Call 112 now, then follow the steps.",
+                  )}
                 </p>
               )}
             </div>
@@ -634,7 +827,10 @@ export function EmergencyButton() {
               })}
             </ol>
             <p className="text-[11px] text-muted-foreground">
-              {tx("Tipp: Schritt mit Illustration antippen, um sie groß zu sehen.", "Tip: tap an illustrated step to enlarge it.")}
+              {tx(
+                "Tipp: Schritt mit Illustration antippen, um sie groß zu sehen.",
+                "Tip: tap an illustrated step to enlarge it.",
+              )}
             </p>
 
             {guide.followup && (
@@ -680,11 +876,14 @@ function HandoverCard() {
         className="w-full flex items-center justify-between gap-2 text-left min-h-11 -mx-1 px-1 rounded-lg hover:bg-muted/30"
         aria-expanded={open}
         aria-label={
-          open ? tx("Übergabe für Rettungsdienst schließen", "Close emergency handover") : tx("Übergabe für Rettungsdienst zeigen", "Show emergency handover")
+          open
+            ? tx("Übergabe für Rettungsdienst schließen", "Close emergency handover")
+            : tx("Übergabe für Rettungsdienst zeigen", "Show emergency handover")
         }
       >
         <h3 className="flex items-center gap-2 text-sm font-semibold">
-          <IdCard className="h-4 w-4 text-secondary" /> {tx("Übergabe für Rettungsdienst", "Emergency handover")}
+          <IdCard className="h-4 w-4 text-secondary" />{" "}
+          {tx("Übergabe für Rettungsdienst", "Emergency handover")}
         </h3>
         <span aria-hidden className="text-[10px] uppercase tracking-wider text-muted-foreground">
           {open ? tx("schließen", "close") : tx("zeigen", "show")}
@@ -693,12 +892,18 @@ function HandoverCard() {
       {open && (
         <div className="space-y-2 text-sm">
           <p className="text-xs text-muted-foreground">
-            {tx("Neutrale Übersicht — keine Bewertung, keine Diagnose. Zeig dem Rettungsdienst diese Infos oder lies sie laut vor.", "A neutral summary with no judgement or diagnosis. Show this information to emergency responders or read it aloud.")}
+            {tx(
+              "Neutrale Übersicht — keine Bewertung, keine Diagnose. Zeig dem Rettungsdienst diese Infos oder lies sie laut vor.",
+              "A neutral summary with no judgement or diagnosis. Show this information to emergency responders or read it aloud.",
+            )}
           </p>
           {recent.length > 0 ? (
             <div className="rounded-lg bg-background/60 p-2.5 space-y-1.5">
               <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                {tx("Substanzen letzte 12 h (lokales Protokoll)", "Substances in the last 12 h (local log)")}
+                {tx(
+                  "Substanzen letzte 12 h (lokales Protokoll)",
+                  "Substances in the last 12 h (local log)",
+                )}
               </div>
               <ul className="space-y-1">
                 {recent.map((e) => {
@@ -706,11 +911,16 @@ function HandoverCard() {
                   const t = new Date(e.timestamp);
                   return (
                     <li key={e.id} className="text-sm">
-                      <span className="font-medium">{s ? contentText(s.name, locale) : e.substanceId}</span>
+                      <span className="font-medium">
+                        {s ? contentText(s.name, locale) : e.substanceId}
+                      </span>
                       <span className="text-muted-foreground">
                         {" "}
                         · {e.dose} {e.unit} · {e.route} ·{" "}
-                        {t.toLocaleTimeString(locale === "en" ? "en-GB" : "de-DE", { hour: "2-digit", minute: "2-digit" })}
+                        {t.toLocaleTimeString(locale === "en" ? "en-GB" : "de-DE", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
                       </span>
                     </li>
                   );
@@ -719,31 +929,43 @@ function HandoverCard() {
             </div>
           ) : (
             <p className="text-xs text-muted-foreground">
-              {tx("Keine Einträge im Protokoll der letzten 12 Stunden.", "No log entries in the last 12 hours.")}
+              {tx(
+                "Keine Einträge im Protokoll der letzten 12 Stunden.",
+                "No log entries in the last 12 hours.",
+              )}
             </p>
           )}
           {(info.medications || info.allergies || info.conditions || info.contactPhone) && (
             <div className="rounded-lg bg-background/60 p-2.5 space-y-1 text-sm">
               {info.medications && (
                 <div>
-                  <span className="text-muted-foreground text-xs">{tx("Medikamente:", "Medications:")}</span>{" "}
+                  <span className="text-muted-foreground text-xs">
+                    {tx("Medikamente:", "Medications:")}
+                  </span>{" "}
                   {info.medications}
                 </div>
               )}
               {info.allergies && (
                 <div>
-                  <span className="text-muted-foreground text-xs">{tx("Allergien:", "Allergies:")}</span> {info.allergies}
+                  <span className="text-muted-foreground text-xs">
+                    {tx("Allergien:", "Allergies:")}
+                  </span>{" "}
+                  {info.allergies}
                 </div>
               )}
               {info.conditions && (
                 <div>
-                  <span className="text-muted-foreground text-xs">{tx("Vorerkrankungen:", "Medical conditions:")}</span>{" "}
+                  <span className="text-muted-foreground text-xs">
+                    {tx("Vorerkrankungen:", "Medical conditions:")}
+                  </span>{" "}
                   {info.conditions}
                 </div>
               )}
               {info.contactPhone && (
                 <div>
-                  <span className="text-muted-foreground text-xs">{tx("Notfallkontakt:", "Emergency contact:")}</span>{" "}
+                  <span className="text-muted-foreground text-xs">
+                    {tx("Notfallkontakt:", "Emergency contact:")}
+                  </span>{" "}
                   {info.contactName ?? ""} {info.contactPhone}
                 </div>
               )}
@@ -751,7 +973,10 @@ function HandoverCard() {
           )}
           {!hasData && (
             <p className="text-xs text-muted-foreground">
-              {tx("Noch keine Protokoll- oder Notfall-Daten hinterlegt.", "No log or emergency information saved yet.")}
+              {tx(
+                "Noch keine Protokoll- oder Notfall-Daten hinterlegt.",
+                "No log or emergency information saved yet.",
+              )}
             </p>
           )}
         </div>
@@ -818,7 +1043,8 @@ function MedicalCard() {
     setError(null);
   }
   function reset() {
-    if (!confirm(tx("Notfall-Infos wirklich löschen?", "Delete your emergency information?"))) return;
+    if (!confirm(tx("Notfall-Infos wirklich löschen?", "Delete your emergency information?")))
+      return;
     clearEmergencyInfo();
     const empty = emptyEmergencyInfo();
     setInfo(empty);
@@ -832,13 +1058,17 @@ function MedicalCard() {
     <section className="rounded-2xl bg-secondary/10 ring-1 ring-secondary/30 p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="flex items-center gap-2 text-sm font-semibold">
-          <IdCard className="h-4 w-4 text-secondary" /> {tx("Medizinische Notfall-Karte", "Medical emergency card")}
+          <IdCard className="h-4 w-4 text-secondary" />{" "}
+          {tx("Medizinische Notfall-Karte", "Medical emergency card")}
         </h3>
         <div className="flex flex-wrap items-center gap-1.5">
           {(has || editing) && (
             <button
               onClick={() => setShowcase(true)}
-              aria-label={tx("Vorschau der Notfall-Karte im Vollbild öffnen", "Open a fullscreen preview of the emergency card")}
+              aria-label={tx(
+                "Vorschau der Notfall-Karte im Vollbild öffnen",
+                "Open a fullscreen preview of the emergency card",
+              )}
               className="inline-flex items-center gap-1 min-h-9 rounded-full bg-destructive px-3 py-1.5 text-xs font-semibold text-destructive-foreground hover:brightness-110"
             >
               <Maximize2 className="h-3.5 w-3.5" /> {tx("Vorschau", "Preview")}
@@ -849,15 +1079,24 @@ function MedicalCard() {
               onClick={startEdit}
               className="inline-flex items-center gap-1 min-h-9 rounded-full glass px-3 py-1.5 text-xs hover:bg-muted/40"
             >
-              <Pencil className="h-3.5 w-3.5" /> {has ? tx("Bearbeiten", "Edit") : tx("Anlegen", "Create")}
+              <Pencil className="h-3.5 w-3.5" />{" "}
+              {has ? tx("Bearbeiten", "Edit") : tx("Anlegen", "Create")}
             </button>
           )}
         </div>
       </div>
 
       <p className="text-xs text-muted-foreground -mt-1">
-        {tx("Trag ", "Enter ")}<strong className="text-foreground">{tx("deine eigenen", "your own")}</strong>{tx(" Gesundheitsdaten ein und separat eine", " health information and, separately, a")}
-        <strong className="text-foreground">{tx(" Person, die im Notfall erreichbar", " person who can be contacted in an emergency")}</strong>{tx(" ist. Die Angaben werden nur in deinem Browser gespeichert und nicht an unseren Server gesendet.", ". Your information is stored only in your browser and is not sent to our server.")}
+        {tx("Trag ", "Enter ")}
+        <strong className="text-foreground">{tx("deine eigenen", "your own")}</strong>
+        {tx(" Gesundheitsdaten ein und separat eine", " health information and, separately, a")}
+        <strong className="text-foreground">
+          {tx(" Person, die im Notfall erreichbar", " person who can be contacted in an emergency")}
+        </strong>
+        {tx(
+          " ist. Die Angaben werden nur in deinem Browser gespeichert und nicht an unseren Server gesendet.",
+          ". Your information is stored only in your browser and is not sent to our server.",
+        )}
       </p>
 
       {showcase && (
@@ -868,7 +1107,10 @@ function MedicalCard() {
         (has ? (
           <div className="space-y-2 text-sm">
             <p className="text-xs text-muted-foreground">
-              {tx("Zeige diesen Bereich Ersthelfer:innen oder dem Rettungsdienst.", "Show this section to first aiders or emergency responders.")}
+              {tx(
+                "Zeige diesen Bereich Ersthelfer:innen oder dem Rettungsdienst.",
+                "Show this section to first aiders or emergency responders.",
+              )}
             </p>
             {(info.contactName || info.contactPhone) && (
               <div className="rounded-lg bg-background/50 p-2.5">
@@ -892,18 +1134,39 @@ function MedicalCard() {
               </div>
             )}
             <dl className="grid grid-cols-1 gap-1.5 text-sm">
-              {info.bloodType && <Row label={tx("Blutgruppe", "Blood type")} value={info.bloodType} />}
-              {info.allergies && <Row label={tx("Allergien", "Allergies")} value={info.allergies} highlight />}
-              {info.conditions && <Row label={tx("Vorerkrankungen", "Medical conditions")} value={info.conditions} highlight />}
-              {info.medications && (
-                <Row label={tx("Aktuelle Medikamente", "Current medications")} value={info.medications} highlight />
+              {info.bloodType && (
+                <Row label={tx("Blutgruppe", "Blood type")} value={info.bloodType} />
               )}
-              {info.notes && <Row label={tx("Sonstiges", "Other information")} value={info.notes} />}
+              {info.allergies && (
+                <Row label={tx("Allergien", "Allergies")} value={info.allergies} highlight />
+              )}
+              {info.conditions && (
+                <Row
+                  label={tx("Vorerkrankungen", "Medical conditions")}
+                  value={info.conditions}
+                  highlight
+                />
+              )}
+              {info.medications && (
+                <Row
+                  label={tx("Aktuelle Medikamente", "Current medications")}
+                  value={info.medications}
+                  highlight
+                />
+              )}
+              {info.notes && (
+                <Row label={tx("Sonstiges", "Other information")} value={info.notes} />
+              )}
             </dl>
           </div>
         ) : (
           <p className="text-xs text-muted-foreground">
-            {tx("Noch nichts hinterlegt. Tippe auf ", "Nothing saved yet. Tap ")}<strong>{tx("Anlegen", "Create")}</strong>{tx(", um deine Gesundheitsdaten und einen Notfallkontakt zu hinterlegen.", " to save your health information and an emergency contact.")}
+            {tx("Noch nichts hinterlegt. Tippe auf ", "Nothing saved yet. Tap ")}
+            <strong>{tx("Anlegen", "Create")}</strong>
+            {tx(
+              ", um deine Gesundheitsdaten und einen Notfallkontakt zu hinterlegen.",
+              " to save your health information and an emergency contact.",
+            )}
           </p>
         ))}
 
@@ -915,7 +1178,12 @@ function MedicalCard() {
               {tx("Über dich — deine Gesundheitsdaten", "About you — your health information")}
             </legend>
             <p className="text-[11px] text-muted-foreground">
-              {tx("Diese Infos beziehen sich auf ", "This information is about ")}<strong>{tx("dich selbst", "you")}</strong>{tx(". Sie helfen dem Rettungsdienst, schnell richtig zu reagieren.", ". It helps emergency responders act quickly and appropriately.")}
+              {tx("Diese Infos beziehen sich auf ", "This information is about ")}
+              <strong>{tx("dich selbst", "you")}</strong>
+              {tx(
+                ". Sie helfen dem Rettungsdienst, schnell richtig zu reagieren.",
+                ". It helps emergency responders act quickly and appropriately.",
+              )}
             </p>
             <Field
               label={tx("Blutgruppe", "Blood type")}
@@ -935,7 +1203,10 @@ function MedicalCard() {
               label={tx("Vorerkrankungen", "Medical conditions")}
               value={draft.conditions ?? ""}
               max={500}
-              placeholder={tx("z. B. Epilepsie, Asthma, Herzfehler", "e.g. epilepsy, asthma, heart condition")}
+              placeholder={tx(
+                "z. B. Epilepsie, Asthma, Herzfehler",
+                "e.g. epilepsy, asthma, heart condition",
+              )}
               onChange={(v) => setDraft({ ...draft, conditions: v })}
             />
             <Area
@@ -957,10 +1228,17 @@ function MedicalCard() {
           {/* SEKTION 2: Notfallkontakt */}
           <fieldset className="rounded-xl bg-background/40 ring-1 ring-border p-3 space-y-2.5">
             <legend className="px-1.5 text-xs font-semibold uppercase tracking-wider text-secondary">
-              {tx("Notfallkontakt — wen sollen wir anrufen?", "Emergency contact — who should be called?")}
+              {tx(
+                "Notfallkontakt — wen sollen wir anrufen?",
+                "Emergency contact — who should be called?",
+              )}
             </legend>
             <p className="text-[11px] text-muted-foreground">
-              <strong>{tx("Eine andere Person", "Another person")}</strong>{tx(", die im Ernstfall benachrichtigt werden soll — nicht du selbst.", " to notify in an emergency — someone other than you.")}
+              <strong>{tx("Eine andere Person", "Another person")}</strong>
+              {tx(
+                ", die im Ernstfall benachrichtigt werden soll — nicht du selbst.",
+                " to notify in an emergency — someone other than you.",
+              )}
             </p>
             <div className="grid grid-cols-2 gap-2">
               <Field
@@ -989,7 +1267,9 @@ function MedicalCard() {
 
           {error && (
             <p className="text-xs text-destructive" role="alert">
-              {error === "phone" ? tx("Nur Ziffern und + ( ) - /", "Use only digits and + ( ) - /") : tx("Eingabe ungültig", "Invalid input")}
+              {error === "phone"
+                ? tx("Nur Ziffern und + ( ) - /", "Use only digits and + ( ) - /")
+                : tx("Eingabe ungültig", "Invalid input")}
             </p>
           )}
 
@@ -1016,7 +1296,10 @@ function MedicalCard() {
             )}
           </div>
           <p className="text-[10px] text-muted-foreground">
-            {tx("Wird nur in diesem Browser gespeichert und nicht an unseren Server gesendet. Kein Konto nötig.", "Stored only in this browser and not sent to our server. No account needed.")}
+            {tx(
+              "Wird nur in diesem Browser gespeichert und nicht an unseren Server gesendet. Kein Konto nötig.",
+              "Stored only in this browser and not sent to our server. No account needed.",
+            )}
           </p>
         </div>
       )}
@@ -1112,10 +1395,14 @@ function FullscreenMedicalCard({ info, onClose }: { info: EmergencyInfo; onClose
         <header className="flex items-start justify-between gap-3">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full bg-destructive px-3 py-1 text-xs font-bold uppercase tracking-wider text-destructive-foreground">
-              <Siren className="h-3.5 w-3.5" /> {tx("Medizinische Notfall-Karte", "Medical emergency card")}
+              <Siren className="h-3.5 w-3.5" />{" "}
+              {tx("Medizinische Notfall-Karte", "Medical emergency card")}
             </div>
             <p className="mt-2 text-sm text-muted-foreground">
-              {tx("Für Ersthelfer:innen und Rettungsdienst. Esc oder Schließen-Button beendet.", "For first aiders and emergency responders. Press Esc or the close button to exit.")}
+              {tx(
+                "Für Ersthelfer:innen und Rettungsdienst. Esc oder Schließen-Button beendet.",
+                "For first aiders and emergency responders. Press Esc or the close button to exit.",
+              )}
             </p>
           </div>
           <button
@@ -1152,10 +1439,22 @@ function FullscreenMedicalCard({ info, onClose }: { info: EmergencyInfo; onClose
         )}
 
         {info.bloodType && <BigRow label={tx("Blutgruppe", "Blood type")} value={info.bloodType} />}
-        {info.allergies && <BigRow label={tx("Allergien", "Allergies")} value={info.allergies} highlight />}
-        {info.conditions && <BigRow label={tx("Vorerkrankungen", "Medical conditions")} value={info.conditions} highlight />}
+        {info.allergies && (
+          <BigRow label={tx("Allergien", "Allergies")} value={info.allergies} highlight />
+        )}
+        {info.conditions && (
+          <BigRow
+            label={tx("Vorerkrankungen", "Medical conditions")}
+            value={info.conditions}
+            highlight
+          />
+        )}
         {info.medications && (
-          <BigRow label={tx("Aktuelle Medikamente", "Current medications")} value={info.medications} highlight />
+          <BigRow
+            label={tx("Aktuelle Medikamente", "Current medications")}
+            value={info.medications}
+            highlight
+          />
         )}
         {info.notes && <BigRow label={tx("Sonstiges", "Other information")} value={info.notes} />}
 
@@ -1167,7 +1466,10 @@ function FullscreenMedicalCard({ info, onClose }: { info: EmergencyInfo; onClose
         </a>
 
         <p className="text-center text-xs text-muted-foreground">
-          {tx("Daten lokal gespeichert. Bildschirm bleibt im Vollbild-Modus aktiv.", "Data stored locally. The screen stays awake in fullscreen mode.")}
+          {tx(
+            "Daten lokal gespeichert. Bildschirm bleibt im Vollbild-Modus aktiv.",
+            "Data stored locally. The screen stays awake in fullscreen mode.",
+          )}
         </p>
       </div>
     </div>

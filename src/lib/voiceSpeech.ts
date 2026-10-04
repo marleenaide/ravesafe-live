@@ -11,7 +11,11 @@ import { speak as browserSpeak, cancelSpeech } from "@/lib/tts";
 
 type Job = { text: string; audio: Promise<Blob | null> };
 
-async function fetchClip(text: string, signal: AbortSignal, language: Locale): Promise<Blob | null> {
+async function fetchClip(
+  text: string,
+  signal: AbortSignal,
+  language: Locale,
+): Promise<Blob | null> {
   try {
     const res = await fetch("/api/tts", {
       method: "POST",

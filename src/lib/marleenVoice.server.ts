@@ -36,7 +36,16 @@ function liveConfig(language: ResponseLanguage = "de") {
   return {
     responseModalities: [Modality.AUDIO],
     speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: GEMINI_LIVE_VOICE } } },
-    systemInstruction: { parts: [{ text: (language === "en" ? VOICE_SYSTEM_PROMPT.replace(SAFETY_RULES_BLOCK, SAFETY_RULES_BLOCK_EN) : VOICE_SYSTEM_PROMPT) + responseLanguageBlock(language) }] },
+    systemInstruction: {
+      parts: [
+        {
+          text:
+            (language === "en"
+              ? VOICE_SYSTEM_PROMPT.replace(SAFETY_RULES_BLOCK, SAFETY_RULES_BLOCK_EN)
+              : VOICE_SYSTEM_PROMPT) + responseLanguageBlock(language),
+        },
+      ],
+    },
     tools: [
       {
         functionDeclarations: [

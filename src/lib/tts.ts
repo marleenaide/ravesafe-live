@@ -88,17 +88,18 @@ function pickVoice(voices: SpeechSynthesisVoice[], language: Locale): SpeechSynt
   const matching = voices.filter((v) => v.lang?.toLowerCase().startsWith(language));
   if (matching.length === 0) return null;
 
-  const preferred = language === "en" ? ["Samantha", "Karen", "Moira", "Victoria", "Google UK English Female", "Microsoft Aria", "Microsoft Jenny"] : [
-    "Anna",
-    "Petra",
-    "Helena",
-    "Marlene",
-    "Katja",
-    "Vicki",
-    "Hedda",
-    "Eva",
-    "Google Deutsch",
-  ];
+  const preferred =
+    language === "en"
+      ? [
+          "Samantha",
+          "Karen",
+          "Moira",
+          "Victoria",
+          "Google UK English Female",
+          "Microsoft Aria",
+          "Microsoft Jenny",
+        ]
+      : ["Anna", "Petra", "Helena", "Marlene", "Katja", "Vicki", "Hedda", "Eva", "Google Deutsch"];
   for (const name of preferred) {
     const hit = matching.find((v) => v.name.toLowerCase().includes(name.toLowerCase()));
     if (hit) return hit;
@@ -119,9 +120,15 @@ export async function listBrowserVoices(language: Locale = getLocale()): Promise
     }));
 }
 
-async function speakBrowser(text: string, voiceId?: string | null, language: Locale = getLocale()): Promise<void> {
+async function speakBrowser(
+  text: string,
+  voiceId?: string | null,
+  language: Locale = getLocale(),
+): Promise<void> {
   if (typeof window === "undefined" || !window.speechSynthesis) {
-    throw new Error(localize("SpeechSynthesis nicht verfügbar", "Speech synthesis is unavailable", language));
+    throw new Error(
+      localize("SpeechSynthesis nicht verfügbar", "Speech synthesis is unavailable", language),
+    );
   }
   const synth = window.speechSynthesis;
   synth.cancel();
@@ -129,7 +136,8 @@ async function speakBrowser(text: string, voiceId?: string | null, language: Loc
   let chosen: SpeechSynthesisVoice | null = null;
   if (voiceId?.startsWith("browser:")) {
     const uri = voiceId.slice("browser:".length);
-    chosen = voices.find((v) => v.voiceURI === uri && v.lang.toLowerCase().startsWith(language)) ?? null;
+    chosen =
+      voices.find((v) => v.voiceURI === uri && v.lang.toLowerCase().startsWith(language)) ?? null;
   }
   if (!chosen) chosen = pickVoice(voices, language);
 
@@ -141,12 +149,18 @@ async function speakBrowser(text: string, voiceId?: string | null, language: Loc
     u.pitch = 1.05;
     u.volume = 1;
     u.onend = () => resolve();
-    u.onerror = (e) => reject(new Error(e.error || localize("TTS-Fehler", "Speech synthesis failed", language)));
+    u.onerror = (e) =>
+      reject(new Error(e.error || localize("TTS-Fehler", "Speech synthesis failed", language)));
     synth.speak(u);
   });
 }
 
-async function speakHttp(url: string, text: string, signal?: AbortSignal, language: Locale = getLocale()): Promise<void> {
+async function speakHttp(
+  url: string,
+  text: string,
+  signal?: AbortSignal,
+  language: Locale = getLocale(),
+): Promise<void> {
   stopHttpAudio();
   const res = await fetch(url, {
     method: "POST",
@@ -171,7 +185,9 @@ async function speakHttp(url: string, text: string, signal?: AbortSignal, langua
     audio.onerror = () => {
       URL.revokeObjectURL(audioUrl);
       if (currentHttpAudio === audio) currentHttpAudio = null;
-      reject(new Error(localize("Audio-Wiedergabe fehlgeschlagen", "Audio playback failed", language)));
+      reject(
+        new Error(localize("Audio-Wiedergabe fehlgeschlagen", "Audio playback failed", language)),
+      );
     };
     if (signal) {
       const onAbort = () => {

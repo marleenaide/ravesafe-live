@@ -6,18 +6,27 @@ import { useLocale } from "@/lib/locale";
 export function useSiteText(key: string, fallback: string, englishFallback?: string): string {
   const locale = useLocale();
   const resolvedKey = locale === "en" ? `${key}.en` : key;
-  const defaultValue = locale === "en" ? englishFallback ?? fallback : fallback;
+  const defaultValue = locale === "en" ? (englishFallback ?? fallback) : fallback;
   const [result, setResult] = useState<{ key: string; value: string } | null>(null);
   useEffect(() => {
     if (!key) return;
     let cancelled = false;
-    void supabase.from("site_content").select("content").eq("key", resolvedKey).maybeSingle()
+    void supabase
+      .from("site_content")
+      .select("content")
+      .eq("key", resolvedKey)
+      .maybeSingle()
       .then(({ data }) => {
         if (cancelled) return;
         const next = data?.content;
-        setResult({ key: resolvedKey, value: typeof next === "string" && next.trim() ? next : defaultValue });
+        setResult({
+          key: resolvedKey,
+          value: typeof next === "string" && next.trim() ? next : defaultValue,
+        });
       });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [key, resolvedKey, defaultValue]);
   return result?.key === resolvedKey ? result.value : defaultValue;
 }
@@ -30,13 +39,22 @@ export function useSiteOverride(key: string): string | null {
   useEffect(() => {
     if (!key) return;
     let cancelled = false;
-    void supabase.from("site_content").select("content").eq("key", resolvedKey).maybeSingle()
+    void supabase
+      .from("site_content")
+      .select("content")
+      .eq("key", resolvedKey)
+      .maybeSingle()
       .then(({ data }) => {
         if (cancelled) return;
         const next = data?.content?.trim();
-        setResult({ key: resolvedKey, value: typeof next === "string" && next.length > 0 ? next : null });
+        setResult({
+          key: resolvedKey,
+          value: typeof next === "string" && next.length > 0 ? next : null,
+        });
       });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [key, resolvedKey]);
   return key && result?.key === resolvedKey ? result.value : null;
 }

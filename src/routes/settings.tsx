@@ -65,7 +65,15 @@ function SettingsPage() {
     setSounds(v);
   }
   function clearHistory() {
-    if (!confirm(tx("Alle Marleen-Verläufe löschen? Das lässt sich nicht rückgängig machen.", "Delete all Marleen chat histories? This cannot be undone."))) return;
+    if (
+      !confirm(
+        tx(
+          "Alle Marleen-Verläufe löschen? Das lässt sich nicht rückgängig machen.",
+          "Delete all Marleen chat histories? This cannot be undone.",
+        ),
+      )
+    )
+      return;
     clearAllSessions();
     setHistoryCount(0);
   }
@@ -79,7 +87,15 @@ function SettingsPage() {
   }
 
   function reset() {
-    if (!confirm(tx("Profil wirklich löschen? Diese Aktion ist nicht rückgängig zu machen.", "Delete your profile? This cannot be undone."))) return;
+    if (
+      !confirm(
+        tx(
+          "Profil wirklich löschen? Diese Aktion ist nicht rückgängig zu machen.",
+          "Delete your profile? This cannot be undone.",
+        ),
+      )
+    )
+      return;
     clearProfile();
     setP(null);
   }
@@ -108,15 +124,26 @@ function SettingsPage() {
     try {
       const bundle = await readBackupFile(file);
       const mode = confirm(
-        tx("Backup importieren:\n\nOK = Mit aktuellen Daten zusammenführen\nAbbrechen = Vorhandene App-Daten ersetzen", "Import backup:\n\nOK = Merge with current data\nCancel = Replace existing app data"),
+        tx(
+          "Backup importieren:\n\nOK = Mit aktuellen Daten zusammenführen\nAbbrechen = Vorhandene App-Daten ersetzen",
+          "Import backup:\n\nOK = Merge with current data\nCancel = Replace existing app data",
+        ),
       )
         ? "merge"
         : "replace";
       const { imported } = applyBackup(bundle, mode);
-      alert(tx(`${imported} Einträge importiert. App wird neu geladen.`, `${imported} entries imported. The app will reload.`));
+      alert(
+        tx(
+          `${imported} Einträge importiert. App wird neu geladen.`,
+          `${imported} entries imported. The app will reload.`,
+        ),
+      );
       location.reload();
     } catch (err) {
-      alert(tx("Import fehlgeschlagen: ", "Import failed: ") + (err instanceof Error ? err.message : String(err)));
+      alert(
+        tx("Import fehlgeschlagen: ", "Import failed: ") +
+          (err instanceof Error ? err.message : String(err)),
+      );
     }
   }
 
@@ -129,7 +156,12 @@ function SettingsPage() {
       <section className="rounded-3xl glass p-6 space-y-3">
         <h2 className="text-lg font-semibold">{tx("Sprache", "Language")}</h2>
         <LanguageSwitch />
-        <p className="text-sm text-muted-foreground">{tx("Deine Auswahl gilt für die App und Marleens Antworten und bleibt auf diesem Gerät gespeichert.", "Your choice applies to the app and Marleen’s replies and is saved on this device.")}</p>
+        <p className="text-sm text-muted-foreground">
+          {tx(
+            "Deine Auswahl gilt für die App und Marleens Antworten und bleibt auf diesem Gerät gespeichert.",
+            "Your choice applies to the app and Marleen’s replies and is saved on this device.",
+          )}
+        </p>
       </section>
 
       <section className="rounded-3xl glass p-6 space-y-4">
@@ -154,15 +186,21 @@ function SettingsPage() {
           <>
             <div className="rounded-xl bg-muted/10 p-4 space-y-3">
               <div className="flex items-center gap-2 text-sm font-medium">
-                <GraduationCap className="h-4 w-4 text-secondary" /> {tx("Detailtiefe & Fachsprache", "Detail level & terminology")}
+                <GraduationCap className="h-4 w-4 text-secondary" />{" "}
+                {tx("Detailtiefe & Fachsprache", "Detail level & terminology")}
               </div>
               <p className="text-xs text-muted-foreground">
-                {tx("Bestimmt, wie ausführlich Mischkonsum-Risiken erklärt werden — und auf welchem Niveau die KI antwortet. Aktuell:", "Controls how much detail is used to explain mixing risks and in AI replies. Currently:")}{" "}
+                {tx(
+                  "Bestimmt, wie ausführlich Mischkonsum-Risiken erklärt werden — und auf welchem Niveau die KI antwortet. Aktuell:",
+                  "Controls how much detail is used to explain mixing risks and in AI replies. Currently:",
+                )}{" "}
                 <strong className="text-foreground">{detail}</strong>.
               </p>
 
               <div className="space-y-1">
-                <div className="text-xs text-muted-foreground">{tx("Selbsteinschätzung", "Self-assessment")}</div>
+                <div className="text-xs text-muted-foreground">
+                  {tx("Selbsteinschätzung", "Self-assessment")}
+                </div>
                 <div className="grid gap-1.5">
                   {(Object.keys(EXPERTISE_LABEL) as ExpertiseLevel[]).map((lvl) => (
                     <button
@@ -181,7 +219,9 @@ function SettingsPage() {
               </div>
 
               <div className="space-y-1">
-                <div className="text-xs text-muted-foreground">{tx("Beruflicher Hintergrund", "Professional background")}</div>
+                <div className="text-xs text-muted-foreground">
+                  {tx("Beruflicher Hintergrund", "Professional background")}
+                </div>
                 <div className="grid grid-cols-2 gap-1.5">
                   {(Object.keys(PROFESSION_LABEL) as Profession[]).map((pr) => (
                     <button
@@ -210,17 +250,22 @@ function SettingsPage() {
               <span>
                 <strong>{tx("Mit KI-Chat teilen", "Share with AI chat")}</strong>
                 <span className="block text-muted-foreground mt-1">
-                  {tx("KI bekommt dein Profil als Kontext für relevantere Antworten.", "AI receives your profile as context for more relevant answers.")}
+                  {tx(
+                    "KI bekommt dein Profil als Kontext für relevantere Antworten.",
+                    "AI receives your profile as context for more relevant answers.",
+                  )}
                 </span>
               </span>
             </label>
 
             <details className="rounded-xl bg-muted/10 p-4">
               <summary className="cursor-pointer text-sm font-medium inline-flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-secondary" /> {tx("Was die KI sieht", "What the AI sees")}
+                <Sparkles className="h-4 w-4 text-secondary" />{" "}
+                {tx("Was die KI sieht", "What the AI sees")}
               </summary>
               <pre className="mt-3 whitespace-pre-wrap text-xs text-muted-foreground">
-                {summarizeProfile(p) || tx("(Profil-Sharing ist deaktiviert)", "(Profile sharing is disabled)")}
+                {summarizeProfile(p) ||
+                  tx("(Profil-Sharing ist deaktiviert)", "(Profile sharing is disabled)")}
               </pre>
             </details>
 
@@ -265,10 +310,14 @@ function SettingsPage() {
             onClick={exportLog}
             className="inline-flex items-center gap-2 rounded-full bg-secondary/20 px-4 py-2 text-sm text-secondary hover:bg-secondary/30"
           >
-            <Download className="h-4 w-4" /> {tx("Konsum-Protokoll exportieren (JSON)", "Export substance-use log (JSON)")}
+            <Download className="h-4 w-4" />{" "}
+            {tx("Konsum-Protokoll exportieren (JSON)", "Export substance-use log (JSON)")}
           </button>
           <p className="mt-2 text-xs text-muted-foreground">
-            {tx("Lädt alle lokal gespeicherten Log-Einträge als Backup-Datei herunter.", "Downloads all locally stored log entries as a backup file.")}
+            {tx(
+              "Lädt alle lokal gespeicherten Log-Einträge als Backup-Datei herunter.",
+              "Downloads all locally stored log entries as a backup file.",
+            )}
           </p>
         </section>
       )}
@@ -290,7 +339,10 @@ function SettingsPage() {
               <Volume2 className="h-4 w-4 text-secondary" /> {tx("Soundeffekte", "Sound effects")}
             </strong>
             <span className="block text-muted-foreground mt-1">
-              {tx("Sehr leise Töne bei Aufnahme-Start/-Ende und nach Marleens Sprachantwort. System-Lautstärke wird respektiert.", "Quiet sounds when recording starts or ends and after Marleen speaks. Your system volume is respected.")}
+              {tx(
+                "Sehr leise Töne bei Aufnahme-Start/-Ende und nach Marleens Sprachantwort. System-Lautstärke wird respektiert.",
+                "Quiet sounds when recording starts or ends and after Marleen speaks. Your system volume is respected.",
+              )}
             </span>
           </span>
         </label>
@@ -300,7 +352,10 @@ function SettingsPage() {
             <HistoryIcon className="h-4 w-4 text-secondary" /> {tx("Chat-Verlauf", "Chat history")}
           </div>
           <p className="text-xs text-muted-foreground">
-            {tx(`Verläufe mit Marleen werden lokal in deinem Browser gespeichert (${historyCount} gespeichert). Sie verlassen dein Gerät nicht.`, `Marleen chat histories are saved locally in your browser (${historyCount} saved). They stay on your device.`)}
+            {tx(
+              `Verläufe mit Marleen werden lokal in deinem Browser gespeichert (${historyCount} gespeichert). Sie verlassen dein Gerät nicht.`,
+              `Marleen chat histories are saved locally in your browser (${historyCount} saved). They stay on your device.`,
+            )}
           </p>
           <button
             onClick={clearHistory}
@@ -315,13 +370,17 @@ function SettingsPage() {
             <BookOpen className="h-4 w-4 text-secondary" /> Onboarding
           </div>
           <p className="text-xs text-muted-foreground">
-            {tx("Die kurze Einführung zu Marleen und dem Notfall-Hinweis erneut anzeigen.", "Show the short introduction to Marleen and the emergency notice again.")}
+            {tx(
+              "Die kurze Einführung zu Marleen und dem Notfall-Hinweis erneut anzeigen.",
+              "Show the short introduction to Marleen and the emergency notice again.",
+            )}
           </p>
           <button
             onClick={replayOnboarding}
             className="inline-flex items-center gap-2 rounded-full bg-secondary/20 px-4 py-2 text-sm text-secondary hover:bg-secondary/30"
           >
-            <BookOpen className="h-4 w-4" /> {tx("Onboarding erneut anzeigen", "Show onboarding again")}
+            <BookOpen className="h-4 w-4" />{" "}
+            {tx("Onboarding erneut anzeigen", "Show onboarding again")}
           </button>
         </div>
       </section>

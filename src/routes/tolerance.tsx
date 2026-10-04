@@ -39,10 +39,15 @@ function TolerancePage() {
       <div>
         <div className="flex items-center gap-2">
           <Hourglass className="h-5 w-5 text-secondary" />
-          <h1 className="text-2xl font-bold">{tx("Toleranz & Cooldowns", "Tolerance & cooldowns")}</h1>
+          <h1 className="text-2xl font-bold">
+            {tx("Toleranz & Cooldowns", "Tolerance & cooldowns")}
+          </h1>
         </div>
         <p className="mt-2 text-sm text-muted-foreground max-w-prose">
-          {tx("Pausen schützen Körper und Wirkung. Werte stammen aus deinem lokalen", "Breaks help protect your body and reduce tolerance. Values are based on your local")}{" "}
+          {tx(
+            "Pausen schützen Körper und Wirkung. Werte stammen aus deinem lokalen",
+            "Breaks help protect your body and reduce tolerance. Values are based on your local",
+          )}{" "}
           <Link to="/log" className="text-secondary underline">
             {tx("Konsum-Protokoll", "Substance-use log")}
           </Link>
@@ -70,8 +75,8 @@ function TolerancePage() {
               </div>
               {status.cooldown && (
                 <p className="text-[11px] text-muted-foreground mt-2 italic">
-                  {tx("Empfohlen", "Recommended")} ≥ {status.cooldown.minDays} {tx("Tage", "days")} · {tx("ideal", "ideal")} {status.cooldown.idealDays} ·{" "}
-                  {status.cooldown.reason}{" "}
+                  {tx("Empfohlen", "Recommended")} ≥ {status.cooldown.minDays} {tx("Tage", "days")}{" "}
+                  · {tx("ideal", "ideal")} {status.cooldown.idealDays} · {status.cooldown.reason}{" "}
                   {status.cooldown.idealDays >= 90 && (
                     <Link to="/blog/3-monats-regel" className="underline text-secondary not-italic">
                       {tx("Warum 3 Monate?", "Why three months?")}

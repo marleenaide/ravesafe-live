@@ -180,7 +180,10 @@ function LogPage() {
             rightSlot={
               <Link
                 to="/substances"
-                title={tx(`${SUBSTANCES.find((s) => s.id === substanceId)?.name} im Wiki öffnen`, `Open ${contentText(SUBSTANCES.find((s) => s.id === substanceId)?.name ?? substanceId)} in the wiki`)}
+                title={tx(
+                  `${SUBSTANCES.find((s) => s.id === substanceId)?.name} im Wiki öffnen`,
+                  `Open ${contentText(SUBSTANCES.find((s) => s.id === substanceId)?.name ?? substanceId)} in the wiki`,
+                )}
                 aria-label={tx("Substanz im Wiki öffnen", "Open substance in wiki")}
                 className="inline-flex items-center justify-center rounded-full p-1 text-muted-foreground hover:text-foreground hover:bg-muted/40"
               >
@@ -266,7 +269,10 @@ function LogPage() {
               value={mood}
               onChange={(e) => setMood(+e.target.value)}
               className="w-full accent-primary"
-              aria-label={tx("Stimmung von schlecht (1) bis sehr gut (5)", "Mood from poor (1) to very good (5)")}
+              aria-label={tx(
+                "Stimmung von schlecht (1) bis sehr gut (5)",
+                "Mood from poor (1) to very good (5)",
+              )}
               aria-valuetext={tx(`${mood} von 5`, `${mood} out of 5`)}
             />
             <div className="flex justify-between text-xs text-muted-foreground mt-1">
@@ -300,7 +306,8 @@ function LogPage() {
         {recentRisks.length > 0 && (
           <div className="rounded-2xl border border-risk-danger/40 bg-risk-danger/10 p-5">
             <div className="flex items-center gap-2 text-risk-danger font-semibold">
-              <AlertTriangle className="h-5 w-5" /> {tx("Aktive Risiko-Kombinationen (12h)", "Active risky combinations (12h)")}
+              <AlertTriangle className="h-5 w-5" />{" "}
+              {tx("Aktive Risiko-Kombinationen (12h)", "Active risky combinations (12h)")}
             </div>
             <ul className="mt-3 space-y-2 text-sm">
               {recentRisks.map((r, i) => {
@@ -308,9 +315,13 @@ function LogPage() {
                 const sb = SUBSTANCES.find((s) => s.id === r.b.substanceId)!;
                 return (
                   <li key={i} className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full glass px-2 py-0.5 text-xs">{contentText(sa.name)}</span>
+                    <span className="rounded-full glass px-2 py-0.5 text-xs">
+                      {contentText(sa.name)}
+                    </span>
                     <span>+</span>
-                    <span className="rounded-full glass px-2 py-0.5 text-xs">{contentText(sb.name)}</span>
+                    <span className="rounded-full glass px-2 py-0.5 text-xs">
+                      {contentText(sb.name)}
+                    </span>
                     <span
                       className={`rounded-full px-2 py-0.5 text-xs border ${RISK_META[r.risk.level].bg}`}
                     >
@@ -324,13 +335,20 @@ function LogPage() {
           </div>
         )}
 
-        <h2 className="text-xl font-bold">{tx("Verlauf", "History")} ({entries.length})</h2>
+        <h2 className="text-xl font-bold">
+          {tx("Verlauf", "History")} ({entries.length})
+        </h2>
         {entries.length === 0 ? (
           <div className="rounded-2xl glass p-8 text-center space-y-3">
             <div className="mx-auto h-12 w-12 rounded-full bg-aurora animate-aurora glow" />
-            <h3 className="text-base font-semibold">{tx("Noch keine Einträge", "No entries yet")}</h3>
+            <h3 className="text-base font-semibold">
+              {tx("Noch keine Einträge", "No entries yet")}
+            </h3>
             <p className="text-sm text-muted-foreground">
-              {tx("Halte fest, was du wann genommen hast. Das Protokoll wird nur in deinem Browser gespeichert und hilft dir, riskante Kombinationen früh zu erkennen.", "Record what you took and when. The log is stored only in your browser and helps you spot risky combinations early.")}
+              {tx(
+                "Halte fest, was du wann genommen hast. Das Protokoll wird nur in deinem Browser gespeichert und hilft dir, riskante Kombinationen früh zu erkennen.",
+                "Record what you took and when. The log is stored only in your browser and helps you spot risky combinations early.",
+              )}
             </p>
             <button
               onClick={() => {
@@ -359,7 +377,10 @@ function LogPage() {
                     </div>
                     <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
                       <Clock className="h-3 w-3" />
-                      {d.toLocaleString(getLocale() === "en" ? "en-GB" : "de-DE", { dateStyle: "medium", timeStyle: "short" })}
+                      {d.toLocaleString(getLocale() === "en" ? "en-GB" : "de-DE", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      })}
                       <span className="ml-2">{["⛈", "🌧", "🌤", "☀️", "✨"][(e.mood ?? 3) - 1]}</span>
                     </div>
                     {e.notes && <p className="mt-2 text-sm whitespace-pre-wrap">{e.notes}</p>}
@@ -373,10 +394,14 @@ function LogPage() {
                           : "hover:bg-secondary/20 text-muted-foreground hover:text-secondary"
                       }`}
                       aria-label={
-                        isActive(e.id) ? tx("Als beendet markieren", "Mark as finished") : tx("Als aktive Session markieren", "Mark as active session")
+                        isActive(e.id)
+                          ? tx("Als beendet markieren", "Mark as finished")
+                          : tx("Als aktive Session markieren", "Mark as active session")
                       }
                       title={
-                        isActive(e.id) ? tx("Aktive Session — beenden", "Active session — finish") : tx("Als aktive Session markieren", "Mark as active session")
+                        isActive(e.id)
+                          ? tx("Aktive Session — beenden", "Active session — finish")
+                          : tx("Als aktive Session markieren", "Mark as active session")
                       }
                     >
                       <Activity className={`h-4 w-4 ${isActive(e.id) ? "animate-pulse" : ""}`} />
@@ -384,7 +409,10 @@ function LogPage() {
                     <button
                       onClick={() => repeat(e)}
                       className="rounded-full p-2 hover:bg-secondary/20 text-muted-foreground hover:text-secondary sm:opacity-0 sm:group-hover:opacity-100 transition"
-                      aria-label={tx("Erneut dosieren (Formular ausfüllen)", "Repeat entry (fill form)")}
+                      aria-label={tx(
+                        "Erneut dosieren (Formular ausfüllen)",
+                        "Repeat entry (fill form)",
+                      )}
                       title={tx("Wiederholen / Re-Dose", "Repeat / redose")}
                     >
                       <RotateCcw className="h-4 w-4" />

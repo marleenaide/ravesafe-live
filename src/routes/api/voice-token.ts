@@ -20,7 +20,10 @@ export const Route = createFileRoute("/api/voice-token")({
           globalDailyLimit: 1_500,
         });
         if (blocked) return blocked;
-        const body = (await request.json().catch(() => ({}))) as { attempt?: unknown; language?: unknown };
+        const body = (await request.json().catch(() => ({}))) as {
+          attempt?: unknown;
+          language?: unknown;
+        };
         const attempt = Number.isInteger(body.attempt) ? Number(body.attempt) : 0;
         try {
           const { createLiveToken, GEMINI_LIVE_MODELS } = await import("@/lib/marleenVoice.server");

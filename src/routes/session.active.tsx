@@ -68,9 +68,12 @@ function ActiveSessionPage() {
           <div key={entry.id} className="rounded-2xl glass p-5 space-y-4">
             <div className="flex items-start justify-between">
               <div>
-                <div className="text-lg font-semibold">{contentText(sub?.name ?? entry.substanceId)}</div>
+                <div className="text-lg font-semibold">
+                  {contentText(sub?.name ?? entry.substanceId)}
+                </div>
                 <div className="text-xs text-muted-foreground">
-                  {entry.dose} {entry.unit} · {entry.route} · {tx("seit", "elapsed")} {formatMin(info.elapsedMin)}
+                  {entry.dose} {entry.unit} · {entry.route} · {tx("seit", "elapsed")}{" "}
+                  {formatMin(info.elapsedMin)}
                 </div>
               </div>
               <button
@@ -97,9 +100,13 @@ function ActiveSessionPage() {
                 />
               </div>
               <div className="grid grid-cols-3 text-[10px] text-muted-foreground pt-1">
-                <span>{tx("Anflug bis", "Onset until")} {formatMin(info.onsetEndMin)}</span>
+                <span>
+                  {tx("Anflug bis", "Onset until")} {formatMin(info.onsetEndMin)}
+                </span>
                 <span className="text-center">Peak/Plateau</span>
-                <span className="text-right">{tx("Ende", "Ends")} ~{formatMin(info.peakEndMin)}</span>
+                <span className="text-right">
+                  {tx("Ende", "Ends")} ~{formatMin(info.peakEndMin)}
+                </span>
               </div>
             </div>
 
@@ -107,7 +114,10 @@ function ActiveSessionPage() {
               <button
                 onClick={() =>
                   alert(
-                    tx("💧 Glas Wasser, in Ruhe. Über die Stunden verteilt — keine Liter auf einmal.", "💧 Have a glass of water calmly. Spread drinks over the hours; do not drink litres at once."),
+                    tx(
+                      "💧 Glas Wasser, in Ruhe. Über die Stunden verteilt — keine Liter auf einmal.",
+                      "💧 Have a glass of water calmly. Spread drinks over the hours; do not drink litres at once.",
+                    ),
                   )
                 }
                 className="rounded-lg bg-muted/30 hover:bg-muted/50 px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5"

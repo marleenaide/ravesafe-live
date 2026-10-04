@@ -1,173 +1,358 @@
 <!doctype html>
 <html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0c0a1c">
-<title>Offline-Notfallhilfe — RaveSafe</title>
-<style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #0c0a1c; color: #f2effa; }
-  main { max-width: 40rem; margin: 0 auto; padding: 20px 16px 48px; }
-  .badge { display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #ffb4b4; background: rgba(239,68,68,.15); border: 1px solid rgba(239,68,68,.4); border-radius: 999px; padding: 3px 10px; }
-  h1 { font-size: 28px; line-height: 1.15; margin: 12px 0 6px; }
-  h2 { font-size: 19px; margin: 0 0 8px; }
-  p { margin: 0 0 8px; }
-  .call { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 16px 0 6px; min-height: 64px; border-radius: 16px; background: #dc2626; color: #fff; font-size: 22px; font-weight: 800; text-decoration: none; }
-  .muted { color: #b9b3cc; font-size: 14px; }
-  section { border: 1px solid rgba(255,255,255,.14); border-radius: 16px; padding: 16px; margin-top: 14px; background: rgba(255,255,255,.03); }
-  section.crit { border-color: rgba(239,68,68,.5); background: rgba(239,68,68,.08); }
-  ol, ul { margin: 0; padding-left: 22px; }
-  li { margin: 4px 0; }
-  strong.r { color: #ff8a8a; }
-  .links a { display: inline-flex; align-items: center; min-height: 44px; margin: 4px 8px 0 0; padding: 0 14px; border: 1px solid rgba(255,255,255,.25); border-radius: 999px; color: #f2effa; text-decoration: none; font-size: 15px; }
-  .language { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 12px; }
-  .language button { min-height: 44px; padding: 8px 14px; border: 1px solid rgba(255,255,255,.25); border-radius: 999px; background: transparent; color: #f2effa; font: inherit; cursor: pointer; }
-  .language button[aria-pressed="true"] { background: rgba(239,68,68,.2); border-color: #ffb4b4; }
-  .language button:focus-visible { outline: 2px solid #ffb4b4; outline-offset: 3px; }
-</style>
-</head>
-<body>
-<main>
-  <nav class="language" id="language-picker" aria-label="Sprache">
-    <button type="button" data-language="de" aria-pressed="true" lang="de">Deutsch</button>
-    <button type="button" data-language="en" aria-pressed="false" lang="en">English</button>
-  </nav>
-  <span class="badge">Offline</span>
-  <h1 data-i18n="message_0">Erste Hilfe — auch ohne Netz.</h1>
-  <p class="muted" data-i18n="message_1">Du bist gerade offline. Diese Seite ist auf deinem Gerät gespeichert. Ein Notruf funktioniert trotzdem.</p>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0c0a1c" />
+    <title>Offline-Notfallhilfe — RaveSafe</title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          16px/1.5 system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        background: #0c0a1c;
+        color: #f2effa;
+      }
+      main {
+        max-width: 40rem;
+        margin: 0 auto;
+        padding: 20px 16px 48px;
+      }
+      .badge {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #ffb4b4;
+        background: rgba(239, 68, 68, 0.15);
+        border: 1px solid rgba(239, 68, 68, 0.4);
+        border-radius: 999px;
+        padding: 3px 10px;
+      }
+      h1 {
+        font-size: 28px;
+        line-height: 1.15;
+        margin: 12px 0 6px;
+      }
+      h2 {
+        font-size: 19px;
+        margin: 0 0 8px;
+      }
+      p {
+        margin: 0 0 8px;
+      }
+      .call {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin: 16px 0 6px;
+        min-height: 64px;
+        border-radius: 16px;
+        background: #dc2626;
+        color: #fff;
+        font-size: 22px;
+        font-weight: 800;
+        text-decoration: none;
+      }
+      .muted {
+        color: #b9b3cc;
+        font-size: 14px;
+      }
+      section {
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 16px;
+        padding: 16px;
+        margin-top: 14px;
+        background: rgba(255, 255, 255, 0.03);
+      }
+      section.crit {
+        border-color: rgba(239, 68, 68, 0.5);
+        background: rgba(239, 68, 68, 0.08);
+      }
+      ol,
+      ul {
+        margin: 0;
+        padding-left: 22px;
+      }
+      li {
+        margin: 4px 0;
+      }
+      strong.r {
+        color: #ff8a8a;
+      }
+      .links a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        margin: 4px 8px 0 0;
+        padding: 0 14px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 999px;
+        color: #f2effa;
+        text-decoration: none;
+        font-size: 15px;
+      }
+      .language {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .language button {
+        min-height: 44px;
+        padding: 8px 14px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 999px;
+        background: transparent;
+        color: #f2effa;
+        font: inherit;
+        cursor: pointer;
+      }
+      .language button[aria-pressed="true"] {
+        background: rgba(239, 68, 68, 0.2);
+        border-color: #ffb4b4;
+      }
+      .language button:focus-visible {
+        outline: 2px solid #ffb4b4;
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav class="language" id="language-picker" aria-label="Sprache">
+        <button type="button" data-language="de" aria-pressed="true" lang="de">Deutsch</button>
+        <button type="button" data-language="en" aria-pressed="false" lang="en">English</button>
+      </nav>
+      <span class="badge">Offline</span>
+      <h1 data-i18n="message_0">Erste Hilfe — auch ohne Netz.</h1>
+      <p class="muted" data-i18n="message_1">
+        Du bist gerade offline. Diese Seite ist auf deinem Gerät gespeichert. Ein Notruf
+        funktioniert trotzdem.
+      </p>
 
-  <a class="call" href="tel:112" data-i18n="message_2">📞 112 anrufen</a>
-  <p class="muted" style="text-align:center" data-i18n="message_3">Kostenlos, in DE, AT, CH und der ganzen EU — auch ohne Guthaben.</p>
+      <a class="call" href="tel:112" data-i18n="message_2">📞 112 anrufen</a>
+      <p class="muted" style="text-align: center" data-i18n="message_3">
+        Kostenlos, in DE, AT, CH und der ganzen EU — auch ohne Guthaben.
+      </p>
 
-  <section class="crit">
-    <h2 data-i18n="message_4">Sofort-Check</h2>
-    <ol>
-      <li data-i18n="message_5"><strong>Ansprechen, an der Schulter rütteln.</strong> Reagiert die Person?</li>
-      <li data-i18n="message_6"><strong>Atmung 10 Sekunden prüfen</strong> — Kopf überstrecken, sehen, hören, fühlen.</li>
-      <li data-i18n="message_7"><strong class="r">Atmet nicht normal:</strong> 112 + Herzdruckmassage: 30× fest in der Brustmitte drücken (100–120/min), 2× beatmen — oder nur durchgehend drücken. Defi (AED) holen lassen.</li>
-      <li data-i18n="message_8"><strong class="r">Atmet, reagiert nicht:</strong> 112 + stabile Seitenlage, dabeibleiben, Atmung beobachten.</li>
-      <li data-i18n="message_9"><strong>Reagiert:</strong> nicht allein lassen, ruhiger, kühler Ort. Wird es schlechter → 112.</li>
-    </ol>
-  </section>
+      <section class="crit">
+        <h2 data-i18n="message_4">Sofort-Check</h2>
+        <ol>
+          <li data-i18n="message_5">
+            <strong>Ansprechen, an der Schulter rütteln.</strong> Reagiert die Person?
+          </li>
+          <li data-i18n="message_6">
+            <strong>Atmung 10 Sekunden prüfen</strong> — Kopf überstrecken, sehen, hören, fühlen.
+          </li>
+          <li data-i18n="message_7">
+            <strong class="r">Atmet nicht normal:</strong> 112 + Herzdruckmassage: 30× fest in der
+            Brustmitte drücken (100–120/min), 2× beatmen — oder nur durchgehend drücken. Defi (AED)
+            holen lassen.
+          </li>
+          <li data-i18n="message_8">
+            <strong class="r">Atmet, reagiert nicht:</strong> 112 + stabile Seitenlage,
+            dabeibleiben, Atmung beobachten.
+          </li>
+          <li data-i18n="message_9">
+            <strong>Reagiert:</strong> nicht allein lassen, ruhiger, kühler Ort. Wird es schlechter
+            → 112.
+          </li>
+        </ol>
+      </section>
 
-  <section>
-    <h2 data-i18n="message_10">Stabile Seitenlage</h2>
-    <ol>
-      <li data-i18n="message_11">Nahen Arm im rechten Winkel nach oben legen.</li>
-      <li data-i18n="message_12">Fernen Arm über die Brust, Handrücken an die Wange.</li>
-      <li data-i18n="message_13">Fernes Bein anwinkeln, am Knie zu dir drehen.</li>
-      <li data-i18n="message_14">Kopf leicht überstrecken, Mund öffnen — Atemweg frei.</li>
-    </ol>
-  </section>
+      <section>
+        <h2 data-i18n="message_10">Stabile Seitenlage</h2>
+        <ol>
+          <li data-i18n="message_11">Nahen Arm im rechten Winkel nach oben legen.</li>
+          <li data-i18n="message_12">Fernen Arm über die Brust, Handrücken an die Wange.</li>
+          <li data-i18n="message_13">Fernes Bein anwinkeln, am Knie zu dir drehen.</li>
+          <li data-i18n="message_14">Kopf leicht überstrecken, Mund öffnen — Atemweg frei.</li>
+        </ol>
+      </section>
 
-  <section>
-    <h2 data-i18n="message_15">Am Telefon sagen</h2>
-    <ul>
-      <li data-i18n="message_16"><strong>Wo?</strong> Adresse, Club/Festival, Bühne, Eingang, Zelt-Nr.</li>
-      <li data-i18n="message_17"><strong>Was?</strong> Atmet die Person? Reagiert sie?</li>
-      <li data-i18n="message_18"><strong>Welche Substanzen</strong> und wann — ehrlich. Der Rettungsdienst hat Schweigepflicht.</li>
-      <li data-i18n="message_19"><strong>Nicht auflegen</strong> — die Leitstelle leitet dich an.</li>
-    </ul>
-    <p class="muted" style="margin-top:8px" data-i18n="message_20">Auf Festivals zusätzlich Security, Sanitäter oder Awareness-Team holen lassen.</p>
-  </section>
+      <section>
+        <h2 data-i18n="message_15">Am Telefon sagen</h2>
+        <ul>
+          <li data-i18n="message_16">
+            <strong>Wo?</strong> Adresse, Club/Festival, Bühne, Eingang, Zelt-Nr.
+          </li>
+          <li data-i18n="message_17"><strong>Was?</strong> Atmet die Person? Reagiert sie?</li>
+          <li data-i18n="message_18">
+            <strong>Welche Substanzen</strong> und wann — ehrlich. Der Rettungsdienst hat
+            Schweigepflicht.
+          </li>
+          <li data-i18n="message_19">
+            <strong>Nicht auflegen</strong> — die Leitstelle leitet dich an.
+          </li>
+        </ul>
+        <p class="muted" style="margin-top: 8px" data-i18n="message_20">
+          Auf Festivals zusätzlich Security, Sanitäter oder Awareness-Team holen lassen.
+        </p>
+      </section>
 
-  <section>
-    <h2 data-i18n="message_21">Typische Notfälle</h2>
-    <ul>
-      <li data-i18n="message_22"><strong>Krampfanfall:</strong> nicht festhalten, Kopf polstern, nichts in den Mund, Zeit merken. Nach Drogen immer 112.</li>
-      <li data-i18n="message_23"><strong>Überhitzung:</strong> verwirrt, heiße Haut, Krampf → 112. Raus aus der Hitze, Haut nass machen, fächeln. Ansprechbar: schluckweise trinken (max. ~0,5 l/h).</li>
-      <li data-i18n="message_24"><strong>Brustschmerz / Herzrasen:</strong> 112. Aufrecht hinsetzen, beruhigen, nichts nachlegen.</li>
-      <li data-i18n="message_25"><strong>Opioid-Verdacht</strong> (stecknadelkleine Pupillen, kaum Atmung): 112, Naloxon-Nasenspray in ein Nasenloch, nach 2–3 Min ggf. zweites.</li>
-      <li data-i18n="message_26"><strong>Bad Trip / Panik:</strong> ruhiger Ort, leise sprechen: „Du bist sicher, das geht vorbei, ich bleibe da.“ Gemeinsam langsam atmen.</li>
-    </ul>
-  </section>
+      <section>
+        <h2 data-i18n="message_21">Typische Notfälle</h2>
+        <ul>
+          <li data-i18n="message_22">
+            <strong>Krampfanfall:</strong> nicht festhalten, Kopf polstern, nichts in den Mund, Zeit
+            merken. Nach Drogen immer 112.
+          </li>
+          <li data-i18n="message_23">
+            <strong>Überhitzung:</strong> verwirrt, heiße Haut, Krampf → 112. Raus aus der Hitze,
+            Haut nass machen, fächeln. Ansprechbar: schluckweise trinken (max. ~0,5 l/h).
+          </li>
+          <li data-i18n="message_24">
+            <strong>Brustschmerz / Herzrasen:</strong> 112. Aufrecht hinsetzen, beruhigen, nichts
+            nachlegen.
+          </li>
+          <li data-i18n="message_25">
+            <strong>Opioid-Verdacht</strong> (stecknadelkleine Pupillen, kaum Atmung): 112,
+            Naloxon-Nasenspray in ein Nasenloch, nach 2–3 Min ggf. zweites.
+          </li>
+          <li data-i18n="message_26">
+            <strong>Bad Trip / Panik:</strong> ruhiger Ort, leise sprechen: „Du bist sicher, das
+            geht vorbei, ich bleibe da.“ Gemeinsam langsam atmen.
+          </li>
+        </ul>
+      </section>
 
-  <section class="crit">
-    <h2 data-i18n="message_27">Lebensgefährliche Kombinationen</h2>
-    <ul>
-      <li data-i18n="message_28">GHB/GBL + Alkohol — Atemlähmung</li>
-      <li data-i18n="message_29">Opioide + Benzos, Alkohol oder GHB — Atemstillstand</li>
-      <li data-i18n="message_30">Psychedelika (LSD, Pilze …) + Lithium — Krampfanfälle</li>
-      <li data-i18n="message_31">MAO-Hemmer/Ayahuasca + MDMA oder Stimulanzien — Serotonin-Syndrom, Blutdruckkrise</li>
-      <li data-i18n="message_32">Tramadol + MDMA oder Antidepressiva — Serotonin-Syndrom, Krampfanfälle</li>
-      <li data-i18n="message_33">Poppers + Potenzmittel (Viagra & Co.) — Blutdruckabsturz</li>
-    </ul>
-  </section>
+      <section class="crit">
+        <h2 data-i18n="message_27">Lebensgefährliche Kombinationen</h2>
+        <ul>
+          <li data-i18n="message_28">GHB/GBL + Alkohol — Atemlähmung</li>
+          <li data-i18n="message_29">Opioide + Benzos, Alkohol oder GHB — Atemstillstand</li>
+          <li data-i18n="message_30">Psychedelika (LSD, Pilze …) + Lithium — Krampfanfälle</li>
+          <li data-i18n="message_31">
+            MAO-Hemmer/Ayahuasca + MDMA oder Stimulanzien — Serotonin-Syndrom, Blutdruckkrise
+          </li>
+          <li data-i18n="message_32">
+            Tramadol + MDMA oder Antidepressiva — Serotonin-Syndrom, Krampfanfälle
+          </li>
+          <li data-i18n="message_33">Poppers + Potenzmittel (Viagra & Co.) — Blutdruckabsturz</li>
+        </ul>
+      </section>
 
-  <div class="links" style="margin-top:16px">
-    <a href="/notfall" data-i18n="message_34">Notfall-Seite</a>
-    <a href="/mix" data-i18n="message_35">Mix-Check</a>
-    <a href="/substances" data-i18n="message_36">Substanz-Wiki</a>
-    <a href="/akut" data-i18n="message_37">Akute Hilfe</a>
-  </div>
-  <p class="muted" style="margin-top:12px" data-i18n="message_38">Diese Hinweise ersetzen keine medizinische Versorgung. Im Zweifel immer 112.</p>
-</main>
-<script>
-(() => {
-  const storageKey = "rs_language_v1";
-  const translations = {
-  "message_0": "First aid — even offline.",
-  "message_1": "You are currently offline. This page is saved on your device. You can still make an emergency call.",
-  "message_2": "📞 Call 112",
-  "message_3": "Free in Germany, Austria, Switzerland and across the EU — even without phone credit.",
-  "message_4": "Immediate check",
-  "message_5": "<strong>Speak to them and shake their shoulder.</strong> Does the person respond?",
-  "message_6": "<strong>Check breathing for 10 seconds</strong> — tilt the head back, look, listen and feel.",
-  "message_7": "<strong class=\"r\">Not breathing normally:</strong> 112 + CPR: 30 firm compressions in the centre of the chest (100–120/min), 2 rescue breaths — or keep compressing continuously. Ask someone to get an AED.",
-  "message_8": "<strong class=\"r\">Breathing, but unresponsive:</strong> 112 + recovery position, stay with them and watch their breathing.",
-  "message_9": "<strong>Responsive:</strong> do not leave them alone; find a quiet, cool place. If they get worse → 112.",
-  "message_10": "Recovery position",
-  "message_11": "Place the nearest arm at a right angle, pointing upwards.",
-  "message_12": "Bring the far arm across the chest, with the back of the hand against the cheek.",
-  "message_13": "Bend the far leg and use the knee to roll them towards you.",
-  "message_14": "Tilt the head back slightly, open the mouth — keep the airway clear.",
-  "message_15": "What to say on the phone",
-  "message_16": "<strong>Where?</strong> Address, club/festival, stage, entrance, tent number.",
-  "message_17": "<strong>What?</strong> Is the person breathing? Do they respond?",
-  "message_18": "<strong>Which substances</strong> and when — be honest. Emergency responders are bound by confidentiality.",
-  "message_19": "<strong>Do not hang up</strong> — the emergency dispatcher will guide you.",
-  "message_20": "At festivals, also ask someone to get security, medics or the awareness team.",
-  "message_21": "Common emergencies",
-  "message_22": "<strong>Seizure:</strong> do not restrain them, cushion their head, put nothing in their mouth and note the time. Always call 112 after drug use.",
-  "message_23": "<strong>Overheating:</strong> confusion, hot skin, seizure → 112. Get out of the heat, wet the skin and fan them. If responsive: small sips of fluid (max. ~0.5 l/h).",
-  "message_24": "<strong>Chest pain / racing heartbeat:</strong> 112. Sit upright, reassure them and do not take more.",
-  "message_25": "<strong>Suspected opioids</strong> (pinpoint pupils, barely breathing): 112, naloxone nasal spray into one nostril; a second dose after 2–3 min if needed.",
-  "message_26": "<strong>Bad trip / panic:</strong> a quiet place, speak softly: “You are safe, this will pass, I am staying here.” Breathe slowly together.",
-  "message_27": "Life-threatening combinations",
-  "message_28": "GHB/GBL + alcohol — respiratory paralysis",
-  "message_29": "Opioids + benzodiazepines, alcohol or GHB — breathing stops",
-  "message_30": "Psychedelics (LSD, mushrooms …) + lithium — seizures",
-  "message_31": "MAO inhibitors/ayahuasca + MDMA or stimulants — serotonin syndrome, hypertensive crisis",
-  "message_32": "Tramadol + MDMA or antidepressants — serotonin syndrome, seizures",
-  "message_33": "Poppers + erectile dysfunction medicines (Viagra etc.) — severe drop in blood pressure",
-  "message_34": "Emergency page",
-  "message_35": "Mix check",
-  "message_36": "Substance wiki",
-  "message_37": "Urgent help",
-  "message_38": "This guidance does not replace medical care. If in doubt, always call 112."
-};
-  const nodes = Array.from(document.querySelectorAll("[data-i18n]"));
-  const german = new Map(nodes.map((node) => [node.dataset.i18n, node.innerHTML]));
-  const buttons = Array.from(document.querySelectorAll("[data-language]"));
-  function setLanguage(language, persist = true) {
-    const locale = language === "en" ? "en" : "de";
-    document.documentElement.lang = locale;
-    document.title = locale === "en" ? "Offline emergency help — RaveSafe" : "Offline-Notfallhilfe — RaveSafe";
-    document.getElementById("language-picker").setAttribute("aria-label", locale === "en" ? "Language" : "Sprache");
-    for (const node of nodes) node.innerHTML = locale === "en" ? translations[node.dataset.i18n] : german.get(node.dataset.i18n);
-    for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.language === locale));
-    for (const link of document.querySelectorAll(".links a")) link.setAttribute("href", link.getAttribute("href").split("?")[0] + "?lang=" + locale);
-    if (persist) { try { localStorage.setItem(storageKey, locale); } catch {} }
-  }
-  let saved = "de";
-  try { saved = localStorage.getItem(storageKey) || "de"; } catch {}
-  const requested = new URLSearchParams(window.location.search).get("lang");
-  const hasRequestedLocale = requested === "de" || requested === "en";
-  setLanguage(hasRequestedLocale ? requested : saved, hasRequestedLocale);
-  for (const button of buttons) button.addEventListener("click", () => setLanguage(button.dataset.language));
-})();
-</script>
-</body>
+      <div class="links" style="margin-top: 16px">
+        <a href="/notfall" data-i18n="message_34">Notfall-Seite</a>
+        <a href="/mix" data-i18n="message_35">Mix-Check</a>
+        <a href="/substances" data-i18n="message_36">Substanz-Wiki</a>
+        <a href="/akut" data-i18n="message_37">Akute Hilfe</a>
+      </div>
+      <p class="muted" style="margin-top: 12px" data-i18n="message_38">
+        Diese Hinweise ersetzen keine medizinische Versorgung. Im Zweifel immer 112.
+      </p>
+    </main>
+    <script>
+      (() => {
+        const storageKey = "rs_language_v1";
+        const translations = {
+          message_0: "First aid — even offline.",
+          message_1:
+            "You are currently offline. This page is saved on your device. You can still make an emergency call.",
+          message_2: "📞 Call 112",
+          message_3:
+            "Free in Germany, Austria, Switzerland and across the EU — even without phone credit.",
+          message_4: "Immediate check",
+          message_5:
+            "<strong>Speak to them and shake their shoulder.</strong> Does the person respond?",
+          message_6:
+            "<strong>Check breathing for 10 seconds</strong> — tilt the head back, look, listen and feel.",
+          message_7:
+            '<strong class="r">Not breathing normally:</strong> 112 + CPR: 30 firm compressions in the centre of the chest (100–120/min), 2 rescue breaths — or keep compressing continuously. Ask someone to get an AED.',
+          message_8:
+            '<strong class="r">Breathing, but unresponsive:</strong> 112 + recovery position, stay with them and watch their breathing.',
+          message_9:
+            "<strong>Responsive:</strong> do not leave them alone; find a quiet, cool place. If they get worse → 112.",
+          message_10: "Recovery position",
+          message_11: "Place the nearest arm at a right angle, pointing upwards.",
+          message_12:
+            "Bring the far arm across the chest, with the back of the hand against the cheek.",
+          message_13: "Bend the far leg and use the knee to roll them towards you.",
+          message_14: "Tilt the head back slightly, open the mouth — keep the airway clear.",
+          message_15: "What to say on the phone",
+          message_16:
+            "<strong>Where?</strong> Address, club/festival, stage, entrance, tent number.",
+          message_17: "<strong>What?</strong> Is the person breathing? Do they respond?",
+          message_18:
+            "<strong>Which substances</strong> and when — be honest. Emergency responders are bound by confidentiality.",
+          message_19: "<strong>Do not hang up</strong> — the emergency dispatcher will guide you.",
+          message_20:
+            "At festivals, also ask someone to get security, medics or the awareness team.",
+          message_21: "Common emergencies",
+          message_22:
+            "<strong>Seizure:</strong> do not restrain them, cushion their head, put nothing in their mouth and note the time. Always call 112 after drug use.",
+          message_23:
+            "<strong>Overheating:</strong> confusion, hot skin, seizure → 112. Get out of the heat, wet the skin and fan them. If responsive: small sips of fluid (max. ~0.5 l/h).",
+          message_24:
+            "<strong>Chest pain / racing heartbeat:</strong> 112. Sit upright, reassure them and do not take more.",
+          message_25:
+            "<strong>Suspected opioids</strong> (pinpoint pupils, barely breathing): 112, naloxone nasal spray into one nostril; a second dose after 2–3 min if needed.",
+          message_26:
+            "<strong>Bad trip / panic:</strong> a quiet place, speak softly: “You are safe, this will pass, I am staying here.” Breathe slowly together.",
+          message_27: "Life-threatening combinations",
+          message_28: "GHB/GBL + alcohol — respiratory paralysis",
+          message_29: "Opioids + benzodiazepines, alcohol or GHB — breathing stops",
+          message_30: "Psychedelics (LSD, mushrooms …) + lithium — seizures",
+          message_31:
+            "MAO inhibitors/ayahuasca + MDMA or stimulants — serotonin syndrome, hypertensive crisis",
+          message_32: "Tramadol + MDMA or antidepressants — serotonin syndrome, seizures",
+          message_33:
+            "Poppers + erectile dysfunction medicines (Viagra etc.) — severe drop in blood pressure",
+          message_34: "Emergency page",
+          message_35: "Mix check",
+          message_36: "Substance wiki",
+          message_37: "Urgent help",
+          message_38: "This guidance does not replace medical care. If in doubt, always call 112.",
+        };
+        const nodes = Array.from(document.querySelectorAll("[data-i18n]"));
+        const german = new Map(nodes.map((node) => [node.dataset.i18n, node.innerHTML]));
+        const buttons = Array.from(document.querySelectorAll("[data-language]"));
+        function setLanguage(language, persist = true) {
+          const locale = language === "en" ? "en" : "de";
+          document.documentElement.lang = locale;
+          document.title =
+            locale === "en"
+              ? "Offline emergency help — RaveSafe"
+              : "Offline-Notfallhilfe — RaveSafe";
+          document
+            .getElementById("language-picker")
+            .setAttribute("aria-label", locale === "en" ? "Language" : "Sprache");
+          for (const node of nodes)
+            node.innerHTML =
+              locale === "en" ? translations[node.dataset.i18n] : german.get(node.dataset.i18n);
+          for (const button of buttons)
+            button.setAttribute("aria-pressed", String(button.dataset.language === locale));
+          for (const link of document.querySelectorAll(".links a"))
+            link.setAttribute("href", link.getAttribute("href").split("?")[0] + "?lang=" + locale);
+          if (persist) {
+            try {
+              localStorage.setItem(storageKey, locale);
+            } catch {}
+          }
+        }
+        let saved = "de";
+        try {
+          saved = localStorage.getItem(storageKey) || "de";
+        } catch {}
+        const requested = new URLSearchParams(window.location.search).get("lang");
+        const hasRequestedLocale = requested === "de" || requested === "en";
+        setLanguage(hasRequestedLocale ? requested : saved, hasRequestedLocale);
+        for (const button of buttons)
+          button.addEventListener("click", () => setLanguage(button.dataset.language));
+      })();
+    </script>
+  </body>
 </html>

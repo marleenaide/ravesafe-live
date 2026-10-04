@@ -205,8 +205,8 @@ function DatenschutzPage() {
           <li>dein Profil aus dem Onboarding, Safety-Plan, Checkliste und Notfallpass</li>
           <li>Chat-Verläufe mit Marleen (nur wenn du „Verlauf speichern“ aktivierst)</li>
           <li>
-            Einstellungen wie Sprache, Detailtiefe, Stimme, gesehene Hinweise sowie zwischengespeicherte
-            öffentliche Inhalte für die Offline-Nutzung
+            Einstellungen wie Sprache, Detailtiefe, Stimme, gesehene Hinweise sowie
+            zwischengespeicherte öffentliche Inhalte für die Offline-Nutzung
           </li>
         </ul>
         <p>
@@ -224,11 +224,11 @@ function DatenschutzPage() {
       <Section id="ki" title="7. KI-Chat „Marleen“ und Akut-Coach">
         <p>
           Wenn du Marleen eine Frage stellst oder den Akut-Coach nutzt, werden deine Eingabe, der
-          bisherige Gesprächsverlauf der aktuellen Unterhaltung, die gewählte Sprache und Detailtiefe und die
-          Information, auf welcher Seite du gerade bist (z. B. welche Substanzen im Mix-Check
-          ausgewählt sind), an unseren Server und von dort an einen KI-Dienst übertragen, der die
-          Antwort erzeugt. Profil-, Protokoll- und Safety-Plan-Daten werden nur mitgesendet, wenn du
-          das im Chat ausdrücklich einschaltest.
+          bisherige Gesprächsverlauf der aktuellen Unterhaltung, die gewählte Sprache und
+          Detailtiefe und die Information, auf welcher Seite du gerade bist (z. B. welche Substanzen
+          im Mix-Check ausgewählt sind), an unseren Server und von dort an einen KI-Dienst
+          übertragen, der die Antwort erzeugt. Profil-, Protokoll- und Safety-Plan-Daten werden nur
+          mitgesendet, wenn du das im Chat ausdrücklich einschaltest.
         </p>
         <ul>
           <li>

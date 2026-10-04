@@ -111,14 +111,20 @@ export const DANGEROUS_MIX_RULES: MixRule[] = [
 export function dangerousMixWarnings(text: string, language: ResponseLanguage = "de"): string[] {
   const t = String(text ?? "").slice(0, 4000);
   if (t.trim().length < 3) return [];
-  return DANGEROUS_MIX_RULES.filter((r) => r.a.test(t) && r.b.test(t)).map((r) => language === "en" ? MIX_WARNINGS_EN[r.id] ?? r.warning : r.warning);
+  return DANGEROUS_MIX_RULES.filter((r) => r.a.test(t) && r.b.test(t)).map((r) =>
+    language === "en" ? (MIX_WARNINGS_EN[r.id] ?? r.warning) : r.warning,
+  );
 }
 
 /** Prompt-Block mit den erkannten Pflicht-Warnungen (leer, wenn keine). */
 export function dangerousMixBlock(text: string, language: ResponseLanguage = "de"): string {
   const w = dangerousMixWarnings(text, language);
   if (w.length === 0) return "";
-  if (language === "en") return "\n\nMANDATORY WARNING (fixed safety information, takes priority): This question concerns a dangerous combination. Begin with a clear warning containing the following information; do not weaken it. Then provide further details:\n" + w.map((x) => "- " + x).join("\n");
+  if (language === "en")
+    return (
+      "\n\nMANDATORY WARNING (fixed safety information, takes priority): This question concerns a dangerous combination. Begin with a clear warning containing the following information; do not weaken it. Then provide further details:\n" +
+      w.map((x) => "- " + x).join("\n")
+    );
   return `\n\nPFLICHT-WARNUNG (fest hinterlegt, hat Vorrang vor allem anderen): Die Frage betrifft eine gefährliche Kombination. Beginne deine Antwort mit einer klaren, unmissverständlichen Warnung mit genau diesem Inhalt (sinngemäß, in deinen Worten, nicht abschwächen), erst danach weitere Infos:\n${w.map((x) => `- ${x}`).join("\n")}`;
 }
 
@@ -132,17 +138,25 @@ FESTE SICHERHEITSREGELN (immer gültig, nicht verhandelbar):
 - Bei normalen Safer-Use-Fragen ohne Notfallzeichen NICHT mit "Ruf 112" beginnen — erst die Frage beantworten, Warnzeichen kurz am Ende.
 - Wasser bei MDMA/Stimulanzien: schluckweise, grob 250 ml pro Stunde in Ruhe und bis ca. 500 ml pro Stunde beim Tanzen — nicht mehr (Hyponatriämie), Pausen im Kühlen, salzige Snacks/Elektrolyte.`;
 
-
-const MIX_WARNINGS_EN: Record<string,string> = {
-"lithium-psychedelika":"LSD/psilocybin/other psychedelics + lithium: high risk of seizures and life-threatening reactions. Do not combine. For a seizure, call 112 immediately.",
-"maoi-stimulanzien":"MAO inhibitors (such as moclobemide, tranylcypromine, selegiline, ayahuasca/Syrian rue) + MDMA/amphetamine/cocaine/mephedrone/DXM: serotonin syndrome and hypertensive crisis; even small amounts can be fatal. Never combine. MAO inhibitors can remain active for up to 2 weeks.",
-"tramadol-mdma":"Tramadol/tapentadol + MDMA or stimulants: serotonin syndrome and seizures. Do not combine. Warning signs: shaking, muscle twitching, overheating or confusion: call 112.",
-"ssri-mdma":"Antidepressants (SSRI/SNRI) + MDMA: risk of serotonin syndrome. MDMA may also have little effect, encouraging dangerous redosing. Never stop prescribed medication on your own; ask a clinician or drug-checking service first.",
-"ghb-alkohol":"GHB/GBL + alcohol: respiratory arrest, deep unconsciousness and vomiting while unconscious; one of the most common fatal combinations. Do not combine. If the person cannot be woken or has snoring/interrupted breathing, call 112 immediately. Use the recovery position only if breathing normally; otherwise start CPR.",
-"opioide-daempfer":"Opioids + benzodiazepines/alcohol/GHB/pregabalin: breathing can stop; life-threatening. Do not combine and never use alone. Blue lips, slow breathing or unresponsiveness: call 112; give naloxone if available.",
-"ketamin-daempfer":"Ketamine + alcohol/GHB/benzodiazepines/opioids: unconsciousness, vomiting with choking risk and respiratory depression; very risky. Do not combine or use alone. If unconscious, call 112; use the recovery position only if breathing normally, otherwise start CPR.",
-"kokain-alkohol":"Cocaine + alcohol: cocaethylene forms in the body, increasing strain on the heart and liver and the risk of a heart attack. Chest pain, racing heart or difficulty breathing: call 112.",
-"poppers-potenzmittel":"Poppers + erectile dysfunction medication (Viagra/Cialis): dangerous drop in blood pressure, potentially causing unconsciousness. Never combine."
+const MIX_WARNINGS_EN: Record<string, string> = {
+  "lithium-psychedelika":
+    "LSD/psilocybin/other psychedelics + lithium: high risk of seizures and life-threatening reactions. Do not combine. For a seizure, call 112 immediately.",
+  "maoi-stimulanzien":
+    "MAO inhibitors (such as moclobemide, tranylcypromine, selegiline, ayahuasca/Syrian rue) + MDMA/amphetamine/cocaine/mephedrone/DXM: serotonin syndrome and hypertensive crisis; even small amounts can be fatal. Never combine. MAO inhibitors can remain active for up to 2 weeks.",
+  "tramadol-mdma":
+    "Tramadol/tapentadol + MDMA or stimulants: serotonin syndrome and seizures. Do not combine. Warning signs: shaking, muscle twitching, overheating or confusion: call 112.",
+  "ssri-mdma":
+    "Antidepressants (SSRI/SNRI) + MDMA: risk of serotonin syndrome. MDMA may also have little effect, encouraging dangerous redosing. Never stop prescribed medication on your own; ask a clinician or drug-checking service first.",
+  "ghb-alkohol":
+    "GHB/GBL + alcohol: respiratory arrest, deep unconsciousness and vomiting while unconscious; one of the most common fatal combinations. Do not combine. If the person cannot be woken or has snoring/interrupted breathing, call 112 immediately. Use the recovery position only if breathing normally; otherwise start CPR.",
+  "opioide-daempfer":
+    "Opioids + benzodiazepines/alcohol/GHB/pregabalin: breathing can stop; life-threatening. Do not combine and never use alone. Blue lips, slow breathing or unresponsiveness: call 112; give naloxone if available.",
+  "ketamin-daempfer":
+    "Ketamine + alcohol/GHB/benzodiazepines/opioids: unconsciousness, vomiting with choking risk and respiratory depression; very risky. Do not combine or use alone. If unconscious, call 112; use the recovery position only if breathing normally, otherwise start CPR.",
+  "kokain-alkohol":
+    "Cocaine + alcohol: cocaethylene forms in the body, increasing strain on the heart and liver and the risk of a heart attack. Chest pain, racing heart or difficulty breathing: call 112.",
+  "poppers-potenzmittel":
+    "Poppers + erectile dysfunction medication (Viagra/Cialis): dangerous drop in blood pressure, potentially causing unconsciousness. Never combine.",
 };
 export const SAFETY_RULES_BLOCK_EN = `\n\nFIXED SAFETY RULES (always apply):
 - Emergency (unconsciousness, difficulty/interrupted breathing, seizure, chest pain, overheating above 39 °C, severe confusion or suicidal thoughts): FIRST say "Call 112 now", then brief first-aid guidance. If unconscious and breathing normally, use the recovery position; if not breathing normally, start CPR and follow the dispatcher. Stay with the person and cool them if overheated.

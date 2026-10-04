@@ -16,7 +16,9 @@ export function getLocale(): Locale {
 
 export function subscribeLocale(listener: () => void): () => void {
   listeners.add(listener);
-  return () => { listeners.delete(listener); };
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
 function updateLocale(next: Locale): void {
@@ -30,7 +32,11 @@ function updateLocale(next: Locale): void {
 export function setLocale(value: Locale): void {
   if (typeof window === "undefined") return;
   const next = normalizeLocale(value);
-  try { localStorage.setItem(LOCALE_STORAGE_KEY, next); } catch { /* private browsing */ }
+  try {
+    localStorage.setItem(LOCALE_STORAGE_KEY, next);
+  } catch {
+    /* private browsing */
+  }
   updateLocale(next);
   const url = new URL(window.location.href);
   if (url.searchParams.has("lang") && window.history?.replaceState) {
@@ -44,7 +50,11 @@ export function initLocale(): void {
   if (typeof window === "undefined" || initialized) return;
   initialized = true;
   let saved: unknown = null;
-  try { saved = localStorage.getItem(LOCALE_STORAGE_KEY); } catch { /* private browsing */ }
+  try {
+    saved = localStorage.getItem(LOCALE_STORAGE_KEY);
+  } catch {
+    /* private browsing */
+  }
   const requested = new URL(window.location.href).searchParams.get("lang");
   if (requested === "de" || requested === "en") setLocale(requested);
   else updateLocale(normalizeLocale(saved));

@@ -68,7 +68,10 @@ export async function geminiTts(
           contents: [{ parts: [{ text }] }],
           generationConfig: {
             responseModalities: ["AUDIO"],
-            speechConfig: { languageCode: opts.language === "en" ? "en-US" : "de-DE", voiceConfig: { prebuiltVoiceConfig: { voiceName: GEMINI_TTS_VOICE } } },
+            speechConfig: {
+              languageCode: opts.language === "en" ? "en-US" : "de-DE",
+              voiceConfig: { prebuiltVoiceConfig: { voiceName: GEMINI_TTS_VOICE } },
+            },
           },
         }),
         signal: AbortSignal.timeout(opts.timeoutMs ?? 20_000),

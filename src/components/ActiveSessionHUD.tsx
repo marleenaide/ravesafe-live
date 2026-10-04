@@ -48,7 +48,8 @@ export function ActiveSessionHUD() {
         >
           <Activity className="h-4 w-4 text-secondary animate-pulse shrink-0" />
           <span className="text-xs font-semibold flex-1">
-            {sessions.length} {tx("aktive Session", "active session")}{sessions.length > 1 ? "s" : ""}
+            {sessions.length} {tx("aktive Session", "active session")}
+            {sessions.length > 1 ? "s" : ""}
           </span>
           <span className="text-[10px] text-muted-foreground">{collapsed ? "▼" : "▲"}</span>
         </button>
@@ -101,7 +102,10 @@ export function ActiveSessionHUD() {
               <button
                 onClick={() =>
                   alert(
-                    tx("💧 Trink ein Glas Wasser. Über die Stunden verteilt — keine Liter auf einmal.", "💧 Drink a glass of water. Spread drinks over the hours; do not drink litres at once."),
+                    tx(
+                      "💧 Trink ein Glas Wasser. Über die Stunden verteilt — keine Liter auf einmal.",
+                      "💧 Drink a glass of water. Spread drinks over the hours; do not drink litres at once.",
+                    ),
                   )
                 }
                 className="text-[10px] rounded-lg bg-muted/30 hover:bg-muted/50 px-2 py-1.5 inline-flex items-center justify-center gap-1 transition"

@@ -24,24 +24,48 @@ export type MarleenSituation = {
   retrievalPriority: Array<"substance" | "mix" | "safety" | "site_content" | "ui_text" | "post">;
 };
 
-const CURRENT_CONTEXT = /\b(ich|mir|mich|mein(?:e|em|en|er|es)?|wir|uns|jemand|freund(?:in)?|kumpel|person|gerade|jetzt|eben|heute|aktuell|i|me|my|we|us|our|someone|friend|he|she|they|now|currently|today)\b/i;
+const CURRENT_CONTEXT =
+  /\b(ich|mir|mich|mein(?:e|em|en|er|es)?|wir|uns|jemand|freund(?:in)?|kumpel|person|gerade|jetzt|eben|heute|aktuell|i|me|my|we|us|our|someone|friend|he|she|they|now|currently|today)\b/i;
 const EMERGENCY_PATTERNS: Array<[string, RegExp]> = [
- ["bewusstlos/nicht ansprechbar", /\b(bewusstlos|nicht ansprechbar|reagiert nicht|nicht aufweckbar|weggetreten|unconscious|unresponsive|not responding|cannot wake|can.t wake|won.t wake|passed out)\b/i],
- ["kritische Atmung", /\b(atmet nicht(?: normal)?|atmet (?:nicht mehr|nur noch schnappend)|keine (?:normale )?atmung|schnappatmung|atmet kaum|atmet flach|sehr langsam(?:e)? atmung|atemnot|blaue lippen|bläuliche lippen|not breathing(?: normally)?|isn.t breathing|no (?:normal )?breathing|gasping|barely breathing|shallow breathing|breathing (?:very )?slowly|very slow breathing|difficulty breathing|trouble breathing|can.t breathe|cannot breathe|blue lips)\b/i],
- ["Krampfanfall", /\b(krampfanfall|krampft|krämpfe|seizures?|convulsions?|convulsing)\b/i],
- ["Brustschmerz", /\b(brustschmerz|brustschmerzen|druck auf der brust|chest pain)\b/i],
- ["starke Überhitzung", /\b(hyperthermie|überhitzt|überhitzung|über 39|39\s*°?c|40\s*°?c|sehr hohe temperatur|hyperthermia|overheating|overheated|very high temperature)\b/i],
- ["schwere Verwirrtheit/Kollaps", /\b(kollabiert|zusammengebrochen|stark verwirrt|extrem verwirrt|delir(?:ium)?|collapsed|collapsing|severely confused|extremely confused)\b/i],
- ["akute Selbstgefährdung", /\b(suizidgedanken|will mich umbringen|will nicht mehr leben|möchte sterben|selbstmord|suicidal thoughts|want to kill myself|want to die|don.t want to live|suicide)\b/i],
+  [
+    "bewusstlos/nicht ansprechbar",
+    /\b(bewusstlos|nicht ansprechbar|reagiert nicht|nicht aufweckbar|weggetreten|unconscious|unresponsive|not responding|cannot wake|can.t wake|won.t wake|passed out)\b/i,
+  ],
+  [
+    "kritische Atmung",
+    /\b(atmet nicht(?: normal)?|atmet (?:nicht mehr|nur noch schnappend)|keine (?:normale )?atmung|schnappatmung|atmet kaum|atmet flach|sehr langsam(?:e)? atmung|atemnot|blaue lippen|bläuliche lippen|not breathing(?: normally)?|isn.t breathing|no (?:normal )?breathing|gasping|barely breathing|shallow breathing|breathing (?:very )?slowly|very slow breathing|difficulty breathing|trouble breathing|can.t breathe|cannot breathe|blue lips)\b/i,
+  ],
+  ["Krampfanfall", /\b(krampfanfall|krampft|krämpfe|seizures?|convulsions?|convulsing)\b/i],
+  ["Brustschmerz", /\b(brustschmerz|brustschmerzen|druck auf der brust|chest pain)\b/i],
+  [
+    "starke Überhitzung",
+    /\b(hyperthermie|überhitzt|überhitzung|über 39|39\s*°?c|40\s*°?c|sehr hohe temperatur|hyperthermia|overheating|overheated|very high temperature)\b/i,
+  ],
+  [
+    "schwere Verwirrtheit/Kollaps",
+    /\b(kollabiert|zusammengebrochen|stark verwirrt|extrem verwirrt|delir(?:ium)?|collapsed|collapsing|severely confused|extremely confused)\b/i,
+  ],
+  [
+    "akute Selbstgefährdung",
+    /\b(suizidgedanken|will mich umbringen|will nicht mehr leben|möchte sterben|selbstmord|suicidal thoughts|want to kill myself|want to die|don.t want to live|suicide)\b/i,
+  ],
 ];
-const MIX = /\b(mischkonsum|mix(?:en)?|kombinier(?:en|t)|zusammen mit|wechselwirkung(?:en)?|interaktion(?:en)?|gleichzeitig|dazu noch|mixing|combine|combined|combination|together with|interactions?|at the same time)\b/i;
-const DRUG_CHECKING = /\b(drug[- ]?checking|drugchecking|checkit!?|saferparty|dims|testen lassen|labor(?:test)?|substanzanalyse|analysezentrum|laboratory|lab test|substance analysis|testing service)\b/i;
-const APPEARANCE_CHECK = /\b(tablette|pille|kapsel|pulver|tablet|pill|capsule|powder)\b[\s\S]{0,120}\b(logo|aufdruck|farbe|form|aussehen|optik|ist das|erkennen|colour|color|shape|appearance|identify)\b|\b(logo|aufdruck|farbe|form|aussehen|optik|colour|color|shape|appearance|identify)\b[\s\S]{0,120}\b(tablette|pille|kapsel|pulver|tablet|pill|capsule|powder)\b/i;
-const REAGENT = /\b(reagenz(?:test)?|marquis|mecke|mandelin|simon\'?s?|liebermann|froehde|frohde|farbreaktion|farbtest|reagent(?: test)?|colour reaction|color reaction)\b/i;
-const AFTERCARE = /\b(aftercare|comedown|kater|tag danach|morgen danach|nachwirkungen|erholen|regeneration|runterkommen|schlaf nach|erschöpft nach|nach dem rave|nach der party|tage? nach|hangover|day after|after effects|recovery|recover|after the rave|after the party)\b/i;
-const PLANNING = /\b(safety[- ]?plan|festival|rave|party|heute abend|heute nacht|gehe raus|geh raus|plane(?:n)?|vorbereiten|vorbereitung|tonight|going out|planning|prepare|preparation)\b/i;
-const MENTAL = /\b(panik|panikattacke|angst|paranoia|psychose|depressiv|depression|derealisation|depersonalisation|bad trip|überfordert|panic|panic attack|anxiety|psychosis|depressed|overwhelmed)\b/i;
-const SUBSTANCE = /\b(wirkung|wirkt|dauer|onset|halbwertszeit|rezeptor|pharmakolog|nebenwirkung|risiko|toxizität|dosis|dosierung|substanz|droge|stoff|mdma|ecstasy|xtc|molly|ketamin|keta|lsd|acid|amphetamin|speed|pep|kokain|koks|ghb|gbl|2-?mmc|3-?mmc|4-?mmc|mephedron|heroin|fentanyl|pilze|psilocybin|effects?|duration|half.life|receptor|pharmacology|side effects?|risks?|toxicity|dose|dosage|substance|drugs?|ketamine|amphetamine|cocaine|mephedrone|mushrooms)\b/i;
+const MIX =
+  /\b(mischkonsum|mix(?:en)?|kombinier(?:en|t)|zusammen mit|wechselwirkung(?:en)?|interaktion(?:en)?|gleichzeitig|dazu noch|mixing|combine|combined|combination|together with|interactions?|at the same time)\b/i;
+const DRUG_CHECKING =
+  /\b(drug[- ]?checking|drugchecking|checkit!?|saferparty|dims|testen lassen|labor(?:test)?|substanzanalyse|analysezentrum|laboratory|lab test|substance analysis|testing service)\b/i;
+const APPEARANCE_CHECK =
+  /\b(tablette|pille|kapsel|pulver|tablet|pill|capsule|powder)\b[\s\S]{0,120}\b(logo|aufdruck|farbe|form|aussehen|optik|ist das|erkennen|colour|color|shape|appearance|identify)\b|\b(logo|aufdruck|farbe|form|aussehen|optik|colour|color|shape|appearance|identify)\b[\s\S]{0,120}\b(tablette|pille|kapsel|pulver|tablet|pill|capsule|powder)\b/i;
+const REAGENT =
+  /\b(reagenz(?:test)?|marquis|mecke|mandelin|simon\'?s?|liebermann|froehde|frohde|farbreaktion|farbtest|reagent(?: test)?|colour reaction|color reaction)\b/i;
+const AFTERCARE =
+  /\b(aftercare|comedown|kater|tag danach|morgen danach|nachwirkungen|erholen|regeneration|runterkommen|schlaf nach|erschöpft nach|nach dem rave|nach der party|tage? nach|hangover|day after|after effects|recovery|recover|after the rave|after the party)\b/i;
+const PLANNING =
+  /\b(safety[- ]?plan|festival|rave|party|heute abend|heute nacht|gehe raus|geh raus|plane(?:n)?|vorbereiten|vorbereitung|tonight|going out|planning|prepare|preparation)\b/i;
+const MENTAL =
+  /\b(panik|panikattacke|angst|paranoia|psychose|depressiv|depression|derealisation|depersonalisation|bad trip|überfordert|panic|panic attack|anxiety|psychosis|depressed|overwhelmed)\b/i;
+const SUBSTANCE =
+  /\b(wirkung|wirkt|dauer|onset|halbwertszeit|rezeptor|pharmakolog|nebenwirkung|risiko|toxizität|dosis|dosierung|substanz|droge|stoff|mdma|ecstasy|xtc|molly|ketamin|keta|lsd|acid|amphetamin|speed|pep|kokain|koks|ghb|gbl|2-?mmc|3-?mmc|4-?mmc|mephedron|heroin|fentanyl|pilze|psilocybin|effects?|duration|half.life|receptor|pharmacology|side effects?|risks?|toxicity|dose|dosage|substance|drugs?|ketamine|amphetamine|cocaine|mephedrone|mushrooms)\b/i;
 
 function emergencySignals(text: string): string[] {
   if (
@@ -55,7 +79,9 @@ function emergencySignals(text: string): string[] {
     const match = pattern.exec(text);
     if (!match) return false;
     const prefix = text.slice(Math.max(0, match.index - 24), match.index);
-    return !/(?:nicht|kein(?:e|en)?|ohne|not|no|without|don.t(?: have)?|do not(?: have)?|isn.t|is not)\s*$/i.test(prefix);
+    return !/(?:nicht|kein(?:e|en)?|ohne|not|no|without|don.t(?: have)?|do not(?: have)?|isn.t|is not)\s*$/i.test(
+      prefix,
+    );
   }).map(([label]) => label);
 }
 
@@ -227,8 +253,25 @@ const POLICY: Record<MarleenSituationId, string> = {
   ].join("\n"),
 };
 
-export function buildSituationPromptBlock(situation: MarleenSituation, language: ResponseLanguage = "de"): string {
-  if (language === "en") return ["", "MARLEEN SITUATION ENGINE:", "Detected mode: " + LABEL_EN[situation.id] + " (" + situation.confidence + ").", "Classification guides routing; it is not a medical diagnosis.", POLICY_EN[situation.id], "", "EVIDENCE PRIORITY:", "1. Fixed safety rules and read-only RaveSafe tools.", "2. Curated RaveSafe substance, interaction, safety and editorial data.", "3. General model knowledge, with honest uncertainty.", "Experience reports are anecdotal and do not establish efficacy, safety, dosage or causality.", "Never invent sources, studies, links, measurements or drug-checking results."].join("\n");
+export function buildSituationPromptBlock(
+  situation: MarleenSituation,
+  language: ResponseLanguage = "de",
+): string {
+  if (language === "en")
+    return [
+      "",
+      "MARLEEN SITUATION ENGINE:",
+      "Detected mode: " + LABEL_EN[situation.id] + " (" + situation.confidence + ").",
+      "Classification guides routing; it is not a medical diagnosis.",
+      POLICY_EN[situation.id],
+      "",
+      "EVIDENCE PRIORITY:",
+      "1. Fixed safety rules and read-only RaveSafe tools.",
+      "2. Curated RaveSafe substance, interaction, safety and editorial data.",
+      "3. General model knowledge, with honest uncertainty.",
+      "Experience reports are anecdotal and do not establish efficacy, safety, dosage or causality.",
+      "Never invent sources, studies, links, measurements or drug-checking results.",
+    ].join("\n");
   return [
     "",
     "MARLEEN-SITUATION-ENGINE:",
@@ -245,9 +288,21 @@ export function buildSituationPromptBlock(situation: MarleenSituation, language:
   ].join("\n");
 }
 
-export function emergencyOfflineReply(situation: MarleenSituation, language: ResponseLanguage = "de"): string | null {
+export function emergencyOfflineReply(
+  situation: MarleenSituation,
+  language: ResponseLanguage = "de",
+): string | null {
   if (situation.id !== "emergency") return null;
-  if (language === "en") return ["**Call 112 now.**", "", "If the person is unconscious and not breathing normally (including gasping): start CPR with chest compressions immediately and follow the dispatcher's instructions. Ask someone to get an AED and follow its instructions.", "Only if the unconscious person is breathing normally: place them in the recovery position and keep checking their breathing.", "Do not give food or drink and do not leave the person alone.", "", "[Open emergency steps](/notfall)"].join("\n");
+  if (language === "en")
+    return [
+      "**Call 112 now.**",
+      "",
+      "If the person is unconscious and not breathing normally (including gasping): start CPR with chest compressions immediately and follow the dispatcher's instructions. Ask someone to get an AED and follow its instructions.",
+      "Only if the unconscious person is breathing normally: place them in the recovery position and keep checking their breathing.",
+      "Do not give food or drink and do not leave the person alone.",
+      "",
+      "[Open emergency steps](/notfall)",
+    ].join("\n");
   return [
     "**Ruf jetzt 112 an.**",
     "",
@@ -259,23 +314,99 @@ export function emergencyOfflineReply(situation: MarleenSituation, language: Res
   ].join("\n");
 }
 
-
-const LABEL_EN: Record<MarleenSituationId,string> = { emergency:"Acute situation", mix:"Mixing substances", drug_checking:"Drug checking", reagent:"Reagent test", aftercare:"Aftercare", planning:"Preparation", mental_health:"Mental distress", substance:"Substance information", general:"General question" };
-const SIGNAL_EN: Record<string,string> = { "bewusstlos/nicht ansprechbar":"unconscious/unresponsive", "kritische Atmung":"critical breathing", "Krampfanfall":"seizure", "Brustschmerz":"chest pain", "starke Überhitzung":"severe overheating", "schwere Verwirrtheit/Kollaps":"severe confusion/collapse", "akute Selbstgefährdung":"immediate risk of self-harm" };
-export function classifyMarleenSituation(input: string, language: ResponseLanguage = "de"): MarleenSituation {
- const situation = classifySituation(input);
- if(language === "de") return situation;
- const signals = situation.emergencySignals.map((label)=>SIGNAL_EN[label] ?? label);
- return {...situation,label:LABEL_EN[situation.id],emergencySignals:signals,reasons: signals.length ? signals : [LABEL_EN[situation.id] + " detected"]};
+const LABEL_EN: Record<MarleenSituationId, string> = {
+  emergency: "Acute situation",
+  mix: "Mixing substances",
+  drug_checking: "Drug checking",
+  reagent: "Reagent test",
+  aftercare: "Aftercare",
+  planning: "Preparation",
+  mental_health: "Mental distress",
+  substance: "Substance information",
+  general: "General question",
+};
+const SIGNAL_EN: Record<string, string> = {
+  "bewusstlos/nicht ansprechbar": "unconscious/unresponsive",
+  "kritische Atmung": "critical breathing",
+  Krampfanfall: "seizure",
+  Brustschmerz: "chest pain",
+  "starke Überhitzung": "severe overheating",
+  "schwere Verwirrtheit/Kollaps": "severe confusion/collapse",
+  "akute Selbstgefährdung": "immediate risk of self-harm",
+};
+export function classifyMarleenSituation(
+  input: string,
+  language: ResponseLanguage = "de",
+): MarleenSituation {
+  const situation = classifySituation(input);
+  if (language === "de") return situation;
+  const signals = situation.emergencySignals.map((label) => SIGNAL_EN[label] ?? label);
+  return {
+    ...situation,
+    label: LABEL_EN[situation.id],
+    emergencySignals: signals,
+    reasons: signals.length ? signals : [LABEL_EN[situation.id] + " detected"],
+  };
 }
-const POLICY_EN: Record<MarleenSituationId,string> = {
- emergency: ['EMERGENCY MODE:', '- Start with exactly "Call 112 now."', '- Then give brief concrete first-aid steps, with no long introduction.', '- Use emergency_steps when tools are available.', '- Unconscious and breathing normally: recovery position and monitor breathing.', '- Not breathing normally: start CPR and follow the dispatcher.', '- Do not give food or drink. Stay with the person.', '- No diagnosis or dosage discussion.'].join('\n'),
- mix: ['INTERACTION MODE:', '- Use check_mix first if two or more substances are identifiable.', '- Separate app assessment, mechanism and practical warning signs.', '- No personal dosage optimization or claims of making the combination safe.', '- Link to [Mix check](/mix).'].join('\n'),
- drug_checking: ['DRUG-CHECKING MODE:', '- Explain what professional analysis can and cannot establish.', '- Use find_drug_checking if a service is requested.', '- Never present identification from colour, logos, tablet shape or seller claims as fact.', '- Explicitly state uncertainty when laboratory evidence is absent.'].join('\n'),
- reagent: ['REAGENT MODE:', '- Use reagent_test_info when a substance is named.', '- Reagents show reaction patterns/substance classes, not purity, dose or conclusive identity.', '- An unexpected colour never confirms the target substance; recommend professional analysis.'].join('\n'),
- aftercare: ['AFTERCARE MODE:', '- Prioritize sleep, drinking to thirst, food, rest and monitoring recovery.', '- No diagnosis or medication self-treatment instructions.', '- Distinguish warning signs from usual after-effects.', '- Recommend medical assessment for persistent or severe symptoms.'].join('\n'),
- planning: ['PLANNING MODE:', '- Focus on a buddy, breaks, transport/homeward travel, drug checking and a safety plan.', '- Link to [Safety plan](/safety-plan) without optimizing substance use.'].join('\n'),
- mental_health: ['MENTAL HEALTH MODE:', '- Be calm. Do not pathologize or diagnose.', '- Escalate immediate risk of self-harm to emergency mode.', '- For panic or overload, prioritize reduced stimulation and support from a sober person.'].join('\n'),
- substance: ['SUBSTANCE INFORMATION MODE:', '- Prefer app profiles/tools and curated RaveSafe data over model knowledge.', '- Separate effects, duration, risks and evidence.', '- No personal dosage advice. Cite sources only when actually present in context/tool results.', '- Link to [Knowledge hub](/substances).'].join('\n'),
- general: ['GENERAL MODE:', '- Answer the question directly.', '- If a critical fact is missing, ask one brief clarification instead of guessing.'].join('\n')
+const POLICY_EN: Record<MarleenSituationId, string> = {
+  emergency: [
+    "EMERGENCY MODE:",
+    '- Start with exactly "Call 112 now."',
+    "- Then give brief concrete first-aid steps, with no long introduction.",
+    "- Use emergency_steps when tools are available.",
+    "- Unconscious and breathing normally: recovery position and monitor breathing.",
+    "- Not breathing normally: start CPR and follow the dispatcher.",
+    "- Do not give food or drink. Stay with the person.",
+    "- No diagnosis or dosage discussion.",
+  ].join("\n"),
+  mix: [
+    "INTERACTION MODE:",
+    "- Use check_mix first if two or more substances are identifiable.",
+    "- Separate app assessment, mechanism and practical warning signs.",
+    "- No personal dosage optimization or claims of making the combination safe.",
+    "- Link to [Mix check](/mix).",
+  ].join("\n"),
+  drug_checking: [
+    "DRUG-CHECKING MODE:",
+    "- Explain what professional analysis can and cannot establish.",
+    "- Use find_drug_checking if a service is requested.",
+    "- Never present identification from colour, logos, tablet shape or seller claims as fact.",
+    "- Explicitly state uncertainty when laboratory evidence is absent.",
+  ].join("\n"),
+  reagent: [
+    "REAGENT MODE:",
+    "- Use reagent_test_info when a substance is named.",
+    "- Reagents show reaction patterns/substance classes, not purity, dose or conclusive identity.",
+    "- An unexpected colour never confirms the target substance; recommend professional analysis.",
+  ].join("\n"),
+  aftercare: [
+    "AFTERCARE MODE:",
+    "- Prioritize sleep, drinking to thirst, food, rest and monitoring recovery.",
+    "- No diagnosis or medication self-treatment instructions.",
+    "- Distinguish warning signs from usual after-effects.",
+    "- Recommend medical assessment for persistent or severe symptoms.",
+  ].join("\n"),
+  planning: [
+    "PLANNING MODE:",
+    "- Focus on a buddy, breaks, transport/homeward travel, drug checking and a safety plan.",
+    "- Link to [Safety plan](/safety-plan) without optimizing substance use.",
+  ].join("\n"),
+  mental_health: [
+    "MENTAL HEALTH MODE:",
+    "- Be calm. Do not pathologize or diagnose.",
+    "- Escalate immediate risk of self-harm to emergency mode.",
+    "- For panic or overload, prioritize reduced stimulation and support from a sober person.",
+  ].join("\n"),
+  substance: [
+    "SUBSTANCE INFORMATION MODE:",
+    "- Prefer app profiles/tools and curated RaveSafe data over model knowledge.",
+    "- Separate effects, duration, risks and evidence.",
+    "- No personal dosage advice. Cite sources only when actually present in context/tool results.",
+    "- Link to [Knowledge hub](/substances).",
+  ].join("\n"),
+  general: [
+    "GENERAL MODE:",
+    "- Answer the question directly.",
+    "- If a critical fact is missing, ask one brief clarification instead of guessing.",
+  ].join("\n"),
 };

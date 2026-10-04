@@ -69,13 +69,19 @@ function StatsPage() {
       <header>
         <h1 className="text-3xl font-bold tracking-tight">{tx("Statistik", "Statistics")}</h1>
         <p className="text-muted-foreground mt-1">
-          {tx("Muster aus deinem Logbuch. Wird nur in deinem Browser berechnet.", "Patterns from your log, calculated only in your browser.")}
+          {tx(
+            "Muster aus deinem Logbuch. Wird nur in deinem Browser berechnet.",
+            "Patterns from your log, calculated only in your browser.",
+          )}
         </p>
       </header>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Stat label={tx("Einträge gesamt", "Total entries")} value={stats.total} />
-        <Stat label={tx("Verschiedene Substanzen", "Different substances")} value={stats.uniqueSubstances} />
+        <Stat
+          label={tx("Verschiedene Substanzen", "Different substances")}
+          value={stats.uniqueSubstances}
+        />
         <Stat label={tx("Ø Stimmung (1–5)", "Average mood (1–5)")} value={stats.avgMood} />
       </div>
 
@@ -102,7 +108,9 @@ function StatsPage() {
       {stats.bySubstance.length > 0 && (
         <div className="grid gap-4 md:grid-cols-2">
           <div className="rounded-2xl glass p-5">
-            <h2 className="font-semibold mb-4">{tx("Häufigste Substanzen", "Most frequent substances")}</h2>
+            <h2 className="font-semibold mb-4">
+              {tx("Häufigste Substanzen", "Most frequent substances")}
+            </h2>
             <ul className="space-y-2">
               {stats.bySubstance.slice(0, 10).map(([id, n]) => {
                 const s = SUBSTANCES.find((x) => x.id === id);
@@ -152,7 +160,10 @@ function StatsPage() {
 
       {entries.length === 0 && (
         <div className="rounded-2xl glass p-10 text-center text-muted-foreground">
-          {tx("Noch keine Daten. Lege im Protokoll deinen ersten Eintrag an.", "No data yet. Add your first entry in the log.")}
+          {tx(
+            "Noch keine Daten. Lege im Protokoll deinen ersten Eintrag an.",
+            "No data yet. Add your first entry in the log.",
+          )}
         </div>
       )}
     </div>

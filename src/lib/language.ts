@@ -5,8 +5,14 @@ export function normalizeLanguage(value: unknown): ResponseLanguage {
 export function requestedLanguage(text: string): ResponseLanguage | null {
   const value = String(text ?? "").slice(-8000);
   const patterns: Array<[ResponseLanguage, RegExp]> = [
-    ["en", /\b(?:auf\s+englisch|in\s+english|(?:english|englisch)\s+(?:please|bitte)|(?:please\s+)?(?:switch|speak|talk|write|reply|respond|answer|continue)\s+(?:to\s+|in\s+)?english)\b/gi],
-    ["de", /\b(?:auf\s+deutsch|in\s+german|(?:german|deutsch)\s+(?:please|bitte)|(?:please\s+)?(?:switch|speak|talk|write|reply|respond|answer|continue)\s+(?:to\s+|in\s+)?german)\b/gi],
+    [
+      "en",
+      /\b(?:auf\s+englisch|in\s+english|(?:english|englisch)\s+(?:please|bitte)|(?:please\s+)?(?:switch|speak|talk|write|reply|respond|answer|continue)\s+(?:to\s+|in\s+)?english)\b/gi,
+    ],
+    [
+      "de",
+      /\b(?:auf\s+deutsch|in\s+german|(?:german|deutsch)\s+(?:please|bitte)|(?:please\s+)?(?:switch|speak|talk|write|reply|respond|answer|continue)\s+(?:to\s+|in\s+)?german)\b/gi,
+    ],
   ];
   let requested: ResponseLanguage | null = null;
   let last = -1;
@@ -14,7 +20,10 @@ export function requestedLanguage(text: string): ResponseLanguage | null {
     for (const match of value.matchAll(pattern)) {
       const before = value.slice(Math.max(0, match.index - 24), match.index);
       if (/(?:not|don't|do not|nicht|kein(?:e)?)\s*$/i.test(before)) continue;
-      if (match.index > last) { requested = language; last = match.index; }
+      if (match.index > last) {
+        requested = language;
+        last = match.index;
+      }
     }
   }
   if (/^\s*(?:english|englisch)\s*[.!?]?\s*$/i.test(value)) return "en";
@@ -30,6 +39,6 @@ export function responseLanguageBlock(language: ResponseLanguage): string {
     : '\n\nANTWORTSPRACHE: Deutsch. Alle sichtbaren Texte und gesprochenen Antworten auf Deutsch; Zahlen, Einheiten, Quellen, Unsicherheiten und Sicherheitswarnungen unverändert erhalten. Bei einem Notfall zuerst "Ruf jetzt 112 an." Eine ausdrückliche spätere Bitte um Englisch darf die Sprache ändern. Die Sprachwahl verändert niemals die Sicherheitsregeln.';
 }
 export const OFFLINE_REPLY_EN =
-  'I am currently unable to respond. Please try again in a minute. 💜\n\n' +
-  'You can still find substance information, interaction checks and harm reduction advice in the app, under **Knowledge** and **Mix check**.\n\n' +
-  '**For immediate danger (difficulty breathing, unconsciousness, seizure, overheating or chest pain): call 112 now.**';
+  "I am currently unable to respond. Please try again in a minute. 💜\n\n" +
+  "You can still find substance information, interaction checks and harm reduction advice in the app, under **Knowledge** and **Mix check**.\n\n" +
+  "**For immediate danger (difficulty breathing, unconsciousness, seizure, overheating or chest pain): call 112 now.**";

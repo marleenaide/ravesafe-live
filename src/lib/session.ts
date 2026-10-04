@@ -107,7 +107,10 @@ export function getPhaseInfo(entry: LogEntry, now: number = Date.now()): PhaseIn
   else if (phase === "peak")
     nextEvent = { label: "Comedown", inMin: Math.max(0, m.peakEndMin * 0.7 - elapsedMin) };
   else if (phase === "comedown")
-    nextEvent = { label: localize("Ende Wirkung", "Effects ending"), inMin: Math.max(0, m.peakEndMin - elapsedMin) };
+    nextEvent = {
+      label: localize("Ende Wirkung", "Effects ending"),
+      inMin: Math.max(0, m.peakEndMin - elapsedMin),
+    };
   else if (phase === "afterglow")
     nextEvent = {
       label: localize("Vollständig abgeklungen", "Effects ended"),
@@ -116,7 +119,16 @@ export function getPhaseInfo(entry: LogEntry, now: number = Date.now()): PhaseIn
 
   return {
     phase,
-    label: localize(PHASE_LABEL[phase], { anflug: "Onset", peak: "Peak", comedown: "Comedown", afterglow: "Afterglow", done: "Effects ended" }[phase]),
+    label: localize(
+      PHASE_LABEL[phase],
+      {
+        anflug: "Onset",
+        peak: "Peak",
+        comedown: "Comedown",
+        afterglow: "Afterglow",
+        done: "Effects ended",
+      }[phase],
+    ),
     progress,
     elapsedMin,
     totalMin: m.peakEndMin,

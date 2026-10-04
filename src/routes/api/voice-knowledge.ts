@@ -2,7 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { guardRequestPersistent } from "@/lib/apiGuard";
 import { SUBSTANCES, CATEGORY_LABEL } from "@/lib/substances";
 import { dangerousMixWarnings } from "@/lib/safetyRules";
-import { resolveResponseLanguage, responseLanguageBlock, type ResponseLanguage } from "@/lib/language";
+import {
+  resolveResponseLanguage,
+  responseLanguageBlock,
+  type ResponseLanguage,
+} from "@/lib/language";
 import { translateContent } from "@/lib/substanceLocale";
 
 /**
@@ -28,7 +32,12 @@ function substanceFacts(q: string, language: ResponseLanguage): string {
     .map(
       (s) =>
         `${s.name} (${translateContent(CATEGORY_LABEL[s.category], language)}): ${translateContent(s.shortDescription, language)} ${language === "en" ? "Onset" : "Wirkungseintritt"} ${translateContent(s.onset, language)}, ${language === "en" ? "duration" : "Dauer"} ${translateContent(s.duration, language)}.${
-          s.warnings?.length ? ` ${language === "en" ? "Warnings" : "Warnungen"}: ${s.warnings.slice(0, 3).map((warning) => translateContent(warning, language)).join(" ")}` : ""
+          s.warnings?.length
+            ? ` ${language === "en" ? "Warnings" : "Warnungen"}: ${s.warnings
+                .slice(0, 3)
+                .map((warning) => translateContent(warning, language))
+                .join(" ")}`
+            : ""
         }`,
     )
     .join("\n");
@@ -47,7 +56,10 @@ export const Route = createFileRoute("/api/voice-knowledge")({
           globalDailyLimit: 10_000,
         });
         if (blocked) return blocked;
-        const { q, language } = (await request.json().catch(() => ({}))) as { q?: unknown; language?: unknown };
+        const { q, language } = (await request.json().catch(() => ({}))) as {
+          q?: unknown;
+          language?: unknown;
+        };
         const query = typeof q === "string" ? q.replace(/[\u0000-\u001F]/g, " ").slice(0, 500) : "";
         if (query.trim().length < 2) return Response.json({ ergebnis: "" });
         const responseLanguage = resolveResponseLanguage(language, query);
@@ -55,14 +67,22 @@ export const Route = createFileRoute("/api/voice-knowledge")({
         const { knowledgeBlock } = await import("@/lib/aiTraining.server");
         const learned = (await knowledgeBlock(query, 4)).slice(0, 2500);
         const parts = [
-          warnings.length ? `${responseLanguage === "en" ? "MANDATORY WARNING" : "PFLICHT-WARNUNG"}:\n${warnings.join("\n")}` : "",
-          substanceFacts(query, responseLanguage) ? `${responseLanguage === "en" ? "App database" : "App-Datenbank"}:\n${substanceFacts(query, responseLanguage)}` : "",
+          warnings.length
+            ? `${responseLanguage === "en" ? "MANDATORY WARNING" : "PFLICHT-WARNUNG"}:\n${warnings.join("\n")}`
+            : "",
+          substanceFacts(query, responseLanguage)
+            ? `${responseLanguage === "en" ? "App database" : "App-Datenbank"}:\n${substanceFacts(query, responseLanguage)}`
+            : "",
           learned.trim(),
         ].filter(Boolean);
         return Response.json(
           {
             ergebnis:
-              (parts.join("\n\n") || (responseLanguage === "en" ? "No matching entries in the RaveSafe database. State honestly that evidence is limited and refer to drug checking." : "Keine passenden Einträge in der RaveSafe-Datenbank. Sag ehrlich, dass die Datenlage dünn ist, und verweise auf Drug-Checking.")) + responseLanguageBlock(responseLanguage),
+              (parts.join("\n\n") ||
+                (responseLanguage === "en"
+                  ? "No matching entries in the RaveSafe database. State honestly that evidence is limited and refer to drug checking."
+                  : "Keine passenden Einträge in der RaveSafe-Datenbank. Sag ehrlich, dass die Datenlage dünn ist, und verweise auf Drug-Checking.")) +
+              responseLanguageBlock(responseLanguage),
           },
           { headers: { "Cache-Control": "no-store" } },
         );

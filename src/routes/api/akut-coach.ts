@@ -1,6 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SAFETY_RULES_BLOCK, SAFETY_RULES_BLOCK_EN, dangerousMixBlock } from "@/lib/safetyRules";
-import { resolveResponseLanguage, responseLanguageBlock, type ResponseLanguage } from "@/lib/language";
+import {
+  resolveResponseLanguage,
+  responseLanguageBlock,
+  type ResponseLanguage,
+} from "@/lib/language";
 import { classifyMarleenSituation } from "@/lib/marleenSituation";
 import { guardRequestPersistent } from "@/lib/apiGuard";
 import { resolveGroqApiKey } from "@/lib/resolveAiKey.server";
@@ -118,13 +122,20 @@ const DEFAULT_RED_FLAGS = [
   "Brustschmerz oder sehr heiße, verwirrte Person",
 ];
 
-function withRedFlags(parsed: unknown, scenarioKey: string, language: ResponseLanguage = "de"): unknown {
+function withRedFlags(
+  parsed: unknown,
+  scenarioKey: string,
+  language: ResponseLanguage = "de",
+): unknown {
   if (!parsed || typeof parsed !== "object") return parsed;
   const p = parsed as { redFlags?: unknown };
   const fromAi = Array.isArray(p.redFlags)
     ? p.redFlags.filter((x): x is string => typeof x === "string" && x.trim().length > 0)
     : [];
-  const fixed = language === "en" ? FIXED_RED_FLAGS_EN[scenarioKey] ?? DEFAULT_RED_FLAGS_EN : FIXED_RED_FLAGS[scenarioKey] ?? DEFAULT_RED_FLAGS;
+  const fixed =
+    language === "en"
+      ? (FIXED_RED_FLAGS_EN[scenarioKey] ?? DEFAULT_RED_FLAGS_EN)
+      : (FIXED_RED_FLAGS[scenarioKey] ?? DEFAULT_RED_FLAGS);
   const seen = new Set<string>();
   const merged = [...fixed, ...fromAi].filter((f) => {
     const k = f.toLowerCase().slice(0, 24);
@@ -150,9 +161,18 @@ export const Route = createFileRoute("/api/akut-coach")({
         if (blocked) return blocked;
         try {
           const body = (await request.json()) as Body;
-          const responseLanguage = resolveResponseLanguage(body.language, typeof body.customText === "string" ? body.customText : "");
-          const situation = classifyMarleenSituation(typeof body.customText === "string" ? body.customText.slice(0, 600) : "", responseLanguage);
-          if (situation.id === "emergency") return Response.json(emergencyAdvice(responseLanguage), { headers: { "Cache-Control": "no-store" } });
+          const responseLanguage = resolveResponseLanguage(
+            body.language,
+            typeof body.customText === "string" ? body.customText : "",
+          );
+          const situation = classifyMarleenSituation(
+            typeof body.customText === "string" ? body.customText.slice(0, 600) : "",
+            responseLanguage,
+          );
+          if (situation.id === "emergency")
+            return Response.json(emergencyAdvice(responseLanguage), {
+              headers: { "Cache-Control": "no-store" },
+            });
           const groqKey = await resolveGroqApiKey();
           const gateway = getAiGatewayConfig();
           if (!groqKey && !gateway) {
@@ -209,7 +229,11 @@ export const Route = createFileRoute("/api/akut-coach")({
                   {
                     role: "system",
                     content:
-                      SYSTEM_PROMPT + (responseLanguage === "en" ? SAFETY_RULES_BLOCK_EN : SAFETY_RULES_BLOCK) + dangerousMixBlock(userPrompt, responseLanguage) + modeHint + responseLanguageBlock(responseLanguage),
+                      SYSTEM_PROMPT +
+                      (responseLanguage === "en" ? SAFETY_RULES_BLOCK_EN : SAFETY_RULES_BLOCK) +
+                      dangerousMixBlock(userPrompt, responseLanguage) +
+                      modeHint +
+                      responseLanguageBlock(responseLanguage),
                   },
                   { role: "user", content: userPrompt },
                 ],
@@ -276,24 +300,55 @@ export const Route = createFileRoute("/api/akut-coach")({
   },
 });
 
-const FIXED_RED_FLAGS_EN: Record<string,string[]> = {
- hot: ['Confused, staggering or barely responsive', 'Hot, dry or red skin; seizure', 'Chest pain or racing heart that does not settle at rest'],
- cold: ['Blue or grey lips; shallow or slow breathing', 'Hard to keep awake or unresponsive'],
- someone_unwell: ['Does not respond to speech or gentle shaking', 'Not breathing normally, snoring/gurgling or blue lips', 'Seizure, chest pain or very hot skin'],
- bad_trip: ['Seizure, unconsciousness or difficulty breathing', 'Risk of harm to self or others; suicidal thoughts', 'Very high temperature, muscle twitching and confusion'],
- overwhelm: ['Chest pain, difficulty breathing or fainting'],
- comedown: ['Chest pain, seizure or severe confusion', 'Suicidal thoughts'],
- cant_sleep: ['Racing heart or chest pain at rest', 'Seizure or confusion']
+const FIXED_RED_FLAGS_EN: Record<string, string[]> = {
+  hot: [
+    "Confused, staggering or barely responsive",
+    "Hot, dry or red skin; seizure",
+    "Chest pain or racing heart that does not settle at rest",
+  ],
+  cold: ["Blue or grey lips; shallow or slow breathing", "Hard to keep awake or unresponsive"],
+  someone_unwell: [
+    "Does not respond to speech or gentle shaking",
+    "Not breathing normally, snoring/gurgling or blue lips",
+    "Seizure, chest pain or very hot skin",
+  ],
+  bad_trip: [
+    "Seizure, unconsciousness or difficulty breathing",
+    "Risk of harm to self or others; suicidal thoughts",
+    "Very high temperature, muscle twitching and confusion",
+  ],
+  overwhelm: ["Chest pain, difficulty breathing or fainting"],
+  comedown: ["Chest pain, seizure or severe confusion", "Suicidal thoughts"],
+  cant_sleep: ["Racing heart or chest pain at rest", "Seizure or confusion"],
 };
-const DEFAULT_RED_FLAGS_EN = ['Unconsciousness, seizure or difficulty breathing', 'Chest pain or a very hot, confused person'];
+const DEFAULT_RED_FLAGS_EN = [
+  "Unconsciousness, seizure or difficulty breathing",
+  "Chest pain or a very hot, confused person",
+];
 function emergencyAdvice(language: ResponseLanguage) {
- return language === 'en' ? {
- title: 'Call 112 now', subtitle: 'Stay with the person.',
- steps: ['Call 112 now and follow the dispatcher.', 'If unconscious and not breathing normally, including gasping, start CPR with chest compressions immediately.', 'Ask someone to get an AED and follow its instructions.', 'Only if unconscious and breathing normally: use the recovery position and keep checking breathing.', 'Do not give food or drink and do not leave the person alone.'],
- redFlags: DEFAULT_RED_FLAGS_EN
- } : {
- title: 'Ruf jetzt 112 an', subtitle: 'Bleib bei der Person.',
- steps: ['Ruf jetzt 112 an und folge den Anweisungen der Leitstelle.', 'Wenn die Person bewusstlos ist und nicht normal atmet, auch bei Schnappatmung: sofort Herzdruckmassage beginnen.', 'Lass einen AED holen und folge seinen Ansagen.', 'Nur bei Bewusstlosigkeit mit normaler Atmung: stabile Seitenlage und Atmung laufend prüfen.', 'Nichts zu essen oder zu trinken geben und die Person nicht allein lassen.'],
- redFlags: DEFAULT_RED_FLAGS
- };
+  return language === "en"
+    ? {
+        title: "Call 112 now",
+        subtitle: "Stay with the person.",
+        steps: [
+          "Call 112 now and follow the dispatcher.",
+          "If unconscious and not breathing normally, including gasping, start CPR with chest compressions immediately.",
+          "Ask someone to get an AED and follow its instructions.",
+          "Only if unconscious and breathing normally: use the recovery position and keep checking breathing.",
+          "Do not give food or drink and do not leave the person alone.",
+        ],
+        redFlags: DEFAULT_RED_FLAGS_EN,
+      }
+    : {
+        title: "Ruf jetzt 112 an",
+        subtitle: "Bleib bei der Person.",
+        steps: [
+          "Ruf jetzt 112 an und folge den Anweisungen der Leitstelle.",
+          "Wenn die Person bewusstlos ist und nicht normal atmet, auch bei Schnappatmung: sofort Herzdruckmassage beginnen.",
+          "Lass einen AED holen und folge seinen Ansagen.",
+          "Nur bei Bewusstlosigkeit mit normaler Atmung: stabile Seitenlage und Atmung laufend prüfen.",
+          "Nichts zu essen oder zu trinken geben und die Person nicht allein lassen.",
+        ],
+        redFlags: DEFAULT_RED_FLAGS,
+      };
 }

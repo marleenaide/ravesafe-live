@@ -7,7 +7,9 @@ test.beforeEach(async ({ context }) => {
   });
 });
 
-test("explicit English choice survives navigation and reload on desktop and mobile", async ({ page }) => {
+test("explicit English choice survives navigation and reload on desktop and mobile", async ({
+  page,
+}) => {
   await page.goto("/settings");
   await expect(page.locator("html")).toHaveAttribute("lang", "de");
   await expect(page.getByRole("heading", { name: "Einstellungen", exact: true })).toBeVisible();

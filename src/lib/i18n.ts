@@ -104,7 +104,7 @@ export function t(key: string, fallback: string, englishFallback?: string): stri
   if (englishFallback) rememberSeen(`${key}.en`, englishFallback);
   const selected = getLocale();
   const v = texts[selected === "en" ? `${key}.en` : key];
-  if (selected === "en") return v?.trim() ? v : englishFallback ?? fallback;
+  if (selected === "en") return v?.trim() ? v : (englishFallback ?? fallback);
   return v && v.length > 0 ? v : fallback;
 }
 
@@ -115,7 +115,10 @@ export function useText(key: string, fallback: string, englishFallback?: string)
     (cb) => {
       listeners.add(cb);
       const unsubscribe = subscribeLocale(cb);
-      return () => { listeners.delete(cb); unsubscribe(); };
+      return () => {
+        listeners.delete(cb);
+        unsubscribe();
+      };
     },
     () => t(key, fallback, selected === "en" ? englishFallback : undefined),
     () => fallback,

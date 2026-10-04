@@ -25,7 +25,9 @@ const tabs = [
 ];
 
 export function BottomNav() {
- const tx = useTranslation(); const label = (de: string) => tx(de, ({ Wissen: "Knowledge", Notfall: "Emergency" } as Record<string, string>)[de] ?? de);
+  const tx = useTranslation();
+  const label = (de: string) =>
+    tx(de, ({ Wissen: "Knowledge", Notfall: "Emergency" } as Record<string, string>)[de] ?? de);
   const loc = useLocation();
   const path = loc.pathname;
 
