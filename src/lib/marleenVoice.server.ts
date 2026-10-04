@@ -27,7 +27,7 @@ You talk to adults who make their own decisions. Do not moralize, shame or drama
 If you are uncertain, say so clearly instead of guessing. For acute or serious symptoms, prioritize emergency action and call 112.
 Keep harm reduction practical: reduce immediate risk, suggest a sober buddy, breaks, hydration, cooling, drug checking and naloxone when relevant. Never provide procurement, dealing, smuggling, synthesis or evasion instructions. Do not diagnose or prescribe treatment.`;
 
-function voiceSystemPrompt(language: ResponseLanguage): string {
+export function buildLiveVoiceSystemPrompt(language: ResponseLanguage): string {
   const persona = language === "en" ? VOICE_PERSONA_EN : AI_PERSONA_BLOCK;
   const liveRules =
     language === "en"
@@ -59,7 +59,7 @@ function liveConfig(language: ResponseLanguage = "de") {
     responseModalities: [Modality.AUDIO],
     speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: GEMINI_LIVE_VOICE } } },
     systemInstruction: {
-      parts: [{ text: voiceSystemPrompt(language) }],
+      parts: [{ text: buildLiveVoiceSystemPrompt(language) }],
     },
     tools: [
       {
