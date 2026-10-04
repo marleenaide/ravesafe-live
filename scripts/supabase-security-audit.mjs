@@ -67,12 +67,13 @@ for (let fileIndex = 0; fileIndex < migrations.length; fileIndex++) {
 }
 
 for (const fn of definerFunctions) {
-  const laterSql = migrations.slice(fn.fileIndex).map(({ sql }) => sql).join("\n");
+  const laterSql = migrations
+    .slice(fn.fileIndex)
+    .map(({ sql }) => sql)
+    .join("\n");
   const escaped = fn.name.replace(/[.*+?^$()|[\]\\]/g, "\\$&");
   const revoke = new RegExp(
-    "revoke\\s+(?:all|execute)[\\s\\S]{0,160}?on\\s+function\\s+public\\." +
-      escaped +
-      "\\s*\\(",
+    "revoke\\s+(?:all|execute)[\\s\\S]{0,160}?on\\s+function\\s+public\\." + escaped + "\\s*\\(",
     "i",
   );
   if (!revoke.test(laterSql)) {
