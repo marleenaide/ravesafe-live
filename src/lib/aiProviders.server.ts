@@ -377,12 +377,11 @@ function noteCooldown(a: ProviderAttempt, ms: number | null, body: unknown): boo
 }
 function usableAttempts(attempts: ProviderAttempt[]): ProviderAttempt[] {
   const now = Date.now();
-  const ok = attempts.filter(
+  return attempts.filter(
     (a) =>
       (cooldownUntil.get(attemptKey(a)) ?? 0) <= now &&
       (providerCooldownUntil.get(a.provider) ?? 0) <= now,
   );
-  return ok.length > 0 ? ok : attempts;
 }
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
