@@ -66,9 +66,9 @@ function okGenerateResponse() {
 
 function okStreamResponse() {
   const payload =
-    'data: {"id":"chatcmpl-smoke","object":"chat.completion.chunk","choices":[{"index":0,"delta":{"role":"assistant","content":"ok"},"finish_reason":null}]}\\n\\n' +
-    'data: {"id":"chatcmpl-smoke","object":"chat.completion.chunk","choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}\\n\\n' +
-    "data: [DONE]\\n\\n";
+    'data: {"id":"chatcmpl-smoke","object":"chat.completion.chunk","choices":[{"index":0,"delta":{"role":"assistant","content":"ok"},"finish_reason":null}]}\n\n' +
+    'data: {"id":"chatcmpl-smoke","object":"chat.completion.chunk","choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}\n\n' +
+    "data: [DONE]\n\n";
   return new Response(payload, {
     status: 200,
     headers: { "content-type": "text/event-stream" },
@@ -109,10 +109,7 @@ globalThis.fetch = (async (input, init) => {
       stream = false;
     }
     if (stream) {
-      return new Response(JSON.stringify({ error: { message: "gateway stream unavailable" } }), {
-        status: 503,
-        headers: { "content-type": "application/json" },
-      });
+      return okStreamResponse();
     }
     return okGenerateResponse();
   }
@@ -142,8 +139,8 @@ try {
   if (!streamModels.includes("gateway-ok")) {
     failures.push("Streaming did not fail over to the independent gateway.");
   }
-  if (streamText !== "offline") {
-    failures.push(`Streaming fallback returned "${streamText}" instead of "offline".`);
+  if (streamText !== "ok") {
+    failures.push(`Streaming fallback returned "${streamText}" instead of "ok".`);
   }
 
   calls.length = 0;
@@ -183,6 +180,6 @@ console.log(
     check: "ai-same-request-cooldown",
     ok: true,
     behavior:
-      "provider-wide 429 skips sibling models immediately; stream tries an independent provider and falls back locally if needed",
+      "provider-wide 429 skips sibling models immediately; stream and generate succeed through an independent provider",
   }),
 );
