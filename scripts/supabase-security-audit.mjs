@@ -21,8 +21,31 @@ const warnings = [];
 const fail = (message) => failures.push(message);
 const warn = (message) => warnings.push(message);
 
-if (/\bauth\s*\.\s*role\s*\(/i.test(corpus)) {
-  fail("auth.role() found. Use auth.uid()/auth.jwt() and explicit role grants instead.");
+const legacyAuthRoleRemediations = new Map([
+  [
+    "20260822120000_release_schema_consolidated.sql",
+    /drop\s+policy\s+if\s+exists\s+"Substances writable by authenticated"\s+on\s+public\.substances/i,
+  ],
+]);
+
+for (let fileIndex = 0; fileIndex < migrations.length; fileIndex++) {
+  const { file, sql } = migrations[fileIndex];
+  if (!/\bauth\s*\.\s*role\s*\(/i.test(sql)) continue;
+
+  const remediation = legacyAuthRoleRemediations.get(file);
+  const laterSql = migrations
+    .slice(fileIndex + 1)
+    .map(({ sql: later }) => later)
+    .join("\n");
+
+  if (!remediation || !remediation.test(laterSql)) {
+    fail(
+      file +
+        ": auth.role() found without an explicit approved later remediation. Use role targets/auth.uid()/auth.jwt() instead.",
+    );
+  } else {
+    warn(file + ": legacy auth.role() is retained only because a later hardening migration removes it.");
+  }
 }
 
 const createdTables = new Map();
