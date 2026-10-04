@@ -1,12 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { guardRequestPersistent } from "@/lib/apiGuard";
+import { normalizeLocale } from "@/lib/locale";
 import { geminiTts } from "@/lib/geminiTts.server";
 
 // Sprachausgabe für Marleen — ausschließlich kostenlos:
 // 1. Google Gemini TTS (Free Tier, Stimme "Aoede"), wenn GEMINI_API_KEY gesetzt
 // 2. 503 → der Client fällt auf die kostenlose Browser-Stimme zurück.
 
-type Body = { text?: unknown };
+type Body = { text?: unknown; language?: unknown };
 
 export const Route = createFileRoute("/api/tts")({
   server: {
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/api/tts")({
         });
         if (blocked) return blocked;
 
-        const { text } = (await request.json().catch(() => ({}))) as Body;
+        const { text, language } = (await request.json().catch(() => ({}))) as Body;
         if (typeof text !== "string" || !text.trim()) {
           return new Response("text required", { status: 400 });
         }
@@ -35,7 +36,7 @@ export const Route = createFileRoute("/api/tts")({
         }
         const clean = raw.slice(0, 1_500);
 
-        const r = await geminiTts(clean);
+        const r = await geminiTts(clean, { language: normalizeLocale(language) });
         if (r) {
           return new Response(r.audio as unknown as BodyInit, {
             status: 200,
