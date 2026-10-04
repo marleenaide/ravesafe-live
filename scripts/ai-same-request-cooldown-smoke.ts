@@ -101,8 +101,14 @@ globalThis.fetch = (async (input, init) => {
   }
 
   if (url.includes("gateway-smoke.invalid")) {
-    const accept = new Headers(init?.headers).get("accept") ?? "";
-    return accept.includes("text/event-stream") ? okStreamResponse() : okGenerateResponse();
+    let stream = false;
+    try {
+      const body = JSON.parse(String(init?.body ?? "{}")) as { stream?: boolean };
+      stream = body.stream === true;
+    } catch {
+      stream = false;
+    }
+    return stream ? okStreamResponse() : okGenerateResponse();
   }
 
   throw new Error(`Unexpected URL: ${url}`);
