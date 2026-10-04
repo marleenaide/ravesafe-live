@@ -28,6 +28,8 @@ const EVIDENCE_ENGLISH: Record<EvidenceLevel, { label: string; description: stri
   },
 };
 
+const EVIDENCE_LEVELS: EvidenceLevel[] = ["high", "moderate", "low", "very_low", "unclear"];
+
 export const Route = createFileRoute("/wissen")({
   head: () =>
     pageMeta({
@@ -155,8 +157,9 @@ function MethodologyPage() {
           {tx("Evidenzstufen im Mix-Check", "Evidence levels in the mix check")}
         </h2>
         <div className="grid gap-px bg-border sm:grid-cols-2">
-          {(Object.entries(EVIDENCE_META) as [EvidenceLevel, (typeof EVIDENCE_META)[EvidenceLevel]][]).map(
-            ([key, item]) => (
+          {EVIDENCE_LEVELS.map((key) => {
+            const item = EVIDENCE_META[key];
+            return (
               <div key={key} className="bg-background p-3">
                 <div className="text-sm font-semibold">
                   {tx(item.label, EVIDENCE_ENGLISH[key].label)}
@@ -165,8 +168,8 @@ function MethodologyPage() {
                   {tx(item.description, EVIDENCE_ENGLISH[key].description)}
                 </p>
               </div>
-            ),
-          )}
+            );
+          })}
         </div>
         <p className="flex gap-2 border border-amber-500/30 bg-amber-500/5 p-3 text-xs leading-relaxed">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
