@@ -14,8 +14,8 @@ import ravesafeLogoUrl from "@/assets/brand/logo-256.webp";
 const SESSION_KEY = "rs_splash_shown_v1";
 
 export function SplashGreeting() {
-  const title = useText("splash.title", "Willkommen bei RaveSafe");
-  const subtitle = useText("splash.subtitle", "Rave safe, have fun.");
+  const title = useText("splash.title", "Willkommen bei RaveSafe", "Welcome to RaveSafe");
+  const subtitle = useText("splash.subtitle", "Rave safe, have fun.", "Rave safe, have fun.");
   const [phase, setPhase] = useState<"hidden" | "in" | "out">("hidden");
 
   useEffect(() => {
