@@ -165,10 +165,6 @@ function Home() {
     if (!loadProfile() && !isDismissed()) setShowPrompt(true);
   }, []);
 
-  return () => {
-      cancelled = true;
-    };
-  }, []);
 
   return (
     <div className="mx-auto max-w-5xl px-4 pb-12">
