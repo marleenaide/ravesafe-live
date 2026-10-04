@@ -51,6 +51,9 @@ jobs:
       - name: Marleen Phase 11 smoke
         run: bun run test:marleen
 
+      - name: AI provider cooldown smoke
+        run: bun run test:ai-reliability
+
       - name: Live microphone mute smoke
         run: bun scripts/voice-mute-smoke.mjs
 
