@@ -1,7 +1,6 @@
 /**
- * Kuratierte Drug-Checking-Anlaufstellen DE/AT/CH.
- * Stand 2025 — Öffnungszeiten / Adressen ändern sich; immer auf der
- * verlinkten Webseite verifizieren bevor du hingehst.
+ * Curated drug-checking services in DE/AT/CH.
+ * Addresses and opening hours can change; always verify details on the linked provider website.
  */
 
 export type Country = "DE" | "AT" | "CH" | "EU";
@@ -10,19 +9,21 @@ export interface DrugCheckSite {
   id: string;
   name: string;
   city: string;
+  cityEn?: string;
   country: Country;
   type: "stationär" | "mobil" | "anonym-versand" | "festival";
   hours?: string;
+  hoursEn?: string;
   address?: string;
   url: string;
   description: string;
+  descriptionEn: string;
   free: boolean;
-  /** Gibt Ergebnisse online zurück */
+  /** Provider publishes or returns results online. */
   remoteResults?: boolean;
 }
 
 export const DRUG_CHECK_SITES: DrugCheckSite[] = [
-  // ─── Deutschland ─────────────────────────────────────────
   {
     id: "drugchecking-berlin",
     name: "drugchecking.berlin (Modellprojekt)",
@@ -30,9 +31,12 @@ export const DRUG_CHECK_SITES: DrugCheckSite[] = [
     country: "DE",
     type: "stationär",
     hours: "Termine über Webseite",
+    hoursEn: "Appointments via website",
     url: "https://drugchecking.berlin/",
     description:
-      "Erstes legales Drug-Checking Deutschlands. Gratis, anonym, mit psychosozialem Beratungsgespräch. Erweitertes Spektrum (HPLC).",
+      "Drug-Checking-Angebot in Berlin mit Laboranalyse und Beratung. Details zu Terminen und Annahmestellen stehen auf der Projektwebseite.",
+    descriptionEn:
+      "Drug-checking service in Berlin offering laboratory analysis and counselling. Appointment and sample drop-off details are published on the project website.",
     free: true,
     remoteResults: true,
   },
@@ -43,7 +47,10 @@ export const DRUG_CHECK_SITES: DrugCheckSite[] = [
     country: "DE",
     type: "stationär",
     url: "https://www.drogenhilfe.de/",
-    description: "Beratung & Reagenztests; Probenanalyse über Kooperationen. Niederschwellig.",
+    description:
+      "Beratung und niedrigschwellige Angebote; aktuelle Testmöglichkeiten vorab prüfen.",
+    descriptionEn:
+      "Counselling and low-threshold support; check the current testing options with the provider before visiting.",
     free: true,
   },
   {
@@ -54,7 +61,9 @@ export const DRUG_CHECK_SITES: DrugCheckSite[] = [
     type: "mobil",
     url: "https://eve-rave.net/",
     description:
-      "Drug-Checking-Trupps auf Partys & Festivals (mit DJ-Crews). Beratung, Reagenztests, Safer-Use-Material. Eigene Drug-Test-App.",
+      "Harm-Reduction-Informationen und Szeneberatung. Aktuelle Vor-Ort-Testangebote bitte direkt beim Projekt prüfen.",
+    descriptionEn:
+      "Harm-reduction information and peer support. Check the project directly for any current on-site testing services.",
     free: true,
   },
   {
@@ -65,46 +74,57 @@ export const DRUG_CHECK_SITES: DrugCheckSite[] = [
     type: "festival",
     url: "https://alice-project.de/",
     description:
-      "Festival-Outreach mit Beratung, Awareness und Reagenz-Tests. Jährlich auf großen DE-Festivals.",
+      "Party- und Festival-Outreach mit Beratung und Harm-Reduction-Angeboten. Aktuelle Einsätze auf der Projektwebseite prüfen.",
+    descriptionEn:
+      "Party and festival outreach with counselling and harm-reduction services. Check the project website for current deployments.",
     free: true,
   },
-  // ─── Österreich ──────────────────────────────────────────
   {
     id: "checkit-wien",
     name: "checkit! Wien (Suchthilfe Wien)",
     city: "Wien",
+    cityEn: "Vienna",
     country: "AT",
     type: "stationär",
-    hours: "Mo–Fr 14–19 Uhr (Termin)",
+    hours: "Termine und aktuelle Zeiten über Webseite",
+    hoursEn: "Appointments and current hours via website",
     address: "Gumpendorfer Straße 8, 1060 Wien",
-    url: "https://checkyourdrugs.at/",
+    url: "https://checkit.wien/",
     description:
-      "Gratis-Substanzanalyse (HPLC-DAD, GC-MS), Beratung, Warnungen. Auch mobil auf Festivals (Frequency, Snowbombing, Donauinselfest).",
+      "Laborbasiertes Drug Checking, Beratung und aktuelle Warnungen in Wien; zusätzlich mobile Angebote bei ausgewählten Events.",
+    descriptionEn:
+      "Laboratory-based drug checking, counselling and current warnings in Vienna, plus mobile services at selected events.",
     free: true,
     remoteResults: true,
   },
   {
     id: "checkit-mobil",
-    name: "checkit! Mobil (Festivals AT)",
+    name: "checkit! Mobil",
     city: "Österreichweit",
+    cityEn: "Austria",
     country: "AT",
     type: "festival",
-    url: "https://checkyourdrugs.at/aktuelles/festival/",
-    description: "Mobile Tests auf Festivals — direkt vor Ort Ergebnis innerhalb von ~30 Min.",
+    url: "https://checkit.wien/",
+    description:
+      "Mobile Drug-Checking- und Beratungsangebote von checkit! bei ausgewählten Veranstaltungen.",
+    descriptionEn:
+      "Mobile drug-checking and counselling services from checkit! at selected events.",
     free: true,
   },
-  // ─── Schweiz ─────────────────────────────────────────────
   {
     id: "saferparty-zh",
-    name: "Saferparty / DIBS Zürich",
+    name: "Saferparty / DIZ Zürich",
     city: "Zürich",
+    cityEn: "Zurich",
     country: "CH",
     type: "stationär",
-    hours: "Di + Do 16–19 Uhr (Termin online)",
-    address: "Konradstrasse 32, 8005 Zürich",
+    hours: "Termine und aktuelle Zeiten online",
+    hoursEn: "Appointments and current hours online",
     url: "https://saferparty.ch/",
     description:
-      "Gratis-Drug-Checking (Stadt Zürich). Substanzliste, Warnungen, Pillenanalyse. Mobil auch in Clubs (Hive, Zukunft).",
+      "Drug Checking und Beratung in Zürich; aktuelle Termine, Warnungen und mobile Angebote werden online veröffentlicht.",
+    descriptionEn:
+      "Drug checking and counselling in Zurich; current appointments, warnings and mobile services are published online.",
     free: true,
     remoteResults: true,
   },
@@ -116,7 +136,9 @@ export const DRUG_CHECK_SITES: DrugCheckSite[] = [
     type: "stationär",
     url: "https://www.contactmail.ch/dib/",
     description:
-      "Drogeninformation Bern. Substanzanalyse, Beratung, Mobile Tests an Veranstaltungen.",
+      "Drogeninformation und Beratung in Bern mit Drug-Checking-Angeboten; aktuelle Termine vorab online prüfen.",
+    descriptionEn:
+      "Drug information and counselling in Bern with drug-checking services; verify current appointments online before visiting.",
     free: true,
     remoteResults: true,
   },
@@ -127,29 +149,38 @@ export const DRUG_CHECK_SITES: DrugCheckSite[] = [
     country: "CH",
     type: "stationär",
     url: "https://www.nuit-blanche-help.ch/",
-    description: "Basler Drug-Checking-Stelle. Anonyme Analysen + Safer-Use-Beratung.",
+    description:
+      "Harm-Reduction- und Beratungsangebot in Basel. Aktuelle Drug-Checking-Termine und Standorte bitte beim Anbieter prüfen.",
+    descriptionEn:
+      "Harm-reduction and counselling service in Basel. Check the provider for current drug-checking dates and locations.",
     free: true,
   },
   {
     id: "raveitsafe-ge",
     name: "Rave it Safe — Genf",
     city: "Genf",
+    cityEn: "Geneva",
     country: "CH",
     type: "mobil",
-    url: "https://nuit-blanche-help.ch/rave-it-safe-geneve/",
-    description: "Drug-Checking & Awareness in Genfer Clubs (Audio Club, Le Zoo).",
+    url: "https://nuit-blanche-help.ch/",
+    description:
+      "Harm-Reduction- und Nightlife-Outreach in Genf; aktuelle Angebote und Einsätze beim Projekt prüfen.",
+    descriptionEn:
+      "Harm-reduction and nightlife outreach in Geneva; check the project for current services and events.",
     free: true,
   },
-  // ─── International / Versand ─────────────────────────────
   {
     id: "energy-control",
-    name: "Energy Control International (Versand)",
-    city: "Spanien (weltweit Versand)",
+    name: "Energy Control International",
+    city: "Spanien / Versand",
+    cityEn: "Spain / mail-in",
     country: "EU",
     type: "anonym-versand",
     url: "https://energycontrol-international.org/drug-testing-service/",
     description:
-      "Anonymer Versand-Service: Probe per Brief schicken, Ergebnis online (ca. 100 €, dauert ~3 Wochen). Quantitative GC-MS-Analyse.",
+      "Internationaler Labor-Testservice mit Einsendung von Proben. Kosten, Annahmebedingungen und Laufzeiten direkt beim Anbieter prüfen.",
+    descriptionEn:
+      "International laboratory testing service accepting mailed samples. Check current pricing, eligibility and turnaround times with the provider.",
     free: false,
     remoteResults: true,
   },
@@ -162,9 +193,23 @@ export const COUNTRY_LABEL: Record<Country, string> = {
   EU: "Europa / Versand",
 };
 
+export const COUNTRY_LABEL_EN: Record<Country, string> = {
+  DE: "Germany",
+  AT: "Austria",
+  CH: "Switzerland",
+  EU: "Europe / mail-in",
+};
+
 export const SITE_TYPE_LABEL: Record<DrugCheckSite["type"], string> = {
   stationär: "Stationär",
   mobil: "Mobil",
   "anonym-versand": "Anonym per Versand",
   festival: "Festival-Outreach",
+};
+
+export const SITE_TYPE_LABEL_EN: Record<DrugCheckSite["type"], string> = {
+  stationär: "Stationary",
+  mobil: "Mobile",
+  "anonym-versand": "Anonymous mail-in",
+  festival: "Festival outreach",
 };

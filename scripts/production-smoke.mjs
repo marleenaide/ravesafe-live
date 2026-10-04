@@ -9,6 +9,7 @@ const routes = [
     headers: expectedRelease ? { "x-ravesafe-release": expectedRelease } : {},
   },
   { path: "/wissen", mustInclude: ["Methodik", "Evidenz"] },
+  { path: "/drugchecking", mustInclude: ["Aktuelle Warnungen", "Quellen zuletzt geprüft"] },
   { path: "/substances" },
   { path: "/mix", mustInclude: ["Mix"] },
   { path: "/festival", mustInclude: ["112 anrufen"] },
