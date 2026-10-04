@@ -39,6 +39,9 @@ jobs:
       - name: Evidence quality audit
         run: bun run audit:evidence
 
+      - name: Effect timeline smoke
+        run: bun run test:timeline
+
       - name: Typecheck
         run: bun run typecheck
 
