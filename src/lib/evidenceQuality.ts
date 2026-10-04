@@ -20,7 +20,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function getEvidenceQualitySnapshot(now = new Date()): EvidenceQualitySnapshot {
   const substanceCount = SUBSTANCES.length;
-  const profilesWithSources = SUBSTANCES.filter((substance) => substance.evidence.length > 0).length;
+  const profilesWithSources = SUBSTANCES.filter(
+    (substance) => substance.evidence.length > 0,
+  ).length;
   const profilesWithoutSources = substanceCount - profilesWithSources;
   const sourceCount = SUBSTANCES.reduce((total, substance) => total + substance.evidence.length, 0);
   const invalidSourceCount = SUBSTANCES.reduce(
@@ -35,7 +37,8 @@ export function getEvidenceQualitySnapshot(now = new Date()): EvidenceQualitySna
       }).length,
     0,
   );
-  const duplicateIdCount = substanceCount - new Set(SUBSTANCES.map((substance) => substance.id)).size;
+  const duplicateIdCount =
+    substanceCount - new Set(SUBSTANCES.map((substance) => substance.id)).size;
   const coveragePercent =
     substanceCount === 0 ? 0 : Math.round((profilesWithSources / substanceCount) * 100);
 
