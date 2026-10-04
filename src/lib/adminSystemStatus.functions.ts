@@ -8,6 +8,18 @@ export type AdminSystemSnapshot = {
   productionUrl: string | null;
   deploymentUrl: string | null;
   database: "ok" | "degraded";
+  evidence: {
+    dataDate: string;
+    dataAgeDays: number;
+    freshness: "current" | "review" | "stale";
+    substanceCount: number;
+    profilesWithSources: number;
+    profilesWithoutSources: number;
+    coveragePercent: number;
+    sourceCount: number;
+    invalidSourceCount: number;
+    duplicateIdCount: number;
+  };
 };
 
 /**
@@ -29,6 +41,9 @@ export const adminGetSystemSnapshot = createServerFn({ method: "GET" }).handler(
       database = "degraded";
     }
 
+    const { getEvidenceQualitySnapshot } = await import("@/lib/evidenceQuality");
+    const evidence = getEvidenceQualitySnapshot();
+
     return {
       generatedAt: new Date().toISOString(),
       environment:
@@ -38,6 +53,7 @@ export const adminGetSystemSnapshot = createServerFn({ method: "GET" }).handler(
       productionUrl: process.env.VERCEL_PROJECT_PRODUCTION_URL ?? null,
       deploymentUrl: process.env.VERCEL_URL ?? null,
       database,
+      evidence,
     };
   },
 );
