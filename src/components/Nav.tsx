@@ -26,6 +26,8 @@ import {
   type LucideIcon,
   Lock,
 } from "lucide-react";
+import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { useTranslation } from "@/lib/locale";
 import { DetailLevelSwitch } from "@/components/DetailLevelSwitch";
 import logo64Webp from "@/assets/brand/logo-64.webp";
 import logo128Webp from "@/assets/brand/logo-128.webp";
@@ -202,7 +204,45 @@ function groupForPath(path: string): string | null {
   return null;
 }
 
+const NAV_ENGLISH: Record<string, string> = {
+  "Akute Hilfe": "Immediate help",
+  Akut: "Help",
+  "Ruhig werden": "Calm down",
+  "Notfall & 112": "Emergency & 112",
+  Risiken: "Risks",
+  "Vor dem Rave": "Before the rave",
+  Vorher: "Before",
+  Checkliste: "Checklist",
+  "Safety-Plan": "Safety plan",
+  "Drug-Checking": "Drug checking",
+  Reagenztest: "Reagent testing",
+  Toleranz: "Tolerance",
+  Während: "During",
+  "Festival-Modus": "Festival mode",
+  "Aktive Session": "Active session",
+  "Mix-Check": "Mix check",
+  Knigge: "Etiquette",
+  "KI-Chat": "AI chat",
+  Danach: "After",
+  Protokoll: "Log",
+  Statistik: "Statistics",
+  Wissen: "Knowledge",
+  Substanzen: "Substances",
+  "Für andere": "Helping others",
+  Andere: "Others",
+  "Erste Hilfe": "First aid",
+  "Beruhigen & begleiten": "Calm & support",
+  "Marleen fragen": "Ask Marleen",
+  "Über uns": "About us",
+  "App installieren": "Install app",
+  Profil: "Profile",
+  Datenschutz: "Privacy",
+  Mehr: "More",
+};
+
 export function Nav() {
+  const tx = useTranslation();
+  const label = (value: string) => tx(value, NAV_ENGLISH[value] ?? value);
   const loc = useLocation();
   const path = loc.pathname;
   const detected = useMemo(() => groupForPath(path), [path]);
@@ -217,11 +257,11 @@ export function Nav() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/92 backdrop-blur-md [background-image:linear-gradient(180deg,oklch(1_0_0_/_0.05),transparent_60%)]">
-      <div className="mx-auto max-w-6xl px-3 sm:px-4 h-14 flex items-center gap-3">
+      <div className="mx-auto max-w-6xl px-3 sm:px-4 h-14 flex items-center gap-1.5 sm:gap-3">
         <Link
           to="/"
           className="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/60"
-          aria-label="Rave Safe – zur Startseite"
+          aria-label={tx("Rave Safe – zur Startseite", "Rave Safe – home")}
         >
           <img
             src={logo64Webp}
@@ -242,6 +282,7 @@ export function Nav() {
         </Link>
 
         <div className="flex-1" />
+        <LanguageSwitch compact />
 
         <div className="hidden md:block shrink-0">
           <DetailLevelSwitch size="sm" />
@@ -249,14 +290,14 @@ export function Nav() {
         <button
           onClick={() => window.dispatchEvent(new CustomEvent("ravesave:open-spotlight"))}
           className="shrink-0 inline-flex items-center justify-center h-11 w-11 text-muted-foreground hover:text-foreground transition-colors"
-          aria-label="Suche öffnen (⌘K)"
-          title="Suche (⌘K / Strg+K)"
+          aria-label={tx("Suche öffnen (⌘K)", "Open search (⌘K)")}
+          title={tx("Suche (⌘K / Strg+K)", "Search (⌘K / Ctrl+K)")}
         >
           <Search className="h-5 w-5" />
         </button>
         <Link
           to="/notfall"
-          aria-label="Notruf 112"
+          aria-label={tx("Notruf 112", "Emergency number 112")}
           className="shrink-0 inline-flex items-center gap-1.5 h-9 px-3 border border-destructive/50 text-destructive text-[11px] font-bold uppercase tracking-[0.14em] hover:bg-destructive/10 transition-colors"
         >
           <ShieldAlert className="h-4 w-4" />{" "}
@@ -268,7 +309,7 @@ export function Nav() {
       <div
         ref={rowRef}
         className="mx-auto max-w-6xl overflow-x-auto overscroll-x-contain scrollbar-hide edge-fade-x touch-pan-x px-3 sm:px-4 border-t border-border/50"
-        aria-label="Hauptnavigation"
+        aria-label={tx("Hauptnavigation", "Main navigation")}
       >
         <ul className="flex items-center gap-1 w-max">
           <li>
@@ -300,8 +341,8 @@ export function Nav() {
                   }`}
                 >
                   <g.icon className={`h-4 w-4 ${isOpen ? "text-primary" : t.iconIdle}`} />
-                  <span className="sm:hidden">{g.shortLabel ?? g.label}</span>
-                  <span className="hidden sm:inline">{g.label}</span>
+                  <span className="sm:hidden">{label(g.shortLabel ?? g.label)}</span>
+                  <span className="hidden sm:inline">{label(g.label)}</span>
                 </button>
               </li>
             );
@@ -319,7 +360,7 @@ export function Nav() {
           <div className="mx-auto max-w-6xl overflow-x-auto scrollbar-hide edge-fade-x touch-pan-x px-3 sm:px-4 py-1.5">
             <ul
               className="flex items-center gap-1 w-max"
-              aria-label={`Unternavigation ${active.label}`}
+              aria-label={`${tx("Unternavigation", "Subnavigation")} ${label(active.label)}`}
             >
               {active.items.map((i) => {
                 const isActive = path === i.to;
@@ -335,7 +376,7 @@ export function Nav() {
                       }`}
                     >
                       <i.icon className={`h-4 w-4 shrink-0 ${isActive ? "text-primary" : ""}`} />
-                      {i.label}
+                      {label(i.label)}
                     </Link>
                   </li>
                 );
@@ -349,6 +390,8 @@ export function Nav() {
 }
 
 export function Footer() {
+  const tx = useTranslation();
+  const label = (value: string) => tx(value, NAV_ENGLISH[value] ?? value);
   const cols: { title: string; items: NavItem[] }[] = [
     ...NAV_GROUPS.filter((g) => g.id !== "andere").map((g) => ({
       title: g.label,
@@ -360,11 +403,11 @@ export function Footer() {
   return (
     <footer className="mx-auto max-w-6xl px-4 py-10 text-sm text-muted-foreground space-y-8">
       <nav
-        aria-label="Footernavigation"
+        aria-label={tx("Footernavigation", "Footer navigation")}
         className="grid gap-x-6 gap-y-7 grid-cols-2 md:grid-cols-5"
       >
         {cols.map((c) => (
-          <div key={c.title}>
+          <div key={label(c.title)}>
             <h2 className="section-label border-b border-border/60 pb-2 text-foreground/70">
               {c.title}
             </h2>
@@ -375,7 +418,7 @@ export function Footer() {
                     to={i.to}
                     className="inline-flex min-h-10 items-center text-sm link-underline hover:text-foreground transition-colors"
                   >
-                    {i.label}
+                    {label(i.label)}
                   </Link>
                 </li>
               ))}
@@ -387,21 +430,25 @@ export function Footer() {
       <div className="space-y-3 border-t border-border/50 pt-6 text-xs">
         <p className="inline-flex items-center gap-2 border border-secondary/40 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-secondary">
           <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-          Kein Konto · Protokoll & Profil bleiben im Browser
+          {tx(
+            "Kein Konto · Protokoll & Profil bleiben im Browser",
+            "No account · Log & profile stay in your browser",
+          )}
         </p>
         <p className="leading-relaxed">
-          <strong className="text-foreground">RaveSafe</strong> ist ein Harm-Reduction-Companion —
-          aktuell in der <strong className="text-secondary">Open Beta</strong>. Dosis-Angaben sind
-          grobe Orientierungswerte aus PsychonautWiki, TripSit, EMCDDA und Fachliteratur — keine
-          medizinische Empfehlung. Start low, go slow. Teste, was du nimmst. Sei nicht allein. Im
-          Notfall: <strong className="text-foreground">112</strong>.
+          <strong className="text-foreground">RaveSafe</strong>{" "}
+          {tx(
+            "ist ein Harm-Reduction-Companion — aktuell in der Open Beta. Dosis-Angaben sind grobe Orientierungswerte aus PsychonautWiki, TripSit, EMCDDA und Fachliteratur — keine medizinische Empfehlung. Start low, go slow. Teste, was du nimmst. Sei nicht allein. Im Notfall:",
+            "is a harm reduction companion, currently in Open Beta. Dose information gives rough reference ranges from PsychonautWiki, TripSit, EMCDDA and research literature, not medical recommendations. Start low, go slow. Test what you take. Have someone with you. In an emergency:",
+          )}{" "}
+          <strong className="text-foreground">112</strong>.
         </p>
         <p className="flex flex-wrap gap-x-4">
           <Link
             to="/datenschutz"
             className="inline-flex min-h-11 items-center text-[11px] uppercase tracking-[0.16em] text-muted-foreground hover:text-foreground transition-colors"
           >
-            Datenschutz
+            {tx("Datenschutz", "Privacy")}
           </Link>
         </p>
       </div>

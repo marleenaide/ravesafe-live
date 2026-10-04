@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useLocale } from "@/lib/locale";
+import { PrivacyEnglish } from "@/components/PrivacyEnglish";
 import type { ReactNode } from "react";
 import { pageMeta } from "@/lib/seo";
 
@@ -54,6 +56,8 @@ const TOC: { id: string; label: string }[] = [
 ];
 
 function DatenschutzPage() {
+  const locale = useLocale();
+  if (locale === "en") return <PrivacyEnglish />;
   return (
     <article className="mx-auto max-w-3xl px-4 py-10 text-sm leading-relaxed text-muted-foreground space-y-10 [&_strong]:text-foreground [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5">
       <header className="space-y-3">
@@ -201,8 +205,8 @@ function DatenschutzPage() {
           <li>dein Profil aus dem Onboarding, Safety-Plan, Checkliste und Notfallpass</li>
           <li>Chat-Verläufe mit Marleen (nur wenn du „Verlauf speichern“ aktivierst)</li>
           <li>
-            Einstellungen wie Detailtiefe, Stimme, gesehene Hinweise sowie zwischengespeicherte
-            öffentliche Inhalte für die Offline-Nutzung
+            Einstellungen wie Sprache, Detailtiefe, Stimme, gesehene Hinweise sowie
+            zwischengespeicherte öffentliche Inhalte für die Offline-Nutzung
           </li>
         </ul>
         <p>
@@ -220,11 +224,11 @@ function DatenschutzPage() {
       <Section id="ki" title="7. KI-Chat „Marleen“ und Akut-Coach">
         <p>
           Wenn du Marleen eine Frage stellst oder den Akut-Coach nutzt, werden deine Eingabe, der
-          bisherige Gesprächsverlauf der aktuellen Unterhaltung, die gewählte Detailtiefe und die
-          Information, auf welcher Seite du gerade bist (z. B. welche Substanzen im Mix-Check
-          ausgewählt sind), an unseren Server und von dort an einen KI-Dienst übertragen, der die
-          Antwort erzeugt. Profil-, Protokoll- und Safety-Plan-Daten werden nur mitgesendet, wenn du
-          das im Chat ausdrücklich einschaltest.
+          bisherige Gesprächsverlauf der aktuellen Unterhaltung, die gewählte Sprache und
+          Detailtiefe und die Information, auf welcher Seite du gerade bist (z. B. welche Substanzen
+          im Mix-Check ausgewählt sind), an unseren Server und von dort an einen KI-Dienst
+          übertragen, der die Antwort erzeugt. Profil-, Protokoll- und Safety-Plan-Daten werden nur
+          mitgesendet, wenn du das im Chat ausdrücklich einschaltest.
         </p>
         <ul>
           <li>

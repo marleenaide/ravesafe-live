@@ -1,3 +1,5 @@
+import { getLocale, localize } from "@/lib/locale";
+
 /**
  * Cooldown- & Toleranz-Empfehlungen pro Substanz.
  * Konsens aus Harm-Reduction-Leitfäden (Saferparty, checkit!, PsychonautWiki).
@@ -78,15 +80,27 @@ export function lastUseDays(substanceId: string, entries?: LogEntry[]): number |
 
 export function getToleranceStatus(substanceId: string, entries?: LogEntry[]): ToleranceStatus {
   const days = lastUseDays(substanceId, entries);
-  const cd = COOLDOWNS[substanceId];
+  const original = COOLDOWNS[substanceId];
+  const cd =
+    original && getLocale() === "en"
+      ? { ...original, reason: COOLDOWN_EN[substanceId] ?? original.reason }
+      : original;
   if (days === null) {
-    return { status: "go", daysSinceLast: null, cooldown: cd, message: "Kein Eintrag im Log." };
+    return {
+      status: "go",
+      daysSinceLast: null,
+      cooldown: cd,
+      message: localize("Kein Eintrag im Log.", "No log entry."),
+    };
   }
   if (!cd) {
     return {
       status: "go",
       daysSinceLast: days,
-      message: `Letztes Mal vor ${days} Tagen. Keine spezifische Cooldown-Regel hinterlegt.`,
+      message: localize(
+        `Letztes Mal vor ${days} Tagen. Keine spezifische Cooldown-Regel hinterlegt.`,
+        `Last used ${days} days ago. No specific cooldown guideline is available.`,
+      ),
     };
   }
   if (days < cd.minDays)
@@ -94,20 +108,29 @@ export function getToleranceStatus(substanceId: string, entries?: LogEntry[]): T
       status: "wait",
       daysSinceLast: days,
       cooldown: cd,
-      message: `Letztes Mal vor ${days} Tagen — empfohlen mindestens ${cd.minDays} Tage.`,
+      message: localize(
+        `Letztes Mal vor ${days} Tagen — empfohlen mindestens ${cd.minDays} Tage.`,
+        `Last used ${days} days ago — at least ${cd.minDays} days are recommended.`,
+      ),
     };
   if (days < cd.idealDays)
     return {
       status: "watch",
       daysSinceLast: days,
       cooldown: cd,
-      message: `Vor ${days} Tagen — Mindestpause erfüllt, ideal wären ${cd.idealDays} Tage.`,
+      message: localize(
+        `Vor ${days} Tagen — Mindestpause erfüllt, ideal wären ${cd.idealDays} Tage.`,
+        `${days} days ago — minimum interval reached; ${cd.idealDays} days would be ideal.`,
+      ),
     };
   return {
     status: "go",
     daysSinceLast: days,
     cooldown: cd,
-    message: `Vor ${days} Tagen — gut erholt.`,
+    message: localize(
+      `Vor ${days} Tagen — gut erholt.`,
+      `${days} days ago — suggested interval reached.`,
+    ),
   };
 }
 
@@ -121,13 +144,13 @@ export function STATUS_META(s: Status) {
     };
   if (s === "watch")
     return {
-      label: "Achtsam",
+      label: localize("Achtsam", "Be mindful"),
       color: "text-amber-300",
       bg: "bg-amber-500/15",
       ring: "ring-amber-500/30",
     };
   return {
-    label: "Lieber warten",
+    label: localize("Lieber warten", "Better wait"),
     color: "text-rose-300",
     bg: "bg-rose-500/15",
     ring: "ring-rose-500/30",
@@ -148,3 +171,18 @@ export function allToleranceStatuses(): { id: string; name: string; status: Tole
       return order[a.status.status] - order[b.status.status];
     });
 }
+
+const COOLDOWN_EN: Record<string, string> = {
+  mdma: "Serotonergic recovery and reducing neurotoxicity risk (three-month rule).",
+  mda: "As for MDMA: serotonergic strain.",
+  lsd: "5-HT2A tolerance develops quickly and usually normalizes after about 14 days.",
+  psilocybin: "Cross-tolerance with other 5-HT2A agonists.",
+  "2c-b": "5-HT2A tolerance.",
+  amphetamine: "Dopaminergic recovery; sleep matters.",
+  methamphetamine: "Higher neurotoxicity risk; longer recovery is needed.",
+  cocaine: "Rapid tolerance; frequent use increases addiction risk.",
+  mephedrone: "Combined serotonin/dopamine tolerance; craving risk.",
+  ketamine: "Bladder toxicity with frequent use (K-bladder).",
+  ghb: "High dependence potential with daily use.",
+  alcohol: "Liver recovery.",
+};

@@ -1,0 +1,53 @@
+name: English branch validation
+# Verify the integrated language modules.
+
+on:
+  push:
+    branches: [fix/english-language-option]
+    paths:
+      - .github/workflows/english-branch-checks.yml
+      - .english-format-ready
+
+permissions:
+  contents: write
+
+concurrency:
+  group: english-branch-checks
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/fix/english-language-option'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: fix/english-language-option
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Format changed source files when implementation is ready
+        run: |
+          if [ -f .english-format-ready ]; then
+            git diff --name-only --diff-filter=ACMR origin/main...HEAD -z -- '*.ts' '*.tsx' '*.js' '*.mjs' '*.json' '*.html' '*.yml' | xargs -0 -r bunx prettier --write
+            if ! git diff --quiet; then
+              git add -- src scripts tests public .github/workflows
+              git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'style: format English language implementation'
+              git push origin HEAD:fix/english-language-option
+            fi
+          fi
+      - name: Language preference smoke
+        run: bun scripts/language-smoke.ts
+      - name: Typecheck
+        run: bun run typecheck
+      - name: English backend smoke
+        run: |
+          if [ -f scripts/language-backend-smoke.ts ]; then bun scripts/language-backend-smoke.ts; fi
+      - name: Build
+        run: bun run build

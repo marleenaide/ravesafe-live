@@ -1,3 +1,5 @@
+import { localize } from "@/lib/locale";
+
 /**
  * Aktive Session-Logik. Berechnet Phasen aus Substanz-Daten + Log-Timestamp.
  * Lokal-first; aktive Session-IDs in localStorage.
@@ -36,11 +38,11 @@ const PHASE_LABEL: Record<Phase, string> = {
 export function parseRangeToMinutes(s?: string): { min: number; max: number } | null {
   if (!s) return null;
   const lower = s.toLowerCase();
-  if (lower.includes("sekunde")) return { min: 0.1, max: 1 };
+  if (/sekunde|second/.test(lower)) return { min: 0.1, max: 1 };
   // capture first two numbers
   const nums = (s.match(/\d+(?:[.,]\d+)?/g) || []).map((n) => parseFloat(n.replace(",", ".")));
   if (nums.length === 0) return null;
-  const isHour = /\bh\b|stund/i.test(s);
+  const isHour = /\bh\b|stund|hour/i.test(s);
   const factor = isHour ? 60 : 1;
   const min = nums[0] * factor;
   const max = (nums[1] ?? nums[0]) * factor;
@@ -105,16 +107,28 @@ export function getPhaseInfo(entry: LogEntry, now: number = Date.now()): PhaseIn
   else if (phase === "peak")
     nextEvent = { label: "Comedown", inMin: Math.max(0, m.peakEndMin * 0.7 - elapsedMin) };
   else if (phase === "comedown")
-    nextEvent = { label: "Ende Wirkung", inMin: Math.max(0, m.peakEndMin - elapsedMin) };
+    nextEvent = {
+      label: localize("Ende Wirkung", "Effects ending"),
+      inMin: Math.max(0, m.peakEndMin - elapsedMin),
+    };
   else if (phase === "afterglow")
     nextEvent = {
-      label: "Vollständig abgeklungen",
+      label: localize("Vollständig abgeklungen", "Effects ended"),
       inMin: Math.max(0, m.afterglowEndMin - elapsedMin),
     };
 
   return {
     phase,
-    label: PHASE_LABEL[phase],
+    label: localize(
+      PHASE_LABEL[phase],
+      {
+        anflug: "Onset",
+        peak: "Peak",
+        comedown: "Comedown",
+        afterglow: "Afterglow",
+        done: "Effects ended",
+      }[phase],
+    ),
     progress,
     elapsedMin,
     totalMin: m.peakEndMin,

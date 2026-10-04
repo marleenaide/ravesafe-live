@@ -7,6 +7,8 @@
  * - deutsche, weibliche, warm/freundlich klingende Default-Stimme
  */
 
+import { getLocale, localize, type Locale } from "@/lib/locale";
+
 export type TTSProviderId = "server" | "browser" | "elevenlabs" | "custom";
 
 export interface TTSVoice {
@@ -82,34 +84,35 @@ function waitForVoices(timeout = 800): Promise<SpeechSynthesisVoice[]> {
   });
 }
 
-function pickGermanFemaleVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
-  const de = voices.filter((v) => v.lang?.toLowerCase().startsWith("de"));
-  if (de.length === 0) return voices[0] ?? null;
+function pickVoice(voices: SpeechSynthesisVoice[], language: Locale): SpeechSynthesisVoice | null {
+  const matching = voices.filter((v) => v.lang?.toLowerCase().startsWith(language));
+  if (matching.length === 0) return null;
 
-  const preferred = [
-    "Anna",
-    "Petra",
-    "Helena",
-    "Marlene",
-    "Katja",
-    "Vicki",
-    "Hedda",
-    "Eva",
-    "Google Deutsch",
-  ];
+  const preferred =
+    language === "en"
+      ? [
+          "Samantha",
+          "Karen",
+          "Moira",
+          "Victoria",
+          "Google UK English Female",
+          "Microsoft Aria",
+          "Microsoft Jenny",
+        ]
+      : ["Anna", "Petra", "Helena", "Marlene", "Katja", "Vicki", "Hedda", "Eva", "Google Deutsch"];
   for (const name of preferred) {
-    const hit = de.find((v) => v.name.toLowerCase().includes(name.toLowerCase()));
+    const hit = matching.find((v) => v.name.toLowerCase().includes(name.toLowerCase()));
     if (hit) return hit;
   }
-  const female = de.find((v) => /a|e|ie/i.test(v.name.slice(-2)));
-  return female ?? de[0];
+  const female = matching.find((v) => /a|e|ie/i.test(v.name.slice(-2)));
+  return female ?? matching[0];
 }
 
-export async function listBrowserVoices(): Promise<TTSVoice[]> {
+export async function listBrowserVoices(language: Locale = getLocale()): Promise<TTSVoice[]> {
   if (typeof window === "undefined" || !window.speechSynthesis) return [];
   const voices = await waitForVoices();
   return voices
-    .filter((v) => v.lang?.toLowerCase().startsWith("de"))
+    .filter((v) => v.lang?.toLowerCase().startsWith(language))
     .map((v) => ({
       id: `browser:${v.voiceURI}`,
       label: `${v.name} (${v.lang})`,
@@ -117,9 +120,15 @@ export async function listBrowserVoices(): Promise<TTSVoice[]> {
     }));
 }
 
-async function speakBrowser(text: string, voiceId?: string | null): Promise<void> {
+async function speakBrowser(
+  text: string,
+  voiceId?: string | null,
+  language: Locale = getLocale(),
+): Promise<void> {
   if (typeof window === "undefined" || !window.speechSynthesis) {
-    throw new Error("SpeechSynthesis nicht verfügbar");
+    throw new Error(
+      localize("SpeechSynthesis nicht verfügbar", "Speech synthesis is unavailable", language),
+    );
   }
   const synth = window.speechSynthesis;
   synth.cancel();
@@ -127,29 +136,36 @@ async function speakBrowser(text: string, voiceId?: string | null): Promise<void
   let chosen: SpeechSynthesisVoice | null = null;
   if (voiceId?.startsWith("browser:")) {
     const uri = voiceId.slice("browser:".length);
-    chosen = voices.find((v) => v.voiceURI === uri) ?? null;
+    chosen =
+      voices.find((v) => v.voiceURI === uri && v.lang.toLowerCase().startsWith(language)) ?? null;
   }
-  if (!chosen) chosen = pickGermanFemaleVoice(voices);
+  if (!chosen) chosen = pickVoice(voices, language);
 
   return new Promise<void>((resolve, reject) => {
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = chosen?.lang || "de-DE";
+    u.lang = chosen?.lang || (language === "en" ? "en-US" : "de-DE");
     if (chosen) u.voice = chosen;
     u.rate = 1.05;
     u.pitch = 1.05;
     u.volume = 1;
     u.onend = () => resolve();
-    u.onerror = (e) => reject(new Error(e.error || "TTS-Fehler"));
+    u.onerror = (e) =>
+      reject(new Error(e.error || localize("TTS-Fehler", "Speech synthesis failed", language)));
     synth.speak(u);
   });
 }
 
-async function speakHttp(url: string, text: string, signal?: AbortSignal): Promise<void> {
+async function speakHttp(
+  url: string,
+  text: string,
+  signal?: AbortSignal,
+  language: Locale = getLocale(),
+): Promise<void> {
   stopHttpAudio();
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text }),
+    body: JSON.stringify({ text, language }),
     signal,
   });
   if (!res.ok) throw new Error(`TTS-Server ${res.status}`);
@@ -169,7 +185,9 @@ async function speakHttp(url: string, text: string, signal?: AbortSignal): Promi
     audio.onerror = () => {
       URL.revokeObjectURL(audioUrl);
       if (currentHttpAudio === audio) currentHttpAudio = null;
-      reject(new Error("Audio-Wiedergabe fehlgeschlagen"));
+      reject(
+        new Error(localize("Audio-Wiedergabe fehlgeschlagen", "Audio playback failed", language)),
+      );
     };
     if (signal) {
       const onAbort = () => {
@@ -188,6 +206,7 @@ async function speakHttp(url: string, text: string, signal?: AbortSignal): Promi
 }
 
 export interface SpeakOptions {
+  language?: Locale;
   provider?: TTSProviderId;
   voiceId?: string | null;
   signal?: AbortSignal;
@@ -198,14 +217,15 @@ let serverTtsCooldownUntil = 0;
 export async function speak(text: string, opts: SpeakOptions = {}): Promise<void> {
   const clean = text.trim();
   if (!clean) return;
+  const language = opts.language ?? getLocale();
   const provider = opts.provider ?? getTTSProvider();
   const voiceId = opts.voiceId ?? getPreferredVoiceId();
 
   try {
     if (provider === "server" || provider === "elevenlabs") {
-      if (Date.now() < serverTtsCooldownUntil) return await speakBrowser(clean, voiceId);
+      if (Date.now() < serverTtsCooldownUntil) return await speakBrowser(clean, voiceId, language);
       try {
-        return await speakHttp("/api/tts", clean, opts.signal);
+        return await speakHttp("/api/tts", clean, opts.signal, language);
       } catch (e) {
         if ((e as Error)?.name !== "AbortError") serverTtsCooldownUntil = Date.now() + 60_000;
         throw e;
@@ -213,13 +233,13 @@ export async function speak(text: string, opts: SpeakOptions = {}): Promise<void
     }
     if (provider === "custom") {
       if (!CUSTOM_TTS_URL) throw new Error("VITE_CUSTOM_TTS_URL nicht gesetzt");
-      return await speakHttp(CUSTOM_TTS_URL, clean, opts.signal);
+      return await speakHttp(CUSTOM_TTS_URL, clean, opts.signal, language);
     }
-    return await speakBrowser(clean, voiceId);
+    return await speakBrowser(clean, voiceId, language);
   } catch (e) {
     if (provider !== "browser") {
       console.warn("[tts] fallback to browser TTS:", e);
-      return speakBrowser(clean, voiceId);
+      return speakBrowser(clean, voiceId, language);
     }
     throw e;
   }
@@ -242,3 +262,13 @@ export const TTS_PROVIDER_LABEL: Record<TTSProviderId, string> = {
   elevenlabs: "Marleen-Stimme (online)",
   custom: "Eigener Server",
 };
+
+export function getTTSProviderLabel(provider: TTSProviderId): string {
+  const english: Record<TTSProviderId, string> = {
+    server: "Marleen voice (natural, online – recommended)",
+    browser: "Browser voice (free, local)",
+    elevenlabs: "Marleen voice (online)",
+    custom: "Custom server",
+  };
+  return localize(TTS_PROVIDER_LABEL[provider], english[provider]);
+}

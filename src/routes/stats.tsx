@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useTranslation } from "@/lib/locale";
 import { useEffect, useMemo, useState } from "react";
 import { SUBSTANCES, CATEGORY_LABEL } from "@/lib/substances";
 import { loadEntries, type LogEntry } from "@/lib/log";
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/stats")({
 });
 
 function StatsPage() {
+  const tx = useTranslation();
   const [entries, setEntries] = useState<LogEntry[]>([]);
   useEffect(() => setEntries(loadEntries()), []);
 
@@ -65,21 +67,27 @@ function StatsPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 space-y-6">
       <header>
-        <h1 className="text-3xl font-bold tracking-tight">Statistik</h1>
+        <h1 className="text-3xl font-bold tracking-tight">{tx("Statistik", "Statistics")}</h1>
         <p className="text-muted-foreground mt-1">
-          Muster aus deinem Logbuch. Wird nur in deinem Browser berechnet.
+          {tx(
+            "Muster aus deinem Logbuch. Wird nur in deinem Browser berechnet.",
+            "Patterns from your log, calculated only in your browser.",
+          )}
         </p>
       </header>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Stat label="Einträge gesamt" value={stats.total} />
-        <Stat label="Verschiedene Substanzen" value={stats.uniqueSubstances} />
-        <Stat label="Ø Stimmung (1–5)" value={stats.avgMood} />
+        <Stat label={tx("Einträge gesamt", "Total entries")} value={stats.total} />
+        <Stat
+          label={tx("Verschiedene Substanzen", "Different substances")}
+          value={stats.uniqueSubstances}
+        />
+        <Stat label={tx("Ø Stimmung (1–5)", "Average mood (1–5)")} value={stats.avgMood} />
       </div>
 
       {/* Last 30 days */}
       <div className="rounded-2xl glass p-5">
-        <h2 className="font-semibold mb-4">Letzte 30 Tage</h2>
+        <h2 className="font-semibold mb-4">{tx("Letzte 30 Tage", "Last 30 days")}</h2>
         <div className="flex items-end gap-1 h-32">
           {stats.last30.map((d) => (
             <div
@@ -100,7 +108,9 @@ function StatsPage() {
       {stats.bySubstance.length > 0 && (
         <div className="grid gap-4 md:grid-cols-2">
           <div className="rounded-2xl glass p-5">
-            <h2 className="font-semibold mb-4">Häufigste Substanzen</h2>
+            <h2 className="font-semibold mb-4">
+              {tx("Häufigste Substanzen", "Most frequent substances")}
+            </h2>
             <ul className="space-y-2">
               {stats.bySubstance.slice(0, 10).map(([id, n]) => {
                 const s = SUBSTANCES.find((x) => x.id === id);
@@ -124,7 +134,7 @@ function StatsPage() {
           </div>
 
           <div className="rounded-2xl glass p-5">
-            <h2 className="font-semibold mb-4">Nach Kategorie</h2>
+            <h2 className="font-semibold mb-4">{tx("Nach Kategorie", "By category")}</h2>
             <ul className="space-y-2">
               {stats.byCategory.map(([cat, n]) => {
                 const pct = (n / stats.total) * 100;
@@ -150,7 +160,10 @@ function StatsPage() {
 
       {entries.length === 0 && (
         <div className="rounded-2xl glass p-10 text-center text-muted-foreground">
-          Noch keine Daten. Lege im Protokoll deinen ersten Eintrag an.
+          {tx(
+            "Noch keine Daten. Lege im Protokoll deinen ersten Eintrag an.",
+            "No data yet. Add your first entry in the log.",
+          )}
         </div>
       )}
     </div>

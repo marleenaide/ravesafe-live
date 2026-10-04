@@ -1,3 +1,5 @@
+import { localize, useTranslation } from "@/lib/locale";
+import { useSiteText } from "@/lib/useSiteText";
 // RaveSafe — Harm-Reduction-Companion (build: production refresh)
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
@@ -27,7 +29,6 @@ import { SUBSTANCES } from "@/lib/substances";
 import { loadProfile, isDismissed, dismissOnboarding } from "@/lib/profile";
 import { DetailLevelSwitch } from "@/components/DetailLevelSwitch";
 import { useText } from "@/lib/i18n";
-import { supabase } from "@/integrations/supabase/client";
 import hero640 from "@/assets/hero-rave-640.webp";
 import hero960 from "@/assets/hero-rave-960.webp";
 import hero1280 from "@/assets/hero-rave-1280.webp";
@@ -44,8 +45,10 @@ export const Route = createFileRoute("/")({
   head: () => {
     const base = pageMeta({
       title: "RaveSafe — Harm-Reduction-Companion",
-      description:
+      description: localize(
         "Dein Harm-Reduction-Companion: Substanz-Wissen, Mix-Check, akute Hilfe und KI-Coach. Start low, go slow. Teste, was du nimmst. Sei nicht allein.",
+        "Your harm reduction companion: substance knowledge, Mix Check, urgent support and an AI coach. Start low, go slow. Test what you take. Do not be alone.",
+      ),
       path: "/",
     });
     return {
@@ -67,115 +70,187 @@ export const Route = createFileRoute("/")({
 
 type Tone = "primary" | "secondary" | "accent" | "emergency";
 
-const PHASES: {
+const buildPhases = (
+  tx: (de: string, en: string) => string,
+): {
   id: string;
   label: string;
   hint: string;
   icon: LucideIcon;
   tone: Tone;
   items: { to: string; icon: LucideIcon; title: string; desc: string }[];
-}[] = [
+}[] => [
   {
     id: "vorher",
-    label: "Vor dem Rave",
-    hint: "Vorbereiten, testen, absprechen",
+    label: tx("Vor dem Rave", "Before the rave"),
+    hint: tx("Vorbereiten, testen, absprechen", "Prepare, test, agree a plan"),
     icon: ListChecks,
     tone: "accent",
     items: [
       {
         to: "/checkliste",
         icon: ListChecks,
-        title: "Checkliste",
-        desc: "Set & Setting, Wasser, Kontakte",
+        title: tx("Checkliste", "Checklist"),
+        desc: tx("Set & Setting, Wasser, Kontakte", "Set & setting, water, contacts"),
       },
       {
         to: "/substances",
         icon: BookOpen,
-        title: "Substanzen",
-        desc: `${SUBSTANCES.length}+ Profile`,
+        title: tx("Substanzen", "Substances"),
+        desc: tx(`${SUBSTANCES.length}+ Profile`, `${SUBSTANCES.length}+ profiles`),
       },
-      { to: "/mix", icon: GitMerge, title: "Mix-Check", desc: "Ampel für Mischkonsum" },
-      { to: "/drugchecking", icon: MapPin, title: "Drug-Checking", desc: "Stellen DE / AT / CH" },
-      { to: "/reagenztest", icon: TestTube, title: "Reagenztest", desc: "Marquis, Mecke & Co." },
-      { to: "/tolerance", icon: Clock, title: "Toleranz", desc: "Wann ist wieder ok?" },
-      { to: "/safety-plan", icon: Shield, title: "Safety-Plan", desc: "Vorsätze festhalten" },
+      {
+        to: "/mix",
+        icon: GitMerge,
+        title: tx("Mix-Check", "Mix Check"),
+        desc: tx("Ampel für Mischkonsum", "Traffic light for combinations"),
+      },
+      {
+        to: "/drugchecking",
+        icon: MapPin,
+        title: tx("Drug-Checking", "Drug checking"),
+        desc: tx("Stellen DE / AT / CH", "Services in DE / AT / CH"),
+      },
+      {
+        to: "/reagenztest",
+        icon: TestTube,
+        title: tx("Reagenztest", "Reagent test"),
+        desc: "Marquis, Mecke & Co.",
+      },
+      {
+        to: "/tolerance",
+        icon: Clock,
+        title: tx("Toleranz", "Tolerance"),
+        desc: tx("Wann ist wieder ok?", "Understand breaks and tolerance"),
+      },
+      {
+        to: "/safety-plan",
+        icon: Shield,
+        title: tx("Safety-Plan", "Safety plan"),
+        desc: tx("Vorsätze festhalten", "Record your goals"),
+      },
     ],
   },
   {
     id: "waehrend",
-    label: "Während des Raves",
-    hint: "Überblick behalten, nachfragen",
+    label: tx("Während des Raves", "During the rave"),
+    hint: tx("Überblick behalten, nachfragen", "Stay aware, ask questions"),
     icon: Activity,
     tone: "primary",
     items: [
       {
         to: "/festival",
         icon: Activity,
-        title: "Festival-Modus",
-        desc: "Schnelle Hilfe mit großen Tasten",
+        title: tx("Festival-Modus", "Festival mode"),
+        desc: tx("Schnelle Hilfe mit großen Tasten", "Quick support with large buttons"),
       },
       {
         to: "/session/active",
         icon: Activity,
-        title: "Aktive Session",
-        desc: "Anflug → Peak → Comedown",
+        title: tx("Aktive Session", "Active session"),
+        desc: tx("Anflug → Peak → Comedown", "Onset → Peak → Comedown"),
       },
-      { to: "/mix", icon: GitMerge, title: "Mix-Check", desc: "Bevor du kombinierst" },
-      { to: "/knigge", icon: HandHeart, title: "Knigge", desc: "Konsens & Rücksicht" },
-      { to: "/chat", icon: MessageCircle, title: "KI-Chat", desc: "Marleen fragen" },
+      {
+        to: "/mix",
+        icon: GitMerge,
+        title: tx("Mix-Check", "Mix Check"),
+        desc: tx("Bevor du kombinierst", "Before you combine"),
+      },
+      {
+        to: "/knigge",
+        icon: HandHeart,
+        title: tx("Knigge", "Rave etiquette"),
+        desc: tx("Konsens & Rücksicht", "Consent & consideration"),
+      },
+      {
+        to: "/chat",
+        icon: MessageCircle,
+        title: tx("KI-Chat", "AI chat"),
+        desc: tx("Marleen fragen", "Ask Marleen"),
+      },
     ],
   },
   {
     id: "danach",
-    label: "Nach dem Rave",
-    hint: "Runterkommen, auffüllen, reflektieren",
+    label: tx("Nach dem Rave", "After the rave"),
+    hint: tx("Runterkommen, auffüllen, reflektieren", "Come down, replenish, reflect"),
     icon: Heart,
     tone: "secondary",
     items: [
-      { to: "/aftercare", icon: Heart, title: "Aftercare", desc: "Schlaf, Essen, Mood" },
-      { to: "/log", icon: Activity, title: "Protokoll", desc: "Konsum & Stimmung" },
-      { to: "/stats", icon: FlaskConical, title: "Statistik", desc: "Deine Muster" },
-      { to: "/erfahrungen", icon: Newspaper, title: "Blog", desc: "Berichte & Artikel" },
+      {
+        to: "/aftercare",
+        icon: Heart,
+        title: "Aftercare",
+        desc: tx("Schlaf, Essen, Mood", "Sleep, food, mood"),
+      },
+      {
+        to: "/log",
+        icon: Activity,
+        title: tx("Protokoll", "Use log"),
+        desc: tx("Konsum & Stimmung", "Use & mood"),
+      },
+      {
+        to: "/stats",
+        icon: FlaskConical,
+        title: tx("Statistik", "Statistics"),
+        desc: tx("Deine Muster", "Your patterns"),
+      },
+      {
+        to: "/erfahrungen",
+        icon: Newspaper,
+        title: "Blog",
+        desc: tx("Berichte & Artikel", "Reports & articles"),
+      },
     ],
   },
   {
     id: "andere",
-    label: "Ich sorge mich um jemanden",
-    hint: "Da sein, einschätzen, handeln",
+    label: tx("Ich sorge mich um jemanden", "I am worried about someone"),
+    hint: tx("Da sein, einschätzen, handeln", "Be there, assess, act"),
     icon: Users,
     tone: "emergency",
     items: [
-      { to: "/notfall", icon: ShieldAlert, title: "Erste Hilfe", desc: "112, stabile Seitenlage" },
-      { to: "/akut", icon: HeartPulse, title: "Beruhigen", desc: "Atmen, erden, begleiten" },
-      { to: "/risks", icon: Shield, title: "Risiken", desc: "Was wirklich gefährlich wird" },
-      { to: "/chat", icon: MessageCircle, title: "Marleen fragen", desc: "Einschätzung holen" },
+      {
+        to: "/notfall",
+        icon: ShieldAlert,
+        title: tx("Erste Hilfe", "First aid"),
+        desc: tx("112, stabile Seitenlage", "112, recovery position"),
+      },
+      {
+        to: "/akut",
+        icon: HeartPulse,
+        title: tx("Beruhigen", "Calming support"),
+        desc: tx("Atmen, erden, begleiten", "Breathe, ground, support"),
+      },
+      {
+        to: "/risks",
+        icon: Shield,
+        title: tx("Risiken", "Risks"),
+        desc: tx("Was wirklich gefährlich wird", "Understand serious risks"),
+      },
+      {
+        to: "/chat",
+        icon: MessageCircle,
+        title: tx("Marleen fragen", "Ask Marleen"),
+        desc: tx("Einschätzung holen", "Get guidance"),
+      },
     ],
   },
 ];
 
 function Home() {
+  const tx = useTranslation();
   const navigate = useNavigate();
   const [showPrompt, setShowPrompt] = useState(false);
   const [open, setOpen] = useState<string | null>("vorher");
-  const [heroLead, setHeroLead] = useState(FALLBACK_HERO_LEAD);
+  const heroLead = useSiteText(
+    "home_hero_lead",
+    FALLBACK_HERO_LEAD,
+    "Safer use knowledge, urgent support and substance profiles in one place — evidence based and without lectures. Your log and profile stay in your browser.",
+  );
 
   useEffect(() => {
     if (!loadProfile() && !isDismissed()) setShowPrompt(true);
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    void supabase
-      .from("site_content")
-      .select("content")
-      .eq("key", "home_hero_lead")
-      .maybeSingle()
-      .then(({ data }) => {
-        if (!cancelled && data?.content) setHeroLead(data.content);
-      });
-    return () => {
-      cancelled = true;
-    };
   }, []);
 
   return (
@@ -188,7 +263,10 @@ function Home() {
             sizes={HERO_SIZES}
             fetchPriority="high"
             decoding="async"
-            alt="Dunkle Crowd auf einem Rave, Lichtstrahl im Nebel"
+            alt={tx(
+              "Dunkle Crowd auf einem Rave, Lichtstrahl im Nebel",
+              "Dark crowd at a rave, a beam of light through the fog",
+            )}
             width={1600}
             height={1104}
             className="h-[34vh] min-h-[220px] sm:h-[40vh] w-full object-cover opacity-70"
@@ -204,11 +282,13 @@ function Home() {
           <div className="absolute inset-0 flex flex-col justify-end p-5 sm:p-8">
             <span className="tag-label">Rave Safe / Harm Reduction</span>
             <h1 className="mt-2.5 text-[2rem] sm:text-5xl font-extrabold leading-[0.95] tracking-tight">
-              Deine Nacht.
+              {tx("Deine Nacht.", "Your night.")}
               <br />
-              <span className="font-medium text-muted-foreground">Deine Entscheidung.</span>
+              <span className="font-medium text-muted-foreground">
+                {tx("Deine Entscheidung.", "Your choice.")}
+              </span>
               <br />
-              <span className="text-primary">Deine Sicherheit.</span>
+              <span className="text-primary">{tx("Deine Sicherheit.", "Your safety.")}</span>
             </h1>
           </div>
         </div>
@@ -221,7 +301,11 @@ function Home() {
             to="/datenschutz"
             className="inline-flex items-center gap-1.5 text-xs text-secondary hover:underline"
           >
-            <Shield className="h-3.5 w-3.5" /> Ohne Konto · Protokoll bleibt im Browser
+            <Shield className="h-3.5 w-3.5" />{" "}
+            {tx(
+              "Ohne Konto · Protokoll bleibt im Browser",
+              "No account · Your log stays in your browser",
+            )}
           </Link>
           <span className="text-border" aria-hidden="true">
             ·
@@ -233,14 +317,18 @@ function Home() {
       {showPrompt && (
         <div
           role="region"
-          aria-label="Profil einrichten"
+          aria-label={tx("Profil einrichten", "Set up your profile")}
           className="mt-6 border-l-2 border-primary/60 bg-muted/20 px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3"
         >
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold leading-snug">Profil einrichten — ca. 2 Minuten.</p>
+            <p className="text-sm font-semibold leading-snug">
+              {tx("Profil einrichten — ca. 2 Minuten.", "Set up your profile — about 2 minutes.")}
+            </p>
             <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
-              Damit Dosis-Hinweise, Mischkonsum-Checks und KI-Antworten zu dir passen. Das Profil
-              wird nur in deinem Browser gespeichert.
+              {tx(
+                "Damit Dosis-Hinweise, Mischkonsum-Checks und KI-Antworten zu dir passen. Das Profil wird nur in deinem Browser gespeichert.",
+                "For dose information, combination checks and AI answers that fit your situation. Your profile is stored only in your browser.",
+              )}
             </p>
           </div>
           <div className="flex items-center gap-1 shrink-0">
@@ -248,7 +336,7 @@ function Home() {
               onClick={() => navigate({ to: "/onboarding" })}
               className="gloss-chip gloss-sweep inline-flex min-h-10 items-center gap-2 px-4 text-xs font-semibold uppercase tracking-[0.1em] hover:brightness-110 transition-all"
             >
-              <Sparkles className="h-3.5 w-3.5" /> Starten
+              <Sparkles className="h-3.5 w-3.5" /> {tx("Starten", "Start")}
             </button>
             <button
               onClick={() => {
@@ -256,7 +344,7 @@ function Home() {
                 setShowPrompt(false);
               }}
               className="inline-flex items-center justify-center min-h-10 min-w-10 text-muted-foreground hover:text-foreground transition-colors"
-              aria-label="Onboarding-Hinweis schließen"
+              aria-label={tx("Onboarding-Hinweis schließen", "Close the onboarding prompt")}
             >
               <X className="h-4 w-4" />
             </button>
@@ -264,14 +352,17 @@ function Home() {
         </div>
       )}
 
-      <section className="mt-10 grid gap-px bg-border sm:grid-cols-2" aria-label="Sofort-Hilfe">
+      <section
+        className="mt-10 grid gap-px bg-border sm:grid-cols-2"
+        aria-label={tx("Sofort-Hilfe", "Immediate support")}
+      >
         <Link
           to="/akut"
           className="group bg-background p-5 sm:p-6 hover:bg-secondary/10 transition-colors"
         >
           <HeartPulse className="h-6 w-6 text-secondary" strokeWidth={1.5} />
           <h2 className="mt-3 flex items-center gap-2 text-lg sm:text-xl font-bold leading-snug">
-            Ich brauche akute Hilfe
+            {tx("Ich brauche akute Hilfe", "I need urgent support")}
             <span
               aria-hidden="true"
               className="text-secondary opacity-0 -translate-x-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0"
@@ -280,8 +371,10 @@ function Home() {
             </span>
           </h2>
           <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">
-            Ruhige Schritte zwischen Alltag und 112: Atmung, Erden, Comedown. Bei echter Gefahr
-            immer 112 rufen.
+            {tx(
+              "Ruhige Schritte zwischen Alltag und 112: Atmung, Erden, Comedown. Bei echter Gefahr immer 112 rufen.",
+              "Calm steps for breathing, grounding and comedowns. In a dangerous situation, always call 112.",
+            )}
           </p>
         </Link>
         <Link
@@ -290,7 +383,7 @@ function Home() {
         >
           <ShieldAlert className="h-6 w-6 text-destructive" strokeWidth={1.5} />
           <h2 className="mt-3 flex items-center gap-2 text-lg sm:text-xl font-bold leading-snug text-destructive">
-            Notfall — 112
+            {tx("Notfall — 112", "Emergency — 112")}
             <span
               aria-hidden="true"
               className="opacity-0 -translate-x-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0"
@@ -299,16 +392,21 @@ function Home() {
             </span>
           </h2>
           <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">
-            Bewusstlosigkeit, Krampf, Atemnot, sehr hohe Temperatur: sofort Notruf. Hier stehen die
-            Schritte.
+            {tx(
+              "Bewusstlosigkeit, Krampf, Atemnot, sehr hohe Temperatur: sofort Notruf. Hier stehen die Schritte.",
+              "Unconsciousness, a seizure, breathing difficulties or a very high temperature: call emergency services immediately. Find the steps here.",
+            )}
           </p>
         </Link>
       </section>
 
-      <section className="mt-12 border-t border-border pt-5" aria-label="Bereiche nach Situation">
-        <h2 className="section-label">Wo stehst du gerade?</h2>
+      <section
+        className="mt-12 border-t border-border pt-5"
+        aria-label={tx("Bereiche nach Situation", "Sections by situation")}
+      >
+        <h2 className="section-label">{tx("Wo stehst du gerade?", "Where are you right now?")}</h2>
         <div className="mt-3 border-t border-border">
-          {PHASES.map((p) => {
+          {buildPhases(tx).map((p) => {
             const isOpen = open === p.id;
             return (
               <div key={p.id} className="border-b border-border">
@@ -350,17 +448,44 @@ function Home() {
         </div>
       </section>
 
-      <section className="mt-12 border-t border-border" aria-label="Grundregeln">
-        <h2 className="section-label pt-5">Vier Grundregeln</h2>
+      <section
+        className="mt-12 border-t border-border"
+        aria-label={tx("Grundregeln", "Basic rules")}
+      >
+        <h2 className="section-label pt-5">{tx("Vier Grundregeln", "Four basic rules")}</h2>
         <div className="mt-3 grid gap-px bg-border sm:grid-cols-2">
           {[
             [
               "Start low, go slow.",
-              "Niedrig dosieren, besonders bei neuen Chargen. Warte, bevor du nachlegst.",
+              tx(
+                "Niedrig dosieren, besonders bei neuen Chargen. Warte, bevor du nachlegst.",
+                "Keep doses low, especially with a new batch. Wait before taking more.",
+              ),
             ],
-            ["Test, was du nimmst.", "Drug-Checking oder mindestens ein Reagenztest."],
-            ["Mischkonsum ist der größte Risikofaktor.", "Vor allem alles, was die Atmung dämpft."],
-            ["Sei nicht allein.", "Eine nüchterne Vertrauensperson in der Nähe. Im Notfall: 112."],
+            [
+              tx("Test, was du nimmst.", "Test what you take."),
+              tx(
+                "Drug-Checking oder mindestens ein Reagenztest.",
+                "Drug checking or at least a reagent test.",
+              ),
+            ],
+            [
+              tx(
+                "Mischkonsum ist der größte Risikofaktor.",
+                "Combining substances is the biggest risk factor.",
+              ),
+              tx(
+                "Vor allem alles, was die Atmung dämpft.",
+                "Especially anything that slows breathing.",
+              ),
+            ],
+            [
+              tx("Sei nicht allein.", "Do not be alone."),
+              tx(
+                "Eine nüchterne Vertrauensperson in der Nähe. Im Notfall: 112.",
+                "Have a sober person you trust nearby. In an emergency: 112.",
+              ),
+            ],
           ].map(([title, body], idx) => (
             <div key={title} className="bg-background px-5 py-4">
               <span className="num-marker">{String(idx + 1).padStart(2, "0")}</span>
@@ -372,7 +497,7 @@ function Home() {
       </section>
 
       <section className="mt-12 border-t border-border pt-5">
-        <h2 className="section-label">Dein Guide</h2>
+        <h2 className="section-label">{tx("Dein Guide", "Your guide")}</h2>
         <div className="mt-3 flex items-start gap-4">
           <div className="h-10 w-10 shrink-0 border border-primary/50 grid place-items-center text-primary">
             <MessageCircle className="h-5 w-5" />
@@ -382,22 +507,28 @@ function Home() {
               {useText(
                 "home.marleen.intro",
                 "Hi, ich bin Marleen — dein Guide zum Thema Schadensminderung (Harm Reduction).",
+                "Hi, I am Marleen — your guide to harm reduction.",
               )}
             </p>
             <p>
               {useText(
                 "home.marleen.body",
                 "Ich gebe dir einen realistischen Check über Substanzen, Dosierungen und Risiken — ausschließlich neutral, ohne Bevormundung und ohne Ermutigung. Faktenbasiert, auf Grundlage anerkannter Quellen und Studien.",
+                "I give you a realistic view of substances, doses and risks — neutral, without judgement or encouragement. Based on facts from recognised sources and studies.",
               )}
             </p>
             <p className="text-foreground font-medium">
-              {useText("home.marleen.claim", "Ich bin quasi dein Anschnallgurt für Psychonauten.")}
+              {useText(
+                "home.marleen.claim",
+                "Ich bin quasi dein Anschnallgurt für Psychonauten.",
+                "Think of me as a seatbelt for psychonauts.",
+              )}
             </p>
             <Link
               to="/chat"
               className="inline-flex min-h-11 items-center gap-2 border border-primary/50 px-4 text-xs font-bold uppercase tracking-[0.14em] text-primary hover:bg-primary hover:text-primary-foreground transition-colors"
             >
-              <MessageCircle className="h-4 w-4" /> Mit Marleen sprechen
+              <MessageCircle className="h-4 w-4" /> {tx("Mit Marleen sprechen", "Talk to Marleen")}
             </Link>
           </div>
         </div>

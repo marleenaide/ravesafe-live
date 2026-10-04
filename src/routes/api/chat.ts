@@ -11,6 +11,7 @@ import {
   OFFLINE_REPLY_DE,
 } from "@/lib/publicMarleen.server";
 import { knowledgeContext } from "@/lib/aiTraining.server";
+import { OFFLINE_REPLY_EN, resolveResponseLanguage, responseLanguageBlock } from "@/lib/language";
 import { SAFETY_RULES_BLOCK, dangerousMixBlock, dangerousMixWarnings } from "@/lib/safetyRules";
 import { marleenTools, MARLEEN_TOOLS_BLOCK } from "@/lib/marleenTools";
 import {
@@ -86,6 +87,7 @@ type ChatBody = {
   appContext?: unknown;
   mode?: unknown;
   voice?: unknown;
+  language?: unknown;
 };
 
 type UserTurn = { parts?: { type?: string; text?: string }[] };
@@ -156,11 +158,8 @@ export const Route = createFileRoute("/api/chat")({
         });
         if (blocked) return blocked;
 
-        if (!settings.enabled) {
-          return new Response(settings.disabled_message, { status: 503 });
-        }
-
-        const { messages, profile, appContext, mode, voice } = (await request.json()) as ChatBody;
+        const { messages, profile, appContext, mode, voice, language } =
+          (await request.json()) as ChatBody;
         if (!Array.isArray(messages)) return new Response("messages required", { status: 400 });
         if (messages.length > 2000) return new Response("too many messages", { status: 413 });
         let recentMessages = messages.slice(-Math.min(MAX_MESSAGES, settings.max_messages));
@@ -186,23 +185,40 @@ export const Route = createFileRoute("/api/chat")({
           return new Response("no valid messages", { status: 400 });
         }
 
+        const responseLanguage = resolveResponseLanguage(
+          language,
+          language === "de" || language === "en"
+            ? turnText(userMessages.at(-1))
+            : userMessages.map(turnText).join("\n"),
+        );
+        if (!settings.enabled) {
+          return new Response(
+            responseLanguage === "en"
+              ? "Marleen is temporarily unavailable. For immediate danger, call 112."
+              : settings.disabled_message,
+            { status: 503 },
+          );
+        }
         const recentUserText = userMessages
           .slice(-3)
           .map((m) => turnText(m))
           .join(" \n ")
           .slice(0, 4000);
-        const situation = classifyMarleenSituation(turnText(userMessages.at(-1)));
-        const mixWarnings = dangerousMixWarnings(recentUserText);
+        const situation = classifyMarleenSituation(turnText(userMessages.at(-1)), responseLanguage);
+        const mixWarnings = dangerousMixWarnings(recentUserText, responseLanguage);
         const mixWarningList = mixWarnings.map((w) => `- ${w}`).join("\n");
-        const emergencyFallback = emergencyOfflineReply(situation);
+        const emergencyFallback = emergencyOfflineReply(situation, responseLanguage);
+        const unavailableText = responseLanguage === "en" ? OFFLINE_REPLY_EN : OFFLINE_REPLY_DE;
         const offlineText =
           emergencyFallback ??
           (mixWarnings.length
-            ? "**Achtung — gefährliche Kombination:**\n" +
+            ? (responseLanguage === "en"
+                ? "**Warning — dangerous combination:**\n"
+                : "**Achtung — gefährliche Kombination:**\n") +
               mixWarningList +
               "\n\n" +
-              OFFLINE_REPLY_DE
-            : OFFLINE_REPLY_DE);
+              unavailableText
+            : unavailableText);
         // Emergency guidance must not be rewritten by a generative provider.
         const attempts = emergencyFallback ? [] : await buildPublicMarleenAttempts();
         const model = createFallbackModel(attempts, {
@@ -323,28 +339,34 @@ export const Route = createFileRoute("/api/chat")({
             temperature: settings.temperature,
             system:
               SYSTEM_PROMPT +
-              buildSituationPromptBlock(situation) +
+              buildSituationPromptBlock(situation, responseLanguage) +
               relevantSubstanceBlock(recentUserText) +
-              dangerousMixBlock(recentUserText) +
+              dangerousMixBlock(recentUserText, responseLanguage) +
               learnedBlock +
               profileBlock +
               ctxBlock +
               historyBlock +
               modeBlock +
               adminBlock +
-              (voiceMode ? VOICE_BLOCK : MARLEEN_TOOLS_BLOCK),
+              (voiceMode ? VOICE_BLOCK : MARLEEN_TOOLS_BLOCK) +
+              responseLanguageBlock(responseLanguage),
             messages: await convertToModelMessages(fitUserTurns(userMessages) as UIMessage[]),
           });
           return result.toUIMessageStreamResponse({
             originalMessages: safeMessages as UIMessage[],
             onError: (e) => {
               console.error("[Chat] stream error", e);
-              return "Marleen ist gerade überlastet — bitte versuch es gleich noch einmal. Bei akuter Gefahr: 112.";
+              return (
+                emergencyFallback ??
+                (responseLanguage === "en"
+                  ? "Marleen is currently overloaded. Please try again shortly. For immediate danger, call 112."
+                  : "Marleen ist gerade überlastet — bitte versuch es gleich noch einmal. Bei akuter Gefahr: 112.")
+              );
             },
           });
         } catch (e: any) {
           console.error("[Chat] AI error", e);
-          return new Response(OFFLINE_REPLY_DE, { status: 503 });
+          return new Response(offlineText, { status: 503 });
         }
       },
     },

@@ -4,6 +4,8 @@
  * mit Tageslimit (429) werden pro Instanz eine Weile übersprungen.
  */
 
+import { type Locale } from "@/lib/locale";
+
 const API = "https://generativelanguage.googleapis.com/v1beta";
 
 export const GEMINI_TTS_MODELS = [
@@ -50,7 +52,7 @@ function b64ToBytes(b64: string): Uint8Array {
 
 export async function geminiTts(
   text: string,
-  opts: { timeoutMs?: number } = {},
+  opts: { timeoutMs?: number; language?: Locale } = {},
 ): Promise<{ audio: Uint8Array; model: string } | null> {
   const key = geminiKey();
   if (!key) return null;
@@ -66,7 +68,10 @@ export async function geminiTts(
           contents: [{ parts: [{ text }] }],
           generationConfig: {
             responseModalities: ["AUDIO"],
-            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: GEMINI_TTS_VOICE } } },
+            speechConfig: {
+              languageCode: opts.language === "en" ? "en-US" : "de-DE",
+              voiceConfig: { prebuiltVoiceConfig: { voiceName: GEMINI_TTS_VOICE } },
+            },
           },
         }),
         signal: AbortSignal.timeout(opts.timeoutMs ?? 20_000),

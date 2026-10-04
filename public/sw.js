@@ -7,7 +7,7 @@
  * - Sonstige statische Dateien (Icons, Fonts, Bilder): Cache, im Hintergrund aktualisieren.
  * - API, Serverfunktionen, Admin und fremde Domains: nie angefasst.
  */
-const VERSION = "v2";
+const VERSION = "v3-language";
 const PAGES = `rs-pages-${VERSION}`;
 const ASSETS = `rs-assets-${VERSION}`;
 const STATIC = `rs-static-${VERSION}`;

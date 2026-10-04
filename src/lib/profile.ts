@@ -1,3 +1,5 @@
+import { getLocale, type Locale } from "@/lib/locale";
+
 // User self-assessment profile — stored locally only.
 // Used to give the AI context and to soften/sharpen warnings.
 
@@ -172,6 +174,7 @@ const MOT_LABEL: Record<Motivation, string> = {
 /** Plain-text summary handed to the AI as additional system context. */
 export function summarizeProfile(p: UserProfile): string {
   if (!p.shareWithAI) return "";
+  if (getLocale() === "en") return summarizeProfileEnglish(p);
   const lines: string[] = ["NUTZER:IN-PROFIL (Selbsteinschätzung, lokal gespeichert):"];
   if (p.nickname) lines.push(`Name: ${p.nickname}`);
   if (p.ageRange) lines.push(`Alter: ${p.ageRange}`);
@@ -220,6 +223,80 @@ export function summarizeProfile(p: UserProfile): string {
     "",
     "Beziehe diese Angaben sachlich ein: passe Dosis-Hinweise an Erfahrung & Gewicht an, weise auf relevante Wechselwirkungen mit genannten Medikamenten hin, vermeide Belehrung, kein Moralisieren.",
     styleInstruction,
+  );
+  return lines.join("\n");
+}
+
+const PROFESSION_EN: Record<Profession, string> = {
+  none: "Not specified",
+  medical: "Medicine (doctor/nursing/emergency services)",
+  pharmacy: "Pharmacy",
+  psychology: "Psychology / psychotherapy",
+  harm_reduction: "Drug support / outreach",
+  research: "Research (pharmacology/toxicology)",
+  other: "Other field",
+};
+const EXPERTISE_EN: Record<ExpertiseLevel, string> = {
+  none: "No prior knowledge",
+  casual: "Basic knowledge / recreational",
+  experienced: "Experienced, familiar with basic mechanisms",
+  expert: "Professional knowledge / pharmacology",
+};
+const FREQUENCY_EN: Record<Frequency, string> = {
+  never: "Never",
+  tried_once: "Tried once",
+  rare: "Rarely",
+  monthly: "Monthly",
+  weekly: "Weekly",
+  daily: "Daily",
+};
+
+export function getProfessionLabel(value: Profession, locale: Locale = getLocale()): string {
+  return (locale === "en" ? PROFESSION_EN : PROFESSION_LABEL)[value];
+}
+export function getExpertiseLabel(value: ExpertiseLevel, locale: Locale = getLocale()): string {
+  return (locale === "en" ? EXPERTISE_EN : EXPERTISE_LABEL)[value];
+}
+export function getExperienceLabel(value: Frequency, locale: Locale = getLocale()): string {
+  return (locale === "en" ? FREQUENCY_EN : FREQ_LABEL)[value];
+}
+
+function summarizeProfileEnglish(p: UserProfile): string {
+  const lines = ["USER PROFILE (self-assessment, stored locally):"];
+  if (p.nickname) lines.push(`Name: ${p.nickname}`);
+  if (p.ageRange) lines.push(`Age: ${p.ageRange}`);
+  if (p.bodyWeightKg) lines.push(`Weight: ${p.bodyWeightKg} kg`);
+  if (p.experiences.length) {
+    lines.push("Experience:");
+    for (const e of p.experiences) {
+      lines.push(
+        `  • ${e.substance}: ${FREQUENCY_EN[e.frequency]}${e.routes.length ? ` [${e.routes.join("/")}]` : ""}`,
+      );
+    }
+  }
+  if (p.contexts.length) lines.push(`Contexts: ${p.contexts.join(", ")}`);
+  if (p.motivations.length) lines.push(`Motivations: ${p.motivations.join(", ")}`);
+  if (p.typicalInterval) lines.push(`Typical interval: ${p.typicalInterval}`);
+  if (p.medications.trim()) lines.push(`Medications: ${p.medications.trim()}`);
+  if (p.preexistingConditions.trim())
+    lines.push(`Pre-existing conditions: ${p.preexistingConditions.trim()}`);
+  lines.push(
+    `Addiction history: ${p.pastAddiction}${p.inTreatment ? " (currently in treatment)" : ""}`,
+  );
+  if (p.saferUseGoals.trim()) lines.push(`Personal safer-use goals: ${p.saferUseGoals.trim()}`);
+  const detail = getDetailLevel(p);
+  if (p.profession && p.profession !== "none")
+    lines.push(`Professional background: ${PROFESSION_EN[p.profession]}`);
+  if (p.expertiseLevel) lines.push(`Self-assessed knowledge: ${EXPERTISE_EN[p.expertiseLevel]}`);
+  lines.push(`Preferred detail level: ${detail}`);
+  lines.push(
+    "",
+    "Use these facts neutrally as background: consider experience, weight and possible interactions with listed medication without approving a personal safe dose. Avoid moral judgment.",
+    detail === "lay"
+      ? "Use plain everyday language; explain technical terms briefly."
+      : detail === "expert"
+        ? "Use professional medical language with relevant receptor subtypes, enzymes, half-lives, contraindications and research."
+        : "Use common pharmacology terms and explain mechanisms briefly.",
   );
   return lines.join("\n");
 }

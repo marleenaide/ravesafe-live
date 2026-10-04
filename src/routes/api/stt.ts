@@ -3,6 +3,7 @@ import { guardRequestPersistent } from "@/lib/apiGuard";
 import { resolveGroqApiKey } from "@/lib/resolveAiKey.server";
 import { GROQ_BASE_URL } from "@/lib/groq-provider";
 import { geminiKey } from "@/lib/geminiTts.server";
+import { normalizeLanguage, type ResponseLanguage } from "@/lib/language";
 
 /**
  * Spracherkennung für den Push-to-Talk-Modus (kostenlos):
@@ -24,14 +25,18 @@ function extFor(mime: string): string {
   return "webm";
 }
 
-async function viaGroq(audio: ArrayBuffer, mime: string): Promise<string | null> {
+async function viaGroq(
+  audio: ArrayBuffer,
+  mime: string,
+  language: ResponseLanguage,
+): Promise<string | null> {
   const key = await resolveGroqApiKey();
   if (!key) return null;
   try {
     const form = new FormData();
     form.append("file", new Blob([audio], { type: mime }), `audio.${extFor(mime)}`);
     form.append("model", WHISPER_MODEL);
-    form.append("language", "de");
+    form.append("language", language);
     form.append("response_format", "json");
     form.append("temperature", "0");
     const res = await fetch(`${GROQ_BASE_URL}/audio/transcriptions`, {
@@ -52,7 +57,11 @@ async function viaGroq(audio: ArrayBuffer, mime: string): Promise<string | null>
   }
 }
 
-async function viaGemini(audio: ArrayBuffer, mime: string): Promise<string | null> {
+async function viaGemini(
+  audio: ArrayBuffer,
+  mime: string,
+  language: ResponseLanguage,
+): Promise<string | null> {
   const key = geminiKey();
   if (!key) return null;
   const data = Buffer.from(audio).toString("base64");
@@ -68,7 +77,10 @@ async function viaGemini(audio: ArrayBuffer, mime: string): Promise<string | nul
               {
                 parts: [
                   {
-                    text: "Transkribiere diese deutsche Sprachaufnahme wortgetreu. Gib nur den gesprochenen Text aus, ohne Kommentar. Wenn nichts Verständliches gesagt wird, gib nichts aus.",
+                    text:
+                      language === "en"
+                        ? "Transcribe this primarily English audio exactly as spoken. Return only the spoken words without commentary. Do not translate speech in other languages. If nothing intelligible is spoken, return nothing."
+                        : "Transkribiere diese überwiegend deutsche Sprachaufnahme wortgetreu. Gib nur den gesprochenen Text aus, ohne Kommentar. Andere Sprachen nicht übersetzen. Wenn nichts Verständliches gesagt wird, gib nichts aus.",
                   },
                   { inlineData: { mimeType: mime.split(";")[0] || "audio/webm", data } },
                 ],
@@ -110,6 +122,10 @@ export const Route = createFileRoute("/api/stt")({
           globalDailyLimit: 5_000,
         });
         if (blocked) return blocked;
+        const language = normalizeLanguage(
+          new URL(request.url).searchParams.get("language") ??
+            request.headers.get("x-ravesafe-language"),
+        );
         const mime = (request.headers.get("content-type") || "audio/webm").toLowerCase();
         if (!mime.startsWith("audio/") && !mime.startsWith("video/webm")) {
           return Response.json({ error: "audio required" }, { status: 415 });
@@ -119,9 +135,18 @@ export const Route = createFileRoute("/api/stt")({
         if (audio.byteLength > MAX_BYTES) {
           return Response.json({ error: "too large" }, { status: 413 });
         }
-        const text = (await viaGroq(audio, mime)) ?? (await viaGemini(audio, mime));
+        const text =
+          (await viaGroq(audio, mime, language)) ?? (await viaGemini(audio, mime, language));
         if (text === null) {
-          return Response.json({ error: "Spracherkennung nicht verfügbar" }, { status: 503 });
+          return Response.json(
+            {
+              error:
+                language === "en"
+                  ? "Speech recognition unavailable"
+                  : "Spracherkennung nicht verfügbar",
+            },
+            { status: 503 },
+          );
         }
         return Response.json(
           { text: text.slice(0, 2000) },

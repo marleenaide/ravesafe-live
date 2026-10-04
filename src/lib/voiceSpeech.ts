@@ -6,16 +6,21 @@
  * Das senkt die Zeit bis zum ersten Ton drastisch (ChatGPT-Voice-Gefühl).
  */
 
+import { getLocale, type Locale } from "@/lib/locale";
 import { speak as browserSpeak, cancelSpeech } from "@/lib/tts";
 
 type Job = { text: string; audio: Promise<Blob | null> };
 
-async function fetchClip(text: string, signal: AbortSignal): Promise<Blob | null> {
+async function fetchClip(
+  text: string,
+  signal: AbortSignal,
+  language: Locale,
+): Promise<Blob | null> {
   try {
     const res = await fetch("/api/tts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text }),
+      body: JSON.stringify({ text, language }),
       signal,
     });
     if (!res.ok) return null;
@@ -33,13 +38,16 @@ export class SpeechQueue {
   private audio: HTMLAudioElement | null = null;
   private idleResolvers: Array<() => void> = [];
 
-  constructor(private readonly onSpeakingChange?: (speaking: boolean) => void) {}
+  constructor(
+    private readonly onSpeakingChange?: (speaking: boolean) => void,
+    private readonly language: Locale = getLocale(),
+  ) {}
 
   /** Neuen Satz einreihen — Synthese startet sofort im Hintergrund. */
   push(text: string) {
     const clean = text.trim();
     if (!clean || this.stopped) return;
-    this.jobs.push({ text: clean, audio: fetchClip(clean, this.controller.signal) });
+    this.jobs.push({ text: clean, audio: fetchClip(clean, this.controller.signal, this.language) });
     void this.drain();
   }
 
@@ -67,7 +75,7 @@ export class SpeechQueue {
       } else {
         // 503 o. ä. → kostenlose Browser-Stimme
         try {
-          await browserSpeak(job.text, { provider: "browser" });
+          await browserSpeak(job.text, { provider: "browser", language: this.language });
         } catch {
           /* ignore */
         }
