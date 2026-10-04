@@ -493,10 +493,7 @@ export function createFallbackModel(
             const retryMs = retryAfterMs(err.responseHeaders);
             noteCooldown(a, retryMs, err.responseBody);
             noteProviderRateLimit(a, retryMs);
-          } else if (
-            !userAborted &&
-            (ctrl.signal.aborted || st == null || isServerFailure(st))
-          ) {
+          } else if (!userAborted && (ctrl.signal.aborted || st == null || isServerFailure(st))) {
             noteProviderTransientFailure(a);
           }
           if (userAborted) throw e;
@@ -613,10 +610,7 @@ export function createFallbackModel(
               if (noteCooldown(a, w, err.responseBody)) dailyCount++;
               else if (w != null) waitMs = waitMs == null ? w : Math.min(waitMs, w);
               noteProviderRateLimit(a, w);
-            } else if (
-              !userAborted &&
-              (ctrl.signal.aborted || st == null || isServerFailure(st))
-            ) {
+            } else if (!userAborted && (ctrl.signal.aborted || st == null || isServerFailure(st))) {
               noteProviderTransientFailure(a);
             }
           } finally {
