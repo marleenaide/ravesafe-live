@@ -39,6 +39,9 @@ jobs:
       - name: Evidence quality audit
         run: bun run audit:evidence
 
+      - name: Drug-alert freshness audit
+        run: bun run audit:alerts
+
       - name: Typecheck
         run: bun run typecheck
 
