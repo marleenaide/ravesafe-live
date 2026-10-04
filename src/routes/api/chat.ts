@@ -92,13 +92,22 @@ type ChatBody = {
 
 type UserTurn = { parts?: { type?: string; text?: string }[] };
 
-const VOICE_BLOCK = `
+const VOICE_BLOCK_DE = `
 
 SPRACHMODUS AKTIV: Deine Antwort wird vorgelesen.
 - Maximal 3 kurze Sätze, gesprochene Alltagssprache, keine Aufzählungen, kein Markdown, keine Links, keine Quellenliste.
 - Komm sofort zum Punkt, kein Vorgeplänkel, keine Wiederholung der Frage.
 - Bei Notfall-Hinweisen: "Ruf jetzt 112 an" zuerst.
 - Wenn mehr Details nötig sind, biete am Ende kurz an, mehr zu erzählen.`;
+
+const VOICE_BLOCK_EN = `
+
+LIVE VOICE MODE: Your answer will be spoken aloud.
+- Respond in English unless the user explicitly asks to switch languages.
+- Use at most 3 short sentences in natural spoken language. No lists, Markdown, links or sources section.
+- Get to the point immediately; do not repeat the question.
+- For emergency guidance, begin with: "Call 112 now."
+- If more detail would help, briefly offer to explain further.`;
 
 const MAX_MESSAGES = 60;
 const MAX_TOTAL_CHARS = 50_000;
@@ -348,7 +357,11 @@ export const Route = createFileRoute("/api/chat")({
               historyBlock +
               modeBlock +
               adminBlock +
-              (voiceMode ? VOICE_BLOCK : MARLEEN_TOOLS_BLOCK) +
+              (voiceMode
+                ? responseLanguage === "en"
+                  ? VOICE_BLOCK_EN
+                  : VOICE_BLOCK_DE
+                : MARLEEN_TOOLS_BLOCK) +
               responseLanguageBlock(responseLanguage),
             messages: await convertToModelMessages(fitUserTurns(userMessages) as UIMessage[]),
           });
