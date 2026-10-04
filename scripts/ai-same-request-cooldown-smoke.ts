@@ -108,7 +108,13 @@ globalThis.fetch = (async (input, init) => {
     } catch {
       stream = false;
     }
-    return stream ? okStreamResponse() : okGenerateResponse();
+    if (stream) {
+      return new Response(JSON.stringify({ error: { message: "gateway stream unavailable" } }), {
+        status: 503,
+        headers: { "content-type": "application/json" },
+      });
+    }
+    return okGenerateResponse();
   }
 
   throw new Error(`Unexpected URL: ${url}`);
@@ -136,8 +142,8 @@ try {
   if (!streamModels.includes("gateway-ok")) {
     failures.push("Streaming did not fail over to the independent gateway.");
   }
-  if (streamText !== "ok") {
-    failures.push(`Streaming fallback returned "${streamText}" instead of "ok".`);
+  if (streamText !== "offline") {
+    failures.push(`Streaming fallback returned "${streamText}" instead of "offline".`);
   }
 
   calls.length = 0;
@@ -176,6 +182,7 @@ console.log(
   JSON.stringify({
     check: "ai-same-request-cooldown",
     ok: true,
-    behavior: "provider-wide 429 skips sibling models immediately and fails over independently",
+    behavior:
+      "provider-wide 429 skips sibling models immediately; stream tries an independent provider and falls back locally if needed",
   }),
 );
