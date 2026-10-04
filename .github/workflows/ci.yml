@@ -54,6 +54,9 @@ jobs:
       - name: AI provider cooldown smoke
         run: bun run test:ai-reliability
 
+      - name: AI same-request cooldown smoke
+        run: bun run test:ai-same-request-cooldown
+
       - name: Live microphone mute smoke
         run: bun scripts/voice-mute-smoke.mjs
 
