@@ -297,6 +297,19 @@ export async function chatCompletionWithFallback(
         // Keep a small headroom beyond Retry-After and let an independent
         // provider handle traffic while the cooldown is active.
         noteProviderRateLimit(a, retryMs);
+      } else if (isServerFailure(status)) {
+        const cooldownMs = noteProviderTransientFailure(a);
+        console.warn(
+          JSON.stringify({
+            event: "ai_provider_failure",
+            tag: opts.tag ?? "chat",
+            provider: a.provider,
+            model: a.model,
+            status,
+            latency_ms: Date.now() - startedAt,
+            cooldown_ms: cooldownMs,
+          }),
+        );
       }
       continue;
     } catch (e) {
@@ -313,6 +326,9 @@ export async function chatCompletionWithFallback(
       );
       lastMessage = (e as Error)?.message || "KI-Anbieter nicht erreichbar.";
       if (controller.signal.aborted) lastMessage = "Zeitüberschreitung beim KI-Anbieter.";
+      if (controller.signal.aborted || lastStatus == null || isServerFailure(lastStatus)) {
+        noteProviderTransientFailure(a);
+      }
     } finally {
       clearTimeout(timer);
     }
@@ -355,6 +371,20 @@ function retryAfterMs(headers: Record<string, string> | Headers | undefined | nu
 const cooldownUntil = new Map<string, number>();
 const providerCooldownUntil = new Map<ProviderName, number>();
 const attemptKey = (a: ProviderAttempt) => `${a.provider}:${a.model}`;
+const TRANSIENT_PROVIDER_COOLDOWN_MS = 5_000;
+
+function isServerFailure(status: number | undefined): boolean {
+  return typeof status === "number" && status >= 500 && status <= 599;
+}
+
+function noteProviderTransientFailure(a: ProviderAttempt): number {
+  const until = Date.now() + TRANSIENT_PROVIDER_COOLDOWN_MS;
+  providerCooldownUntil.set(
+    a.provider,
+    Math.max(providerCooldownUntil.get(a.provider) ?? 0, until),
+  );
+  return TRANSIENT_PROVIDER_COOLDOWN_MS;
+}
 
 function noteProviderRateLimit(a: ProviderAttempt, retryMs: number | null): number {
   // Retry-After is a lower bound. A short safety margin prevents a burst of
@@ -454,7 +484,8 @@ export function createFallbackModel(
         } catch (e) {
           const st = statusOf(e);
           console.warn(`[ai:${tag}] ${a.provider}:${a.model} generate failed (${st ?? "err"})`);
-          if (st === 429) {
+          const userAborted = options.abortSignal?.aborted === true;
+          if (!userAborted && st === 429) {
             const err = e as {
               responseHeaders?: Record<string, string>;
               responseBody?: string;
@@ -462,8 +493,13 @@ export function createFallbackModel(
             const retryMs = retryAfterMs(err.responseHeaders);
             noteCooldown(a, retryMs, err.responseBody);
             noteProviderRateLimit(a, retryMs);
+          } else if (
+            !userAborted &&
+            (ctrl.signal.aborted || st == null || isServerFailure(st))
+          ) {
+            noteProviderTransientFailure(a);
           }
-          if (options.abortSignal?.aborted) throw e;
+          if (userAborted) throw e;
         } finally {
           clearTimeout(timer);
           options.abortSignal?.removeEventListener("abort", onAbort);
@@ -567,7 +603,8 @@ export function createFallbackModel(
             if (st === 401 || st === 403) dead.add(a.provider);
             if (st === 429) rateLimitedOnly = rateLimitedOnly && true;
             else rateLimitedOnly = false;
-            if (st === 429) {
+            const userAborted = options.abortSignal?.aborted === true;
+            if (!userAborted && st === 429) {
               const err = e as {
                 responseHeaders?: Record<string, string>;
                 responseBody?: string;
@@ -576,6 +613,11 @@ export function createFallbackModel(
               if (noteCooldown(a, w, err.responseBody)) dailyCount++;
               else if (w != null) waitMs = waitMs == null ? w : Math.min(waitMs, w);
               noteProviderRateLimit(a, w);
+            } else if (
+              !userAborted &&
+              (ctrl.signal.aborted || st == null || isServerFailure(st))
+            ) {
+              noteProviderTransientFailure(a);
             }
           } finally {
             clearTimeout(timer);
