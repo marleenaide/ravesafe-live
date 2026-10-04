@@ -9,6 +9,8 @@
  * - Das Wissens-Tool "wissen_suchen" wird über /api/voice-knowledge bedient.
  */
 
+import { getLocale, localize, type Locale } from "@/lib/locale";
+
 type LiveSession = {
   sendRealtimeInput: (
     p: { audio: { data: string; mimeType: string } } | { audioStreamEnd: true },
@@ -89,7 +91,10 @@ export class GeminiLiveVoice {
   private modelBuf = "";
   model = "";
 
-  constructor(private readonly cb: LiveCallbacks = {}) {}
+  constructor(
+    private readonly cb: LiveCallbacks = {},
+    private readonly language: Locale = getLocale(),
+  ) {}
 
   /** Mutes input only; the session and response playback stay active. */
   setMicMuted(muted: boolean) {
@@ -114,7 +119,7 @@ export class GeminiLiveVoice {
     const tokenReq = fetch("/api/voice-token", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ attempt }),
+      body: JSON.stringify({ attempt, language: this.language }),
     });
     const sdkReq = import("@google/genai");
     const [res, sdk] = await Promise.all([tokenReq, sdkReq]);
@@ -146,7 +151,7 @@ export class GeminiLiveVoice {
         onmessage: (m: unknown) => this.onMessage(m, () => setupDone(true)),
         onerror: (e: { message?: string }) => {
           setupDone(false, e?.message);
-          if (!this.closed) this.cb.onError?.("Verbindung zur Sprach-KI unterbrochen.");
+          if (!this.closed) this.cb.onError?.(localize("Verbindung zur Sprach-KI unterbrochen.", "Connection to the voice assistant was interrupted.", this.language));
         },
         onclose: (e: { code?: number; reason?: string }) => {
           setupDone(false, `close ${e?.code ?? ""} ${e?.reason ?? ""}`);
@@ -156,8 +161,8 @@ export class GeminiLiveVoice {
             if (e?.code && e.code !== 1000) {
               this.cb.onError?.(
                 /quota|limit|exhaust/i.test(e.reason ?? "")
-                  ? "Das kostenlose Sprach-Kontingent ist gerade erschöpft."
-                  : "Die Sprachverbindung wurde beendet.",
+                  ? localize("Das kostenlose Sprach-Kontingent ist gerade erschöpft.", "The free voice quota is currently exhausted.", this.language)
+                  : localize("Die Sprachverbindung wurde beendet.", "The voice connection has ended.", this.language),
               );
             }
           }
@@ -269,7 +274,7 @@ export class GeminiLiveVoice {
           const r = await fetch("/api/voice-knowledge", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ q: String(fc.args?.frage ?? "") }),
+            body: JSON.stringify({ q: String(fc.args?.frage ?? ""), language: this.language }),
           });
           ergebnis = r.ok ? (((await r.json()) as { ergebnis?: string }).ergebnis ?? "") : "";
         } catch {
@@ -278,7 +283,7 @@ export class GeminiLiveVoice {
         return {
           id: fc.id,
           name: fc.name,
-          response: { ergebnis: ergebnis || "Keine Daten verfügbar." },
+          response: { ergebnis: ergebnis || localize("Keine Daten verfügbar.", "No information available.", this.language) },
         };
       }),
     );
