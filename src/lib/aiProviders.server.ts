@@ -375,13 +375,15 @@ function noteCooldown(a: ProviderAttempt, ms: number | null, body: unknown): boo
   cooldownUntil.set(attemptKey(a), Date.now() + Math.min(Math.max(ms ?? 0, 60_000), 30 * 60_000));
   return true;
 }
+function isAttemptCoolingDown(a: ProviderAttempt, now = Date.now()): boolean {
+  return (
+    (cooldownUntil.get(attemptKey(a)) ?? 0) > now ||
+    (providerCooldownUntil.get(a.provider) ?? 0) > now
+  );
+}
 function usableAttempts(attempts: ProviderAttempt[]): ProviderAttempt[] {
   const now = Date.now();
-  return attempts.filter(
-    (a) =>
-      (cooldownUntil.get(attemptKey(a)) ?? 0) <= now &&
-      (providerCooldownUntil.get(a.provider) ?? 0) <= now,
-  );
+  return attempts.filter((a) => !isAttemptCoolingDown(a, now));
 }
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -440,6 +442,7 @@ export function createFallbackModel(
 
     async doGenerate(options: LanguageModelV3CallOptions) {
       for (const a of usableAttempts(attempts)) {
+        if (isAttemptCoolingDown(a)) continue;
         const ctrl = new AbortController();
         const onAbort = () => ctrl.abort();
         options.abortSignal?.addEventListener("abort", onAbort);
@@ -487,6 +490,7 @@ export function createFallbackModel(
         let tries = 0;
 
         for (const a of usableAttempts(attempts)) {
+          if (isAttemptCoolingDown(a)) continue;
           tries++;
           if (dead.has(a.provider)) continue;
           if (options.abortSignal?.aborted) break;
