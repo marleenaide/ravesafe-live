@@ -35,7 +35,10 @@ function MethodologyPage() {
         </p>
       </header>
 
-      <section className="grid gap-2 sm:grid-cols-4" aria-label={tx("Datenstand", "Dataset status")}>
+      <section
+        className="grid gap-2 sm:grid-cols-4"
+        aria-label={tx("Datenstand", "Dataset status")}
+      >
         {[
           [tx("Profile", "Profiles"), String(q.substanceCount)],
           [tx("Einzelquellen", "Individual sources"), String(q.sourceCount)],
