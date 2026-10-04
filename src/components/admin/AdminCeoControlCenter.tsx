@@ -3,6 +3,7 @@ import {
   Activity,
   AlertTriangle,
   BarChart3,
+  BookOpen,
   Bot,
   CheckCircle2,
   Database,
@@ -211,6 +212,36 @@ export function AdminCeoControlCenter({
       });
     }
 
+    if (snapshot.system?.evidence) {
+      const evidence = snapshot.system.evidence;
+      if (evidence.freshness === "stale") {
+        items.push({
+          tone: "bad",
+          text: `Der Substanz-Datenstand ist ${evidence.dataAgeDays} Tage alt und muss vor dem nächsten Release geprüft werden.`,
+          ...(variant === "compact"
+            ? { action: "pro" as AdminControlAction, actionLabel: "Details öffnen" }
+            : {}),
+        });
+      } else if (evidence.freshness === "review") {
+        items.push({
+          tone: "warn",
+          text: `Der Substanz-Datenstand ist ${evidence.dataAgeDays} Tage alt. Redaktionelle Prüfung einplanen.`,
+          ...(variant === "compact"
+            ? { action: "pro" as AdminControlAction, actionLabel: "Details öffnen" }
+            : {}),
+        });
+      }
+      if (evidence.coveragePercent < 100 || evidence.invalidSourceCount > 0) {
+        items.push({
+          tone: evidence.coveragePercent < 95 || evidence.invalidSourceCount > 0 ? "bad" : "warn",
+          text: `Quellenabdeckung: ${evidence.coveragePercent}% · ${evidence.invalidSourceCount} ungültige Quellen-URL(s).`,
+          ...(variant === "compact"
+            ? { action: "pro" as AdminControlAction, actionLabel: "Details öffnen" }
+            : {}),
+        });
+      }
+    }
+
     if (loadedOnce && !snapshot.ai) {
       items.push({
         tone: "warn",
@@ -307,6 +338,16 @@ export function AdminCeoControlCenter({
     : newSubmissions > 0
       ? "warn"
       : "ok";
+  const evidenceTone: Tone = !snapshot.system?.evidence
+    ? "neutral"
+    : snapshot.system.evidence.freshness === "stale" ||
+        snapshot.system.evidence.coveragePercent < 95 ||
+        snapshot.system.evidence.invalidSourceCount > 0
+      ? "bad"
+      : snapshot.system.evidence.freshness === "review" ||
+          snapshot.system.evidence.coveragePercent < 100
+        ? "warn"
+        : "ok";
 
   const environmentLabel =
     snapshot.system?.environment === "production"
@@ -352,7 +393,7 @@ export function AdminCeoControlCenter({
         </button>
       </div>
 
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
         <StatusCard
           label="System"
           value={
@@ -384,6 +425,21 @@ export function AdminCeoControlCenter({
           }
           tone={aiTone}
           icon={Bot}
+        />
+        <StatusCard
+          label="Evidenz"
+          value={
+            snapshot.system?.evidence
+              ? `${snapshot.system.evidence.coveragePercent}% belegt`
+              : "Status offen"
+          }
+          detail={
+            snapshot.system?.evidence
+              ? `${snapshot.system.evidence.substanceCount} Profile · ${snapshot.system.evidence.sourceCount} Quellen · Stand ${snapshot.system.evidence.dataDate}`
+              : "Quellenstatus nicht geladen"
+          }
+          tone={evidenceTone}
+          icon={BookOpen}
         />
         <StatusCard
           label="Einsendungen"
@@ -471,6 +527,14 @@ export function AdminCeoControlCenter({
                     : snapshot.system.database === "ok"
                       ? "Erreichbar"
                       : "Prüfung nötig"}
+                </dd>
+              </div>
+              <div className="border border-border/60 p-2">
+                <dt className="text-muted-foreground">Evidenz-Datenstand</dt>
+                <dd className="mt-1 font-medium">
+                  {snapshot.system?.evidence
+                    ? `${snapshot.system.evidence.coveragePercent}% · ${snapshot.system.evidence.dataAgeDays} Tage alt`
+                    : "Status offen"}
                 </dd>
               </div>
               <div className="border border-border/60 p-2">

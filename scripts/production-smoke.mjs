@@ -8,7 +8,7 @@ const routes = [
     mustInclude: ["RaveSafe"],
     headers: expectedRelease ? { "x-ravesafe-release": expectedRelease } : {},
   },
-  { path: "/wissen" },
+  { path: "/wissen", mustInclude: ["Methodik", "Evidenz"] },
   { path: "/substances" },
   { path: "/mix", mustInclude: ["Mix"] },
   { path: "/festival", mustInclude: ["112 anrufen"] },
