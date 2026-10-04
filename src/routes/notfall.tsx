@@ -65,8 +65,7 @@ function NotfallPage() {
   const locale = useLocale();
   const tx = useTranslation();
   const recoverySteps = locale === "en" ? RECOVERY_STEPS_EN : RECOVERY_STEPS_DE;
-  const emergencyCopyText =
-    locale === "en" ? EMERGENCY_COPY_TEXT_EN : EMERGENCY_COPY_TEXT_DE;
+  const emergencyCopyText = locale === "en" ? EMERGENCY_COPY_TEXT_EN : EMERGENCY_COPY_TEXT_DE;
 
   // Double-Tap-Schutz für 112
   const [calling, setCalling] = useState(false);
@@ -134,10 +133,7 @@ function NotfallPage() {
         <p className="text-muted-foreground">
           {tx("Im Zweifel immer", "If in doubt, always call")}{" "}
           <strong className="text-foreground">112</strong>{" "}
-          {tx(
-            "rufen. Lieber einmal zu viel als einmal zu wenig.",
-            "rather than waiting too long.",
-          )}
+          {tx("rufen. Lieber einmal zu viel als einmal zu wenig.", "rather than waiting too long.")}
         </p>
       </header>
 
@@ -177,7 +173,12 @@ function NotfallPage() {
           <li className="flex gap-3">
             <StepNo n={1} />
             <span>
-              <strong>{tx("Ansprechen und an der Schulter rütteln.", "Speak to them and shake the shoulder.")}</strong>{" "}
+              <strong>
+                {tx(
+                  "Ansprechen und an der Schulter rütteln.",
+                  "Speak to them and shake the shoulder.",
+                )}
+              </strong>{" "}
               {tx("Reagiert die Person?", "Do they respond?")}
             </span>
           </li>
@@ -185,7 +186,10 @@ function NotfallPage() {
             <StepNo n={2} />
             <span>
               <strong>{tx("Atmung 10 Sekunden prüfen:", "Check breathing for 10 seconds:")}</strong>{" "}
-              {tx("Kopf überstrecken, sehen, hören, fühlen.", "Tilt the head back; look, listen and feel.")}
+              {tx(
+                "Kopf überstrecken, sehen, hören, fühlen.",
+                "Tilt the head back; look, listen and feel.",
+              )}
             </span>
           </li>
           <li className="flex gap-3">
@@ -224,24 +228,37 @@ function NotfallPage() {
 
       <section aria-labelledby="am-telefon" className="rounded-2xl glass p-4 space-y-2">
         <h2 id="am-telefon" className="flex items-center gap-2 text-lg font-semibold">
-          <Phone className="h-4 w-4 text-destructive" /> {tx("Am Telefon sagen", "Tell the dispatcher")}
+          <Phone className="h-4 w-4 text-destructive" />{" "}
+          {tx("Am Telefon sagen", "Tell the dispatcher")}
         </h2>
         <ul className="text-sm leading-relaxed space-y-1 list-disc pl-5">
           <li>
             <strong>{tx("Wo?", "Where?")}</strong>{" "}
-            {tx("Adresse bzw. Club/Festival, Bühne, Eingang, Zelt-Nr.", "Address or club/festival, stage, entrance, tent number.")}
+            {tx(
+              "Adresse bzw. Club/Festival, Bühne, Eingang, Zelt-Nr.",
+              "Address or club/festival, stage, entrance, tent number.",
+            )}
           </li>
           <li>
             <strong>{tx("Was?", "What?")}</strong>{" "}
-            {tx("Was ist passiert, atmet die Person, reagiert sie?", "What happened? Is the person breathing and responding?")}
+            {tx(
+              "Was ist passiert, atmet die Person, reagiert sie?",
+              "What happened? Is the person breathing and responding?",
+            )}
           </li>
           <li>
             <strong>{tx("Welche Substanzen", "Which substances")}</strong>{" "}
-            {tx("und wann — ehrlich, auch Mischkonsum und Medikamente.", "and when — be honest, including combinations and medication.")}
+            {tx(
+              "und wann — ehrlich, auch Mischkonsum und Medikamente.",
+              "and when — be honest, including combinations and medication.",
+            )}
           </li>
           <li>
             <strong>{tx("Nicht auflegen", "Do not hang up")}</strong>{" "}
-            {tx("— die Leitstelle stellt Fragen und leitet dich an.", "— the dispatcher will ask questions and guide you.")}
+            {tx(
+              "— die Leitstelle stellt Fragen und leitet dich an.",
+              "— the dispatcher will ask questions and guide you.",
+            )}
           </li>
         </ul>
         <p className="text-xs text-muted-foreground">
@@ -254,7 +271,10 @@ function NotfallPage() {
 
       <SaferUseCallout
         variant="emergency"
-        title={tx("Polizei kommt in der Regel nicht mit.", "Police are not normally sent automatically.")}
+        title={tx(
+          "Polizei kommt in der Regel nicht mit.",
+          "Police are not normally sent automatically.",
+        )}
         collapsible
         copyText={emergencyCopyText}
       >
@@ -265,15 +285,25 @@ function NotfallPage() {
       </SaferUseCallout>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold">{tx("Symptome & was zu tun ist", "Symptoms & what to do")}</h2>
+        <h2 className="text-xl font-semibold">
+          {tx("Symptome & was zu tun ist", "Symptoms & what to do")}
+        </h2>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Card icon={Wind} title={tx("Atemstillstand / flache Atmung", "Not breathing / shallow breathing")} tone="critical">
+          <Card
+            icon={Wind}
+            title={tx("Atemstillstand / flache Atmung", "Not breathing / shallow breathing")}
+            tone="critical"
+          >
             {tx(
               "112 rufen (Lautsprecher an). Auf den Rücken legen, Kopf überstrecken, Kinn anheben. Keine normale Atmung → sofort Herzdruckmassage: 30× fest in der Brustmitte drücken (100–120/min), dann 2 Atemstöße — oder nur drücken, ohne Pause. Defi (AED) holen lassen. Bei Opioid-Verdacht Naloxon-Nasenspray.",
               "Call 112 on speaker. Lay the person on their back, tilt the head back and lift the chin. If they are not breathing normally → start CPR immediately: 30 firm chest compressions at 100–120/min, then 2 rescue breaths — or continuous compressions. Ask someone to get an AED. If opioids are suspected, give naloxone if available.",
             )}
           </Card>
-          <Card icon={Brain} title={tx("Bewusstlos, atmet noch", "Unconscious, breathing normally")} tone="critical">
+          <Card
+            icon={Brain}
+            title={tx("Bewusstlos, atmet noch", "Unconscious, breathing normally")}
+            tone="critical"
+          >
             {tx(
               "112 rufen. Stabile Seitenlage, Atmung beobachten, dabeibleiben. Bei Erbrechen Mund ausräumen.",
               "Call 112. Use the recovery position, monitor breathing and stay with the person. If they vomit, clear the mouth.",
@@ -291,7 +321,11 @@ function NotfallPage() {
               "Confused, staggering, hot skin, seizure or barely responsive → call 112 immediately; this can be heatstroke. Move out of the heat, loosen clothing, wet the skin (neck, armpits, groin) and fan them. If fully responsive, give small sips to drink. Stop dancing and do not take more substances.",
             )}
           </Card>
-          <Card icon={HeartPulse} title={tx("Herzrasen / Brustschmerz", "Racing heart / chest pain")} tone="critical">
+          <Card
+            icon={HeartPulse}
+            title={tx("Herzrasen / Brustschmerz", "Racing heart / chest pain")}
+            tone="critical"
+          >
             {tx(
               "Brustschmerz, Engegefühl, Atemnot, Schweißausbruch oder Ausstrahlen in Arm/Kiefer → sofort 112. Hinsetzen mit aufrechtem Oberkörper (nicht flach hinlegen), enge Kleidung lockern, ruhig atmen. Kein weiterer Stim, kein Kaffee, kein Alkohol. Nicht allein lassen.",
               "Chest pain, tightness, difficulty breathing, sweating or pain spreading to the arm/jaw → call 112 immediately. Sit them upright, loosen tight clothing and keep them calm. No more stimulants, caffeine or alcohol. Do not leave them alone.",
@@ -309,7 +343,8 @@ function NotfallPage() {
       <section id="seitenlage" className="scroll-mt-24 rounded-2xl glass p-5 space-y-3">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <h2 className="flex items-center gap-2 text-lg font-semibold">
-            <HeartPulse className="h-4 w-4 text-destructive" /> {tx("Stabile Seitenlage in 4 Schritten", "Recovery position in 4 steps")}
+            <HeartPulse className="h-4 w-4 text-destructive" />{" "}
+            {tx("Stabile Seitenlage in 4 Schritten", "Recovery position in 4 steps")}
           </h2>
           {ttsAvailable && (
             <button
@@ -336,7 +371,8 @@ function NotfallPage() {
 
       <section className="rounded-2xl ring-1 ring-destructive/30 bg-destructive/5 p-5 space-y-2">
         <h2 className="flex items-center gap-2 text-lg font-semibold">
-          <Syringe className="h-4 w-4 text-destructive" /> {tx("Naloxon — Opioid-Notfall", "Naloxone — opioid emergency")}
+          <Syringe className="h-4 w-4 text-destructive" />{" "}
+          {tx("Naloxon — Opioid-Notfall", "Naloxone — opioid emergency")}
         </h2>
         <p className="text-sm text-foreground/90">
           {tx("Naloxon (Nasenspray ", "Naloxone (nasal spray ")}
@@ -355,9 +391,15 @@ function NotfallPage() {
             )}
           </li>
           <li>
-            {tx("Bei Opioid-Verdacht eine Sprühdose Naloxon komplett in", "If opioids are suspected, give one full naloxone spray into")}{" "}
+            {tx(
+              "Bei Opioid-Verdacht eine Sprühdose Naloxon komplett in",
+              "If opioids are suspected, give one full naloxone spray into",
+            )}{" "}
             <strong>{tx("ein", "one")}</strong>{" "}
-            {tx("Nasenloch geben — voller Hub, nicht teilen.", "nostril — use the full spray, do not split it.")}
+            {tx(
+              "Nasenloch geben — voller Hub, nicht teilen.",
+              "nostril — use the full spray, do not split it.",
+            )}
           </li>
           <li>
             <strong>
@@ -372,7 +414,9 @@ function NotfallPage() {
             )}
           </li>
           <li>
-            <strong>{tx("Bewusstlos, aber normale Atmung:", "Unconscious, but breathing normally:")}</strong>{" "}
+            <strong>
+              {tx("Bewusstlos, aber normale Atmung:", "Unconscious, but breathing normally:")}
+            </strong>{" "}
             {tx(
               "stabile Seitenlage, Atmung laufend kontrollieren und bei der Person bleiben.",
               "use the recovery position, keep checking breathing and stay with the person.",
@@ -410,7 +454,8 @@ function NotfallPage() {
 
       <section className="rounded-2xl glass p-5 space-y-2">
         <h2 className="flex items-center gap-2 text-lg font-semibold">
-          <FlaskConical className="h-4 w-4 text-secondary" /> {tx("Drug-Checking DACH", "Drug checking — DE / AT / CH")}
+          <FlaskConical className="h-4 w-4 text-secondary" />{" "}
+          {tx("Drug-Checking DACH", "Drug checking — DE / AT / CH")}
         </h2>
         <p className="text-sm text-muted-foreground">
           {tx(
@@ -476,7 +521,8 @@ function NotfallPage() {
 
       <section className="rounded-2xl glass p-5 space-y-2">
         <h2 className="flex items-center gap-2 text-lg font-semibold">
-          <ShieldAlert className="h-4 w-4 text-secondary" /> {tx("Hotlines & Giftnotruf", "Hotlines & poison centres")}
+          <ShieldAlert className="h-4 w-4 text-secondary" />{" "}
+          {tx("Hotlines & Giftnotruf", "Hotlines & poison centres")}
         </h2>
         <ul className="text-sm space-y-1">
           <li>
@@ -520,7 +566,10 @@ function NotfallPage() {
 
       <section className="text-sm text-muted-foreground">
         <p>
-          {tx("Mehr Details zu Substanzen findest du im", "More substance information is available in the")}{" "}
+          {tx(
+            "Mehr Details zu Substanzen findest du im",
+            "More substance information is available in the",
+          )}{" "}
           <Link to="/substances" className="underline font-medium text-foreground">
             {tx("Substanz-Wiki", "substance guide")}
           </Link>{" "}
@@ -528,7 +577,11 @@ function NotfallPage() {
           <Link to="/mix" className="underline font-medium text-foreground">
             {tx("Mischkonsum-Check", "mix checker")}
           </Link>
-          . {tx("Diese Seite ersetzt keine medizinische Versorgung.", "This page does not replace emergency medical care.")}
+          .{" "}
+          {tx(
+            "Diese Seite ersetzt keine medizinische Versorgung.",
+            "This page does not replace emergency medical care.",
+          )}
         </p>
       </section>
     </div>
@@ -588,7 +641,10 @@ function IceContact() {
   ].filter(Boolean) as string[];
   if (!phone && medical.length === 0) return null;
   return (
-    <section aria-label={tx("Meine Notfall-Infos", "My emergency information")} className="rounded-2xl glass p-4 space-y-2">
+    <section
+      aria-label={tx("Meine Notfall-Infos", "My emergency information")}
+      className="rounded-2xl glass p-4 space-y-2"
+    >
       {phone && (
         <a
           href={`tel:${phone}`}
