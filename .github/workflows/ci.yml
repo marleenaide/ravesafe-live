@@ -57,6 +57,9 @@ jobs:
       - name: AI same-request cooldown smoke
         run: bun run test:ai-same-request-cooldown
 
+      - name: AI transient circuit smoke
+        run: bun run test:ai-transient-circuit
+
       - name: Live microphone mute smoke
         run: bun scripts/voice-mute-smoke.mjs
 
