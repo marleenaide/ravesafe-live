@@ -24,6 +24,7 @@
     "test:production": "node scripts/production-smoke.mjs",
     "test:marleen": "bun scripts/marleen-phase11-smoke.ts",
     "test:ai-reliability": "bun scripts/ai-provider-cooldown-smoke.ts",
+    "test:ai-same-request-cooldown": "bun scripts/ai-same-request-cooldown-smoke.ts",
     "test:timeline": "bun scripts/effect-timeline-smoke.ts",
     "start": "node .output/server/index.mjs",
     "build:portable": "NITRO_PRESET=node-server vite build"
