@@ -47,7 +47,8 @@ export const DRUG_CHECK_SITES: DrugCheckSite[] = [
     country: "DE",
     type: "stationär",
     url: "https://www.drogenhilfe.de/",
-    description: "Beratung und niedrigschwellige Angebote; aktuelle Testmöglichkeiten vorab prüfen.",
+    description:
+      "Beratung und niedrigschwellige Angebote; aktuelle Testmöglichkeiten vorab prüfen.",
     descriptionEn:
       "Counselling and low-threshold support; check the current testing options with the provider before visiting.",
     free: true,
