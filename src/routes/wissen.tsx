@@ -1,9 +1,32 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertTriangle, BookOpen, CheckCircle2, GitMerge, ShieldAlert } from "lucide-react";
 import { getEvidenceQualitySnapshot } from "@/lib/evidenceQuality";
-import { EVIDENCE_META } from "@/lib/mixEngine";
+import { EVIDENCE_META, type EvidenceLevel } from "@/lib/mixEngine";
 import { useTranslation } from "@/lib/locale";
 import { pageMeta } from "@/lib/seo";
+
+const EVIDENCE_ENGLISH: Record<EvidenceLevel, { label: string; description: string }> = {
+  high: {
+    label: "Evidence: high",
+    description: "Multiple high-quality human datasets or reviews.",
+  },
+  moderate: {
+    label: "Evidence: moderate",
+    description: "Limited human data with consistent supporting sources.",
+  },
+  low: {
+    label: "Evidence: low",
+    description: "Case reports, small studies or indirect evidence.",
+  },
+  very_low: {
+    label: "Evidence: very low",
+    description: "Preclinical data or primarily mechanistic inference.",
+  },
+  unclear: {
+    label: "Insufficient evidence",
+    description: "No sufficiently reliable evidence is available.",
+  },
+};
 
 export const Route = createFileRoute("/wissen")({
   head: () =>
@@ -132,12 +155,18 @@ function MethodologyPage() {
           {tx("Evidenzstufen im Mix-Check", "Evidence levels in the mix check")}
         </h2>
         <div className="grid gap-px bg-border sm:grid-cols-2">
-          {Object.entries(EVIDENCE_META).map(([key, item]) => (
-            <div key={key} className="bg-background p-3">
-              <div className="text-sm font-semibold">{item.label}</div>
-              <p className="mt-1 text-xs text-muted-foreground">{item.description}</p>
-            </div>
-          ))}
+          {(Object.entries(EVIDENCE_META) as [EvidenceLevel, (typeof EVIDENCE_META)[EvidenceLevel]][]).map(
+            ([key, item]) => (
+              <div key={key} className="bg-background p-3">
+                <div className="text-sm font-semibold">
+                  {tx(item.label, EVIDENCE_ENGLISH[key].label)}
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {tx(item.description, EVIDENCE_ENGLISH[key].description)}
+                </p>
+              </div>
+            ),
+          )}
         </div>
         <p className="flex gap-2 border border-amber-500/30 bg-amber-500/5 p-3 text-xs leading-relaxed">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
