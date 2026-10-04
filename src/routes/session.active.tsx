@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Activity, ArrowLeft, Droplets, AlertTriangle } from "lucide-react";
 import { getActiveSessions, formatMin, unmarkActive } from "@/lib/session";
 import { SUBSTANCES } from "@/lib/substances";
+import { EffectTimeline } from "@/components/EffectTimeline";
 
 export const Route = createFileRoute("/session/active")({
   component: ActiveSessionPage,
@@ -93,21 +94,32 @@ function ActiveSessionPage() {
                   </span>
                 )}
               </div>
-              <div className="h-2 rounded-full bg-muted/40 overflow-hidden">
-                <div
-                  className="h-full bg-aurora animate-aurora transition-all"
-                  style={{ width: `${Math.min(100, info.progress * 100)}%` }}
+              {sub ? (
+                <EffectTimeline
+                  substance={sub}
+                  route={entry.route}
+                  elapsedMin={info.elapsedMin}
+                  compact
                 />
-              </div>
-              <div className="grid grid-cols-3 text-[10px] text-muted-foreground pt-1">
-                <span>
-                  {tx("Anflug bis", "Onset until")} {formatMin(info.onsetEndMin)}
-                </span>
-                <span className="text-center">Peak/Plateau</span>
-                <span className="text-right">
-                  {tx("Ende", "Ends")} ~{formatMin(info.peakEndMin)}
-                </span>
-              </div>
+              ) : (
+                <>
+                  <div className="h-2 overflow-hidden rounded-full bg-muted/40">
+                    <div
+                      className="h-full bg-aurora animate-aurora transition-all"
+                      style={{ width: `${Math.min(100, info.progress * 100)}%` }}
+                    />
+                  </div>
+                  <div className="grid grid-cols-3 pt-1 text-[10px] text-muted-foreground">
+                    <span>
+                      {tx("Anflug bis", "Onset until")} {formatMin(info.onsetEndMin)}
+                    </span>
+                    <span className="text-center">Peak/Plateau</span>
+                    <span className="text-right">
+                      {tx("Ende", "Ends")} ~{formatMin(info.peakEndMin)}
+                    </span>
+                  </div>
+                </>
+              )}
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">

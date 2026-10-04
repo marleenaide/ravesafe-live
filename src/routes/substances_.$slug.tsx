@@ -10,6 +10,7 @@ import {
 } from "@/lib/seoIndex";
 import { getSubstanceOverride } from "@/lib/substanceOverrides.functions";
 import { clip, pageMeta, SITE_URL } from "@/lib/seo";
+import { EffectTimeline } from "@/components/EffectTimeline";
 
 function applyPatch(base: Substance, patchJson: string | null): Substance {
   if (!patchJson) return base;
@@ -162,6 +163,8 @@ function SubstanceDetailPage() {
           </div>
         </dl>
       </header>
+
+      <EffectTimeline substance={s} />
 
       {s.doses.length > 0 && (
         <section className="space-y-3" aria-labelledby="dosis">
