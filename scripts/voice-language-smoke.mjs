@@ -26,4 +26,9 @@ assert.match(chatApi, /const VOICE_BLOCK_EN/);
 assert.match(chatApi, /Respond in English unless the user explicitly asks to switch languages/);
 assert.match(chatApi, /responseLanguage === "en"[\s\S]*VOICE_BLOCK_EN/);
 
+const chatPage = readFileSync(new URL("../src/routes/chat.tsx", import.meta.url), "utf8");
+assert.match(chatPage, /profile: profileSummary \|\| undefined, language/);
+assert.match(chatPage, /language === "en" \? "en-US" : "de-DE"/);
+assert.match(chatPage, /Start live voice conversation with Marleen/);
+
 console.log("Marleen live voice language propagation checks passed.");
