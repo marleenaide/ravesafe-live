@@ -62,7 +62,8 @@ async function check(route) {
     const body = mustInclude.length ? await res.text() : "";
 
     const missingContent = mustInclude.filter((needle) => !body.includes(needle));
-    const release = path === "/" ? (res.headers.get("x-ravesafe-release") || "").trim().toLowerCase() : "";
+    const release =
+      path === "/" ? (res.headers.get("x-ravesafe-release") || "").trim().toLowerCase() : "";
     const releaseHeaderInvalid =
       path === "/" &&
       (expectedRelease || requireReleaseHeader) &&
