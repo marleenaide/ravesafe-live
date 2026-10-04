@@ -36,6 +36,9 @@ jobs:
       - name: Lint
         run: bun run lint
 
+      - name: Production smoke script syntax
+        run: node --check scripts/production-smoke.mjs
+
       - name: Evidence quality audit
         run: bun run audit:evidence
 

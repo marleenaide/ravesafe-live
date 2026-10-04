@@ -2,6 +2,7 @@
 
 const base = (process.env.RAVESAFE_SMOKE_URL || "https://ravesafe.app").replace(/\/$/, "");
 const expectedRelease = (process.env.RAVESAFE_EXPECTED_RELEASE || "").trim().toLowerCase();
+const requireReleaseHeader = process.env.RAVESAFE_REQUIRE_RELEASE_HEADER === "1";
 const routes = [
   {
     path: "/",
@@ -61,6 +62,12 @@ async function check(route) {
     const body = mustInclude.length ? await res.text() : "";
 
     const missingContent = mustInclude.filter((needle) => !body.includes(needle));
+    const release =
+      path === "/" ? (res.headers.get("x-ravesafe-release") || "").trim().toLowerCase() : "";
+    const releaseHeaderInvalid =
+      path === "/" &&
+      (expectedRelease || requireReleaseHeader) &&
+      !/^[0-9a-f]{7,40}$/.test(release);
     const headerFailures = Object.entries(headers).flatMap(([name, expected]) => {
       const actual = res.headers.get(name) || "";
       return actual.toLowerCase().includes(expected.toLowerCase())
@@ -68,7 +75,11 @@ async function check(route) {
         : [{ name, expected, actual: actual || "(missing)" }];
     });
 
-    const ok = statusOk && missingContent.length === 0 && headerFailures.length === 0;
+    const ok =
+      statusOk &&
+      missingContent.length === 0 &&
+      headerFailures.length === 0 &&
+      !releaseHeaderInvalid;
 
     console.log(
       JSON.stringify({
@@ -78,7 +89,7 @@ async function check(route) {
         latency_ms: latency,
         content_assertions: mustInclude.length,
         header_assertions: Object.keys(headers).length,
-        release: path === "/" ? res.headers.get("x-ravesafe-release") : undefined,
+        release: path === "/" ? release || null : undefined,
         ok,
       }),
     );
@@ -86,6 +97,9 @@ async function check(route) {
     if (!statusOk) fail(path, "status", res.status);
     if (missingContent.length) fail(path, "content", missingContent);
     if (headerFailures.length) fail(path, "headers", headerFailures);
+    if (releaseHeaderInvalid) {
+      fail(path, "release_header", release || "(missing or malformed)");
+    }
   } catch (error) {
     fail(path, "request", error instanceof Error ? error.message : String(error));
     console.error(JSON.stringify({ check: "route", path, ok: false, error: String(error) }));
