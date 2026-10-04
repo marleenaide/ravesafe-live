@@ -10,6 +10,7 @@ const routes = [
   },
   { path: "/wissen", mustInclude: ["Methodik", "Evidenz"] },
   { path: "/substances" },
+  { path: "/substances/lsd", mustInclude: ["Wirkungsverlauf"] },
   { path: "/mix", mustInclude: ["Mix"] },
   { path: "/festival", mustInclude: ["112 anrufen"] },
   { path: "/notfall", mustInclude: ["112"] },
