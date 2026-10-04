@@ -38,7 +38,11 @@ async function streamChatReply(
   });
   if (!res.ok || !res.body)
     throw new Error(
-      localize("Marleen ist gerade nicht erreichbar.", "Marleen is currently unavailable.", language),
+      localize(
+        "Marleen ist gerade nicht erreichbar.",
+        "Marleen is currently unavailable.",
+        language,
+      ),
     );
 
   const reader = res.body.getReader();
@@ -126,10 +130,7 @@ function pickRecorderMime(): string {
 
 function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
   const language = useLocale();
-  const tr = useCallback(
-    (de: string, en: string) => localize(de, en, language),
-    [language],
-  );
+  const tr = useCallback((de: string, en: string) => localize(de, en, language), [language]);
   const [error, setError] = useState<string | null>(null);
   const [connecting, setConnecting] = useState(false);
   const [engine, setEngine] = useState<VoiceEngine | null>(null);
@@ -205,60 +206,60 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
   }, [stopSpeaking]);
 
   /** Eine Nutzeräußerung verarbeiten: streamen + satzweise sprechen. */
-  const handleUtterance = useCallback(async (text: string) => {
-    if (!activeRef.current || micMutedRef.current || busyRef.current) return;
-    busyRef.current = true;
-    setLastHeard(text);
-    setPhase("thinking");
-    historyRef.current.push({ role: "user", parts: [{ type: "text", text }] });
-    spokenWordsRef.current = new Set();
-    partialReplyRef.current = "";
+  const handleUtterance = useCallback(
+    async (text: string) => {
+      if (!activeRef.current || micMutedRef.current || busyRef.current) return;
+      busyRef.current = true;
+      setLastHeard(text);
+      setPhase("thinking");
+      historyRef.current.push({ role: "user", parts: [{ type: "text", text }] });
+      spokenWordsRef.current = new Set();
+      partialReplyRef.current = "";
 
-    const queue = new SpeechQueue(
-      (speaking) => {
+      const queue = new SpeechQueue((speaking) => {
         if (!activeRef.current) return;
         if (!speaking) speechEndedAtRef.current = Date.now();
         setPhase(speaking ? "speaking" : "listening");
-      },
-      language,
-    );
-    queueRef.current = queue;
+      }, language);
+      queueRef.current = queue;
 
-    try {
-      abortRef.current = new AbortController();
-      const reply = await streamChatReply(
-        historyRef.current,
-        abortRef.current.signal,
-        (sentence) => {
-          partialReplyRef.current += (partialReplyRef.current ? " " : "") + sentence;
-          for (const w of normalizeWords(sentence)) spokenWordsRef.current.add(w);
-          queue.push(sentence);
-        },
-        language,
-      );
-      historyRef.current.push({ role: "assistant", parts: [{ type: "text", text: reply }] });
-      setLastReply(reply);
-      await queue.waitUntilDone();
-    } catch (e: any) {
-      if (e?.name === "AbortError") {
-        // Nutzer hat unterbrochen: bereits Gesagtes im Verlauf behalten.
-        const partial = partialReplyRef.current.trim();
-        if (partial) {
-          historyRef.current.push({
-            role: "assistant",
-            parts: [{ type: "text", text: partial }],
-          });
+      try {
+        abortRef.current = new AbortController();
+        const reply = await streamChatReply(
+          historyRef.current,
+          abortRef.current.signal,
+          (sentence) => {
+            partialReplyRef.current += (partialReplyRef.current ? " " : "") + sentence;
+            for (const w of normalizeWords(sentence)) spokenWordsRef.current.add(w);
+            queue.push(sentence);
+          },
+          language,
+        );
+        historyRef.current.push({ role: "assistant", parts: [{ type: "text", text: reply }] });
+        setLastReply(reply);
+        await queue.waitUntilDone();
+      } catch (e: any) {
+        if (e?.name === "AbortError") {
+          // Nutzer hat unterbrochen: bereits Gesagtes im Verlauf behalten.
+          const partial = partialReplyRef.current.trim();
+          if (partial) {
+            historyRef.current.push({
+              role: "assistant",
+              parts: [{ type: "text", text: partial }],
+            });
+          }
+        } else if (activeRef.current) {
+          setError(e?.message || "Antwort fehlgeschlagen");
         }
-      } else if (activeRef.current) {
-        setError(e?.message || "Antwort fehlgeschlagen");
+      } finally {
+        busyRef.current = false;
+        if (queueRef.current === queue) queueRef.current = null;
+        speechEndedAtRef.current = Date.now();
+        if (activeRef.current) setPhase("listening");
       }
-    } finally {
-      busyRef.current = false;
-      if (queueRef.current === queue) queueRef.current = null;
-      speechEndedAtRef.current = Date.now();
-      if (activeRef.current) setPhase("listening");
-    }
-  }, [language]);
+    },
+    [language],
+  );
 
   const startListening = useCallback(() => {
     if (!activeRef.current || micMutedRef.current) return;
@@ -550,35 +551,35 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
         const startedAt = Date.now();
         const live: GeminiLiveVoice = new GeminiLiveVoice(
           {
-          onStatus: (st: LiveStatus) => {
-            if (st === "speaking") setPhase("speaking");
-            else if (st === "listening") setPhase("listening");
-            else if (st === "closed" && liveRef.current === live) {
-              // Verbindung mitten im Gespräch weg (Limit, Netz, Timeout).
-              liveRef.current = null;
-              live.close(false);
-              setError(null);
-              const longSession = Date.now() - startedAt > 90_000;
-              void (async () => {
-                if (longSession && activeRef.current && streamRef.current) {
-                  setPhase("thinking");
-                  if (await connectLiveRef.current(streamRef.current)) return;
-                }
-                if (!activeRef.current) return;
-                startFallback(
-                  tr(
-                    "Echtzeit-Verbindung unterbrochen — Marleen hört jetzt im Ersatzmodus zu.",
-                    "The real-time connection was interrupted — Marleen is listening in fallback mode now.",
-                  ),
-                );
-              })();
-            }
-          },
-          onUserText: (t) => setLastHeard(t),
-          onModelText: (t) => setLastReply(t),
-          onError: () => {
-            /* wird über den automatischen Ersatzmodus abgefangen */
-          },
+            onStatus: (st: LiveStatus) => {
+              if (st === "speaking") setPhase("speaking");
+              else if (st === "listening") setPhase("listening");
+              else if (st === "closed" && liveRef.current === live) {
+                // Verbindung mitten im Gespräch weg (Limit, Netz, Timeout).
+                liveRef.current = null;
+                live.close(false);
+                setError(null);
+                const longSession = Date.now() - startedAt > 90_000;
+                void (async () => {
+                  if (longSession && activeRef.current && streamRef.current) {
+                    setPhase("thinking");
+                    if (await connectLiveRef.current(streamRef.current)) return;
+                  }
+                  if (!activeRef.current) return;
+                  startFallback(
+                    tr(
+                      "Echtzeit-Verbindung unterbrochen — Marleen hört jetzt im Ersatzmodus zu.",
+                      "The real-time connection was interrupted — Marleen is listening in fallback mode now.",
+                    ),
+                  );
+                })();
+              }
+            },
+            onUserText: (t) => setLastHeard(t),
+            onModelText: (t) => setLastReply(t),
+            onError: () => {
+              /* wird über den automatischen Ersatzmodus abgefangen */
+            },
           },
           language,
         );
@@ -785,7 +786,10 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
             </h2>
             <p className="text-sm text-muted-foreground mt-1">
               {!isActive
-                ? tr("Echtzeit-Gespräch. Mikrofon nötig.", "Real-time conversation. Microphone required.")
+                ? tr(
+                    "Echtzeit-Gespräch. Mikrofon nötig.",
+                    "Real-time conversation. Microphone required.",
+                  )
                 : micMuted
                   ? tr(
                       "Dein Mikrofon ist stumm. Du kannst Marleen weiter hören.",
@@ -870,7 +874,9 @@ function VoiceModeDialog({ onClose }: Pick<VoiceModeProps, "onClose">) {
                   ) : (
                     <Mic className="h-4 w-4" />
                   )}
-                  {connecting ? tr("Verbinde…", "Connecting…") : tr("Gespräch starten", "Start conversation")}
+                  {connecting
+                    ? tr("Verbinde…", "Connecting…")
+                    : tr("Gespräch starten", "Start conversation")}
                 </Button>
               </>
             ) : (
