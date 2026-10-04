@@ -113,6 +113,9 @@ jobs:
             echo "$out"
           fi
 
+      - name: Supabase migration security audit
+        run: bun run audit:supabase
+
       - name: Guard against committed .env files
         run: |
           matches="$(git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v '\.env\.example$' || true)"
