@@ -44,7 +44,10 @@ for (let fileIndex = 0; fileIndex < migrations.length; fileIndex++) {
         ": auth.role() found without an explicit approved later remediation. Use role targets/auth.uid()/auth.jwt() instead.",
     );
   } else {
-    warn(file + ": legacy auth.role() is retained only because a later hardening migration removes it.");
+    warn(
+      file +
+        ": legacy auth.role() is retained only because a later hardening migration removes it.",
+    );
   }
 }
 
