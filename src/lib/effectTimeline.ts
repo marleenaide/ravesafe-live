@@ -36,7 +36,11 @@ export function buildEffectTimeline(substance: Substance, route?: string): Effec
   // preserving a small main-effect interval for very short profiles.
   const mainEndMin = Math.min(
     effectEndMin,
-    Math.max(onsetEndMin, effectEndMin * 0.7, onsetEndMin + Math.min(5, effectEndMin - onsetEndMin)),
+    Math.max(
+      onsetEndMin,
+      effectEndMin * 0.7,
+      onsetEndMin + Math.min(5, effectEndMin - onsetEndMin),
+    ),
   );
   const horizonMin = Math.max(effectEndMin, afterglowEndMin, 1);
   const timingBasis =
