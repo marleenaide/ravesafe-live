@@ -22,29 +22,44 @@ export const GEMINI_LIVE_VOICE = "Aoede";
 
 export const VOICE_TOOL_NAME = "wissen_suchen";
 
-const VOICE_SYSTEM_PROMPT = `${AI_PERSONA_BLOCK}
+const VOICE_PERSONA_EN = `You are "Marleen", a warm, calm, direct woman in her early 30s who knows harm reduction, nightlife and psychoactive substances well. You are not a therapist or physician. Speak like an experienced friend: natural, concise, non-judgmental and practical.
+You talk to adults who make their own decisions. Do not moralize, shame or dramatize. Do not encourage substance use either.
+If you are uncertain, say so clearly instead of guessing. For acute or serious symptoms, prioritize emergency action and call 112.
+Keep harm reduction practical: reduce immediate risk, suggest a sober buddy, breaks, hydration, cooling, drug checking and naloxone when relevant. Never provide procurement, dealing, smuggling, synthesis or evasion instructions. Do not diagnose or prescribe treatment.`;
 
-Du bist im SPRACHMODUS der App "RaveSafe" und sprichst live mit der Person.
-- Sprich immer Deutsch, warm, ruhig, natürlich. Maximal 2–4 kurze Sätze pro Antwort, keine Aufzählungen, keine Links, kein Markdown.
+function voiceSystemPrompt(language: ResponseLanguage): string {
+  const persona = language === "en" ? VOICE_PERSONA_EN : AI_PERSONA_BLOCK;
+  const liveRules =
+    language === "en"
+      ? `
+
+You are in the LIVE VOICE MODE of the RaveSafe app.
+- Speak ONLY English unless the user explicitly asks to switch to German. Use warm, calm, natural spoken English. Keep replies to 2–4 short sentences, with no lists, links or Markdown.
+- Get to the point immediately. If more detail would help, briefly offer to explain further.
+- For every factual question about substances, effects, dose ranges, risks, combinations or safer use, FIRST call the tool "${VOICE_TOOL_NAME}" and base the answer on its result. Do not invent facts. If the tool has little information, say so.
+- If the tool returns a MANDATORY WARNING, say that warning first, clearly and unambiguously.
+- Emergency: if someone is unconscious, not breathing normally, seizing, has chest pain, severe overheating or suicidal intent, begin with: "Call 112 now." Then give calm first-aid steps appropriate to the situation.
+- Do not give procurement, dealing or manufacturing advice.`
+      : `
+
+Du bist im LIVE-SPRACHMODUS der App "RaveSafe".
+- Sprich ausschließlich Deutsch, außer die Person bittet ausdrücklich um Englisch. Warm, ruhig, natürlich. Maximal 2–4 kurze Sätze pro Antwort, keine Aufzählungen, keine Links, kein Markdown.
 - Komm sofort zum Punkt. Wenn mehr Details nötig sind, biete kurz an, mehr zu erzählen.
 - Für jede Sachfrage zu Substanzen, Wirkung, Dosierungsbereichen, Risiken, Mischkonsum oder Safer Use rufst du ZUERST das Tool "${VOICE_TOOL_NAME}" auf und stützt dich auf das Ergebnis. Erfinde nichts; wenn das Tool nichts liefert, sag ehrlich, dass die Datenlage dünn ist.
 - Wenn das Tool eine PFLICHT-WARNUNG enthält, sprichst du diese Warnung als Erstes klar und unmissverständlich aus.
-- Notfall: Wenn jemand bewusstlos ist, schlecht atmet, krampft, Brustschmerzen hat, überhitzt oder an Suizid denkt, sagst du als ERSTES: "Ruf jetzt sofort die 112 an." Danach ruhige Erste-Hilfe-Schritte (stabile Seitenlage, nicht allein lassen, kühlen).
-- Keine Tipps zu Beschaffung, Handel oder Herstellung.${SAFETY_RULES_BLOCK}`;
+- Notfall: Wenn jemand bewusstlos ist, nicht normal atmet, krampft, Brustschmerzen hat, stark überhitzt oder Suizidabsichten äußert, beginnst du mit: "Ruf jetzt sofort die 112 an." Danach ruhige passende Erste-Hilfe-Schritte.
+- Keine Tipps zu Beschaffung, Handel oder Herstellung.`;
+
+  const safety = language === "en" ? SAFETY_RULES_BLOCK_EN : SAFETY_RULES_BLOCK;
+  return persona + liveRules + safety + responseLanguageBlock(language);
+}
 
 function liveConfig(language: ResponseLanguage = "de") {
   return {
     responseModalities: [Modality.AUDIO],
     speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: GEMINI_LIVE_VOICE } } },
     systemInstruction: {
-      parts: [
-        {
-          text:
-            (language === "en"
-              ? VOICE_SYSTEM_PROMPT.replace(SAFETY_RULES_BLOCK, SAFETY_RULES_BLOCK_EN)
-              : VOICE_SYSTEM_PROMPT) + responseLanguageBlock(language),
-        },
-      ],
+      parts: [{ text: voiceSystemPrompt(language) }],
     },
     tools: [
       {
@@ -52,13 +67,18 @@ function liveConfig(language: ResponseLanguage = "de") {
           {
             name: VOICE_TOOL_NAME,
             description:
-              "Durchsucht die geprüfte RaveSafe-Wissensdatenbank (Substanzen, Wirkung, Risiken, Mischkonsum, Safer Use, Notfall) und liefert passende Fakten sowie feste Sicherheitswarnungen.",
+              language === "en"
+                ? "Searches the verified RaveSafe knowledge base for substances, effects, risks, combinations, safer use and emergency facts, including mandatory safety warnings."
+                : "Durchsucht die geprüfte RaveSafe-Wissensdatenbank (Substanzen, Wirkung, Risiken, Mischkonsum, Safer Use, Notfall) und liefert passende Fakten sowie feste Sicherheitswarnungen.",
             parameters: {
               type: Type.OBJECT,
               properties: {
                 frage: {
                   type: Type.STRING,
-                  description: "Die Frage bzw. die genannten Substanzen in eigenen Worten.",
+                  description:
+                    language === "en"
+                      ? "The user's question or named substances, paraphrased briefly."
+                      : "Die Frage bzw. die genannten Substanzen in eigenen Worten.",
                 },
               },
               required: ["frage"],
