@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { guardRequestPersistent } from "@/lib/apiGuard";
+import { normalizeLanguage } from "@/lib/language";
 
 /**
  * Kurzlebiges Gemini-Live-Token für den Echtzeit-Sprachmodus (kostenlos).
@@ -19,14 +20,14 @@ export const Route = createFileRoute("/api/voice-token")({
           globalDailyLimit: 1_500,
         });
         if (blocked) return blocked;
-        const body = (await request.json().catch(() => ({}))) as { attempt?: unknown };
+        const body = (await request.json().catch(() => ({}))) as { attempt?: unknown; language?: unknown };
         const attempt = Number.isInteger(body.attempt) ? Number(body.attempt) : 0;
         try {
           const { createLiveToken, GEMINI_LIVE_MODELS } = await import("@/lib/marleenVoice.server");
           if (attempt >= GEMINI_LIVE_MODELS.length) {
             return Response.json({ error: "no more live models" }, { status: 503 });
           }
-          const t = await createLiveToken(attempt);
+          const t = await createLiveToken(attempt, normalizeLanguage(body.language));
           if (!t) return Response.json({ error: "Voice not configured" }, { status: 503 });
           return Response.json(
             { token: t.token, model: t.model, expiresAt: t.expiresAt, provider: "gemini-live" },
