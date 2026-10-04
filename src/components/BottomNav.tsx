@@ -1,3 +1,4 @@
+import { useTranslation } from "@/lib/locale";
 import { Link, useLocation } from "@tanstack/react-router";
 import { Home, BookOpen, Sparkles, ShieldAlert } from "lucide-react";
 
@@ -24,6 +25,7 @@ const tabs = [
 ];
 
 export function BottomNav() {
+ const tx = useTranslation(); const label = (de: string) => tx(de, ({ Wissen: "Knowledge", Notfall: "Emergency" } as Record<string, string>)[de] ?? de);
   const loc = useLocation();
   const path = loc.pathname;
 
@@ -37,7 +39,7 @@ export function BottomNav() {
 
   return (
     <nav
-      aria-label="Hauptnavigation Mobile"
+      aria-label={tx("Hauptnavigation Mobile", "Mobile main navigation")}
       className="md:hidden fixed bottom-0 left-0 right-0 z-30 print:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
     >
@@ -66,7 +68,7 @@ export function BottomNav() {
                   {indicator}
                   <Link to={t.to!} className={cls} aria-current={active ? "page" : undefined}>
                     <Icon className={`h-5 w-5 ${iconTone}`} strokeWidth={1.5} />
-                    <span>{t.label}</span>
+                    <span>{label(t.label)}</span>
                   </Link>
                 </li>
               );
@@ -77,13 +79,13 @@ export function BottomNav() {
                   type="button"
                   onClick={() => window.dispatchEvent(new CustomEvent(t.event!))}
                   className={`${cls} w-full`}
-                  aria-label={`${t.label} öffnen`}
+                  aria-label={tx(`${t.label} öffnen`, `Open ${label(t.label)}`)}
                 >
                   <Icon
                     className={`h-5 w-5 ${t.id === "notfall" ? "text-destructive" : ""}`}
                     strokeWidth={1.5}
                   />
-                  <span>{t.label}</span>
+                  <span>{label(t.label)}</span>
                 </button>
               </li>
             );
