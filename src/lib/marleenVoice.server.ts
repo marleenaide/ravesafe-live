@@ -8,7 +8,8 @@
  */
 import { GoogleGenAI, Modality, Type } from "@google/genai";
 import { AI_PERSONA_BLOCK } from "@/lib/aiConfig";
-import { SAFETY_RULES_BLOCK } from "@/lib/safetyRules";
+import { SAFETY_RULES_BLOCK, SAFETY_RULES_BLOCK_EN } from "@/lib/safetyRules";
+import { responseLanguageBlock, type ResponseLanguage } from "@/lib/language";
 import { geminiKey } from "@/lib/geminiTts.server";
 
 /** Live-Modelle in Fallback-Reihenfolge (alle im Free Tier verfügbar). */
@@ -31,11 +32,11 @@ Du bist im SPRACHMODUS der App "RaveSafe" und sprichst live mit der Person.
 - Notfall: Wenn jemand bewusstlos ist, schlecht atmet, krampft, Brustschmerzen hat, überhitzt oder an Suizid denkt, sagst du als ERSTES: "Ruf jetzt sofort die 112 an." Danach ruhige Erste-Hilfe-Schritte (stabile Seitenlage, nicht allein lassen, kühlen).
 - Keine Tipps zu Beschaffung, Handel oder Herstellung.${SAFETY_RULES_BLOCK}`;
 
-function liveConfig() {
+function liveConfig(language: ResponseLanguage = "de") {
   return {
     responseModalities: [Modality.AUDIO],
     speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: GEMINI_LIVE_VOICE } } },
-    systemInstruction: { parts: [{ text: VOICE_SYSTEM_PROMPT }] },
+    systemInstruction: { parts: [{ text: (language === "en" ? VOICE_SYSTEM_PROMPT.replace(SAFETY_RULES_BLOCK, SAFETY_RULES_BLOCK_EN) : VOICE_SYSTEM_PROMPT) + responseLanguageBlock(language) }] },
     tools: [
       {
         functionDeclarations: [
@@ -71,6 +72,7 @@ export function hasLiveVoice(): boolean {
 /** Ephemeral Token für Modell Nr. `attempt` der Kette (oder null). */
 export async function createLiveToken(
   attempt = 0,
+  language: ResponseLanguage = "de",
 ): Promise<{ token: string; model: string; expiresAt: string } | null> {
   const key = geminiKey();
   if (!key) return null;
@@ -82,7 +84,7 @@ export async function createLiveToken(
       uses: 1,
       expireTime,
       newSessionExpireTime: new Date(Date.now() + 2 * 60_000).toISOString(),
-      liveConnectConstraints: { model, config: liveConfig() },
+      liveConnectConstraints: { model, config: liveConfig(language) },
       httpOptions: { apiVersion: "v1alpha" },
     },
   });
