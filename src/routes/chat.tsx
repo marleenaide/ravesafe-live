@@ -28,6 +28,7 @@ import {
 import { loadProfile, summarizeProfile } from "@/lib/profile";
 import { VoiceMode } from "@/components/VoiceMode";
 import { Button } from "@/components/ui/button";
+import { localize, useLocale } from "@/lib/locale";
 import {
   isPersistEnabled,
   setPersistEnabled,
@@ -143,6 +144,8 @@ async function extractText(file: File): Promise<string> {
 const PROFILE_OPTIN_KEY = "ravesave_ai_panel_profile_optin";
 
 function ChatPage() {
+  const language = useLocale();
+  const tr = useCallback((de: string, en: string) => localize(de, en, language), [language]);
   const [hasProfile, setHasProfile] = useState(false);
   const [profileOptIn, setProfileOptIn] = useState(false);
   const [profileSummary, setProfileSummary] = useState<string>("");
@@ -171,9 +174,9 @@ function ChatPage() {
     () =>
       new DefaultChatTransport({
         api: "/api/chat",
-        body: () => ({ profile: profileSummary || undefined }),
+        body: () => ({ profile: profileSummary || undefined, language }),
       }),
-    [profileSummary],
+    [language, profileSummary],
   );
   const { messages, sendMessage, status, stop, error, setMessages } = useChat({ transport });
   const isLoading = status === "submitted" || status === "streaming";
@@ -213,14 +216,14 @@ function ChatPage() {
       cancelSpeech();
       setSpeakingId(id);
       try {
-        await ttsSpeak(text);
+        await ttsSpeak(text, { language });
       } catch (e) {
         console.warn("[chat] tts error", e);
       } finally {
         setSpeakingId((cur) => (cur === id ? null : cur));
       }
     },
-    [speakingId],
+    [language, speakingId],
   );
 
   // ----- Local persistence -----
@@ -311,10 +314,10 @@ function ChatPage() {
     if (!text) return;
     spokenIdsRef.current.add(last.id);
     setSpeakingId(last.id);
-    ttsSpeak(text)
+    ttsSpeak(text, { language })
       .catch((e) => console.warn("[chat] tts error", e))
       .finally(() => setSpeakingId((cur) => (cur === last.id ? null : cur)));
-  }, [messages, isLoading, speak]);
+  }, [messages, isLoading, language, speak]);
 
   useEffect(
     () => () => {
@@ -338,7 +341,12 @@ function ChatPage() {
   function toggleVoice() {
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SR) {
-      alert("Spracherkennung wird in diesem Browser nicht unterstützt. Versuche Chrome/Safari.");
+      alert(
+        tr(
+          "Spracherkennung wird in diesem Browser nicht unterstützt. Versuche Chrome/Safari.",
+          "Speech recognition is not supported in this browser. Try Chrome or Safari.",
+        ),
+      );
       return;
     }
     if (listening) {
@@ -347,7 +355,7 @@ function ChatPage() {
       return;
     }
     const r = new SR();
-    r.lang = "de-DE";
+    r.lang = language === "en" ? "en-US" : "de-DE";
     r.interimResults = true;
     r.continuous = true;
     let finalText = input;
@@ -443,10 +451,13 @@ function ChatPage() {
               variant="secondary"
               onClick={() => setLiveVoiceOpen(true)}
               className="min-h-10 rounded-full px-3"
-              aria-label="Live-Sprachgespräch mit Marleen starten"
+              aria-label={tr(
+                "Live-Sprachgespräch mit Marleen starten",
+                "Start live voice conversation with Marleen",
+              )}
             >
               <Mic className="h-4 w-4" />
-              <span className="hidden sm:inline">Live sprechen</span>
+              <span className="hidden sm:inline">{tr("Live sprechen", "Live voice")}</span>
             </Button>
             <div className="flex items-center gap-1">
               <button
