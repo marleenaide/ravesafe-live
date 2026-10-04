@@ -289,24 +289,34 @@ function NotfallPage() {
           <Syringe className="h-4 w-4 text-destructive" /> Naloxon — Opioid-Notfall
         </h2>
         <p className="text-sm text-foreground/90">
-          Naloxon (Nasenspray <strong>Nyxoid</strong> / <strong>Nalscue</strong>) hebt die
-          Atemdepression bei Opioiden (Heroin, Fentanyl, Tilidin, Tramadol, Nitazene)
-          sekundenschnell auf. Es schadet nicht, wenn kein Opioid beteiligt ist — also im Zweifel
-          geben.
+          Naloxon (Nasenspray <strong>Nyxoid</strong> / <strong>Nalscue</strong>) kann eine
+          opioidbedingte Atemdepression aufheben. Es ersetzt aber weder den Notruf noch
+          Wiederbelebungsmaßnahmen.
         </p>
         <ol className="list-decimal pl-5 text-sm leading-relaxed space-y-1">
-          <li>Person flach auf den Rücken legen, Kopf leicht in den Nacken.</li>
           <li>
-            Eine Sprühdose komplett in <strong>ein</strong> Nasenloch — voller Hub, nicht teilen.
-          </li>
-          <li>112 anrufen. Stabile Seitenlage, weiter beobachten.</li>
-          <li>
-            Nach 2–3 Min keine Besserung → zweite Dose ins andere Nasenloch. Bei Fentanyl/Nitazenen
-            oft mehrere nötig.
+            <strong>112 anrufen</strong> und Atmung prüfen. Leitstelle auf Lautsprecher stellen und
+            ihren Anweisungen folgen.
           </li>
           <li>
-            Naloxon wirkt 30–90 Min, viele Opioide länger — Person darf nicht allein bleiben, auch
-            wenn sie wach wirkt.
+            Bei Opioid-Verdacht eine Sprühdose Naloxon komplett in <strong>ein</strong> Nasenloch
+            geben — voller Hub, nicht teilen.
+          </li>
+          <li>
+            <strong>Keine normale Atmung (auch Schnappatmung): sofort Herzdruckmassage</strong>{" "}
+            beginnen und einen AED holen lassen. Naloxon darf die Wiederbelebung nicht verzögern.
+          </li>
+          <li>
+            <strong>Bewusstlos, aber normale Atmung:</strong> stabile Seitenlage, Atmung laufend
+            kontrollieren und bei der Person bleiben.
+          </li>
+          <li>
+            Nach 2–3 Min ohne ausreichende Reaktion kann eine zweite Dosis ins andere Nasenloch
+            gegeben werden. Bei weiterhin fehlender normaler Atmung die Wiederbelebung fortsetzen.
+          </li>
+          <li>
+            Naloxon kann kürzer wirken als das beteiligte Opioid — die Person nicht allein lassen
+            und bis zur Übergabe an den Rettungsdienst weiter beobachten.
           </li>
         </ol>
         <p className="text-xs text-muted-foreground">
