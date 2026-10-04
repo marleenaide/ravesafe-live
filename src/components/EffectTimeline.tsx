@@ -123,7 +123,9 @@ export function EffectTimeline({
         )}
       </div>
 
-      <div className={`grid gap-1 text-[10px] text-muted-foreground ${showAfterglow ? "grid-cols-4" : "grid-cols-3"}`}>
+      <div
+        className={`grid gap-1 text-[10px] text-muted-foreground ${showAfterglow ? "grid-cols-4" : "grid-cols-3"}`}
+      >
         <span>{phaseLabel("onset")}</span>
         <span className="text-center">{phaseLabel("main")}</span>
         <span className={showAfterglow ? "text-center" : "text-right"}>
@@ -134,7 +136,8 @@ export function EffectTimeline({
 
       <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
         <span>
-          {tx("Eintritt", "Onset")}: <strong className="text-foreground/80">{model.onsetText}</strong>
+          {tx("Eintritt", "Onset")}:{" "}
+          <strong className="text-foreground/80">{model.onsetText}</strong>
         </span>
         <span>
           {tx("Wirkdauer", "Duration")}:{" "}
