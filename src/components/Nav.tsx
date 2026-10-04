@@ -146,8 +146,9 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     label: "Wissen",
     icon: BookOpen,
     tone: "secondary",
-    to: "/substances",
+    to: "/wissen",
     items: [
+      { to: "/wissen", label: "Methodik", icon: Info, desc: "Quellen, Evidenz, Aktualität" },
       { to: "/substances", label: "Substanzen", icon: BookOpen, desc: "Evidenzbasierte Profile" },
       { to: "/mix", label: "Mix-Check", icon: GitMerge, desc: "Wechselwirkungen" },
       { to: "/risks", label: "Risiken", icon: Shield, desc: "Grundlagen & Mischkonsum" },
@@ -177,6 +178,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
 
 const META_ITEMS: NavItem[] = [
   { to: "/about", label: "Über uns", icon: Info },
+  { to: "/wissen", label: "Methodik", icon: BookOpen },
   { to: "/blog", label: "Blog", icon: Newspaper },
   { to: "/install", label: "App installieren", icon: Download },
   { to: "/settings", label: "Profil", icon: SettingsIcon },
@@ -228,6 +230,7 @@ const NAV_ENGLISH: Record<string, string> = {
   Statistik: "Statistics",
   Wissen: "Knowledge",
   Substanzen: "Substances",
+  Methodik: "Methodology",
   "Für andere": "Helping others",
   Andere: "Others",
   "Erste Hilfe": "First aid",
