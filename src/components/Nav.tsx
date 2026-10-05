@@ -70,14 +70,24 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     tone: "danger",
     to: "/akut",
     items: [
-      { to: "/akut", label: "Ruhig werden", icon: HeartPulse, desc: "Atmen, erden, Comedown" },
+      {
+        to: "/akut",
+        label: "Ruhig werden",
+        icon: HeartPulse,
+        desc: "Atmen, erden, Comedown",
+      },
       {
         to: "/notfall",
         label: "Notfall & 112",
         icon: ShieldAlert,
         desc: "Erste Hilfe, stabile Seitenlage",
       },
-      { to: "/risks", label: "Risiken", icon: Shield, desc: "Was wirklich gefährlich wird" },
+      {
+        to: "/risks",
+        label: "Risiken",
+        icon: Shield,
+        desc: "Was wirklich gefährlich wird",
+      },
     ],
   },
   {
@@ -94,15 +104,30 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         icon: ListChecks,
         desc: "Set & Setting, Wasser, Kontakte",
       },
-      { to: "/safety-plan", label: "Safety-Plan", icon: Shield, desc: "Vorsätze festhalten" },
+      {
+        to: "/safety-plan",
+        label: "Safety-Plan",
+        icon: Shield,
+        desc: "Vorsätze festhalten",
+      },
       {
         to: "/drugchecking",
         label: "Drug-Checking",
         icon: MapPin,
         desc: "Stellen in DE / AT / CH",
       },
-      { to: "/reagenztest", label: "Reagenztest", icon: TestTube, desc: "Marquis, Mecke & Co." },
-      { to: "/tolerance", label: "Toleranz", icon: Clock, desc: "Wann ist wieder ok?" },
+      {
+        to: "/reagenztest",
+        label: "Reagenztest",
+        icon: TestTube,
+        desc: "Marquis, Mecke & Co.",
+      },
+      {
+        to: "/tolerance",
+        label: "Toleranz",
+        icon: Clock,
+        desc: "Wann ist wieder ok?",
+      },
     ],
   },
   {
@@ -124,9 +149,24 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         icon: Activity,
         desc: "Anflug → Peak → Comedown",
       },
-      { to: "/mix", label: "Mix-Check", icon: GitMerge, desc: "Ampel für Mischkonsum" },
-      { to: "/knigge", label: "Knigge", icon: HandHeart, desc: "Respektvolles Nightlife" },
-      { to: "/chat", label: "KI-Chat", icon: MessageCircle, desc: "Marleen fragen" },
+      {
+        to: "/mix",
+        label: "Mix-Check",
+        icon: GitMerge,
+        desc: "Ampel für Mischkonsum",
+      },
+      {
+        to: "/knigge",
+        label: "Knigge",
+        icon: HandHeart,
+        desc: "Respektvolles Nightlife",
+      },
+      {
+        to: "/chat",
+        label: "KI-Chat",
+        icon: MessageCircle,
+        desc: "Marleen fragen",
+      },
     ],
   },
   {
@@ -136,9 +176,24 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     tone: "secondary",
     to: "/aftercare",
     items: [
-      { to: "/aftercare", label: "Aftercare", icon: Heart, desc: "Schlaf, Essen, Mood" },
-      { to: "/log", label: "Protokoll", icon: Activity, desc: "Konsum & Stimmung" },
-      { to: "/stats", label: "Statistik", icon: FlaskConical, desc: "Deine Muster" },
+      {
+        to: "/aftercare",
+        label: "Aftercare",
+        icon: Heart,
+        desc: "Schlaf, Essen, Mood",
+      },
+      {
+        to: "/log",
+        label: "Protokoll",
+        icon: Activity,
+        desc: "Konsum & Stimmung",
+      },
+      {
+        to: "/stats",
+        label: "Statistik",
+        icon: FlaskConical,
+        desc: "Deine Muster",
+      },
     ],
   },
   {
@@ -148,11 +203,36 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     tone: "secondary",
     to: "/wissen",
     items: [
-      { to: "/wissen", label: "Methodik", icon: Info, desc: "Quellen, Evidenz, Aktualität" },
-      { to: "/substances", label: "Substanzen", icon: BookOpen, desc: "Evidenzbasierte Profile" },
-      { to: "/mix", label: "Mix-Check", icon: GitMerge, desc: "Wechselwirkungen" },
-      { to: "/risks", label: "Risiken", icon: Shield, desc: "Grundlagen & Mischkonsum" },
-      { to: "/blog", label: "Blog", icon: Newspaper, desc: "Artikel & Erfahrungsberichte" },
+      {
+        to: "/wissen",
+        label: "Methodik",
+        icon: Info,
+        desc: "Quellen, Evidenz, Aktualität",
+      },
+      {
+        to: "/substances",
+        label: "Substanzen",
+        icon: BookOpen,
+        desc: "Evidenzbasierte Profile",
+      },
+      {
+        to: "/mix",
+        label: "Mix-Check",
+        icon: GitMerge,
+        desc: "Wechselwirkungen",
+      },
+      {
+        to: "/risks",
+        label: "Risiken",
+        icon: Shield,
+        desc: "Grundlagen & Mischkonsum",
+      },
+      {
+        to: "/blog",
+        label: "Blog",
+        icon: Newspaper,
+        desc: "Artikel & Erfahrungsberichte",
+      },
     ],
   },
   {
@@ -169,9 +249,24 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         icon: ShieldAlert,
         desc: "Wenn es jemandem schlecht geht",
       },
-      { to: "/akut", label: "Beruhigen & begleiten", icon: HeartPulse, desc: "Da sein ohne Panik" },
-      { to: "/knigge", label: "Knigge", icon: HandHeart, desc: "Konsens & Rücksicht" },
-      { to: "/chat", label: "Marleen fragen", icon: MessageCircle, desc: "Einschätzung holen" },
+      {
+        to: "/akut",
+        label: "Beruhigen & begleiten",
+        icon: HeartPulse,
+        desc: "Da sein ohne Panik",
+      },
+      {
+        to: "/knigge",
+        label: "Knigge",
+        icon: HandHeart,
+        desc: "Konsens & Rücksicht",
+      },
+      {
+        to: "/chat",
+        label: "Marleen fragen",
+        icon: MessageCircle,
+        desc: "Einschätzung holen",
+      },
     ],
   },
 ] as const;
@@ -186,9 +281,18 @@ const META_ITEMS: NavItem[] = [
 ];
 
 const toneClasses: Record<Tone, { idle: string; iconIdle: string }> = {
-  primary: { idle: "border-border/70 hover:border-primary/60", iconIdle: "text-primary/80" },
-  secondary: { idle: "border-border/70 hover:border-secondary/60", iconIdle: "text-secondary/80" },
-  accent: { idle: "border-border/70 hover:border-accent/60", iconIdle: "text-accent/80" },
+  primary: {
+    idle: "border-border/70 hover:border-primary/60",
+    iconIdle: "text-primary/80",
+  },
+  secondary: {
+    idle: "border-border/70 hover:border-secondary/60",
+    iconIdle: "text-secondary/80",
+  },
+  accent: {
+    idle: "border-border/70 hover:border-accent/60",
+    iconIdle: "text-accent/80",
+  },
   danger: {
     idle: "border-destructive/35 hover:border-destructive/70",
     iconIdle: "text-destructive",
@@ -259,7 +363,7 @@ export function Nav() {
   const active = NAV_GROUPS.find((g) => g.id === openGroup) ?? null;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/92 backdrop-blur-md [background-image:linear-gradient(180deg,oklch(1_0_0_/_0.05),transparent_60%)]">
+    <header className="site-header sticky top-0 z-40 border-b border-border/70 bg-background/92 backdrop-blur-md [background-image:linear-gradient(180deg,oklch(1_0_0_/_0.05),transparent_60%)]">
       <div className="mx-auto max-w-6xl px-3 sm:px-4 h-14 flex items-center gap-1.5 sm:gap-3">
         <Link
           to="/"
@@ -291,7 +395,9 @@ export function Nav() {
           <DetailLevelSwitch size="sm" />
         </div>
         <button
-          onClick={() => window.dispatchEvent(new CustomEvent("ravesave:open-spotlight"))}
+          onClick={() =>
+            window.dispatchEvent(new CustomEvent("ravesave:open-spotlight"))
+          }
           className="shrink-0 inline-flex items-center justify-center h-11 w-11 text-muted-foreground hover:text-foreground transition-colors"
           aria-label={tx("Suche öffnen (⌘K)", "Open search (⌘K)")}
           title={tx("Suche (⌘K / Strg+K)", "Search (⌘K / Ctrl+K)")}
@@ -343,8 +449,12 @@ export function Nav() {
                       : "border-transparent text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  <g.icon className={`h-4 w-4 ${isOpen ? "text-primary" : t.iconIdle}`} />
-                  <span className="sm:hidden">{label(g.shortLabel ?? g.label)}</span>
+                  <g.icon
+                    className={`h-4 w-4 ${isOpen ? "text-primary" : t.iconIdle}`}
+                  />
+                  <span className="sm:hidden">
+                    {label(g.shortLabel ?? g.label)}
+                  </span>
                   <span className="hidden sm:inline">{label(g.label)}</span>
                 </button>
               </li>
@@ -378,7 +488,9 @@ export function Nav() {
                           : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
-                      <i.icon className={`h-4 w-4 shrink-0 ${isActive ? "text-primary" : ""}`} />
+                      <i.icon
+                        className={`h-4 w-4 shrink-0 ${isActive ? "text-primary" : ""}`}
+                      />
                       {label(i.label)}
                     </Link>
                   </li>
@@ -404,7 +516,7 @@ export function Footer() {
   ];
 
   return (
-    <footer className="mx-auto max-w-6xl px-4 py-10 text-sm text-muted-foreground space-y-8">
+    <footer className="mx-auto max-w-6xl px-4 py-10 text-sm text-muted-foreground space-y-8 mb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] md:mb-0">
       <nav
         aria-label={tx("Footernavigation", "Footer navigation")}
         className="grid gap-x-6 gap-y-7 grid-cols-2 md:grid-cols-5"
@@ -447,6 +559,12 @@ export function Footer() {
           <strong className="text-foreground">112</strong>.
         </p>
         <p className="flex flex-wrap gap-x-4">
+          <Link
+            to="/impressum"
+            className="inline-flex min-h-11 items-center text-[11px] uppercase tracking-[0.16em] text-muted-foreground hover:text-foreground transition-colors"
+          >
+            {tx("Impressum", "Legal notice")}
+          </Link>
           <Link
             to="/datenschutz"
             className="inline-flex min-h-11 items-center text-[11px] uppercase tracking-[0.16em] text-muted-foreground hover:text-foreground transition-colors"

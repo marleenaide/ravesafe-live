@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as ImpressumRouteImport } from './routes/impressum'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdminDesignRouteImport } from './routes/admin-design'
 import { Route as AdminNotfallRouteImport } from './routes/admin-notfall'
@@ -67,6 +68,11 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ImpressumRoute = ImpressumRouteImport.update({
+  id: '/impressum',
+  path: '/impressum',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -309,6 +315,7 @@ const ApiPublicTrackRoute = ApiPublicTrackRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/impressum': typeof ImpressumRoute
   '/admin': typeof AdminRouteWithChildren
   '/admin-design': typeof AdminDesignRoute
   '/admin-notfall': typeof AdminNotfallRoute
@@ -360,6 +367,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/impressum': typeof ImpressumRoute
   '/admin-design': typeof AdminDesignRoute
   '/admin-notfall': typeof AdminNotfallRoute
   '/aftercare': typeof AftercareRoute
@@ -409,6 +417,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/impressum': typeof ImpressumRoute
   '/admin': typeof AdminRouteWithChildren
   '/admin-design': typeof AdminDesignRoute
   '/admin-notfall': typeof AdminNotfallRoute
@@ -460,6 +469,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/impressum'
     | '/admin'
     | '/admin-design'
     | '/admin-notfall'
@@ -509,6 +519,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/impressum'
     | '/admin-design'
     | '/admin-notfall'
     | '/aftercare'
@@ -557,6 +568,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
+    | '/impressum'
     | '/admin'
     | '/admin-design'
     | '/admin-notfall'
@@ -607,6 +619,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  ImpressumRoute: typeof ImpressumRoute
   AdminRoute: typeof AdminRouteWithChildren
   AdminDesignRoute: typeof AdminDesignRoute
   AdminNotfallRoute: typeof AdminNotfallRoute
@@ -666,6 +679,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/impressum': {
+      id: '/impressum'
+      path: '/impressum'
+      fullPath: '/impressum'
+      preLoaderRoute: typeof ImpressumRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -1016,6 +1036,7 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  ImpressumRoute: ImpressumRoute,
   AdminRoute: AdminRouteWithChildren,
   AdminDesignRoute: AdminDesignRoute,
   AdminNotfallRoute: AdminNotfallRoute,
@@ -1077,3 +1098,4 @@ declare module '@tanstack/react-start' {
     config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }
+
