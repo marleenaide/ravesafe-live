@@ -652,3 +652,11 @@
     transform: translateX(-120%);
   }
 }
+
+/* Keep installed iOS app controls clear of the status bar and sensor housing.
+   Apply the inset to the header itself so its background also covers this area. */
+.site-header {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}

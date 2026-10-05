@@ -13,8 +13,20 @@ import { Home, BookOpen, Sparkles, ShieldAlert } from "lucide-react";
  */
 const tabs = [
   { id: "home", to: "/", label: "Home", icon: Home, kind: "link" as const },
-  { id: "wissen", to: "/substances", label: "Wissen", icon: BookOpen, kind: "link" as const },
-  { id: "marlene", to: "/chat", label: "Marleen", icon: Sparkles, kind: "link" as const },
+  {
+    id: "wissen",
+    to: "/substances",
+    label: "Wissen",
+    icon: BookOpen,
+    kind: "link" as const,
+  },
+  {
+    id: "marlene",
+    to: "/chat",
+    label: "Marleen",
+    icon: Sparkles,
+    kind: "link" as const,
+  },
   {
     id: "notfall",
     label: "Notfall",
@@ -42,10 +54,10 @@ export function BottomNav() {
   return (
     <nav
       aria-label={tx("Hauptnavigation Mobile", "Mobile main navigation")}
-      className="md:hidden fixed bottom-0 left-0 right-0 z-30 print:hidden"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-30 print:hidden bg-background/95 backdrop-blur-md"
       style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
     >
-      <div className="border-t border-border bg-background/95 backdrop-blur-md">
+      <div className="border-t border-border">
         <ul className="grid grid-cols-4">
           {tabs.map((t) => {
             const Icon = t.icon;

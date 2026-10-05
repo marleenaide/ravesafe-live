@@ -32,16 +32,18 @@ export function PrivacyEnglish() {
           <address className="not-italic border-l-2 border-secondary/60 bg-muted/20 p-3 text-foreground">
             <strong>RaveSafe</strong>
             <br />
-            Justin
+            Justin Spoden
+            <br />
+            Ruiferstraße 5
+            <br />
+            52145 Herzogenrath
+            <br />
+            Deutschland
             <br />
             Email:{" "}
             <a href="mailto:Ravesafe.live@gmail.com" className="underline text-secondary">
               Ravesafe.live@gmail.com
             </a>
-            <br />
-            <span className="text-muted-foreground">
-              A postal address is available on request through this email address.
-            </span>
           </address>
           <p>
             No data protection officer has been appointed because the statutory requirements do not
