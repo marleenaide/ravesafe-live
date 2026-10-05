@@ -14,9 +14,8 @@
   font-display: swap;
   src: url("/fonts/archivo-latin-v25.woff2") format("woff2");
   unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
-    U+2215, U+FEFF, U+FFFD;
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Archivo";
@@ -25,9 +24,8 @@
   font-display: swap;
   src: url("/fonts/archivo-latin-ext-v25.woff2") format("woff2");
   unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
-    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
-    U+2113, U+2C60-2C7F, U+A720-A7FF;
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
   font-family: "Manrope";
@@ -36,9 +34,8 @@
   font-display: swap;
   src: url("/fonts/manrope-latin-v20.woff2") format("woff2");
   unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
-    U+2215, U+FEFF, U+FFFD;
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Manrope";
@@ -47,9 +44,8 @@
   font-display: swap;
   src: url("/fonts/manrope-latin-ext-v20.woff2") format("woff2");
   unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
-    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
-    U+2113, U+2C60-2C7F, U+A720-A7FF;
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
   font-family: "Archivo Fallback";
@@ -152,12 +148,7 @@
   --aurora-3: oklch(0.66 0.2 345);
   --aurora-4: oklch(0.78 0.15 200);
 
-  --gradient-aurora: linear-gradient(
-    100deg,
-    var(--aurora-1),
-    var(--aurora-3) 60%,
-    var(--aurora-4)
-  );
+  --gradient-aurora: linear-gradient(100deg, var(--aurora-1), var(--aurora-3) 60%, var(--aurora-4));
   --gradient-trip: none;
 
   /* Gloss-Materialien */
@@ -176,9 +167,7 @@
   --shadow-gloss:
     inset 0 1px 0 oklch(1 0 0 / 0.14), 0 18px 40px -26px oklch(0 0 0 / 0.95),
     0 0 0 1px oklch(1 0 0 / 0.05);
-  --ring-chrome:
-    0 0 0 1px oklch(0.62 0.25 330 / 0.45),
-    0 0 22px -6px oklch(0.62 0.25 330 / 0.5);
+  --ring-chrome: 0 0 0 1px oklch(0.62 0.25 330 / 0.45), 0 0 22px -6px oklch(0.62 0.25 330 / 0.5);
 
   --shadow-glow: 0 0 0 1px oklch(0.62 0.25 330 / 0.38);
   --shadow-elegant: 0 24px 60px -30px oklch(0 0 0 / 0.9);
@@ -233,16 +222,8 @@
     z-index: -2;
     pointer-events: none;
     background:
-      radial-gradient(
-        60vw 40vh at 12% -5%,
-        oklch(0.62 0.25 330 / 0.2),
-        transparent 70%
-      ),
-      radial-gradient(
-        50vw 35vh at 95% 8%,
-        oklch(0.78 0.15 200 / 0.12),
-        transparent 70%
-      );
+      radial-gradient(60vw 40vh at 12% -5%, oklch(0.62 0.25 330 / 0.2), transparent 70%),
+      radial-gradient(50vw 35vh at 95% 8%, oklch(0.78 0.15 200 / 0.12), transparent 70%);
   }
   body::after {
     content: "";
@@ -279,11 +260,7 @@
     position: relative;
     background:
       var(--gradient-gloss),
-      linear-gradient(
-        180deg,
-        oklch(0.21 0.03 305 / 0.92),
-        oklch(0.17 0.024 305 / 0.92)
-      );
+      linear-gradient(180deg, oklch(0.21 0.03 305 / 0.92), oklch(0.17 0.024 305 / 0.92));
     border: 1px solid oklch(1 0 0 / 0.1);
     box-shadow: var(--shadow-gloss);
   }
@@ -291,11 +268,7 @@
     position: relative;
     background:
       var(--gradient-gloss),
-      linear-gradient(
-        180deg,
-        oklch(0.24 0.034 305 / 0.97),
-        oklch(0.18 0.026 305 / 0.97)
-      );
+      linear-gradient(180deg, oklch(0.24 0.034 305 / 0.97), oklch(0.18 0.026 305 / 0.97));
     border: 1px solid oklch(1 0 0 / 0.14);
     box-shadow: var(--shadow-gloss);
   }
@@ -606,8 +579,7 @@
 @utility gloss-surface {
   position: relative;
   background:
-    var(--gradient-gloss),
-    linear-gradient(180deg, oklch(0.22 0.032 305), oklch(0.17 0.024 305));
+    var(--gradient-gloss), linear-gradient(180deg, oklch(0.22 0.032 305), oklch(0.17 0.024 305));
   border: 1px solid oklch(1 0 0 / 0.1);
   box-shadow: var(--shadow-gloss);
 }
@@ -637,12 +609,7 @@
 @utility gloss-chip {
   position: relative;
   background:
-    linear-gradient(
-      180deg,
-      oklch(1 0 0 / 0.16),
-      oklch(1 0 0 / 0.02) 46%,
-      oklch(0 0 0 / 0.18)
-    ),
+    linear-gradient(180deg, oklch(1 0 0 / 0.16), oklch(1 0 0 / 0.02) 46%, oklch(0 0 0 / 0.18)),
     linear-gradient(
       135deg,
       var(--color-primary),

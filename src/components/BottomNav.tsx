@@ -39,12 +39,7 @@ const tabs = [
 export function BottomNav() {
   const tx = useTranslation();
   const label = (de: string) =>
-    tx(
-      de,
-      ({ Wissen: "Knowledge", Notfall: "Emergency" } as Record<string, string>)[
-        de
-      ] ?? de,
-    );
+    tx(de, ({ Wissen: "Knowledge", Notfall: "Emergency" } as Record<string, string>)[de] ?? de);
   const loc = useLocation();
   const path = loc.pathname;
 
@@ -67,8 +62,7 @@ export function BottomNav() {
           {tabs.map((t) => {
             const Icon = t.icon;
             const active =
-              t.kind === "link" &&
-              (t.to === "/" ? path === "/" : path.startsWith(t.to!));
+              t.kind === "link" && (t.to === "/" ? path === "/" : path.startsWith(t.to!));
             const cls = `press flex flex-col items-center justify-center gap-1 py-2 min-h-14 text-[10px] font-bold uppercase tracking-[0.12em] transition-colors ${
               active
                 ? "text-foreground bg-primary/8"
@@ -86,11 +80,7 @@ export function BottomNav() {
               return (
                 <li key={t.id} className="relative">
                   {indicator}
-                  <Link
-                    to={t.to!}
-                    className={cls}
-                    aria-current={active ? "page" : undefined}
-                  >
+                  <Link to={t.to!} className={cls} aria-current={active ? "page" : undefined}>
                     <Icon className={`h-5 w-5 ${iconTone}`} strokeWidth={1.5} />
                     <span>{label(t.label)}</span>
                   </Link>
@@ -101,9 +91,7 @@ export function BottomNav() {
               <li key={t.id} className="relative">
                 <button
                   type="button"
-                  onClick={() =>
-                    window.dispatchEvent(new CustomEvent(t.event!))
-                  }
+                  onClick={() => window.dispatchEvent(new CustomEvent(t.event!))}
                   className={`${cls} w-full`}
                   aria-label={tx(`${t.label} öffnen`, `Open ${label(t.label)}`)}
                 >

@@ -395,9 +395,7 @@ export function Nav() {
           <DetailLevelSwitch size="sm" />
         </div>
         <button
-          onClick={() =>
-            window.dispatchEvent(new CustomEvent("ravesave:open-spotlight"))
-          }
+          onClick={() => window.dispatchEvent(new CustomEvent("ravesave:open-spotlight"))}
           className="shrink-0 inline-flex items-center justify-center h-11 w-11 text-muted-foreground hover:text-foreground transition-colors"
           aria-label={tx("Suche öffnen (⌘K)", "Open search (⌘K)")}
           title={tx("Suche (⌘K / Strg+K)", "Search (⌘K / Ctrl+K)")}
@@ -449,12 +447,8 @@ export function Nav() {
                       : "border-transparent text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  <g.icon
-                    className={`h-4 w-4 ${isOpen ? "text-primary" : t.iconIdle}`}
-                  />
-                  <span className="sm:hidden">
-                    {label(g.shortLabel ?? g.label)}
-                  </span>
+                  <g.icon className={`h-4 w-4 ${isOpen ? "text-primary" : t.iconIdle}`} />
+                  <span className="sm:hidden">{label(g.shortLabel ?? g.label)}</span>
                   <span className="hidden sm:inline">{label(g.label)}</span>
                 </button>
               </li>
@@ -488,9 +482,7 @@ export function Nav() {
                           : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
-                      <i.icon
-                        className={`h-4 w-4 shrink-0 ${isActive ? "text-primary" : ""}`}
-                      />
+                      <i.icon className={`h-4 w-4 shrink-0 ${isActive ? "text-primary" : ""}`} />
                       {label(i.label)}
                     </Link>
                   </li>
