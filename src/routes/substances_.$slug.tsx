@@ -72,7 +72,6 @@ export const Route = createFileRoute("/substances_/$slug")({
                 description,
                 url: `${SITE_URL}/substances/${loaderData.slug}`,
                 inLanguage: "de-DE",
-                lastReviewed: loaderData.updated,
                 about: { "@type": "Drug", name: s.name, alternateName: s.aliases },
               },
               {
@@ -292,7 +291,8 @@ function SubstanceDetailPage() {
           Quellen & Stand
         </h2>
         <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Clock className="h-3.5 w-3.5" /> Stand der Angaben: {formatDate(data.updated)}
+          <Clock className="h-3.5 w-3.5" /> Datenstand: {formatDate(data.updated)} (keine
+          dokumentierte fachliche Einzelprüfung)
         </p>
         <p className="text-xs text-muted-foreground">
           <a href="/wissen" className="text-secondary hover:underline">
