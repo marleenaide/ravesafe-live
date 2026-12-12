@@ -98,6 +98,8 @@ export function AdminUsersTab() {
   }
 
   async function toggleBan(userId: string, banned: boolean) {
+    if (!window.confirm(banned ? "Zugang wirklich entsperren?" : "Zugang wirklich sperren?"))
+      return;
     setBusy(userId);
     try {
       await adminSetUserBan({ data: { userId, banned: !banned } });

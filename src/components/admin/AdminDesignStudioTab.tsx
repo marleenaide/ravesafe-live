@@ -121,12 +121,14 @@ export function AdminDesignStudioTab() {
   }
 
   async function pushBranch() {
-    if (!proposal) return;
+    if (!proposal || !window.confirm("Geprüfte Datei auf einen neuen Vorschau-Branch schreiben?"))
+      return;
     setBusy(true);
     setError(null);
     try {
       const result = await designStudioPush({
         data: {
+          approved: true,
           path: proposal.path,
           sha: proposal.sha,
           content: proposal.newContent,
@@ -145,12 +147,13 @@ export function AdminDesignStudioTab() {
   }
 
   async function openPr() {
-    if (!review) return;
+    if (!review || !window.confirm("Pull Request für diese Vorschau öffnen?")) return;
     setBusy(true);
     setError(null);
     try {
       const pr = await designStudioOpenPr({
         data: {
+          approved: true,
           branch: review.branch,
           title: proposal?.message || prompt.slice(0, 60) || "Admin-Auftrag",
         },
@@ -175,7 +178,14 @@ export function AdminDesignStudioTab() {
     setBusy(true);
     setError(null);
     try {
-      await designStudioMergePr({ data: { number: review.prNumber } });
+      await designStudioMergePr({
+        data: {
+          number: review.prNumber,
+          approved: "merge-main",
+          branch: review.branch,
+          sha: review.sha,
+        },
+      });
       setReview({ ...review, merged: true });
       setOk("Deploy läuft.");
       setProposal(null);
@@ -196,7 +206,7 @@ export function AdminDesignStudioTab() {
     setBusy(true);
     setError(null);
     try {
-      await designStudioDiscard({ data: { branch: review.branch } });
+      await designStudioDiscard({ data: { approved: true, branch: review.branch } });
       setReview(null);
       setProposal(null);
       setOk("Verworfen.");

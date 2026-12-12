@@ -118,8 +118,9 @@ export const designStudioPush = createServerFn({ method: "POST" })
     z
       .object({
         path: z.string(),
-        sha: z.string(),
-        content: z.string().min(20),
+        approved: z.literal(true),
+        sha: z.string().regex(/^[a-f0-9]{40}$/),
+        content: z.string().min(20).max(300000),
         message: z.string().min(4).max(120),
         prompt: z.string().optional(),
       })
@@ -128,6 +129,8 @@ export const designStudioPush = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await requireAdminStepUp("release_manage");
     try {
+      if (!isAllowedPath(data.path) || (await getRepoFile(data.path)).sha !== data.sha)
+        throw new GithubPushError("Datei nicht erlaubt oder veraltet.");
       const work = await createWorkBranch(data.message);
       const result = await pushRepoFile(
         data.path,
@@ -154,7 +157,13 @@ export const designStudioPush = createServerFn({ method: "POST" })
 
 export const designStudioOpenPr = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
-    z.object({ branch: z.string().min(3).max(120), title: z.string().min(4).max(80) }).parse(d),
+    z
+      .object({
+        approved: z.literal(true),
+        branch: z.string().min(3).max(120),
+        title: z.string().min(4).max(80),
+      })
+      .parse(d),
   )
   .handler(async ({ data }) => {
     await requireAdminStepUp("release_manage");
@@ -179,11 +188,20 @@ export const designStudioOpenPr = createServerFn({ method: "POST" })
   });
 
 export const designStudioMergePr = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => z.object({ number: z.number().int().positive() }).parse(d))
+  .inputValidator((d: unknown) =>
+    z
+      .object({
+        number: z.number().int().positive(),
+        branch: z.string().max(120),
+        sha: z.string().regex(/^[a-f0-9]{40}$/),
+        approved: z.literal("merge-main"),
+      })
+      .parse(d),
+  )
   .handler(async ({ data }) => {
     await requireAdminStepUp("release_manage");
     try {
-      const result = await mergeReviewPullRequest(data.number);
+      const result = await mergeReviewPullRequest(data.number, data.sha, data.branch);
       await supabaseAdmin.from("admin_change_log").insert({
         tool: "design_studio_merge",
         target: `pr-${data.number}`,
@@ -203,7 +221,9 @@ export const designStudioMergePr = createServerFn({ method: "POST" })
   });
 
 export const designStudioDiscard = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => z.object({ branch: z.string().min(3).max(120) }).parse(d))
+  .inputValidator((d: unknown) =>
+    z.object({ approved: z.literal(true), branch: z.string().min(3).max(120) }).parse(d),
+  )
   .handler(async ({ data }) => {
     await requireAdminStepUp("release_manage");
     try {

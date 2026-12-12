@@ -547,50 +547,56 @@ export const adminDeleteSiteContent = createServerFn({ method: "POST" })
 // CONTENT SNAPSHOT (Export / Import all admin-managed data as JSON)
 // ─────────────────────────────────────────────────────────────────────────
 
-const SNAPSHOT_TABLES = [
-  "feature_flags",
-  "ui_texts",
-  "site_content",
-  "substance_overrides",
-  "posts",
-] as const;
-
-/**
- * Nur diese Spalten dürfen beim Import geschrieben werden. Alles andere aus
- * einer hochgeladenen Datei wird verworfen, damit kein fremdes Feld in die
- * Tabellen gelangt.
- */
-const SNAPSHOT_COLUMNS: Record<(typeof SNAPSHOT_TABLES)[number], readonly string[]> = {
-  feature_flags: ["key", "page", "label", "description", "enabled"],
-  ui_texts: ["key", "value", "description", "category"],
-  site_content: ["key", "content"],
-  substance_overrides: ["slug", "patch"],
-  posts: [
-    "id",
-    "slug",
-    "title",
-    "excerpt",
-    "content",
-    "category",
-    "published",
-    "published_at",
-    "created_at",
-  ],
-};
-
-function pickAllowedColumns(
-  table: (typeof SNAPSHOT_TABLES)[number],
-  rows: Array<Record<string, unknown>>,
-): Array<Record<string, unknown>> {
-  const allowed = SNAPSHOT_COLUMNS[table];
-  return rows.map((row) => {
-    const out: Record<string, unknown> = {};
-    for (const col of allowed) {
-      if (Object.prototype.hasOwnProperty.call(row, col)) out[col] = row[col];
-    }
-    return out;
-  });
-}
+const key = z.string().trim().min(1).max(500);
+const optionalText = z.string().nullable();
+const timestamp = z.string().datetime({ offset: true });
+const SnapshotTables = z
+  .object({
+    feature_flags: z
+      .array(
+        z.object({
+          key,
+          page: key,
+          label: z.string(),
+          description: optionalText,
+          enabled: z.boolean(),
+        }),
+      )
+      .min(1),
+    ui_texts: z
+      .array(
+        z.object({ key, value: z.string(), description: optionalText, category: optionalText }),
+      )
+      .min(1),
+    site_content: z.array(z.object({ key, content: z.string() })).min(1),
+    substance_overrides: z
+      .array(z.object({ slug: key, patch: z.record(z.string(), z.json()) }))
+      .min(1),
+    posts: z
+      .array(
+        z.object({
+          id: z.string().uuid().toLowerCase(),
+          slug: key,
+          title: key,
+          excerpt: optionalText,
+          content: z.string(),
+          category: optionalText,
+          published: z.boolean(),
+          published_at: timestamp.nullable(),
+          created_at: timestamp,
+        }),
+      )
+      .min(1),
+  })
+  .partial()
+  .refine((value) => Object.keys(value).length > 0);
+const SnapshotInput = z.object({
+  app: z.literal("ravesafe"),
+  kind: z.literal("content-snapshot"),
+  version: z.literal(1),
+  tables: SnapshotTables,
+  mode: z.enum(["merge", "replace"]),
+});
 
 type JsonValue = string | number | boolean | null | { [k: string]: JsonValue } | JsonValue[];
 type JsonRow = { [k: string]: JsonValue };
@@ -607,12 +613,9 @@ type SnapshotAuthFail = { ok: false; authRequired: true };
 export const adminExportSnapshot = createServerFn({ method: "POST" }).handler(
   async (): Promise<SnapshotPayload | SnapshotAuthFail> => {
     await requireAdminCapability("ops_apply");
-    const out: Record<string, JsonRow[]> = {};
-    for (const t of SNAPSHOT_TABLES) {
-      const { data, error } = await supabaseAdmin.from(t).select("*");
-      if (error) throw new Error(`${t}: ${error.message}`);
-      out[t] = JSON.parse(JSON.stringify(data ?? [])) as JsonRow[];
-    }
+    const { data, error } = await supabaseAdmin.rpc("admin_content_snapshot");
+    if (error || !data) throw new Error("Export fehlgeschlagen.");
+    const out = data as Record<string, JsonRow[]>;
     return {
       ok: true,
       app: "ravesafe",
@@ -624,56 +627,45 @@ export const adminExportSnapshot = createServerFn({ method: "POST" }).handler(
   },
 );
 
-const SnapshotInput = z.object({
-  app: z.literal("ravesafe"),
-  kind: z.literal("content-snapshot"),
-  version: z.literal(1),
-  tables: z.record(z.string(), z.array(z.record(z.string(), z.unknown()))),
-  mode: z.enum(["merge", "replace"]).default("merge"),
+const reviewSchema = z.object({
+  plan: z.string().uuid(),
+  changes: z.record(
+    z.string(),
+    z.object({ added: z.number(), updated: z.number(), removed: z.number() }),
+  ),
 });
 
-export const adminImportSnapshot = createServerFn({ method: "POST" })
+export const adminReviewSnapshot = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => SnapshotInput.parse(d))
-  .handler(
-    async ({ data }): Promise<{ ok: true; counts: Record<string, number> } | SnapshotAuthFail> => {
-      await requireAdminStepUp("ops_apply");
-      const counts: Record<string, number> = {};
-      for (const t of SNAPSHOT_TABLES) {
-        const rows = data.tables[t];
-        if (!rows || rows.length === 0) {
-          counts[t] = 0;
-          continue;
-        }
-        if (data.mode === "replace") {
-          const guard =
-            t === "posts"
-              ? "id.neq.00000000-0000-0000-0000-000000000000"
-              : t === "substance_overrides"
-                ? "slug.neq.__never__"
-                : "key.neq.__never__";
-          const { error: delErr } = await supabaseAdmin.from(t).delete().or(guard);
-          if (delErr) throw new Error(`${t} clear: ${delErr.message}`);
-        }
-        const conflictKey = t === "posts" ? "id" : t === "substance_overrides" ? "slug" : "key";
-        // Nur erlaubte Spalten übernehmen – fremde Felder werden verworfen.
-        const safeRows = pickAllowedColumns(t, rows as Array<Record<string, unknown>>).filter(
-          (r) =>
-            Object.keys(r).length > 0 && r[conflictKey] !== undefined && r[conflictKey] !== null,
-        );
-        if (safeRows.length === 0) {
-          counts[t] = 0;
-          continue;
-        }
-        const { error } = await supabaseAdmin
-          .from(t)
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          .upsert(safeRows as any, { onConflict: conflictKey });
-        if (error) throw new Error(`${t}: ${error.message}`);
-        counts[t] = safeRows.length;
-      }
-      return { ok: true, counts };
-    },
-  );
+  .handler(async ({ data }) => {
+    const { session } = await requireAdminStepUp("ops_apply");
+    if (!session.id || JSON.stringify(data).length > 5_000_000)
+      throw new Error("Sitzung oder Dateigröße ungültig.");
+    const { data: review, error } = await supabaseAdmin.rpc("admin_snapshot_review", {
+      p_owner: session.id,
+      p_tables: data.tables,
+      p_replace: data.mode === "replace",
+    });
+    if (error)
+      throw new Error("Keine Vorschau möglich. Schlüssel, Sicherung und Datenbank prüfen.");
+    return reviewSchema.parse(review);
+  });
+
+export const adminImportSnapshot = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z.object({ plan: z.string().uuid(), approved: z.literal(true) }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { session } = await requireAdminStepUp("ops_apply");
+    if (!session.id) throw new Error("Sitzung ungültig.");
+    const { error } = await supabaseAdmin.rpc("admin_snapshot_apply", {
+      p_owner: session.id,
+      p_plan: data.plan,
+    });
+    if (error)
+      throw new Error("Import nicht bestätigt. Datenstand prüfen und neue Vorschau erstellen.");
+    return { ok: true };
+  });
 
 // ─────────────────────────────────────────────────────────────────────────
 // USER MANAGEMENT (Auth-Nutzer + Rollen)
@@ -793,8 +785,8 @@ export const adminPurgeAnalytics = createServerFn({ method: "POST" })
         sessionId: z.string().min(1).max(200).optional(),
         all: z.boolean().optional(),
       })
-      .refine((v) => v.olderThanDays || v.sessionId || v.all, {
-        message: "Mindestens ein Filter erforderlich",
+      .refine((v) => [v.olderThanDays, v.sessionId, v.all].filter(Boolean).length === 1, {
+        message: "Genau ein Filter erforderlich",
       })
       .parse(d),
   )
