@@ -26,6 +26,7 @@ export function AdminDeviceLinksCard() {
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [label, setLabel] = useState("Admin-Tablet");
+  const [role, setRole] = useState<import("@/lib/adminRoles").AdminRole>("viewer");
   const [days, setDays] = useState(30);
   const [link, setLink] = useState<string | null>(null);
   const [linkKind, setLinkKind] = useState<"device" | "release" | null>(null);
@@ -59,7 +60,9 @@ export function AdminDeviceLinksCard() {
     setBusy(true);
     setError(null);
     try {
-      const r = await adminCreateDeviceToken({ data: { label: label.trim() || "Gerät", days } });
+      const r = await adminCreateDeviceToken({
+        data: { label: label.trim() || "Gerät", days, role },
+      });
       const origin = typeof window !== "undefined" ? window.location.origin : "";
       setLink(`${origin}/admin?dt=${r.token}`);
       setLinkKind("device");
@@ -172,6 +175,19 @@ export function AdminDeviceLinksCard() {
             <option value={90}>90 Tage</option>
             <option value={365}>1 Jahr</option>
             <option value={0}>Unbegrenzt · nicht empfohlen</option>
+          </select>
+        </label>
+        <label className="text-xs">
+          Rolle
+          <select
+            value={role}
+            onChange={(event) => setRole(event.target.value as typeof role)}
+            className="block border p-2 bg-background"
+          >
+            <option value="viewer">Nur lesen</option>
+            <option value="editor">Redaktion</option>
+            <option value="tech">Technik</option>
+            <option value="ceo">CEO – Vollzugriff</option>
           </select>
         </label>
         <button

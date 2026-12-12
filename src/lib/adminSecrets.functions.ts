@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireAdminSession } from "@/lib/adminSession.server";
+import { requireAdminStepUp, requireAdminCapability } from "@/lib/adminSession.server";
 import {
   deleteStoredSecret,
   isAdminManagedSecret,
@@ -13,7 +13,7 @@ import { repositorySettings } from "@/lib/githubPush.server";
 const nameSchema = z.object({ name: z.string().min(3).max(64) });
 
 export const adminSecretStatus = createServerFn({ method: "GET" }).handler(async () => {
-  await requireAdminSession();
+  await requireAdminCapability("access_manage");
   const stored = await readStoredSecret("GITHUB_TOKEN");
   const effective = await resolveSecret("GITHUB_TOKEN");
   return {
@@ -29,8 +29,9 @@ export const adminSecretSave = createServerFn({ method: "POST" })
     nameSchema.extend({ value: z.string().min(20).max(500) }).parse(d),
   )
   .handler(async ({ data }) => {
-    await requireAdminSession();
-    if (!isAdminManagedSecret(data.name)) throw new Error("Secret nicht erlaubt.");
+    await requireAdminStepUp("access_manage");
+    if (data.name !== "GITHUB_TOKEN" || !isAdminManagedSecret(data.name))
+      throw new Error("Secret nicht erlaubt.");
     const value = data.value.trim();
     const res = await fetch("https://api.github.com/user", {
       headers: {
@@ -47,14 +48,15 @@ export const adminSecretSave = createServerFn({ method: "POST" })
 export const adminSecretDelete = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => nameSchema.parse(d))
   .handler(async ({ data }) => {
-    await requireAdminSession();
-    if (!isAdminManagedSecret(data.name)) throw new Error("Secret nicht erlaubt.");
+    await requireAdminStepUp("access_manage");
+    if (data.name !== "GITHUB_TOKEN" || !isAdminManagedSecret(data.name))
+      throw new Error("Secret nicht erlaubt.");
     await deleteStoredSecret(data.name);
     return { ok: true };
   });
 
 export const adminSecretTest = createServerFn({ method: "POST" }).handler(async () => {
-  await requireAdminSession();
+  await requireAdminCapability("access_manage");
   const value = await resolveSecret("GITHUB_TOKEN");
   if (!value) return { ok: false, message: "Kein Token hinterlegt." };
   const repo = await repositorySettings();

@@ -29,8 +29,8 @@ export type AdminSystemSnapshot = {
  */
 export const adminGetSystemSnapshot = createServerFn({ method: "GET" }).handler(
   async (): Promise<AdminSystemSnapshot> => {
-    const { requireAdminSession } = await import("@/lib/adminSession.server");
-    await requireAdminSession();
+    const { requireAdminCapability } = await import("@/lib/adminSession.server");
+    await requireAdminCapability("read");
 
     let database: AdminSystemSnapshot["database"] = "ok";
     try {

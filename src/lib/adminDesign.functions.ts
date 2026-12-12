@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { requireAdminSession } from "@/lib/adminSession.server";
+import { requireAdminStepUp, requireAdminCapability } from "@/lib/adminSession.server";
 import { resolveGroqApiKey } from "@/lib/resolveAiKey.server";
 import {
   getRepoFile,
@@ -15,8 +15,6 @@ import {
   deleteWorkBranch,
   GithubPushError,
 } from "@/lib/githubPush.server";
-
-const requireAdmin = requireAdminSession;
 
 const SYSTEM_PROMPT = `Du bist der Design-Copilot von RaveSafe. Antworte NUR als JSON:
 {"path":"src/routes/....tsx","message":"kurze commit message","reason":"kurze Begründung","content":"vollständiger neuer Dateiinhalt"}
@@ -42,7 +40,7 @@ function parseJsonObject(raw: string) {
 }
 
 export const designStudioStatus = createServerFn({ method: "GET" }).handler(async () => {
-  await requireAdmin();
+  await requireAdminCapability("release_manage");
   return {
     githubReady: await githubReady(),
     aiReady: (await resolveGroqApiKey()).length > 0,
@@ -54,14 +52,14 @@ export const designStudioList = createServerFn({ method: "GET" })
     z.object({ path: z.string().default("src/routes") }).parse(d ?? {}),
   )
   .handler(async ({ data }) => {
-    await requireAdmin();
+    await requireAdminCapability("release_manage");
     return listRepoPath(data.path);
   });
 
 export const designStudioRead = createServerFn({ method: "GET" })
   .inputValidator((d: unknown) => z.object({ path: z.string() }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdmin();
+    await requireAdminCapability("release_manage");
     return getRepoFile(data.path);
   });
 
@@ -70,7 +68,7 @@ export const designStudioPropose = createServerFn({ method: "POST" })
     z.object({ path: z.string(), prompt: z.string().min(8).max(2000) }).parse(d),
   )
   .handler(async ({ data }) => {
-    await requireAdmin();
+    await requireAdminCapability("release_manage");
     if (!isAllowedPath(data.path)) throw new Error("Datei nicht erlaubt (verbotene Zone).");
     const file = await getRepoFile(data.path);
     const { chatCompletionWithFallback, AllProvidersFailedError } =
@@ -128,7 +126,7 @@ export const designStudioPush = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
-    await requireAdmin();
+    await requireAdminStepUp("release_manage");
     try {
       const work = await createWorkBranch(data.message);
       const result = await pushRepoFile(
@@ -159,7 +157,7 @@ export const designStudioOpenPr = createServerFn({ method: "POST" })
     z.object({ branch: z.string().min(3).max(120), title: z.string().min(4).max(80) }).parse(d),
   )
   .handler(async ({ data }) => {
-    await requireAdmin();
+    await requireAdminStepUp("release_manage");
     try {
       const pr = await openReviewPullRequest(
         data.branch,
@@ -183,7 +181,7 @@ export const designStudioOpenPr = createServerFn({ method: "POST" })
 export const designStudioMergePr = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ number: z.number().int().positive() }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdmin();
+    await requireAdminStepUp("release_manage");
     try {
       const result = await mergeReviewPullRequest(data.number);
       await supabaseAdmin.from("admin_change_log").insert({
@@ -207,7 +205,7 @@ export const designStudioMergePr = createServerFn({ method: "POST" })
 export const designStudioDiscard = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ branch: z.string().min(3).max(120) }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdmin();
+    await requireAdminStepUp("release_manage");
     try {
       const result = await deleteWorkBranch(data.branch);
       await supabaseAdmin.from("admin_change_log").insert({

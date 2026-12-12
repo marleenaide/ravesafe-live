@@ -1,12 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
-import { useSession as getTanstackSession } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import {
-  adminSessionConfig,
-  ADMIN_SESSION_MAX_AGE,
-  type AdminSession,
-} from "@/lib/adminSession.server";
+import { isAdminRequest as isAdmin } from "./adminSession.server";
 
 /**
  * Präzise Besucherstatistik für das Admin-Dashboard.
@@ -55,13 +50,6 @@ export type AnalyticsResult = {
     by_type: Record<string, number>;
   };
 };
-
-async function isAdmin(): Promise<boolean> {
-  const s = await getTanstackSession<AdminSession>(adminSessionConfig());
-  if (!s.data.admin) return false;
-  if (s.data.loginAt && Date.now() - s.data.loginAt > ADMIN_SESSION_MAX_AGE * 1000) return false;
-  return true;
-}
 
 const TZ = "Europe/Berlin";
 

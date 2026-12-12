@@ -1,3 +1,4 @@
+import { getAdminSession } from "./adminSession.server";
 import {
   generateRegistrationOptions,
   verifyRegistrationResponse,
@@ -49,24 +50,27 @@ async function saveChallenge(kind: "register" | "auth", challenge: string) {
     .from("admin_passkey_challenges")
     .delete()
     .lt("expires_at", new Date().toISOString());
-  await supabaseAdmin.from("admin_passkey_challenges").insert({
+  const { error } = await supabaseAdmin.from("admin_passkey_challenges").insert({
     challenge,
     kind,
     expires_at: new Date(Date.now() + CHALLENGE_TTL_MS).toISOString(),
   });
+  if (error) throw new Error("Challenge nicht gespeichert.");
+  await (await getAdminSession()).update({ challenge });
 }
 
 /** Challenge einmalig einlösen — Replay ist damit ausgeschlossen. */
 async function consumeChallenge(kind: "register" | "auth", challenge: string): Promise<boolean> {
-  const { data } = await supabaseAdmin
+  const session = await getAdminSession();
+  if (!challenge || session.data.challenge !== challenge) return false;
+  const { data, error } = await supabaseAdmin
     .from("admin_passkey_challenges")
-    .select("id, expires_at")
+    .delete()
     .eq("kind", kind)
     .eq("challenge", challenge)
-    .maybeSingle();
-  if (!data) return false;
-  await supabaseAdmin.from("admin_passkey_challenges").delete().eq("id", data.id);
-  return new Date(data.expires_at).getTime() > Date.now();
+    .gt("expires_at", new Date().toISOString())
+    .select("id");
+  return !error && data?.length === 1;
 }
 
 export async function listPasskeys() {
