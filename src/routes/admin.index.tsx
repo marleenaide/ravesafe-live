@@ -644,30 +644,32 @@ function AdminPage() {
                 Sparkles,
               ],
             ] as [Tab, string, string, LucideIcon][]
-          ).map(([id, label, desc, Icon]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => selectTab(id)}
-              aria-current={tab === id ? "page" : undefined}
-              className={
-                "flex min-h-12 items-center gap-3 border p-3 text-left transition-colors sm:min-h-20 sm:flex-col sm:items-start sm:justify-center " +
-                (tab === id
-                  ? "border-primary bg-primary/10"
-                  : "border-border hover:border-primary/50 hover:bg-muted/40")
-              }
-            >
-              <Icon
+          )
+            .filter(([id]) => allowedTabs.includes(id))
+            .map(([id, label, desc, Icon]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => selectTab(id)}
+                aria-current={tab === id ? "page" : undefined}
                 className={
-                  "h-5 w-5 shrink-0 " + (tab === id ? "text-primary" : "text-muted-foreground")
+                  "flex min-h-12 items-center gap-3 border p-3 text-left transition-colors sm:min-h-20 sm:flex-col sm:items-start sm:justify-center " +
+                  (tab === id
+                    ? "border-primary bg-primary/10"
+                    : "border-border hover:border-primary/50 hover:bg-muted/40")
                 }
-              />
-              <span className="min-w-0">
-                <span className="block text-sm font-semibold">{label}</span>
-                <span className="block text-[11px] text-muted-foreground">{desc}</span>
-              </span>
-            </button>
-          ))}
+              >
+                <Icon
+                  className={
+                    "h-5 w-5 shrink-0 " + (tab === id ? "text-primary" : "text-muted-foreground")
+                  }
+                />
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold">{label}</span>
+                  <span className="block text-[11px] text-muted-foreground">{desc}</span>
+                </span>
+              </button>
+            ))}
           <details className="relative border border-border">
             <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-3 text-sm font-semibold sm:min-h-20 sm:items-start sm:pt-4">
               {viewMode === "pro" ? "Alle Werkzeuge" : "Mehr Aufgaben"}
@@ -675,29 +677,31 @@ function AdminPage() {
             </summary>
             <div className="border-t border-border p-2 sm:absolute sm:right-0 sm:top-full sm:z-50 sm:w-64 sm:bg-background sm:shadow-xl">
               <div className="grid gap-1">
-                {ALL_TABS.filter((t) =>
-                  viewMode === "pro"
-                    ? !PRIMARY_TAB_IDS.includes(t.id)
-                    : STANDARD_SECONDARY_TABS.includes(t.id),
-                ).map((t) => {
-                  const Icon = t.icon;
-                  return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => selectTab(t.id)}
-                      className={
-                        "flex min-h-10 items-center gap-2 border px-2.5 text-left text-xs " +
-                        (tab === t.id
-                          ? "border-primary bg-primary/10 text-foreground"
-                          : "border-transparent text-muted-foreground hover:border-border hover:text-foreground")
-                      }
-                    >
-                      <Icon className="h-3.5 w-3.5 shrink-0" />
-                      <span>{t.label}</span>
-                    </button>
-                  );
-                })}
+                {ALL_TABS.filter((t) => allowedTabs.includes(t.id))
+                  .filter((t) =>
+                    viewMode === "pro"
+                      ? !PRIMARY_TAB_IDS.includes(t.id)
+                      : STANDARD_SECONDARY_TABS.includes(t.id),
+                  )
+                  .map((t) => {
+                    const Icon = t.icon;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => selectTab(t.id)}
+                        className={
+                          "flex min-h-10 items-center gap-2 border px-2.5 text-left text-xs " +
+                          (tab === t.id
+                            ? "border-primary bg-primary/10 text-foreground"
+                            : "border-transparent text-muted-foreground hover:border-border hover:text-foreground")
+                        }
+                      >
+                        <Icon className="h-3.5 w-3.5 shrink-0" />
+                        <span>{t.label}</span>
+                      </button>
+                    );
+                  })}
               </div>
               <div className="mt-2 border-t border-border pt-2">
                 <div className="relative">

@@ -34,3 +34,6 @@ pnpm-debug.log*
 .wrangler/
 
 package-lock.json
+
+/test-results/
+/playwright-report/
