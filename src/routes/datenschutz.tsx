@@ -228,9 +228,9 @@ function DatenschutzPage() {
           Wenn du Marleen eine Frage stellst oder den Akut-Coach nutzt, werden deine Eingabe, der
           bisherige Gesprächsverlauf der aktuellen Unterhaltung, die gewählte Sprache und
           Detailtiefe und die Information, auf welcher Seite du gerade bist (z. B. welche Substanzen
-          im Mix-Check ausgewählt sind), an unseren Server und von dort an einen KI-Dienst
-          übertragen, der die Antwort erzeugt. Profil-, Protokoll- und Safety-Plan-Daten werden nur
-          mitgesendet, wenn du das im Chat ausdrücklich einschaltest.
+          im Mix-Check ausgewählt sind), an unseren Server und von dort an den jeweils aktiven
+          KI-Anbieter übertragen, der die Antwort erzeugt. Profil-, Protokoll- und Safety-Plan-Daten
+          werden nur mitgesendet, wenn du das im Chat ausdrücklich einschaltest.
         </p>
         <ul>
           <li>
@@ -239,10 +239,10 @@ function DatenschutzPage() {
             <Ext href="https://groq.com/privacy-policy/">Datenschutz bei Groq</Ext>.
           </li>
           <li>
-            Nur falls Groq nicht erreichbar ist und ein Ersatzdienst eingerichtet ist, kann die
-            Anfrage an <strong>OpenAI</strong> (OpenAI Ireland Ltd. bzw. OpenAI, L.L.C., USA) oder
-            einen konfigurierten KI-Gateway-Anbieter weitergeleitet werden. Derzeit ist
-            ausschließlich Groq aktiv.
+            Je nach Verfügbarkeit kann auch <strong>Google Gemini</strong> die Anfrage verarbeiten.
+            Bei einem Ausfall oder einer Überlastung kann dieselbe Anfrage an einen weiteren
+            Anbieter gehen. Mehr:{" "}
+            <Ext href="https://policies.google.com/privacy">Datenschutz bei Google</Ext>.
           </li>
         </ul>
         <p>
@@ -339,10 +339,10 @@ function DatenschutzPage() {
 
       <Section id="drittland" title="13. Übermittlung in Drittländer">
         <p>
-          Vercel, Supabase, Groq, ElevenLabs und OpenAI sind (auch) in den USA ansässig. Soweit
-          dabei personenbezogene Daten in ein Land außerhalb der EU übermittelt werden, geschieht
-          dies auf Grundlage des Angemessenheitsbeschlusses der EU-Kommission zum EU-U.S. Data
-          Privacy Framework, soweit der Anbieter danach zertifiziert ist, und im Übrigen auf
+          Vercel, Supabase, Groq, Google, ElevenLabs und OpenAI sind (auch) in den USA ansässig.
+          Soweit dabei personenbezogene Daten in ein Land außerhalb der EU übermittelt werden,
+          geschieht dies auf Grundlage des Angemessenheitsbeschlusses der EU-Kommission zum EU-U.S.
+          Data Privacy Framework, soweit der Anbieter danach zertifiziert ist, und im Übrigen auf
           Grundlage von EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO).
         </p>
       </Section>

@@ -179,9 +179,10 @@ export function PrivacyEnglish() {
               there. More: <Ext href="https://groq.com/privacy-policy/">Groq privacy policy</Ext>.
             </li>
             <li>
-              Only if Groq is unavailable and a fallback provider is configured may a request be
-              forwarded to <strong>OpenAI</strong> (OpenAI Ireland Ltd. or OpenAI, L.L.C., USA) or a
-              configured AI gateway provider. Currently only Groq is active.
+              Depending on availability, <strong>Google Gemini</strong> may also process the
+              request. If a service fails or is overloaded, another provider may receive the same
+              request. See the{" "}
+              <Ext href="https://policies.google.com/privacy">Google privacy policy</Ext>.
             </li>
           </ul>
           <p>
@@ -293,10 +294,10 @@ export function PrivacyEnglish() {
       title: "13. Transfers outside the EU",
       content: (
         <p>
-          Vercel, Supabase, Groq, ElevenLabs and OpenAI are also based in the USA. Where personal
-          data is transferred outside the EU, this takes place under the European Commission’s
-          adequacy decision for the EU–U.S. Data Privacy Framework when the provider is certified,
-          and otherwise under EU Standard Contractual Clauses (Article 46(2)(c) GDPR).
+          Vercel, Supabase, Groq, Google, ElevenLabs and OpenAI are also based in the USA. Where
+          personal data is transferred outside the EU, this takes place under the European
+          Commission’s adequacy decision for the EU–U.S. Data Privacy Framework when the provider is
+          certified, and otherwise under EU Standard Contractual Clauses (Article 46(2)(c) GDPR).
         </p>
       ),
     },

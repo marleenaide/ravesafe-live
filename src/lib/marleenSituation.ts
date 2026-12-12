@@ -68,10 +68,13 @@ const SUBSTANCE =
   /\b(wirkung|wirkt|dauer|onset|halbwertszeit|rezeptor|pharmakolog|nebenwirkung|risiko|toxizität|dosis|dosierung|substanz|droge|stoff|mdma|ecstasy|xtc|molly|ketamin|keta|lsd|acid|amphetamin|speed|pep|kokain|koks|ghb|gbl|2-?mmc|3-?mmc|4-?mmc|mephedron|heroin|fentanyl|pilze|psilocybin|effects?|duration|half.life|receptor|pharmacology|side effects?|risks?|toxicity|dose|dosage|substance|drugs?|ketamine|amphetamine|cocaine|mephedrone|mushrooms)\b/i;
 
 function emergencySignals(text: string): string[] {
+  const direct =
+    /^(?:hilfe[!,: ]+)?(?:bewusstlos|nicht ansprechbar|nicht aufweckbar|reagiert nicht|atmet (?:nicht|kaum|flach)|keine (?:normale )?atmung|schnappatmung|blaue lippen|bläuliche lippen|krampfanfall|krampft|unconscious|unresponsive|not responding|cannot wake|not breathing(?: normally)?|no (?:normal )?breathing|gasping|blue lips|seizure|shallow breathing)(?:\s|[.!?,;:]|$)/i;
   if (
     !CURRENT_CONTEXT.test(text) &&
-    !/^(?:bewusstlos|nicht ansprechbar|nicht aufweckbar|atmet nicht|keine (?:normale )?atmung|schnappatmung|unconscious|unresponsive|not responding|cannot wake|not breathing(?: normally)?|no (?:normal )?breathing|gasping)(?:\s|[.!?,;:]|$)/i.test(
-      text.trim(),
+    !direct.test(text.trim()) &&
+    !/(?:^|[,:;.!?]\s*)\s*(?:atmet nicht|blaue lippen|krampfanfall|bewusstlos|nicht aufweckbar)\b/i.test(
+      text,
     )
   )
     return [];
@@ -96,7 +99,7 @@ function result(
   return { id, label, confidence, reasons, emergencySignals: emergency, retrievalPriority };
 }
 
-function classifySituation(input: string): MarleenSituation {
+function classifySituation(input: string, contextMix: boolean): MarleenSituation {
   const text = String(input ?? "").slice(0, 8000);
   const emergency = emergencySignals(text);
   if (emergency.length > 0) {
@@ -131,7 +134,7 @@ function classifySituation(input: string): MarleenSituation {
       ["safety", "site_content", "substance"],
     );
   }
-  if (MIX.test(text)) {
+  if (MIX.test(text) || contextMix) {
     return result(
       "mix",
       "Mischkonsum",
@@ -337,8 +340,9 @@ const SIGNAL_EN: Record<string, string> = {
 export function classifyMarleenSituation(
   input: string,
   language: ResponseLanguage = "de",
+  contextMix = false,
 ): MarleenSituation {
-  const situation = classifySituation(input);
+  const situation = classifySituation(input, contextMix);
   if (language === "de") return situation;
   const signals = situation.emergencySignals.map((label) => SIGNAL_EN[label] ?? label);
   return {

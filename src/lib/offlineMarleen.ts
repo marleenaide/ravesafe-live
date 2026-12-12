@@ -1,3 +1,4 @@
+import { classifyMarleenSituation, emergencyOfflineReply } from "./marleenSituation";
 /**
  * Offline-Marleen — deterministische Antwort-Engine.
  *
@@ -83,6 +84,20 @@ export function findSubstances(question: string): Substance[] {
     found.push({ at: at2, s: substance });
   }
   return found.sort((a, b) => a.at - b.at).map((f) => f.s);
+}
+
+/** Only user turns count. Context may suggest a mix, never an old emergency. */
+export function hasMixContext(current: string, previous: string[]) {
+  const mentioned = findSubstances(current);
+  if (mentioned.length > 1) return true;
+  if (
+    !mentioned.length ||
+    !/^(?:und|dazu|auch|mit|plus|and|also|with|what about)\b/i.test(current.trim())
+  )
+    return false;
+  return previous
+    .slice(-2)
+    .some((turn) => findSubstances(turn).some((item) => item.id !== mentioned[0].id));
 }
 
 function doseBlock(s: Substance): string {
@@ -198,7 +213,18 @@ Bei akuter Gefahr zählt nur eines: **112 anrufen**.`;
 export function answerOffline(question: string): OfflineAnswer {
   const q = question.slice(0, 2000);
 
-  if (EMERGENCY_PATTERNS.test(q)) return emergencyAnswer();
+  const urgent = emergencyOfflineReply(classifyMarleenSituation(question));
+  if (urgent)
+    return { kind: "emergency", text: urgent, spoken: urgent.replaceAll("*", "").split("[")[0] };
+  if (
+    EMERGENCY_PATTERNS.test(q) &&
+    !(
+      /^(?:was (?:bedeutet|ist|sind)|wie definiert man|warum (?:kann|können))\b[^.!?;]*[?!. ]*$/i.test(
+        q.trim(),
+      ) && !/\b(?:ich|wir|jetzt|gerade|hilfe|atmet nicht|bewusstlos|nicht aufweckbar)\b/i.test(q)
+    )
+  )
+    return emergencyAnswer();
 
   const found = findSubstances(q);
 
