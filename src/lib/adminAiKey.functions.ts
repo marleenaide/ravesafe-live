@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireAdminSession } from "@/lib/adminSession.server";
+import { requireAdminCapability } from "@/lib/adminSession.server";
 
 /**
  * Read-only Status/Test für den Groq-Key. Der Key selbst wird ausschliesslich
@@ -7,11 +7,9 @@ import { requireAdminSession } from "@/lib/adminSession.server";
  * nie gespeichert, geloggt oder an den Client gesendet.
  */
 
-const requireAdmin = requireAdminSession;
-
 export const adminGetAiKeyStatus = createServerFn({ method: "GET" }).handler(async () => {
   try {
-    await requireAdmin();
+    await requireAdminCapability("access_manage");
   } catch {
     return { authenticated: false, hasEnvKey: false, last4: "" };
   }
@@ -24,7 +22,7 @@ export const adminGetAiKeyStatus = createServerFn({ method: "GET" }).handler(asy
 });
 
 export const adminTestAiKey = createServerFn({ method: "POST" }).handler(async () => {
-  await requireAdmin();
+  await requireAdminCapability("access_manage");
   const key = process.env.GROQ_API_KEY?.trim() ?? "";
   if (!key) throw new Error("Kein GROQ_API_KEY in den Server-Umgebungsvariablen hinterlegt.");
   const res = await fetch("https://api.groq.com/openai/v1/models", {

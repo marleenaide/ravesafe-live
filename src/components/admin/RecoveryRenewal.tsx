@@ -1,30 +1,21 @@
-import { useEffect, useRef, useState } from "react";
+import { AdminStepUp } from "./AdminStepUp";
+import { useState } from "react";
 import { KeyRound, Copy, Check, Download, ArrowRight } from "lucide-react";
 import { adminCreateRecoveryCodes } from "@/lib/adminRecovery.functions";
 
 /**
  * Wird direkt nach einem erfolgreichen Recovery-Login angezeigt:
- * erzeugt sofort neue Einmal-Codes (alle alten werden ungültig) und
+ * erzeugt nach Bestätigung neue Einmal-Codes (alle alten werden ungültig) und
  * zeigt sie genau einmal zum Notieren/Exportieren an.
  */
 export function RecoveryRenewal({ onDone }: { onDone: () => void }) {
   const [codes, setCodes] = useState<string[] | null>(null);
-  const [err, setErr] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
-  const started = useRef(false);
 
-  useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-    void (async () => {
-      try {
-        const res = await adminCreateRecoveryCodes({ data: { count: 8, replaceAll: true } });
-        setCodes(res.codes);
-      } catch (e) {
-        setErr(e instanceof Error ? e.message : "Erzeugen fehlgeschlagen");
-      }
-    })();
-  }, []);
+  const [copied, setCopied] = useState(false);
+  async function renew() {
+    const res = await adminCreateRecoveryCodes({ data: { count: 8, replaceAll: true } });
+    setCodes(res.codes);
+  }
 
   function copyAll() {
     if (!codes) return;
@@ -59,15 +50,10 @@ export function RecoveryRenewal({ onDone }: { onDone: () => void }) {
           <KeyRound className="h-5 w-5 text-primary" /> Neue Recovery-Codes
         </h1>
         <p className="mt-2 text-xs text-muted-foreground">
-          Du hast dich mit einem Recovery-Code angemeldet. Aus Sicherheitsgründen wurden alle
-          bisherigen Codes ersetzt. Notiere oder exportiere die neuen Codes jetzt — sie werden nur
-          dieses eine Mal angezeigt.
+          Bestätige mit dem Admin-Code, um alle bisherigen Codes zu ersetzen. Neue Codes werden nur
+          einmal angezeigt.
         </p>
-
-        {err && <p className="mt-4 text-xs text-destructive">{err}</p>}
-
-        {!codes && !err && <p className="mt-4 text-xs text-muted-foreground">Erzeuge Codes…</p>}
-
+        {!codes && <AdminStepUp label="Codes ersetzen" onVerified={renew} />}
         {codes && (
           <>
             <ul className="mt-4 grid grid-cols-2 gap-1.5 border border-primary/40 bg-primary/5 p-3 font-mono text-xs">

@@ -695,10 +695,11 @@ function AiPanel({
               </p>
             </div>
             <p className="text-xs text-muted-foreground">
-              Deine Fragen werden zur Beantwortung an unseren Server und den KI-Dienst Groq
-              übertragen. Profil- und Protokolldaten aus deinem Browser werden nur mitgesendet, wenn
-              du das unten ausdrücklich aktivierst. Die KI sieht außerdem, auf welcher Seite du
-              gerade bist (z.B. „Mix-Checker mit MDMA + Alkohol"), um passend zu antworten.
+              Deine Fragen werden zur Beantwortung an unseren Server und den jeweils aktiven
+              KI-Anbieter übertragen. Profil- und Protokolldaten aus deinem Browser werden nur
+              mitgesendet, wenn du das unten ausdrücklich aktivierst. Die KI sieht außerdem, auf
+              welcher Seite du gerade bist (z.B. „Mix-Checker mit MDMA + Alkohol"), um passend zu
+              antworten.
             </p>
             <button
               type="button"
@@ -814,9 +815,9 @@ function AiPanel({
                     </>
                   )}
                   <p className="pt-1 text-[10px] text-muted-foreground/80">
-                    Antworten sind KI-generiert (Groq). Nachrichten gehen dafür an unseren Server
-                    und den KI-Dienst, der Verlauf wird nur in deinem Browser gespeichert. Im
-                    Notfall immer{" "}
+                    Antworten sind KI-generiert. Nachrichten gehen dafür an unseren Server und den
+                    jeweils aktiven KI-Anbieter, der Verlauf wird nur in deinem Browser gespeichert.
+                    Im Notfall immer{" "}
                     <a href="tel:112" className="font-semibold text-destructive hover:underline">
                       112
                     </a>

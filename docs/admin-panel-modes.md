@@ -175,26 +175,17 @@ Noch bewusst nicht automatisiert:
 Die Operations-Erweiterung ist read-only. Ohne Vercel-Token fällt nur die externe Telemetrie weg; der übrige Admin bleibt vollständig nutzbar.
 
 ### Phase 5 — Rollen statt nur Ansichten
-Status: **Rollenbasis umgesetzt; Mehrbenutzer-Zuweisung noch nicht freigeschaltet**
+Status: **Serverseitige Prüfung**
 
-- Rollenmodell: CEO, Technik, Redaktion, Nur lesen
-- aktuelle Sitzung zeigt ihre Rolle im Admin an
-- bestehende Sitzungen bleiben kompatibel und werden als CEO behandelt
-- Zugriffscode- und Gerätelink-Verwaltung sind serverseitig CEO-gebunden
-- tatsächliches Anwenden von Ops-Änderungen ist serverseitig auf CEO/Technik vorbereitet
-- Standard/Profi bleibt weiterhin nur Darstellungsstufe
-
-Mehrbenutzer-Rollen werden erst freigeschaltet, wenn alle verbleibenden Legacy-Mutationsendpunkte ebenfalls Capability-Gates verwenden. Dadurch entsteht keine falsche Sicherheit nur durch ausgeblendete Buttons.
+- Gerätelinks tragen eine explizite Rolle. Sitzungen und Links ohne Rolle erhalten nur Leserechte. Bei einem Rollenwechsel neu anmelden.
+- CEO verwaltet Zugänge. Technik darf Ops und Releases ausführen, Redaktion redaktionelle Inhalte bearbeiten. Standard/Profi beeinflusst keine Berechtigung.
+- Sensible Aktionen erfordern eine erneute Codeprüfung (5 Minuten). Der globale Admin-Code ist ein CEO-Zugang und darf nicht an Technik weitergegeben werden. Für geschützte Releases daher CEO-Freigabe in eigener Sitzung nutzen.
+- Vor der Freigabe beide Migrationen 20261212 im Testprojekt und dann im zugeordneten Supabase-Projekt anwenden. Vorher unabhängigen CEO-Zugang prüfen. Keine alten Links automatisch aufwerten.
+- Import: Vorschau und Sicherung sind an die Sitzung gebunden, nach 5 Minuten ungültig. Leere/fehlende Tabellen werden ignoriert. Alte Pläne werden bei späteren Vorschauen aufgeräumt (unbestätigt nach 15 Minuten, angewandt nach 7 Tagen). Vor einem Rollback auf alten Anwendungscode alle neuen Links widerrufen: alte Versionen ignorieren die Rolle.
 
 ### Phase 6 — Admin-E2E
-Status: **Browser-Gate umgesetzt; authentifizierter Teil optional**
 
-- eigener GitHub-Workflow `Admin browser E2E`
-- Chromium + Mobile-Browser
-- /admin, /, /notfall und /chat werden real im Browser geladen
-- 112-Inhalt und noindex-Schutz werden geprüft
-- authentifizierter Admin-Smoke läuft nur mit dediziertem, widerrufbarem `RAVESAFE_E2E_DEVICE_TOKEN`
-- kein persönlicher Dauerlink und kein Test-Backdoor im Repository
+Der Workflow „Admin browser E2E“ nutzt ausschließlich lokale, pro Test widerrufene Gerätelinks mit drei Minuten Laufzeit. Chromium und mobile Ansicht prüfen die echten Serverfunktionen mit einem isolierten Supabase-Testdienst. Keine Produktionsdaten oder persönlichen Links verwenden.
 
 ### Phase 7 — Autonomer Ops-Agent
 Status: **bestehender AutoFix als sichere Basis aktiv**

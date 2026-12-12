@@ -323,6 +323,7 @@ export type Database = {
           id: string
           label: string
           last_used_at: string | null
+          role: string | null
           revoked: boolean
           token_hash: string
         }
@@ -332,6 +333,7 @@ export type Database = {
           id?: string
           label?: string
           last_used_at?: string | null
+          role?: string | null
           revoked?: boolean
           token_hash: string
         }
@@ -341,6 +343,7 @@ export type Database = {
           id?: string
           label?: string
           last_used_at?: string | null
+          role?: string | null
           revoked?: boolean
           token_hash?: string
         }
@@ -966,6 +969,9 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_content_snapshot: { Args: Record<never,never>; Returns: Json }
+      admin_snapshot_review: { Args: {p_owner:string;p_tables:Json;p_replace:boolean}; Returns: Json }
+      admin_snapshot_apply: { Args: {p_owner:string;p_plan:string}; Returns: undefined }
       admin_analytics: {
         Args: { p_from: string; p_to: string; p_include_internal?: boolean }
         Returns: Json

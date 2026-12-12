@@ -7,17 +7,18 @@ export const adminListDeviceTokens = createServerFn({ method: "GET" }).handler(a
 });
 
 export const adminCreateDeviceToken = createServerFn({ method: "POST" })
-  .inputValidator((d: { label?: string; days?: number }) =>
+  .inputValidator((d: { label?: string; days?: number; role?: import("./adminRoles").AdminRole }) =>
     z
       .object({
         label: z.string().trim().min(1).max(80).default("Admin-Tablet"),
+        role: z.enum(["viewer", "editor", "tech", "ceo"]).default("viewer"),
         days: z.number().int().min(0).max(3650).default(30),
       })
       .parse(d ?? {}),
   )
   .handler(async ({ data }) => {
     const { createDeviceToken } = await import("./adminDevice.server");
-    return createDeviceToken(data.label, data.days);
+    return createDeviceToken(data.label, data.days, data.role);
   });
 
 export const adminRotateReleaseLink = createServerFn({ method: "POST" }).handler(async () => {

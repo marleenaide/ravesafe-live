@@ -435,8 +435,9 @@ function ChatPage() {
               </p>
               <p className="text-[11px] text-muted-foreground mt-1">
                 Antworten sind KI-generiert und kein Ersatz für medizinischen Rat. Deine Nachrichten
-                werden zur Beantwortung an unseren Server und den KI-Dienst Groq übertragen (nicht
-                gespeichert). Mehr in der{" "}
+                werden zur Beantwortung an unseren Server und den jeweils aktiven KI-Anbieter
+                übertragen. Bei Ausfällen kann ein weiterer Anbieter die Anfrage erhalten. Mehr in
+                der{" "}
                 <Link to="/datenschutz" className="underline">
                   Datenschutzerklärung
                 </Link>

@@ -27,19 +27,21 @@ export class GithubPushError extends Error {
 async function token(): Promise<string> {
   const value = await resolveSecret("GITHUB_TOKEN");
   if (!value)
-    throw new GithubPushError(
-      "GITHUB_TOKEN fehlt. Bitte im Admin unter Keys hinterlegen.",
-      500,
-    );
+    throw new GithubPushError("GITHUB_TOKEN fehlt. Bitte im Admin unter Keys hinterlegen.", 500);
   return value;
 }
 
 export function isAllowedPath(path: string): boolean {
   if (!path || path.includes("..") || path.startsWith("/") || path.includes("\\")) return false;
-  if (BLOCKED_PATHS.includes(path)) return false;
+  if (!/^[\w./$-]+$/.test(path) || path.includes("//") || path.includes("/./")) return false;
+  if (
+    BLOCKED_PATHS.includes(path) ||
+    /(?:^|\/)(?:admin|api|notfall|akut|emergency|mix|__root)|\.server\./i.test(path)
+  )
+    return false;
   return ALLOWED_PREFIXES.some((prefix) => {
     const dir = prefix.endsWith("/") ? prefix.slice(0, -1) : prefix;
-    return path === dir || path.startsWith(dir + "/") || path.startsWith(prefix);
+    return path === dir || path.startsWith(dir + "/");
   });
 }
 
@@ -83,14 +85,12 @@ export async function listRepoPath(path = "src/routes"): Promise<RepoFile[]> {
   );
   return data
     .filter((item) => item.type === "file" || item.type === "dir")
-    .map(
-      (item): RepoFile => ({
-        path: item.path,
-        type: item.type === "dir" ? "dir" : "file",
-        size: item.size,
-        sha: item.sha,
-      }),
-    )
+    .map((item): RepoFile => ({
+      path: item.path,
+      type: item.type === "dir" ? "dir" : "file",
+      size: item.size,
+      sha: item.sha,
+    }))
     .sort((a, b) => a.path.localeCompare(b.path));
 }
 
@@ -106,7 +106,9 @@ export async function getRepoFile(
     encoding: string;
     content: string;
     type: string;
-  }>(`https://api.github.com/repos/${repo.owner}/${repo.repository}/contents/${encodeURI(path)}?ref=${branch ?? repo.default_branch}`);
+  }>(
+    `https://api.github.com/repos/${repo.owner}/${repo.repository}/contents/${encodeURI(path)}?ref=${branch ?? repo.default_branch}`,
+  );
   if (data.type !== "file") throw new GithubPushError("Kein Dateiinhalt.");
   const content =
     data.encoding === "base64"
@@ -169,8 +171,15 @@ export async function pushRepoFile(
   };
 }
 
+function checkBranch(branch: string, prefix: string) {
+  const suffix = branch.slice(prefix.length + 1);
+  if (!branch.startsWith(prefix + "/") || !/^\d{13}-[a-z0-9-]{1,36}$/.test(suffix))
+    throw new GithubPushError("Nur Vorschau-Branches des Design Studios sind erlaubt.");
+}
+
 export async function openReviewPullRequest(branch: string, title: string, body: string) {
   const repo = await repositorySettings();
+  checkBranch(branch, repo.work_branch_prefix);
   if (branch === repo.default_branch) throw new GithubPushError("Kein PR von main auf main.");
   const pr = await github<{ number: number; html_url: string }>(
     `https://api.github.com/repos/${repo.owner}/${repo.repository}/pulls`,
@@ -187,20 +196,45 @@ export async function openReviewPullRequest(branch: string, title: string, body:
   return { number: pr.number, url: pr.html_url, branch };
 }
 
-export async function mergeReviewPullRequest(number: number) {
+export async function mergeReviewPullRequest(number: number, sha: string, branch: string) {
   const repo = await repositorySettings();
+  checkBranch(branch, repo.work_branch_prefix);
+  const name = repo.owner + "/" + repo.repository;
+  const url = "https://api.github.com/repos/" + name + "/pulls/" + number;
+  const pr = await github<{
+    state: string;
+    draft: boolean;
+    head: { sha: string; ref: string; repo: { full_name: string } };
+    base: { ref: string };
+    changed_files: number;
+  }>(url);
+  if (
+    pr.state !== "open" ||
+    pr.draft ||
+    pr.head.sha !== sha ||
+    pr.head.ref !== branch ||
+    pr.head.repo?.full_name !== name ||
+    pr.base.ref !== repo.default_branch ||
+    pr.changed_files !== 1
+  )
+    throw new GithubPushError("PR oder Stand stimmt nicht mit der freigegebenen Vorschau überein.");
+  const files = await github<{ filename: string; status: string }[]>(url + "/files");
+  if (files.length !== 1 || files[0].status !== "modified" || !isAllowedPath(files[0].filename))
+    throw new GithubPushError("Änderung nicht zulässig.");
   const merged = await github<{ merged: boolean; sha: string }>(
     `https://api.github.com/repos/${repo.owner}/${repo.repository}/pulls/${number}/merge`,
     {
       method: "PUT",
-      body: JSON.stringify({ merge_method: "squash" }),
+      body: JSON.stringify({ merge_method: "squash", sha }),
     },
   );
+  if (!merged.merged) throw new GithubPushError("Merge abgelehnt.");
   return { merged: merged.merged, sha: merged.sha, repo: `${repo.owner}/${repo.repository}` };
 }
 
 export async function deleteWorkBranch(branch: string) {
   const repo = await repositorySettings();
+  checkBranch(branch, repo.work_branch_prefix);
   if (!branch.startsWith(`${repo.work_branch_prefix}/`)) {
     throw new GithubPushError("Nur Arbeitsbranches dürfen verworfen werden.");
   }

@@ -21,11 +21,11 @@ export type StudioMessage = {
 };
 
 async function adminDependencies() {
-  const [{ requireAdminSession }, { supabaseAdmin }] = await Promise.all([
+  const [{ requireAdminCapability }, { supabaseAdmin }] = await Promise.all([
     import("@/lib/adminSession.server"),
     import("@/integrations/supabase/client.server"),
   ]);
-  await requireAdminSession();
+  await requireAdminCapability("ops_apply");
   return supabaseAdmin;
 }
 

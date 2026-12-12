@@ -24,5 +24,5 @@ export function adminRoleCan(role: AdminRole, capability: AdminCapability): bool
 export function normalizeAdminRole(value: unknown): AdminRole {
   return value === "tech" || value === "editor" || value === "viewer" || value === "ceo"
     ? value
-    : "ceo";
+    : "viewer";
 }

@@ -1,3 +1,4 @@
+import { AdminStepUp } from "@/components/admin/AdminStepUp";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -312,9 +313,22 @@ function AdminPage() {
   const [modeNotice, setModeNotice] = useState("");
   const [standardWorkflowPreset, setStandardWorkflowPreset] = useState<GuidedPresetId>("text");
   const [standardWorkflowTask, setStandardWorkflowTask] = useState("");
-  const [adminRole, setAdminRole] = useState<AdminRole>("ceo");
+  const [adminRole, setAdminRole] = useState<AdminRole>("viewer");
 
-  const effectiveTab = viewMode === "standard" && !STANDARD_ALLOWED_TABS.has(tab) ? "system" : tab;
+  const canOperate = adminRole === "ceo" || adminRole === "tech";
+  const allowedTabs = useMemo(
+    () =>
+      ALL_TABS.filter(({ id }) => {
+        if (["users", "keys", "sessions"].includes(id)) return adminRole === "ceo";
+        if (["autofix", "dev", "ai", "quality", "copilot"].includes(id)) return canOperate;
+        return true;
+      }).map((t) => t.id),
+    [canOperate, adminRole],
+  );
+  const effectiveTab =
+    !allowedTabs.includes(tab) || (viewMode === "standard" && !STANDARD_ALLOWED_TABS.has(tab))
+      ? "system"
+      : tab;
   const active = ALL_TABS.find((t) => t.id === effectiveTab) ?? ALL_TABS[0]!;
   const ActiveIcon = active.icon;
 
@@ -327,16 +341,18 @@ function AdminPage() {
             items: g.items.filter((t) => STANDARD_ALLOWED_TABS.has(t.id)),
           })).filter((g) => g.items.length > 0);
     const q = query.trim().toLowerCase();
-    if (!q) return groups;
+
     return groups
       .map((g) => ({
         ...g,
-        items: g.items.filter((t) =>
-          `${t.label} ${t.desc} ${t.keywords ?? ""} ${g.group}`.toLowerCase().includes(q),
+        items: g.items.filter(
+          (t) =>
+            allowedTabs.includes(t.id) &&
+            `${t.label} ${t.desc} ${t.keywords ?? ""} ${g.group}`.toLowerCase().includes(q),
         ),
       }))
       .filter((g) => g.items.length > 0);
-  }, [query, viewMode]);
+  }, [query, viewMode, allowedTabs]);
 
   function selectTab(next: Tab) {
     setTab(next);
@@ -382,14 +398,46 @@ function AdminPage() {
     }
   }
 
+  const [verifiedUntil, setVerifiedUntil] = useState(0);
   useEffect(() => {
-    if (authState === "in") {
-      void adminWhoami()
-        .then((identity) => setAdminRole(identity.role))
-        .catch(() => setAdminRole("ceo"));
+    if (authState !== "in") {
+      setAdminRole("viewer");
+      setVerifiedUntil(0);
+      return;
     }
+    let alive = true;
+    async function refresh() {
+      try {
+        const identity = await adminWhoami();
+        if (!alive) return;
+        if (!identity.isAdmin) {
+          setAuthState("out");
+          return;
+        }
+        setAdminRole(identity.role);
+        setVerifiedUntil(identity.verifiedUntil);
+      } catch {
+        if (alive) setAuthState("out");
+      }
+    }
+    void refresh();
+    const timer = window.setInterval(refresh, 30000);
+    window.addEventListener("focus", refresh);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+    };
   }, [authState]);
 
+  useEffect(() => {
+    if (!verifiedUntil) return;
+    const timer = window.setTimeout(
+      () => setVerifiedUntil(0),
+      Math.max(0, verifiedUntil - Date.now()),
+    );
+    return () => window.clearTimeout(timer);
+  }, [verifiedUntil]);
   useEffect(() => {
     if (viewMode === "standard" && !STANDARD_ALLOWED_TABS.has(tab)) {
       setStandardWorkflowPreset("text");
@@ -400,38 +448,21 @@ function AdminPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewMode]);
 
-  async function tryDeviceLogin(): Promise<boolean> {
-    if (typeof window === "undefined") return false;
-    const url = new URL(window.location.href);
-    const fromUrl = url.searchParams.get("dt");
-    const token = fromUrl || readLs(DEVICE_TOKEN_KEY);
-    if (!token) return false;
-    try {
-      const r = await adminDeviceLogin({ data: { token } });
-      if (!r.ok) {
-        if (!fromUrl) writeLs(DEVICE_TOKEN_KEY, null);
-        return false;
-      }
-      writeLs(DEVICE_TOKEN_KEY, token);
-      if (fromUrl) {
-        url.searchParams.delete("dt");
-        window.history.replaceState({}, "", url.pathname + url.search + url.hash);
-      }
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
   async function check() {
     try {
-      const r = await adminWhoami();
-      if (r.isAdmin) {
-        setAuthState("in");
+      writeLs(DEVICE_TOKEN_KEY, null);
+      const url = new URL(window.location.href);
+      const token = url.searchParams.get("dt");
+      if (token) {
+        url.searchParams.delete("dt");
+        window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+        const result = await adminDeviceLogin({ data: { token } });
+        if (result.ok) logAdminAudit("login_success", "Gerätelink");
+        setAuthState(result.ok ? "in" : "out");
         return;
       }
-      if (await tryDeviceLogin()) {
-        logAdminAudit("login_success", "Gerätelink");
+      const r = await adminWhoami();
+      if (r.isAdmin) {
         setAuthState("in");
         return;
       }
@@ -537,7 +568,7 @@ function AdminPage() {
               Profi
             </button>
           </div>
-          <AdminLiveBadge onShowSessions={() => selectTab("sessions")} />
+          {adminRole === "ceo" && <AdminLiveBadge onShowSessions={() => selectTab("sessions")} />}
           <button
             onClick={async () => {
               try {
@@ -554,6 +585,16 @@ function AdminPage() {
           </button>
         </div>
       </header>
+      {canOperate &&
+        (verifiedUntil ? (
+          <p role="status">
+            Sensible Aktionen bis {new Date(verifiedUntil).toLocaleTimeString("de-DE")} freigegeben.
+          </p>
+        ) : (
+          <AdminStepUp
+            onVerified={async () => setVerifiedUntil((await adminWhoami()).verifiedUntil)}
+          />
+        ))}
 
       <div className="flex items-start gap-3 border border-border bg-muted/30 p-3">
         {viewMode === "standard" ? (
@@ -603,30 +644,32 @@ function AdminPage() {
                 Sparkles,
               ],
             ] as [Tab, string, string, LucideIcon][]
-          ).map(([id, label, desc, Icon]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => selectTab(id)}
-              aria-current={tab === id ? "page" : undefined}
-              className={
-                "flex min-h-12 items-center gap-3 border p-3 text-left transition-colors sm:min-h-20 sm:flex-col sm:items-start sm:justify-center " +
-                (tab === id
-                  ? "border-primary bg-primary/10"
-                  : "border-border hover:border-primary/50 hover:bg-muted/40")
-              }
-            >
-              <Icon
+          )
+            .filter(([id]) => allowedTabs.includes(id))
+            .map(([id, label, desc, Icon]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => selectTab(id)}
+                aria-current={tab === id ? "page" : undefined}
                 className={
-                  "h-5 w-5 shrink-0 " + (tab === id ? "text-primary" : "text-muted-foreground")
+                  "flex min-h-12 items-center gap-3 border p-3 text-left transition-colors sm:min-h-20 sm:flex-col sm:items-start sm:justify-center " +
+                  (tab === id
+                    ? "border-primary bg-primary/10"
+                    : "border-border hover:border-primary/50 hover:bg-muted/40")
                 }
-              />
-              <span className="min-w-0">
-                <span className="block text-sm font-semibold">{label}</span>
-                <span className="block text-[11px] text-muted-foreground">{desc}</span>
-              </span>
-            </button>
-          ))}
+              >
+                <Icon
+                  className={
+                    "h-5 w-5 shrink-0 " + (tab === id ? "text-primary" : "text-muted-foreground")
+                  }
+                />
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold">{label}</span>
+                  <span className="block text-[11px] text-muted-foreground">{desc}</span>
+                </span>
+              </button>
+            ))}
           <details className="relative border border-border">
             <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-3 text-sm font-semibold sm:min-h-20 sm:items-start sm:pt-4">
               {viewMode === "pro" ? "Alle Werkzeuge" : "Mehr Aufgaben"}
@@ -634,29 +677,31 @@ function AdminPage() {
             </summary>
             <div className="border-t border-border p-2 sm:absolute sm:right-0 sm:top-full sm:z-50 sm:w-64 sm:bg-background sm:shadow-xl">
               <div className="grid gap-1">
-                {ALL_TABS.filter((t) =>
-                  viewMode === "pro"
-                    ? !PRIMARY_TAB_IDS.includes(t.id)
-                    : STANDARD_SECONDARY_TABS.includes(t.id),
-                ).map((t) => {
-                  const Icon = t.icon;
-                  return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => selectTab(t.id)}
-                      className={
-                        "flex min-h-10 items-center gap-2 border px-2.5 text-left text-xs " +
-                        (tab === t.id
-                          ? "border-primary bg-primary/10 text-foreground"
-                          : "border-transparent text-muted-foreground hover:border-border hover:text-foreground")
-                      }
-                    >
-                      <Icon className="h-3.5 w-3.5 shrink-0" />
-                      <span>{t.label}</span>
-                    </button>
-                  );
-                })}
+                {ALL_TABS.filter((t) => allowedTabs.includes(t.id))
+                  .filter((t) =>
+                    viewMode === "pro"
+                      ? !PRIMARY_TAB_IDS.includes(t.id)
+                      : STANDARD_SECONDARY_TABS.includes(t.id),
+                  )
+                  .map((t) => {
+                    const Icon = t.icon;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => selectTab(t.id)}
+                        className={
+                          "flex min-h-10 items-center gap-2 border px-2.5 text-left text-xs " +
+                          (tab === t.id
+                            ? "border-primary bg-primary/10 text-foreground"
+                            : "border-transparent text-muted-foreground hover:border-border hover:text-foreground")
+                        }
+                      >
+                        <Icon className="h-3.5 w-3.5 shrink-0" />
+                        <span>{t.label}</span>
+                      </button>
+                    );
+                  })}
               </div>
               <div className="mt-2 border-t border-border pt-2">
                 <div className="relative">

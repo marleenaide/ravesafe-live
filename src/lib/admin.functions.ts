@@ -1,18 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
-import {
-  useSession as getTanstackSession,
-  getRequestIP,
-  getRequestHeader,
-} from "@tanstack/react-start/server";
+import { getRequestIP, getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { createHash, timingSafeEqual } from "crypto";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import {
-  adminSessionConfig,
-  ADMIN_SESSION_MAX_AGE,
-  type AdminSession,
-} from "@/lib/adminSession.server";
-
+  getAdminSession,
+  currentAdmin,
+  beginAdminSession,
+  requireAdminCapability,
+  requireAdminStepUp,
+} from "./adminSession.server";
 // Server-side brute-force protection (best-effort, per-isolate in-memory).
 // Acts in addition to any client-side UX lockout — cannot be bypassed by
 // clearing localStorage or hitting the endpoint with curl from one origin.
@@ -65,63 +62,55 @@ function recordSuccess(key: string) {
   attempts.delete(key);
 }
 
-const SESSION_MAX_AGE = ADMIN_SESSION_MAX_AGE;
-
-async function getAdminSession() {
-  return getTanstackSession<AdminSession>(adminSessionConfig());
-}
-
-async function useAdminSessionGate() {
-  const s = await getAdminSession();
-  if (!s.data.admin) {
-    return null;
-  }
-  // 24h enforce
-  if (s.data.loginAt && Date.now() - s.data.loginAt > SESSION_MAX_AGE * 1000) {
-    await s.clear();
-    return null;
-  }
-  return s;
-}
-
 const ACCESS_KEY_SECRET = "ADMIN_ACCESS_KEY_HASH";
 
 async function readAccessKeyHash(): Promise<string> {
-  try {
-    const { data } = await supabaseAdmin
-      .from("admin_secrets")
-      .select("value")
-      .eq("name", ACCESS_KEY_SECRET)
-      .maybeSingle();
-    return (data?.value ?? "").trim();
-  } catch {
-    return "";
-  }
+  const { data, error } = await supabaseAdmin
+    .from("admin_secrets")
+    .select("value")
+    .eq("name", ACCESS_KEY_SECRET)
+    .maybeSingle();
+  if (error) throw new Error("Admin-Code derzeit nicht prüfbar.");
+  return (data?.value ?? "").trim();
 }
 
+async function verifyAccessKey(key: string) {
+  const storedHash = await readAccessKeyHash();
+  const expected = process.env.ADMIN_ACCESS_KEY?.trim();
+  if (!storedHash && !expected) throw new Error("Admin key not configured");
+  const ckey = clientKey();
+  checkLockout(ckey);
+  // Hash both sides to equal-length buffers, then timing-safe compare.
+  const a = createHash("sha256").update(key.trim()).digest();
+  const b = storedHash
+    ? Buffer.from(storedHash, "hex")
+    : createHash("sha256").update(expected!).digest();
+  const ok = b.length === a.length && timingSafeEqual(a, b);
+  // small delay to slow brute force
+  await new Promise((r) => setTimeout(r, 250));
+  if (!ok) {
+    recordFailure(ckey);
+    throw new Error("Ungültiger Admin-Schlüssel");
+  }
+  recordSuccess(ckey);
+}
+const keyInput = (d: { key: string }) =>
+  z.object({ key: z.string().trim().min(1).max(256) }).parse(d);
 export const adminLogin = createServerFn({ method: "POST" })
-  .inputValidator((d: { key: string }) => z.object({ key: z.string().min(1).max(256) }).parse(d))
+  .inputValidator(keyInput)
   .handler(async ({ data }) => {
-    const storedHash = await readAccessKeyHash();
-    const expected = process.env.ADMIN_ACCESS_KEY?.trim();
-    if (!storedHash && !expected) throw new Error("Admin key not configured");
-    const ckey = clientKey();
-    checkLockout(ckey);
-    // Hash both sides to equal-length buffers, then timing-safe compare.
-    const a = createHash("sha256").update(data.key.trim()).digest();
-    const b = storedHash
-      ? Buffer.from(storedHash, "hex")
-      : createHash("sha256").update(expected!).digest();
-    const ok = b.length === a.length && timingSafeEqual(a, b);
-    // small delay to slow brute force
-    await new Promise((r) => setTimeout(r, 250));
-    if (!ok) {
-      recordFailure(ckey);
-      throw new Error("Ungültiger Admin-Schlüssel");
-    }
-    recordSuccess(ckey);
-    const s = await getAdminSession();
-    await s.update({ admin: true, loginAt: Date.now(), role: "ceo" });
+    await verifyAccessKey(data.key);
+    await beginAdminSession("ceo");
+    return { ok: true };
+  });
+
+export const adminStepUp = createServerFn({ method: "POST" })
+  .inputValidator(keyInput)
+  .handler(async ({ data }) => {
+    const { session, role } = await requireAdminCapability("read");
+    if (role !== "tech" && role !== "ceo") throw new Error("Keine Berechtigung.");
+    await verifyAccessKey(data.key);
+    await session.update({ verifiedAt: Date.now() });
     return { ok: true };
   });
 
@@ -131,33 +120,32 @@ export const adminSetAccessKey = createServerFn({ method: "POST" })
     z.object({ key: z.string().regex(/^\d{6}$/, "Bitte genau 6 Ziffern") }).parse(d),
   )
   .handler(async ({ data }) => {
-    const s = await useAdminSessionGate();
-    if (!s) throw new Error("Nicht angemeldet");
-    const { requireAdminRole } = await import("@/lib/adminSession.server");
-    await requireAdminRole("ceo");
+    await requireAdminStepUp("access_manage");
     const hash = createHash("sha256").update(data.key).digest("hex");
-    await supabaseAdmin
+    const { error } = await supabaseAdmin
       .from("admin_secrets")
       .upsert(
         { name: ACCESS_KEY_SECRET, value: hash, updated_at: new Date().toISOString() },
         { onConflict: "name" },
       );
+    if (error) throw new Error("Code nicht gespeichert");
     return { ok: true };
   });
 
 /** Zurück auf den in der Umgebung hinterlegten Code. */
 export const adminResetAccessKey = createServerFn({ method: "POST" }).handler(async () => {
-  const s = await useAdminSessionGate();
-  if (!s) throw new Error("Nicht angemeldet");
-  const { requireAdminRole } = await import("@/lib/adminSession.server");
-  await requireAdminRole("ceo");
-  await supabaseAdmin.from("admin_secrets").delete().eq("name", ACCESS_KEY_SECRET);
+  await requireAdminStepUp("access_manage");
+  if (!process.env.ADMIN_ACCESS_KEY?.trim()) throw new Error("Kein Ersatzcode konfiguriert.");
+  const { error } = await supabaseAdmin
+    .from("admin_secrets")
+    .delete()
+    .eq("name", ACCESS_KEY_SECRET);
+  if (error) throw new Error("Code nicht zurückgesetzt");
   return { ok: true, hasEnvKey: !!process.env.ADMIN_ACCESS_KEY?.trim() };
 });
 
 export const adminAccessKeyStatus = createServerFn({ method: "GET" }).handler(async () => {
-  const s = await useAdminSessionGate();
-  if (!s) throw new Error("Nicht angemeldet");
+  await requireAdminCapability("access_manage");
   return {
     custom: !!(await readAccessKeyHash()),
     envKey: !!process.env.ADMIN_ACCESS_KEY?.trim(),
@@ -171,15 +159,17 @@ export const adminLogout = createServerFn({ method: "POST" }).handler(async () =
 });
 
 export const adminWhoami = createServerFn({ method: "GET" }).handler(async () => {
-  const s = await getAdminSession();
-  const isAdmin =
-    !!s.data.admin && (!s.data.loginAt || Date.now() - s.data.loginAt <= SESSION_MAX_AGE * 1000);
-  const { normalizeAdminRole } = await import("@/lib/adminRoles");
-  return { isAdmin, loginAt: s.data.loginAt ?? null, role: normalizeAdminRole(s.data.role) };
+  const identity = await currentAdmin();
+  return {
+    isAdmin: !!identity,
+    loginAt: identity?.loginAt ?? null,
+    role: identity?.role ?? ("viewer" as const),
+    verifiedUntil: identity?.verifiedUntil ?? 0,
+  };
 });
 
 export const adminListPosts = createServerFn({ method: "GET" }).handler(async () => {
-  if (!(await useAdminSessionGate())) return [];
+  if (!(await requireAdminCapability("read"))) return [];
   const { data, error } = await supabaseAdmin
     .from("posts")
     .select("*")
@@ -205,7 +195,7 @@ const PostInput = z.object({
 export const adminUpsertPost = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => PostInput.parse(d))
   .handler(async ({ data }) => {
-    if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
+    await requireAdminCapability("content_write");
     const now = new Date().toISOString();
     if (data.id) {
       const { data: existing } = await supabaseAdmin
@@ -252,7 +242,7 @@ export const adminUpsertPost = createServerFn({ method: "POST" })
 export const adminTogglePublish = createServerFn({ method: "POST" })
   .inputValidator((d: { id: string }) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
-    if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
+    await requireAdminCapability("content_write");
     const { data: existing, error: e1 } = await supabaseAdmin
       .from("posts")
       .select("published, published_at")
@@ -277,7 +267,7 @@ export const adminTogglePublish = createServerFn({ method: "POST" })
 export const adminDeletePost = createServerFn({ method: "POST" })
   .inputValidator((d: { id: string }) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
-    if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
+    await requireAdminCapability("content_write");
     const { error } = await supabaseAdmin.from("posts").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
@@ -322,7 +312,7 @@ export const submitReaderPost = createServerFn({ method: "POST" })
   });
 
 export const adminListSubmissions = createServerFn({ method: "GET" }).handler(async () => {
-  if (!(await useAdminSessionGate())) return [];
+  if (!(await requireAdminCapability("read"))) return [];
   const { data, error } = await supabaseAdmin
     .from("post_submissions")
     .select("*")
@@ -342,7 +332,7 @@ export const adminUpdateSubmission = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
-    if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
+    await requireAdminCapability("content_write");
     const patch: { status?: string; admin_note?: string | null } = {};
     if (data.status) patch.status = data.status;
     if (data.admin_note !== undefined) patch.admin_note = data.admin_note;
@@ -354,7 +344,7 @@ export const adminUpdateSubmission = createServerFn({ method: "POST" })
 export const adminDeleteSubmission = createServerFn({ method: "POST" })
   .inputValidator((d: { id: string }) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
-    if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
+    await requireAdminCapability("content_write");
     const { error } = await supabaseAdmin.from("post_submissions").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
@@ -364,7 +354,7 @@ export const adminDeleteSubmission = createServerFn({ method: "POST" })
 export const adminSubmissionToDraft = createServerFn({ method: "POST" })
   .inputValidator((d: { id: string }) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
-    if (!(await useAdminSessionGate())) return { ok: false, authRequired: true as const };
+    await requireAdminCapability("content_write");
     const { data: sub, error: e1 } = await supabaseAdmin
       .from("post_submissions")
       .select("*")

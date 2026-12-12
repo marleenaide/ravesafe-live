@@ -41,7 +41,7 @@ Authenticated admin E2E coverage must use a dedicated test credential and a real
 10. statistics/session/user views
 11. MCP OAuth discovery and rejected/accepted bearer requests
 
-No production test backdoor is added to enable this suite. Device links or personal admin credentials must never be committed to CI. The repository now includes a Playwright browser workflow. Public checks always run; the authenticated smoke is skipped unless a dedicated, revocable `RAVESAFE_E2E_DEVICE_TOKEN` GitHub secret is configured.
+No production test backdoor is added to enable this suite. Device links or personal admin credentials must never be committed to CI. The repository now includes a Playwright browser workflow. Public and authenticated checks run together against loopback. The fixture creates three-minute device grants in memory; no CI login secret is required.
 
 ## Operations telemetry
 

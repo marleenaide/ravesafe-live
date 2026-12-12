@@ -1,3 +1,4 @@
+import { hasMixContext, answerOffline } from "../src/lib/offlineMarleen";
 import { createFallbackModel } from "../src/lib/publicMarleen.server";
 import {
   buildSituationPromptBlock,
@@ -31,6 +32,42 @@ for (const [input, expected] of cases) {
   }
 }
 
+for (const message of [
+  "Bewusstlos, atmet flach",
+  "Atmet nicht",
+  "Blaue Lippen",
+  "Krampfanfall",
+  "Nicht aufweckbar",
+]) {
+  const situation = classifyMarleenSituation(message);
+  if (
+    situation.id !== "emergency" ||
+    !emergencyOfflineReply(situation)?.startsWith("**Ruf jetzt 112 an.") ||
+    !answerOffline(message).text.startsWith("**Ruf jetzt 112 an.")
+  )
+    failures.push(message);
+}
+for (const question of [
+  "Was bedeutet Brustschmerz medizinisch?",
+  "Warum können Opioide die Atmung verlangsamen?",
+]) {
+  if (
+    classifyMarleenSituation(question).id === "emergency" ||
+    answerOffline(question).kind === "emergency"
+  )
+    failures.push(question);
+}
+const followUp = "Und Alkohol?";
+if (
+  classifyMarleenSituation(followUp, "de", hasMixContext(followUp, ["Erklär mir Ketamin."])).id !==
+  "mix"
+)
+  failures.push("Mix follow-up");
+if (
+  hasMixContext("Und Keta?", ["Erklär mir Ketamin."]) ||
+  classifyMarleenSituation("Atmet nicht", "de", true).id !== "emergency"
+)
+  failures.push("Context precedence");
 const hypothetical = classifyMarleenSituation("Was bedeutet der Begriff Brustschmerz medizinisch?");
 if (hypothetical.id === "emergency") {
   failures.push("Hypothetische Wissensfrage wurde fälschlich als aktueller Notfall klassifiziert.");

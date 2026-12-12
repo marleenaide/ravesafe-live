@@ -1,3 +1,4 @@
+import { hasMixContext } from "@/lib/offlineMarleen";
 import "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
 import { convertToModelMessages, stepCountIs, streamText, type UIMessage } from "ai";
@@ -200,7 +201,13 @@ export const Route = createFileRoute("/api/chat")({
             ? turnText(userMessages.at(-1))
             : userMessages.map(turnText).join("\n"),
         );
-        if (!settings.enabled) {
+        const current = turnText(userMessages.at(-1));
+        const situation = classifyMarleenSituation(
+          current,
+          responseLanguage,
+          hasMixContext(current, userMessages.slice(-3, -1).map(turnText)),
+        );
+        if (!settings.enabled && situation.id !== "emergency") {
           return new Response(
             responseLanguage === "en"
               ? "Marleen is temporarily unavailable. For immediate danger, call 112."
@@ -213,7 +220,6 @@ export const Route = createFileRoute("/api/chat")({
           .map((m) => turnText(m))
           .join(" \n ")
           .slice(0, 4000);
-        const situation = classifyMarleenSituation(turnText(userMessages.at(-1)), responseLanguage);
         const mixWarnings = dangerousMixWarnings(recentUserText, responseLanguage);
         const mixWarningList = mixWarnings.map((w) => `- ${w}`).join("\n");
         const emergencyFallback = emergencyOfflineReply(situation, responseLanguage);

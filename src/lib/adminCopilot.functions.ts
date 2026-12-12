@@ -33,7 +33,7 @@ import {
   COPILOT_SYSTEM,
   ANALYSIS_SYSTEM,
 } from "@/lib/copilotModel.server";
-import { isCopilotAdmin, requireCopilotAdmin } from "@/lib/copilotSession.server";
+import { isCopilotAdmin } from "@/lib/copilotSession.server";
 
 /* ------------------------------------------------------------------ Theme */
 
@@ -56,7 +56,7 @@ const ThemeInput = z.object({
 export const copilotSaveTheme = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => ThemeInput.parse(d))
   .handler(async ({ data }) => {
-    await requireCopilotAdmin();
+    await (await import("./adminSession.server")).requireAdminCapability("ops_apply");
     const now = new Date().toISOString();
     for (const [key, value] of Object.entries(data.values)) {
       if (!THEME_KEYS.includes(key)) continue;
@@ -130,7 +130,7 @@ export const copilotHistory = createServerFn({ method: "POST" })
 export const copilotRevert = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
-    await requireCopilotAdmin();
+    await (await import("./adminSession.server")).requireAdminCapability("ops_apply");
     const { data: row } = await supabaseAdmin
       .from("admin_change_log")
       .select("id, tool, target, old_value, new_value, reverted, created_at")
@@ -192,7 +192,7 @@ const PlanInput = z.object({
 export const copilotPlan = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => PlanInput.parse(d))
   .handler(async ({ data }): Promise<PlanResult> => {
-    await requireCopilotAdmin();
+    await (await import("./adminSession.server")).requireAdminCapability("ops_apply");
     const scope = scopeFor(data.prompt);
     const snapshot = await buildSnapshot(scope);
 
@@ -435,7 +435,7 @@ const AnalyzeInput = z.object({ prompt: z.string().trim().min(2).max(1000) });
 export const copilotAnalyze = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => AnalyzeInput.parse(d))
   .handler(async ({ data }) => {
-    await requireCopilotAdmin();
+    await (await import("./adminSession.server")).requireAdminCapability("ops_apply");
     const scope = scopeFor(data.prompt);
     const snapshot = await buildSnapshot(scope);
     try {
@@ -503,9 +503,7 @@ const ApplyInput = z.object({
 export const copilotApply = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => ApplyInput.parse(d))
   .handler(async ({ data }) => {
-    await requireCopilotAdmin();
-    const { requireAdminRole } = await import("@/lib/adminSession.server");
-    await requireAdminRole("ceo", "tech");
+    await (await import("./adminSession.server")).requireAdminCapability("ops_apply");
     const results: { target: string; ok: boolean; error?: string }[] = [];
 
     if (data.approval === "auto-low") {

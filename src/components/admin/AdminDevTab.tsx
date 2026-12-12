@@ -14,6 +14,7 @@ import {
   adminGetStats,
   adminExportSnapshot,
   adminImportSnapshot,
+  adminReviewSnapshot,
 } from "@/lib/adminContent.functions";
 import { toast } from "sonner";
 
@@ -89,32 +90,33 @@ export function AdminDevTab() {
   async function handleImportSnapshot(file: File) {
     setSnapBusy("import");
     try {
+      if (file.size > 5_000_000) throw new Error("Maximal 5 MB");
       const text = await file.text();
       const parsed = JSON.parse(text);
       if (parsed?.app !== "ravesafe" || parsed?.kind !== "content-snapshot") {
         toast.error("Ungültige Datei — kein Ravesafe-Snapshot.");
         return;
       }
-      const confirmMsg =
-        importMode === "replace"
-          ? "REPLACE-Modus überschreibt ALLE Admin-Inhalte. Wirklich fortfahren?"
-          : "Snapshot jetzt einspielen (vorhandene Einträge werden aktualisiert)?";
-      if (!window.confirm(confirmMsg)) return;
-      const res = await adminImportSnapshot({
-        data: {
-          app: parsed.app,
-          kind: parsed.kind,
-          version: parsed.version,
-          tables: parsed.tables,
-          mode: importMode,
-        },
-      });
-      if (!res.ok) {
-        toast.error("Nicht angemeldet — bitte Admin-Schlüssel erneut eingeben.");
+      const tables = Object.fromEntries(
+        Object.entries(parsed.tables).filter(([, rows]) => !Array.isArray(rows) || rows.length > 0),
+      );
+      const review = await adminReviewSnapshot({ data: { ...parsed, tables, mode: importMode } });
+      const diff = Object.entries(review.changes)
+        .map(
+          ([table, c]) =>
+            table + ": " + c.added + " neu, " + c.updated + " geändert, " + c.removed + " gelöscht",
+        )
+        .join("\n");
+      if (
+        !window.confirm(
+          "Sicherung erstellt. Leere und fehlende Tabellen bleiben unverändert.\n" +
+            diff +
+            "\nImport jetzt verbindlich anwenden?",
+        )
+      )
         return;
-      }
-      const total = Object.values(res.counts).reduce((s, n) => s + n, 0);
-      toast.success(`Snapshot eingespielt (${total} Einträge).`);
+      await adminImportSnapshot({ data: { plan: review.plan, approved: true } });
+      toast.success("Snapshot eingespielt und geprüft.");
     } catch (e) {
       toast.error(`Import fehlgeschlagen: ${(e as Error).message}`);
     } finally {

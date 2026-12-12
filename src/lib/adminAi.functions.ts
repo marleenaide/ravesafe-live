@@ -65,8 +65,8 @@ export const adminGetAiSettings = createServerFn({ method: "GET" }).handler(
 export const adminUpdateAiSettings = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => SettingsSchema.parse(d))
   .handler(async ({ data }): Promise<AdminAiState> => {
-    const { requireAdminSession } = await import("@/lib/adminSession.server");
-    await requireAdminSession();
+    const { requireAdminCapability } = await import("@/lib/adminSession.server");
+    await requireAdminCapability("ops_apply");
 
     const clean = normalizeAiSettings(data);
     if (
@@ -115,8 +115,8 @@ export const adminTestAiSettings = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }): Promise<{ ok: boolean; via: string; sample: string }> => {
-    const { requireAdminSession } = await import("@/lib/adminSession.server");
-    await requireAdminSession();
+    const { requireAdminCapability } = await import("@/lib/adminSession.server");
+    await requireAdminCapability("ops_apply");
 
     const { resolveGroqApiKey } = await import("@/lib/resolveAiKey.server");
     const groqKey = await resolveGroqApiKey();
@@ -197,8 +197,8 @@ export const adminTestAiSettings = createServerFn({ method: "POST" })
 /** Setzt alle Werte auf die Standardkonfiguration zurück. */
 export const adminResetAiSettings = createServerFn({ method: "POST" }).handler(
   async (): Promise<AdminAiState> => {
-    const { requireAdminSession } = await import("@/lib/adminSession.server");
-    await requireAdminSession();
+    const { requireAdminCapability } = await import("@/lib/adminSession.server");
+    await requireAdminCapability("ops_apply");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const updated_at = new Date().toISOString();
     const { error } = await supabaseAdmin
